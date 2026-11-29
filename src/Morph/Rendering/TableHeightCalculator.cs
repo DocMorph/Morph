@@ -271,6 +271,14 @@ static class TableHeightCalculator
             return 0;
         }
 
+        // A sheet's edges lie along its gridlines and reserve nothing: Excel sets a cell's text where
+        // it would stand unruled and grows an auto-height row to its lines alone
+        // (business-plan-checklist's two-line rows are 51px under a rule as without one).
+        if (table.Properties.IsSheetGrid)
+        {
+            return 0;
+        }
+
         var width = RowEdgeWidth(table, colCount, rowIndex, top);
         if (top && rowIndex > 0)
         {

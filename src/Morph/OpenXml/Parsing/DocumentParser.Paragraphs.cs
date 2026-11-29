@@ -1768,8 +1768,9 @@ sealed partial class DocumentParser
     ///
     /// <para>The compatibility setting <c>w:doNotUseHTMLParagraphAutoSpacing</c> switches all of
     /// that off: the declared amounts stand, in cells and lists too (<c>_probe_autospace_b</c>: 5pt
-    /// before reads 4.8 at a cell's top and 5.4 under its last line). Under it two auto spacings that
-    /// meet are ADDED rather than collapsed (5 and 5 leave 10), which is not modelled either.</para>
+    /// before reads 4.8 at a cell's top and 5.4 under its last line). Under it two spacings that meet
+    /// are ADDED rather than collapsed (5 and 5 leave 10), auto or declared
+    /// (<see cref="ParagraphProperties.AddsSpacingBefore"/>).</para>
     /// </summary>
     (double Before, double After) ResolveAutoSpacing(Paragraph? paragraph, double before, double after, bool beforeAuto, bool afterAuto)
     {
@@ -2021,6 +2022,7 @@ sealed partial class DocumentParser
                 ParagraphMarkFontFamily = bareMark.FontFamily,
                 ParagraphMarkShadow = bareMark.Shadow,
                 SpacingBeforePoints = spacingBefore,
+                AddsSpacingBefore = usesFixedAutoSpacing,
                 SpacingAfterPoints = spacingAfter,
                 LineSpacingMultiplier = lineSpacingMultiplier,
                 LineSpacingPoints = lineSpacingPoints,
@@ -2373,6 +2375,7 @@ sealed partial class DocumentParser
         {
             Alignment = alignment,
             SpacingBeforePoints = spacingBefore,
+            AddsSpacingBefore = usesFixedAutoSpacing,
             SpacingAfterPoints = spacingAfter,
             SpacingBeforeAuto = spacingBeforeAuto,
             SpacingAfterAuto = spacingAfterAuto,

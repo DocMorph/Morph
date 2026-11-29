@@ -198,8 +198,8 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // The bottom the flow breaks against. Equal to pageContentBottom — the bottom margin — until a
         // footnote area opens on the current column, when it rises by the area's height
         // (RefreshContentBottom): Word's body stops where the notes begin (_probe_fn_d, 40 of 44 lines).
-        float contentBottom = (float)(page.HeightPoints - page.MarginBottom);
-        float pageContentBottom = (float)(page.HeightPoints - page.MarginBottom);
+        float contentBottom = (float)(page.HeightPoints - page.MarginBottom - page.FillAllowancePoints);
+        float pageContentBottom = (float)(page.HeightPoints - page.MarginBottom - page.FillAllowancePoints);
         float contentHeight;
         float fullContentLeft = (float)page.MarginLeft;
         float fullContentWidth = (float)(page.WidthPoints - page.MarginLeft - page.MarginRight);
@@ -1011,7 +1011,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // between the footer's paragraphs counts as space after does (60pt before cut the body to 44 too).
         float FooterReservedBottom(PageSettings settings, HeaderFooterContent? content)
         {
-            var marginBottom = (float)(settings.HeightPoints - settings.MarginBottom);
+            var marginBottom = (float)(settings.HeightPoints - settings.MarginBottom - settings.FillAllowancePoints);
             if (settings.BottomMarginIsAbsolute || content == null)
             {
                 return marginBottom;

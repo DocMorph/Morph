@@ -516,8 +516,15 @@ sealed partial class DocumentParser
         var childExtentX = (double) (shapeXfrm.Extents.Cx ?? extent.Cx.Value);
         var childExtentY = Math.Max(1.0, (double) (shapeXfrm.Extents.Cy ?? extent.Cy.Value));
 
+        // A line that declares wp:effectExtent reserves it about its extent, as a picture does, and
+        // stands at its top and left offsets: newsletters/07's 5pt rule (0 tall, 1.5pt above and 3pt
+        // below) is centred 3pt over the baseline in Word's XPS, where the stroke's own 5pt box set it
+        // 2pt higher in a taller line. One that declares none keeps the stroke's height.
+        var effectExtent = ReadEffectExtent(drawing);
         var widthPoints = extent.Cx.Value / OoxmlUnits.EmusPerPoint;
-        var heightPoints = Math.Max(lineWidth / OoxmlUnits.EmusPerPoint, extent.Cy.Value / OoxmlUnits.EmusPerPoint);
+        var heightPoints = effectExtent != null
+            ? extent.Cy.Value / OoxmlUnits.EmusPerPoint
+            : Math.Max(lineWidth / OoxmlUnits.EmusPerPoint, extent.Cy.Value / OoxmlUnits.EmusPerPoint);
         if (widthPoints <= 0)
         {
             return null;
@@ -534,6 +541,8 @@ sealed partial class DocumentParser
                 ColorHex = stroke,
                 LineWidthEmu = lineWidth,
                 LineDashPattern = MapPresetDashPattern(ln?.GetFirstChild<A.PresetDash>()?.Val),
+                RoundCap = ln?.CapType?.Value == A.LineCapValues.Round,
+                SquareCap = ln?.CapType?.Value == A.LineCapValues.Square,
                 Geometry = GroupShapeGeometry.Line
             }
         ];
@@ -544,6 +553,7 @@ sealed partial class DocumentParser
             Properties = runProps,
             InlineImageWidthPoints = widthPoints,
             InlineImageHeightPoints = heightPoints,
+            InlineImageEffectExtent = effectExtent,
             InlineShapeGroup = new()
             {
                 ChildExtentX = childExtentX,
@@ -624,6 +634,7 @@ sealed partial class DocumentParser
                 OpenOutline = custGeom != null &&
                               !custGeom.Descendants<A.CloseShapePath>().Any(),
                 RoundCap = shapeProps.GetFirstChild<A.Outline>()?.CapType?.Value == A.LineCapValues.Round,
+                SquareCap = shapeProps.GetFirstChild<A.Outline>()?.CapType?.Value == A.LineCapValues.Square,
                 Geometry = MapGroupGeometry(shapeProps),
                 // Contours drive the SOLID fill's silhouette (custGeom logo art). Picture
                 // fills keep them null so the ellipse clip stays the smooth geometric path.

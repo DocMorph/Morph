@@ -17,6 +17,7 @@
           "SmallCaps": false,
           "CharacterScalePercent": 100.0,
           "IsRightToLeft": false,
+          "LinePitchShareAbove": 1.0,
           "HasReflection": false,
           "Hidden": false,
           "Emboss": false,
@@ -31,6 +32,7 @@
       }
     ],
     "Properties": {
+      "AddsSpacingBefore": false,
       "LineSpacingMultiplier": 1.0,
       "SnapToGrid": true,
       "LeftIndentPoints": 72.0,

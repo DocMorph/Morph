@@ -75,7 +75,7 @@ public class RowHeightTests
     [Arguments(20, 192)]
     [Arguments(30, 290)]
     public async Task A_row_Excel_sizes_prints_from_its_tallest_fonts_screen_height(double size, double printed) =>
-        await Assert.That(Pixels(Body("Arial", 10).Auto([("Arial", size)], 100))).IsEqualTo(printed);
+        await Assert.That(Pixels(Body("Arial", 10).Auto([("Arial", size, false)], 100))).IsEqualTo(printed);
 
     // Drawn rather than printed, a declared row is exactly what it declares, and one Excel sizes is
     // its standard height on the 120-dpi screen: Arial 10's 22px, 13.2pt.
@@ -100,6 +100,38 @@ public class RowHeightTests
     [Arguments("Consolas", 11, 24, 116)]
     public async Task The_table_holds_Excels_standard_heights(string family, double size, int screen, int printer) =>
         await Assert.That(ExcelStandardHeights.Lookup(family, size)!.Value).IsEqualTo((screen, printer));
+
+    // A bold face has its own screen height where Excel measures one (probe-bold.ps1): Arial 12 is
+    // 26px bold against 25 regular, Times New Roman 14 one shorter bold, and Calibri the same either
+    // way. The printer height stays the regular's.
+    [Test]
+    [Arguments("Arial", 12, 26, 123)]
+    [Arguments("Times New Roman", 14, 29, 145)]
+    [Arguments("Calibri", 11, 24, 121)]
+    public async Task A_bold_face_has_its_own_screen_height(string family, double size, int screen, int printer) =>
+        await Assert.That(ExcelStandardHeights.Lookup(family, size, bold: true)!.Value).IsEqualTo((screen, printer));
+
+    // A row Excel sizes to a bold font takes the bold face's height: Arial 12 Bold's 26px, where the
+    // regular face's 25 printed at 123.
+    [Test]
+    public async Task A_row_Excel_sizes_to_a_bold_font_takes_its_height() =>
+        await Assert.That(Pixels(Body("Arial", 11).Auto([("Arial", 12, true)], 100)))
+            .IsGreaterThan(Pixels(Body("Arial", 11).Auto([("Arial", 12, false)], 100)));
+
+    // Excel stacks a wrapped cell's lines at the standard height of each line's font
+    // (ExcelRowHeights.LinePitch): drawn, Arial 12's 25px is 15pt, bold's 26px 15.6pt.
+    [Test]
+    [Arguments(false, 15)]
+    [Arguments(true, 15.6)]
+    public async Task A_wrapped_line_stacks_at_its_fonts_standard_height(bool bold, double points) =>
+        await Assert.That(Body("Arial", 11).LinePitch("Arial", 12, bold, null)).IsEqualTo(points).Within(1e-9);
+
+    // Printed, the pitch goes through the body font's two heights and the zoom, as the row does:
+    // Arial 12 under an Arial 11 body (114/600 over 23/120) at 70%.
+    [Test]
+    public async Task A_printed_wrapped_line_goes_through_the_bodys_ratio() =>
+        await Assert.That(Body("Arial", 11).LinePitch("Arial", 12, false, 70))
+            .IsEqualTo(25 * 114.0 / 23 * 72 / 600 * 0.7).Within(1e-9);
 
     // GDI's cell, which a face the table lacks is measured by: VDMX where the font has a charset-1
     // group (Arial's ascent at ppem 83 is 74, not the 75 its usWinAscent scales to), the scaled Windows

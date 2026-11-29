@@ -17,6 +17,18 @@ sealed class InlineShapeGroup
     public double RotationDegrees { get; init; }
 
     /// <summary>
+    /// Where across its placed box, as a fraction of its width, the group turns. Word turns a group
+    /// about the centre of its extent, not of the box its effect edges widen: inline_group_rotation's
+    /// dessert photo, in a group turned 200° with 7.3pt of effect edge right and below, stands
+    /// 5.8pt left and 8.3pt above where turning about the box's centre put it, as the 30° and 90°
+    /// groups' photos stand by what their own edges give.
+    /// </summary>
+    public double PivotX { get; init; } = 0.5;
+
+    /// <summary>Where down its placed box, as a fraction of its height, the group turns (<see cref="PivotX"/>).</summary>
+    public double PivotY { get; init; } = 0.5;
+
+    /// <summary>
     /// How far right and down of its frame on the line the group is drawn, in points. Zero in
     /// compatibility modes 14 and 15; in mode 12, and in a document that declares no mode, Word draws
     /// an inline group its left and top effect edges (<c>wp:effectExtent</c>) further in than the
@@ -93,6 +105,14 @@ sealed class GroupShape
 
     /// <summary>True when the outline declares round end caps (<c>a:ln/@cap="rnd"</c>).</summary>
     public bool RoundCap { get; init; }
+
+    /// <summary>
+    /// True when the outline declares square end caps (<c>a:ln/@cap="sq"</c>), which run a line half a
+    /// stroke past each end: the connector lines of Word's arrow icons declare them and meet in a
+    /// clean corner. A line that declares no cap ends flat, as Word draws it: newsletters/07's 5pt
+    /// rule is a stroke from 41.4 to 131.6pt in Word's XPS with no cap, 90.2pt as its extent.
+    /// </summary>
+    public bool SquareCap { get; init; }
 
     /// <summary>Solid fill colour (rectangles and ellipses only). Null = no fill / stroke-only line.</summary>
     public string? FillColorHex { get; init; }

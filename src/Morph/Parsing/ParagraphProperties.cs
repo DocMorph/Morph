@@ -8,6 +8,15 @@ sealed record ParagraphProperties
     /// <summary><c>w:textAlignment</c>: where the line's smaller runs sit against its largest.</summary>
     public FontAlignment FontAlignment { get; init; }
     public double SpacingBeforePoints { get; init; }
+
+    /// <summary>
+    /// Whether the paragraph's space-before is ADDED to the previous paragraph's space-after rather
+    /// than collapsed with it (<see cref="ParagraphGap"/>): Word's way under
+    /// <c>w:doNotUseHTMLParagraphAutoSpacing</c>. ole_chart_preview (compatibility mode 11, written by
+    /// LibreOffice) opens Heading 1 11.25pt further down than the larger of an empty paragraph's
+    /// 11.25pt after and its own 12pt before puts it, and its second page starts a line further on.
+    /// </summary>
+    public bool AddsSpacingBefore { get; init; }
     // OpenXML default when not specified
     public double SpacingAfterPoints { get; init; }
 

@@ -695,9 +695,9 @@ static class SvgPainter
                 svg.Append("<g transform=\"rotate(");
                 Number(group.RotationDegrees);
                 svg.Append(' ');
-                Number(placed.X + placed.Width / 2);
+                Number(placed.X + placed.Width * group.PivotX);
                 svg.Append(' ');
-                Number(placed.Y + placed.Height / 2);
+                Number(placed.Y + placed.Height * group.PivotY);
                 svg.Append(")\">");
             }
 
@@ -720,7 +720,9 @@ static class SvgPainter
                     Paint("stroke", ImageSharpShapeDrawing.ParseColor(shape.ColorHex, shape.LineAlpha));
                     Attribute("stroke-width", lineWidth);
                     Dash(shape.LineDashPattern, lineWidth);
-                    svg.Append(" stroke-linecap=\"square\" stroke-linejoin=\"bevel\"/>");
+                    // Flat unless the line declares a cap (GroupShape.SquareCap), as ImageSharpPainter draws it
+                    svg.Append(shape.RoundCap ? " stroke-linecap=\"round\"" : shape.SquareCap ? " stroke-linecap=\"square\"" : " stroke-linecap=\"butt\"");
+                    svg.Append(" stroke-linejoin=\"bevel\"/>");
                     continue;
                 }
 

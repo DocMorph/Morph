@@ -29,6 +29,24 @@ Excel printed in another face (it reads the fonts the XPS embeds): one that is n
 variable font Excel substitutes (Bahnschrift prints as Calibri), or an Office cloud font not yet
 downloaded.
 
+## Bold faces
+
+`src/Morph/Spreadsheet/ExcelBoldRowHeights.txt` holds the screen heights of the bold face for the
+25 families whose bold differs from their regular anywhere: Arial 12 is 25px regular and 26px bold,
+Times New Roman runs up to 2px shorter bold and Century Gothic up to 6px. Excel sizes an auto-height
+row and stacks a wrapped cell's lines at the height of each line's font, bold included. Only the
+screen's height is needed — a printed row goes through the BODY font's two heights — so
+`probe-bold.ps1` needs no printer and takes about ten minutes:
+
+```powershell
+./probe-bold.ps1
+```
+
+It reads each height as the pitch Excel autofits a wrapped cell's lines at (two lines less one),
+under a 6pt body so the body's standard height never masks a one-line row. For the regular faces
+that pitch is exactly the standard height in `ExcelRowHeights.txt`, at every size of the eight
+families checked (2026-11-29).
+
 ## What the numbers depend on
 
 - **The screen's DPI.** Excel lays rows out in its screen's pixels, so the same file prints

@@ -48,7 +48,7 @@ sealed class ExcelRowHeights
     const double quarterPoints = 72.0 / screenDpi / 4;
 
     readonly Func<string, bool, bool, FontMetrics?> resolveFont;
-    readonly Dictionary<(string Family, double Size), (int Screen, int Printer)> standards = [];
+    readonly Dictionary<(string Family, double Size, bool Bold), (int Screen, int Printer)> standards = [];
     readonly int screenStandard;
     readonly int printerStandard;
 
@@ -75,19 +75,53 @@ sealed class ExcelRowHeights
     }
 
     /// <summary>
-    /// A row Excel sizes itself: as tall as the standard height of its tallest font, and never
+    /// A row Excel sizes itself: as tall as the standard height of its tallest font, bold or not
+    /// (Arial 12 is 25px regular and 26px bold: <see cref="ExcelStandardHeights"/>), and never
     /// shorter than the body font's.
     /// </summary>
-    public double Auto(IEnumerable<(string Family, double SizePoints)> fonts, int? zoomPercent)
+    public double Auto(IEnumerable<(string Family, double SizePoints, bool Bold)> fonts, int? zoomPercent)
     {
         var pixels = screenStandard;
-        foreach (var (family, size) in fonts)
+        foreach (var (family, size, bold) in fonts)
         {
-            pixels = Math.Max(pixels, StandardOf(family, size).Screen);
+            pixels = Math.Max(pixels, StandardOf(family, size, bold).Screen);
         }
 
         return Height(4L * pixels, zoomPercent);
     }
+
+    /// <summary>
+    /// The pitch Excel stacks a wrapped cell's lines at, in points, for a line whose tallest font
+    /// this is: the font's standard height on the screen, as printed at <paramref name="zoomPercent"/>
+    /// through the body font's two heights, or as the screen lays it out when the sheet is drawn
+    /// (null). Probed over COM (Excel 16, 2026-11-29): autofitting one to six lines of Arial,
+    /// Calibri, Segoe UI, Georgia, Times New Roman, Verdana, Consolas and Cambria at 6 to 28pt
+    /// steps by exactly the standard height per line, every face and size, and bold by the bold
+    /// face's own (business-plan-checklist's three lines, the first holding a bold run, are
+    /// 26 + 25 + 25px). Under a body taller than the face Excel adds up to 3px to the first line
+    /// of a small one (Arial 6 to 12pt under an 11pt body), which is not modelled: it follows the
+    /// body's family rather than its size or the face's metrics.
+    /// </summary>
+    public double LinePitch(string family, double sizePoints, bool bold, int? zoomPercent)
+    {
+        var screen = StandardOf(family, sizePoints, bold).Screen;
+        if (zoomPercent is not { } zoom)
+        {
+            return screen * 4 * quarterPoints;
+        }
+
+        return screen * (double) printerStandard / screenStandard * 72.0 / printerDpi * zoom / 100;
+    }
+
+    /// <summary>
+    /// What Excel maps a length down the sheet through onto the printer, beside the zoom: the body
+    /// font's printer standard height over its screen one, each in inches. A drawing's offset into
+    /// its row and its height go through it as the rows do: inventory-list-accessibility-guide's
+    /// buttons, 33pt tall at 21pt into a 231pt row under a Gill Sans MT 11 body (138/600 over 30/120,
+    /// 0.92), print 24px tall and 40px apart at 58%, where taking their EMU as points drew them 27
+    /// and 45.
+    /// </summary>
+    public double PrintRatio => printerStandard * (double) screenDpi / (printerDpi * (double) screenStandard);
 
     /// <summary>A row of the body font's standard height.</summary>
     public double Standard(int? zoomPercent) =>
@@ -121,15 +155,15 @@ sealed class ExcelRowHeights
         return zoomed * 72.0 / printerDpi;
     }
 
-    (int Screen, int Printer) StandardOf(string family, double sizePoints)
+    (int Screen, int Printer) StandardOf(string family, double sizePoints, bool bold = false)
     {
-        if (standards.TryGetValue((family, sizePoints), out var cached))
+        if (standards.TryGetValue((family, sizePoints, bold), out var cached))
         {
             return cached;
         }
 
-        var found = ExcelStandardHeights.Lookup(family, sizePoints) ?? Measured(family, sizePoints);
-        standards[(family, sizePoints)] = found;
+        var found = ExcelStandardHeights.Lookup(family, sizePoints, bold) ?? Measured(family, sizePoints, bold);
+        standards[(family, sizePoints, bold)] = found;
         return found;
     }
 
@@ -137,9 +171,9 @@ sealed class ExcelRowHeights
     /// For a face the table lacks: GDI's cell (<see cref="FontMetrics.GdiCell"/>) plus 2 pixels on
     /// the screen and 8 on the printer, at the ppem Excel creates the font at on each.
     /// </summary>
-    (int Screen, int Printer) Measured(string family, double sizePoints)
+    (int Screen, int Printer) Measured(string family, double sizePoints, bool bold)
     {
-        if (resolveFont(family, false, false) is not { UnitsPerEm: > 0 } metrics)
+        if (resolveFont(family, bold, false) is not { UnitsPerEm: > 0 } metrics)
         {
             return ExcelStandardHeights.Fallback(sizePoints);
         }
@@ -157,7 +191,10 @@ sealed class ExcelRowHeights
 /// Excel's standard row heights for the families the bundled fonts declare, read from
 /// <c>ExcelRowHeights.txt</c>: for each family, the 120-dpi screen's and the 600-dpi printer's, in
 /// whole pixels, for 6 to 36pt in half points. A size between two is taken at the nearer, and one
-/// outside them is the end's scaled by ppem.
+/// outside them is the end's scaled by ppem. A bold face's screen height is its own where
+/// <c>ExcelBoldRowHeights.txt</c> lists the family (25 of them, Arial and Times New Roman among
+/// them) and the regular's elsewhere; its printer height is the regular's, which only a bold BODY
+/// font would read.
 /// </summary>
 static class ExcelStandardHeights
 {
@@ -167,11 +204,19 @@ static class ExcelStandardHeights
 
     static readonly Lazy<Dictionary<string, (int[] Screen, int[] Printer)>> table = new(Load);
 
-    public static (int Screen, int Printer)? Lookup(string family, double sizePoints)
+    static readonly Lazy<Dictionary<string, int[]>> boldTable = new(LoadBold);
+
+    public static (int Screen, int Printer)? Lookup(string family, double sizePoints, bool bold = false)
     {
         if (!table.Value.TryGetValue(family, out var heights))
         {
             return null;
+        }
+
+        if (bold &&
+            boldTable.Value.TryGetValue(family, out var boldScreen))
+        {
+            heights = (boldScreen, heights.Printer);
         }
 
         return At(heights, sizePoints);
@@ -203,11 +248,32 @@ static class ExcelStandardHeights
 
     static Dictionary<string, (int[] Screen, int[] Printer)> Load()
     {
+        var result = new Dictionary<string, (int[] Screen, int[] Printer)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var fields in Lines("ExcelRowHeights.txt"))
+        {
+            result[fields[0]] = (Heights(fields, 1), Heights(fields, 2));
+        }
+
+        return result;
+    }
+
+    static Dictionary<string, int[]> LoadBold()
+    {
+        var result = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+        foreach (var fields in Lines("ExcelBoldRowHeights.txt"))
+        {
+            result[fields[0]] = Heights(fields, 1);
+        }
+
+        return result;
+    }
+
+    static IEnumerable<string[]> Lines(string name)
+    {
         var assembly = typeof(ExcelStandardHeights).Assembly;
-        var resource = assembly.GetManifestResourceNames().Single(_ => _.EndsWith("ExcelRowHeights.txt", StringComparison.Ordinal));
+        var resource = assembly.GetManifestResourceNames().Single(_ => _.EndsWith("." + name, StringComparison.Ordinal));
         using var stream = assembly.GetManifestResourceStream(resource)!;
         using var reader = new StreamReader(stream);
-        var result = new Dictionary<string, (int[] Screen, int[] Printer)>(StringComparer.OrdinalIgnoreCase);
         while (reader.ReadLine() is { } line)
         {
             if (line.Length == 0 ||
@@ -216,18 +282,18 @@ static class ExcelStandardHeights
                 continue;
             }
 
-            var fields = line.Split('\t');
-            var screen = fields[1].Split(" ").Select(_ => int.Parse(_, CultureInfo.InvariantCulture)).ToArray();
-            var printer = fields[2].Split(" ").Select(_ => int.Parse(_, CultureInfo.InvariantCulture)).ToArray();
-            if (screen.Length != count ||
-                printer.Length != count)
-            {
-                throw new InvalidOperationException($"ExcelRowHeights.txt: {fields[0]} has {screen.Length} and {printer.Length} heights, not {count}.");
-            }
+            yield return line.Split('\t');
+        }
+    }
 
-            result[fields[0]] = (screen, printer);
+    static int[] Heights(string[] fields, int index)
+    {
+        var heights = fields[index].Split(" ").Select(_ => int.Parse(_, CultureInfo.InvariantCulture)).ToArray();
+        if (heights.Length != count)
+        {
+            throw new InvalidOperationException($"{fields[0]} has {heights.Length} heights, not {count}.");
         }
 
-        return result;
+        return heights;
     }
 }

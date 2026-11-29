@@ -518,6 +518,14 @@ sealed partial class DocumentParser
         };
 
     /// <summary>
+    /// The complex-script face a <c>w:rFonts</c> names outright (<c>w:cs</c>). Null when it names none:
+    /// a <c>w:cstheme</c> points at the theme's complex-script typeface, which the Office themes leave
+    /// empty, and the run then takes the document default's (<see cref="effectiveDefaultComplexScriptFont"/>).
+    /// </summary>
+    static string? ComplexScriptFontFamily(RunFonts? fonts) =>
+        fonts?.ComplexScript?.Value is { Length: > 0 } family ? family : null;
+
+    /// <summary>
     /// The East Asian face a <c>w:rFonts</c> names — <c>w:eastAsia</c> directly, or the theme slot
     /// <c>w:eastAsiaTheme</c> points at. Null when it names neither.
     /// </summary>
@@ -1446,6 +1454,33 @@ sealed partial class DocumentParser
             IsDarkForAutomaticText(backgroundColor))
         {
             color = "FFFFFF";
+        }
+
+        // A right-to-left run (w:rtl) or one marked complex script (w:cs) is set in the complex-script
+        // slot: rFonts/@cs (or @cstheme), w:szCs, w:bCs and w:iCs rather than the Latin ones.
+        // _probe_rtlfont (2026-11-29, feature_capture/01's "All features", a w:rtl run in a package
+        // with no styles part) draws in Times New Roman at 12pt where its Latin text is Aptos. Only
+        // the run's own and the document defaults' complex-script values are read; a style that
+        // declares them is not.
+        if (runRtl ||
+            props?.GetFirstChild<ComplexScript>().IsOn() == true)
+        {
+            fontFamily = ComplexScriptFontFamily(runFonts) ?? effectiveDefaultComplexScriptFont;
+            if (props?.GetFirstChild<FontSizeComplexScript>()?.Val?.Value is { } complexSize &&
+                double.TryParse(complexSize, NumberStyles.Float, CultureInfo.InvariantCulture, out var halfPoints))
+            {
+                fontSize = halfPoints / 2;
+            }
+
+            if (props?.GetFirstChild<BoldComplexScript>() is { } complexBold)
+            {
+                bold = complexBold.IsOn();
+            }
+
+            if (props?.GetFirstChild<ItalicComplexScript>() is { } complexItalic)
+            {
+                italic = complexItalic.IsOn();
+            }
         }
 
         return new()

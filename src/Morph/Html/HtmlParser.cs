@@ -2039,9 +2039,11 @@ sealed class HtmlParser
         var cellSpacingPoints = cellSpacingPixels * (cellSpacingDeclared ? tableAttributePixelsToPoints : pixelsToPoints) / 2;
         // A first cell with its own left padding hangs the table by that instead: _probe_pad's 40px
         // left padding put the table's edge 33pt left of the margin and its text on the margin.
-        var leftInset = fillContainer
-            ? 0
-            : (firstCellPaddingLeft ?? defaultCellPadding?.Left ?? 0) + borderWidthPoints + 2 * cellSpacingPoints;
+        // A table that fills its container hangs the same way and runs as far past the right margin
+        // (WidthOverhangPoints), its cell text spanning the text column: html_css_alignment's
+        // width:100% border=1 table puts "Top aligned" on the margin, its frame 3.75pt left of it
+        // (Word's render, 2026-11-29), where a frame on the margin put the text 8px right.
+        var leftInset = (firstCellPaddingLeft ?? defaultCellPadding?.Left ?? 0) + borderWidthPoints + 2 * cellSpacingPoints;
 
         return new()
         {
@@ -2051,6 +2053,7 @@ sealed class HtmlParser
                 DefaultBorders = defaultBorders,
                 DefaultCellPadding = defaultCellPadding ?? new CellSpacing(),
                 IndentPoints = -leftInset,
+                WidthOverhangPoints = fillContainer ? 2 * leftInset : 0,
                 PreferredWidthPoints = preferredWidthPoints,
                 FillContainer = fillContainer,
                 CellSpacingPoints = cellSpacingPoints,

@@ -9,7 +9,7 @@
 /// unit of length. And merges are declared once, in a separate list, for a region the grid must then
 /// be told about cell by cell.
 /// </summary>
-sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, string defaultFont, double maxDigitWidthPixels, ExcelRowHeights rowHeights, CultureInfo culture, Func<string, bool, bool, FontMetrics?>? resolveFont = null, ThemeFonts? themeFonts = null)
+sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, string defaultFont, ColumnUnit columnUnit, ExcelRowHeights rowHeights, CultureInfo culture, Func<string, bool, bool, FontMetrics?>? resolveFont = null, ThemeFonts? themeFonts = null)
 {
     const double pointsPerPixel = 72.0 / 96.0;
 
@@ -107,17 +107,30 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                     : rowHeights.Auto(Fonts(row), zoom);
         }
 
-        return new(rows, absent);
+        return new(rows, absent, printed ? rowHeights.PrintRatio : 1);
     }
 
     // The font of every cell in a row, which is what Excel sizes the row to: an empty cell counts,
-    // since giving one a larger font grows its row in Excel.
-    IEnumerable<(string Family, double SizePoints)> Fonts(S.Row row)
+    // since giving one a larger font grows its row in Excel, and so does each run of rich text,
+    // bold or not, as business-plan-checklist's bold "Strengths:" sets its row's first line 26px
+    // where its Arial 12 regular runs set theirs 25 (ExcelRowHeights.LinePitch).
+    IEnumerable<(string Family, double SizePoints, bool Bold)> Fonts(S.Row row)
     {
         foreach (var cell in row.Elements<S.Cell>())
         {
             var style = styles.Resolve(cell.StyleIndex?.Value ?? 0);
-            yield return (style.FontFamily ?? styles.DefaultFont.Family, style.FontSizePoints ?? styles.DefaultFont.SizePoints);
+            var own = new RunProperties
+            {
+                FontFamily = style.FontFamily ?? styles.DefaultFont.Family ?? defaultFont,
+                FontSizePoints = style.FontSizePoints ?? styles.DefaultFont.SizePoints,
+                Bold = style.Bold
+            };
+            yield return (own.FontFamily, own.FontSizePoints, own.Bold);
+            foreach (var run in RichRuns(cell) ?? [])
+            {
+                var properties = RichProperties(run.RunProperties, own, null, 1);
+                yield return (properties.FontFamily, properties.FontSizePoints, properties.Bold);
+            }
         }
     }
 
@@ -130,6 +143,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         }
 
         building = worksheet;
+        buildingZoom = printed ? (int) Math.Round(scale * 100, MidpointRounding.AwayFromZero) : null;
         var merges = MergeMap.For(worksheet, range);
         var widths = ColumnWidths(worksheet, range, scale);
         var rowsByIndex = sheetData.Elements<S.Row>()
@@ -360,6 +374,25 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
 
     // The worksheet being built, for the widths of a merge's columns outside the range (CutWidth)
     S.Worksheet? building;
+
+    // The zoom it prints at, or null when it is drawn rather than printed, for a wrapped cell's
+    // line pitch (Pitched)
+    int? buildingZoom;
+
+    // A wrapped cell's lines stack at Excel's pitch for each run's font, not the face's own line
+    // box (ExcelRowHeights.LinePitch): business-plan-checklist's Arial 12 lines stood 13px apart on
+    // the page against Excel's 14. The block aligns as one line would (LinePitchShareAbove).
+    RunProperties Pitched(RunProperties properties, double scale, CellVerticalAlignment alignment) =>
+        properties with
+        {
+            LinePitchPoints = rowHeights.LinePitch(properties.FontFamily, properties.FontSizePoints / scale, properties.Bold, buildingZoom),
+            LinePitchShareAbove = alignment switch
+            {
+                CellVerticalAlignment.Top => 0,
+                CellVerticalAlignment.Center => 0.5,
+                _ => 1
+            }
+        };
 
     /// <summary>The width in points of a merge's columns a strip cuts off, at the sheet's scale.</summary>
     double CutWidth((int First, int Count) cut, double scale) =>
@@ -651,6 +684,16 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         // right of back-to-school-planner's accounting cells, where they printed together at the
         // right. The tab runs the line to the cell's far side, and is set from the left: a right-aligned
         // line moves by its own width, which pushed the number out of the cell.
+        // A wrapped cell's lines stack at Excel's pitch for their fonts (Pitched), so a row that grows
+        // to them grows as Excel's does; a one-line cell keeps its face's own line box
+        if (style.WrapText)
+        {
+            properties = Pitched(properties, scale, style.VerticalAlignment);
+            runs = runs
+                .Select(_ => new Run { Text = _.Text, IsTab = _.IsTab, Properties = Pitched(_.Properties, scale, style.VerticalAlignment) })
+                .ToArray();
+        }
+
         var alignment = fill >= 0 ? TextAlignment.Left : style.HorizontalAlignment ?? DefaultAlignment(cell);
         var paragraph = new ParagraphElement
         {
@@ -674,8 +717,10 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                 WidowControl = false,
                 // An empty cell's line is its own font's, at the sheet's scale, not the document
                 // default's: simple-list's blank rows 1 and 3 grew from 8.2pt to the default's line
-                // and stood its grid 10.5pt under Excel's
-                ParagraphMarkRunProperties = properties
+                // and stood its grid 10.5pt under Excel's. A cell has no mark of its own, so the
+                // lines a text's closing line feeds leave empty are its last run's: business-plan-checklist's
+                // "\n\n" closes an Arial 12 run in an Arial 11 cell, and Excel's row is 26 + 25 + 25px
+                ParagraphMarkRunProperties = runs.Length > 0 ? runs[^1].Properties : properties
             }
         };
 
@@ -922,23 +967,26 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     }
 
     /// <summary>
-    /// How far text that flows to the right runs from its cell's left edge, in points: the cell's
-    /// padding and the text's measured width in its own font. Null for what cannot overflow —
-    /// a number (Excel shows #s), wrapped text, text aligned anything but left, an empty cell — or
-    /// when the font will not resolve to measure with.
+    /// How wide a cell's text runs, in points: the cell's padding and the text's measured width in its
+    /// own font, from the cell's left edge when it is aligned left, and about the cell's centre when
+    /// <c>Centred</c>. Null for what cannot overflow — a number (Excel shows #s), wrapped text, text
+    /// aligned right or justified, an empty cell — or when the font will not resolve to measure with.
     /// </summary>
-    public double? OverflowPoints(S.Cell cell)
+    public (double Points, bool Centred)? OverflowPoints(S.Cell cell)
     {
+        // Text of spaces alone counts too: it prints nothing, but Excel still widens the print range
+        // over the columns it would run into (org-charts-visual's X8, 417 centred spaces, prints that
+        // sheet through AI at 27% where it holds nothing past X; cleared, Excel prints A to P at 50%,
+        // probed over COM 2026-11-29)
         if (resolveFont == null ||
-            CellText(cell) is not { } text ||
-            string.IsNullOrWhiteSpace(text))
+            CellText(cell) is not { Length: > 0 } text)
         {
             return null;
         }
 
         var style = styles.Resolve(cell.StyleIndex?.Value ?? 0);
         if (style.WrapText ||
-            style.HorizontalAlignment is not (null or TextAlignment.Left))
+            style.HorizontalAlignment is not (null or TextAlignment.Left or TextAlignment.Center))
         {
             return null;
         }
@@ -957,8 +1005,11 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             units += metrics.AdvanceUnits(character);
         }
 
-        return 2 + style.IndentLevel * IndentPoints + (double) units / metrics.UnitsPerEm * size;
+        return (2 + style.IndentLevel * IndentPoints + (double) units / metrics.UnitsPerEm * size, style.HorizontalAlignment == TextAlignment.Center);
     }
+
+    /// <summary>Whether a cell holds text of spaces alone, which shows nothing but still overflows (<see cref="OverflowPoints"/>).</summary>
+    public bool HoldsBlankText(S.Cell cell) => CellText(cell) is { Length: > 0 } text && string.IsNullOrWhiteSpace(text);
 
     /// <summary>The text a cell holds as a string, or null when it holds a number, a boolean or nothing.</summary>
     string? CellText(S.Cell cell)
@@ -1031,21 +1082,13 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     }
 
     /// <summary>
-    /// A declared <c>col/@width</c> as a length: a plain multiple of the max digit width, nothing
-    /// added and nothing rounded. The 5px cell padding is ALREADY IN the stored width — ECMA-376
-    /// §18.3.1.13 writes it <c>(chars*MDW + 5)/MDW</c> — so adding 5 again double-counts it. Probed
-    /// at A4 across six faces with printed gridlines (see MaxDigitWidth): the fitted padding
+    /// A declared <c>col/@width</c> as a length: a multiple of the digit in whole pixels of each
+    /// device (<see cref="ColumnUnit"/>), nothing added. The 5px cell padding is ALREADY IN the stored
+    /// width — ECMA-376 §18.3.1.13 writes it <c>(chars*MDW + 5)/MDW</c> — so adding 5 again
+    /// double-counts it. Probed at A4 across six faces with printed gridlines: the fitted padding
     /// measures −0.22 to +0.22px, i.e. zero.
     /// </summary>
-    double ToPoints(double characters)
-    {
-        if (characters <= 0)
-        {
-            return 0;
-        }
-
-        return characters * maxDigitWidthPixels * pointsPerPixel;
-    }
+    double ToPoints(double characters) => columnUnit.Points(characters);
 
     /// <summary>
     /// Excel's column-width unit: the widest of the digits 0-9 in the workbook's body font, at

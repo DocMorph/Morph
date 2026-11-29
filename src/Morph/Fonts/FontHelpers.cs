@@ -287,6 +287,20 @@
     internal static bool WordCannotSelect(string name) =>
         name.Equals("Segoe UI Variable", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// The names whose <see cref="FontFallbacks"/> entry is not a stand-in but the face Word itself
+    /// draws them in, read off its XPS: "Segoe UI Variable" (<c>_probe_segvar</c>) and the
+    /// misspelt "AvenirNext LT Pro" of newsletters/07, both Calibri. Text in one is Calibri's, drawn
+    /// at Calibri's pixels as Word draws it (<see cref="FontResolver{TFont}.Covers"/>), where a true
+    /// stand-in (Eras Medium ITC set in Century Gothic) has pixels of its own and is drawn as laid out:
+    /// newsletters/07's 1pt-tracked subtitle drew its spaces 2px short of Word's at the linear
+    /// advances.
+    /// </summary>
+    internal static bool WordDrawsInFallback(string name) =>
+        WordCannotSelect(name) ||
+        name.Equals("AvenirNext LT Pro", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("AvenirNext LT Pro Medium", StringComparison.OrdinalIgnoreCase);
+
     internal static string? FindFallback(FontNameCandidates candidates)
     {
         if (FontFallbacks.TryGetValue(candidates.Original, out var fallback))

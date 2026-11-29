@@ -11,7 +11,7 @@
           "Width": 841.8900146484375,
           "Height": 595.280029296875
         },
-        "Text": "Organizational charts\nLayered 5 level > Sub-layered 5 level >\nUse to show hierarchical information or relationships in an\norganization. This does not utilize SmartArt and is created with\nonly cells and formatting.\nUse to show hierarchical information or relationships in an organization. This\ndoes not utilize SmartArt and is created with only cells and formatting."
+        "Text": "Organizational charts\nLayered 5 level > Sub-layered 5 level >\nUse to show hierarchical information or relationships in an\norganization. This does not utilize SmartArt and is created with\nonly cells and formatting.\nUse to show hierarchical information or relationships in an organization.\nThis does not utilize SmartArt and is created with only cells and formatting."
       },
       {
         "Number": 2,
@@ -26,16 +26,16 @@
   "PageDiffs": [
     {
       "Page": 1,
-      "ErrorMetric": 0.0243,
-      "Ssim": 0.9693,
+      "ErrorMetric": 0.0215,
+      "Ssim": 0.9811,
       "ExpectedFile": "expected_0001.png",
       "VerifiedFile": "pdf_result#page_0001.verified.png",
       "ReceivedFile": "pdf_result#page_0001.received.png"
     },
     {
       "Page": 2,
-      "ErrorMetric": 0.1327,
-      "Ssim": 0.9193,
+      "ErrorMetric": 0.0297,
+      "Ssim": 0.9835,
       "ExpectedFile": "expected_0002.png",
       "VerifiedFile": "pdf_result#page_0002.verified.png",
       "ReceivedFile": "pdf_result#page_0002.received.png"

@@ -17,6 +17,7 @@
           "SmallCaps": false,
           "CharacterScalePercent": 100.0,
           "IsRightToLeft": false,
+          "LinePitchShareAbove": 1.0,
           "HasReflection": false,
           "Hidden": false,
           "Emboss": false,
@@ -31,6 +32,7 @@
       }
     ],
     "Properties": {
+      "AddsSpacingBefore": false,
       "LineSpacingMultiplier": 1.0,
       "SnapToGrid": true,
       "LeftIndentPoints": 36.0,
@@ -85,6 +87,7 @@
           "SmallCaps": false,
           "CharacterScalePercent": 100.0,
           "IsRightToLeft": false,
+          "LinePitchShareAbove": 1.0,
           "HasReflection": false,
           "Hidden": false,
           "Emboss": false,
@@ -99,6 +102,7 @@
       }
     ],
     "Properties": {
+      "AddsSpacingBefore": false,
       "LineSpacingMultiplier": 1.0,
       "SnapToGrid": true,
       "LeftIndentPoints": 72.0,
@@ -153,6 +157,7 @@
           "SmallCaps": false,
           "CharacterScalePercent": 100.0,
           "IsRightToLeft": false,
+          "LinePitchShareAbove": 1.0,
           "HasReflection": false,
           "Hidden": false,
           "Emboss": false,
@@ -167,6 +172,7 @@
       }
     ],
     "Properties": {
+      "AddsSpacingBefore": false,
       "SpacingAfterPoints": 14.0,
       "LineSpacingMultiplier": 1.0,
       "SnapToGrid": true,

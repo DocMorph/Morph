@@ -88,6 +88,12 @@ sealed record FontMetrics
     public IReadOnlyDictionary<int, (int Ascent, int Descent)>? PixelExtents { get; init; }
 
     /// <summary>
+    /// The pixels Word adds to a glyph's rounded advance when it draws in compatibility mode 15, by
+    /// ppem and codepoint (<c>NaturalWidths</c>); null for a face the table does not hold.
+    /// </summary>
+    public NaturalWidths.Face? NaturalWidths { get; init; }
+
+    /// <summary>
     /// What GDI's <c>GetTextMetrics</c> reports for the face at <paramref name="ppem"/> pixels to the
     /// em: <c>tmHeight</c> (ascent plus descent, each a whole pixel) and <c>tmExternalLeading</c>.
     /// The ascent and descent are the <c>VDMX</c> group's where it has the ppem, otherwise

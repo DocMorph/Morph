@@ -12,6 +12,8 @@
     <EmbeddedResource Include="EmbeddedFonts\*.ttf" />
     <EmbeddedResource Include="Hyphenation\*.txt" />
     <EmbeddedResource Include="Spreadsheet\ExcelRowHeights.txt" />
+    <EmbeddedResource Include="Spreadsheet\ExcelBoldRowHeights.txt" />
+    <EmbeddedResource Include="Fonts\NaturalWidths.txt.gz" LogicalName="NaturalWidths.txt.gz" />
   </ItemGroup>
 
   <ItemGroup>

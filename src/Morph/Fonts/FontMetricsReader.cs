@@ -107,6 +107,8 @@ static class FontMetricsReader
             StrikeoutSize = os2.StrikeoutSize,
             EastAsian = os2.EastAsian,
             PixelExtents = ReadVdmx(stream, tables),
+            // head: checkSumAdjustment is a uint32 at offset 8, the file's own fingerprint
+            NaturalWidths = NaturalWidths.For(BinaryPrimitives.ReadUInt32BigEndian(headBytes.AsSpan(8, 4))),
 
             AdvanceWidths = ReadAdvanceWidths(stream, tables, numberOfHMetrics),
             GlyphForCodepoint = ReadCmap(stream, tables),

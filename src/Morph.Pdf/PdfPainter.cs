@@ -718,7 +718,7 @@ static class PdfPainter
         Layer? rotated = null;
         if (group.RotationDegrees != 0)
         {
-            rotated = PdfShapeDrawing.RotateAt(surface, group.RotationDegrees, penX + placed.Width / 2, top + placed.Height / 2);
+            rotated = PdfShapeDrawing.RotateAt(surface, group.RotationDegrees, penX + placed.Width * group.PivotX, top + placed.Height * group.PivotY);
         }
 
         foreach (var shape in group.Shapes)
@@ -745,7 +745,9 @@ static class PdfPainter
                 }
 
                 var strokeWidth = shape.LineWidthEmu > 0 ? shape.LineWidthEmu / OoxmlUnits.EmusPerPoint : 0.75;
-                PdfShapeDrawing.StrokeLine(surface, PdfShapeDrawing.StrokePen(context, shape, strokeWidth), startX, startY, endX, endY);
+                // Flat unless the line declares a cap (GroupShape.SquareCap), as the raster painters draw it
+                var cap = shape.RoundCap ? LineCap.Round : shape.SquareCap ? LineCap.Square : LineCap.Butt;
+                PdfShapeDrawing.StrokeLine(surface, PdfShapeDrawing.StrokePen(context, shape, strokeWidth, cap), startX, startY, endX, endY);
                 continue;
             }
 

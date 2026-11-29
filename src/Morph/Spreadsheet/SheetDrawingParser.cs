@@ -487,9 +487,9 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
 
             return new(
                 (absolute.Position?.X?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale,
-                (absolute.Position?.Y?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale,
+                (absolute.Position?.Y?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale * geometry.PrintRatio,
                 (absolute.Extent?.Cx?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale,
-                (absolute.Extent?.Cy?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale);
+                (absolute.Extent?.Cy?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale * geometry.PrintRatio);
         }
 
         var (x, y) = Marker(from, geometry, scale);
@@ -505,12 +505,14 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
             x,
             y,
             (extent?.Cx?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale,
-            (extent?.Cy?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale);
+            (extent?.Cy?.Value ?? 0) / OoxmlUnits.EmusPerPoint * scale * geometry.PrintRatio);
     }
 
     /// <summary>
     /// A marker's position. Its column and row are ZERO-based while the range is one-based, and its
-    /// offsets are EMU that scale with the sheet just as the cells do.
+    /// offsets are EMU that scale with the sheet just as the cells do — down the sheet through
+    /// <see cref="SheetGeometry.PrintRatio"/> as well, which is what Excel maps the rows' heights
+    /// through onto the printer.
     ///
     /// An offset reaches no further than its own cell: Excel reads one past the cell's far edge as
     /// that edge. Probed over COM (Excel 16, 2026-11-22), reading back each shape's Left and Width:
@@ -531,7 +533,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
         var top = geometry.RowTop(row + 1);
         return (
             left + Math.Min(columnOffset / OoxmlUnits.EmusPerPoint * scale, geometry.ColumnLeft(column + 2) - left),
-            top + Math.Min(rowOffset / OoxmlUnits.EmusPerPoint * scale, geometry.RowTop(row + 2) - top));
+            top + Math.Min(rowOffset / OoxmlUnits.EmusPerPoint * scale * geometry.PrintRatio, geometry.RowTop(row + 2) - top));
     }
 }
 

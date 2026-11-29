@@ -37,6 +37,28 @@ public class SheetFidelityTests
         await Assert.That(paragraph.Properties.LeftIndentPoints).IsEqualTo(5 * 84 * 72 / 600.0).Within(0.001);
     }
 
+    // Text of spaces alone widens the print range over the columns it would run into: the "Layered 5
+    // level" sheet's X8 holds 417 centred spaces, and Excel prints A to AI (35 columns) at 27%, where
+    // the cells end at X (probed over COM, 2026-11-29)
+    [Test]
+    public async Task Blank_text_widens_the_print_range_as_far_as_it_would_run()
+    {
+        var layered = Sheet("org-charts-visual").OfType<TableElement>().ElementAt(1);
+
+        await Assert.That(layered.Properties.GridColumnWidths!.Count).IsEqualTo(35);
+    }
+
+    // Excel fits columns into 1.2pt less than the margins leave, in whole printer pixels:
+    // simple-blue-timesheet-invoice's 548.4pt of Segoe UI 11 columns print at 89% where 90% would
+    // reach 493.56pt of the 494.48 between its margins, column C's 730px at 650 (78pt)
+    [Test]
+    public async Task Fit_to_width_leaves_two_screen_pixels_and_prints_whole_printer_pixels()
+    {
+        var widths = Grid("simple-blue-timesheet-invoice").Properties.GridColumnWidths!;
+
+        await Assert.That((double) widths[2]).IsEqualTo(730 * 72.0 / 600 * 0.89).Within(0.01);
+    }
+
     // A rich string keeps its runs' own look: "Strengths:" is bold before a regular remainder.
     [Test]
     public async Task A_rich_strings_runs_keep_their_own_look()
@@ -47,6 +69,53 @@ public class SheetFidelityTests
 
         await Assert.That(runs[0].Properties.Bold).IsTrue();
         await Assert.That(runs[1].Properties.Bold).IsFalse();
+    }
+
+    // A wrapped cell's lines stack at the standard height of each run's font (ExcelRowHeights.LinePitch),
+    // bold by the bold face's: "Strengths:" sets its line on Arial 12 Bold's 26px, the regular
+    // remainder on Arial 12's 25. Its top-aligned block keeps its first line where one unwrapped line
+    // stands, the extra under the text.
+    [Test]
+    public async Task A_wrapped_cells_lines_stack_at_their_fonts_standard_heights()
+    {
+        var runs = Cells(Grid("business-plan-checklist"))
+            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(paragraph => paragraph.Runs).ToList())
+            .First(_ => _.Count > 1 && _[0].Text.StartsWith("Strengths:"));
+
+        var bold = runs[0].Properties.LinePitchPoints!.Value;
+        var regular = runs[1].Properties.LinePitchPoints!.Value;
+        await Assert.That(bold / regular).IsEqualTo(26 / 25.0).Within(1e-9);
+        await Assert.That(runs[0].Properties.LinePitchShareAbove).IsEqualTo(0);
+    }
+
+    // A wrapped row with no customHeight grows to those lines, as Excel's autofit does: the three-line
+    // rows are 76px on Excel's screen (26 + 25 + 25), printed through the Arial 11 body's 114/600 over
+    // 23/120 at 70%, where the face's own lines made them 12% short.
+    [Test]
+    [Arguments(5, 76)]
+    [Arguments(11, 51)]
+    public async Task A_wrapped_auto_row_grows_to_its_lines_standard_heights(int sheetRow, int screenPixels)
+    {
+        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "business-plan-checklist", "input.xlsx"));
+        var document = ExcelConverter.Parse(stream, null, null, null, useLetterPageSize: false, onePagePerSheet: false);
+        var row = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
+            .Layout(document.Elements, document.PageSettings)
+            .Pages[0].Items.OfType<PlacedTableRow>()
+            .Single(_ => _.RowIndex == sheetRow - 1);
+
+        await Assert.That((double) row.Height).IsEqualTo(screenPixels * 114.0 / 23 * 72 / 600 * 0.7).Within(0.25);
+    }
+
+    // A drawing's offset into its row and its height go through the body font's print ratio as the
+    // rows do, its width only through the zoom: inventory-list-accessibility-guide's buttons are
+    // 2590800 by 419100 EMU, under a Gill Sans MT 11 body (138/600 over 30/120: 0.92), and Excel
+    // prints them 24px tall where taking their EMU as points drew them 27.
+    [Test]
+    public async Task A_drawings_height_goes_through_the_print_ratio()
+    {
+        var button = Sheet("inventory-list-accessibility-guide").OfType<FloatingTextBoxElement>().First();
+
+        await Assert.That(button.HeightPoints / button.WidthPoints).IsEqualTo(419100 / 2590800.0 * 138 / 150).Within(1e-6);
     }
 
     // With no print area Excel prints to the last cell that shows something: construction-proposal's

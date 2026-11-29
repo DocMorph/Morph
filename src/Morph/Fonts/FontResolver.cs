@@ -162,18 +162,20 @@ sealed class FontResolver<TFont> : IDisposable where TFont : class
     }
 
     /// <summary>
-    /// Whether <paramref name="fontFamily"/> is served by a face of its own rather than a fallback: a
-    /// family Word cannot select, or one with no face where this resolver looks, is not.
+    /// Whether <paramref name="fontFamily"/> is served by the face Word draws it in: a face of its
+    /// own where this resolver looks, or the face Word itself substitutes for it
+    /// (<see cref="FontHelpers.WordDrawsInFallback"/>). A stand-in for a face that is missing is not.
     /// </summary>
     public bool Covers(string fontFamily)
     {
         var candidates = FontHelpers.GetCandidateNames(fontFamily);
-        if (FontHelpers.WordCannotSelect(candidates.Original))
+        var fileCache = fontDirectory == null ? allFontsCache : GetDirectoryCache(fontDirectory);
+        if (FontHelpers.WordDrawsInFallback(candidates.Original))
         {
-            return false;
+            return FontHelpers.FindFallback(candidates) is { } substitute &&
+                   fileCache.TryGet(FontHelpers.GetCandidateNames(substitute), out _);
         }
 
-        var fileCache = fontDirectory == null ? allFontsCache : GetDirectoryCache(fontDirectory);
         return fileCache.TryGet(candidates, out _);
     }
 

@@ -1415,7 +1415,6 @@ sealed partial class ChartComposer(
 
         var style = legend.Text;
         var lineHeight = LineHeight("0", style);
-        var key = (float) (style.SizePoints * 0.6);
 
         // A line series is keyed by a stroke of its line, twice the legend's font size long: chart_column_line's
         // 10pt legend keys its 3pt lines with 20pt strokes in Word's render. A scatter or unfilled radar
@@ -1433,15 +1432,26 @@ sealed partial class ChartComposer(
              });
 
         var strokeKeys = entries.Any(_ => _.Series is {NoLine: false} && LineKey(_.Plot));
+        // A Word chart's square swatch is 0.549 of its legend's size, set 0.27 of it before its text, and
+        // the next entry starts 0.75 of it after that text: probed in Word 16 (_probe_legsz, 2026-11-29)
+        // on chart_anchored's bottom legend at 10, 20 and 30pt, its keys 5.49 and 16.48pt square, 2.64
+        // and 8.2pt before "South", its entries 39.4, 78.8 and 118.2pt apart. A legend keyed by strokes,
+        // markers or dots was not probed, and keeps 0.6, 3pt and the legend's size, as a slide's does:
+        // chart_column_line's side legend, its line keys about 1pt from their text in Word's render,
+        // stood 5px further right under the swatches' gaps.
+        var squares = !chart.OnSlide &&
+                      !entries.Any(_ => (_.Series != null && LineKey(_.Plot)) || _.Plot.Kind == ChartKind.Bubble);
+        var key = (float) (style.SizePoints * (squares ? 0.549 : 0.6));
         // PowerPoint's stroke is 21.75pt whatever the legend's size, the text 0.75pt after it, and a
         // column's bar beside it 1.5pt shorter at each end: probed in PowerPoint 16 (2026-11-22) on
         // chart-combo's slide with its legend at 8, 12 and 24pt, the line keys 29, 29 and 28px long
         // (96 dpi) and the bars 25, 25 and 26, where two font sizes made them 21 to 61
         var slideKeys = strokeKeys && chart.OnSlide;
         var keyWidth = slideKeys ? 21.75f * labelGap / 4f : strokeKeys ? (float) (style.SizePoints * 2) : key;
-        var keyGap = slideKeys ? 0.75f * labelGap / 4f : 3f;
-        var entryGap = (float) style.SizePoints;
-        var widths = entries.Select(_ => keyWidth + keyGap + TextWidth(_.Text, style) + 2).ToList();
+        var keyGap = slideKeys ? 0.75f * labelGap / 4f : squares ? (float) (style.SizePoints * 0.27) : 3f;
+        var entryGap = (float) (style.SizePoints * (squares ? 0.75 : 1));
+        var trailing = squares ? 0f : 2f;
+        var widths = entries.Select(_ => keyWidth + keyGap + TextWidth(_.Text, style) + trailing).ToList();
         var across = legend.Position is ChartLegendPosition.Top or ChartLegendPosition.Bottom;
 
         // A legend down the side stands its entries apart by more than a line, and the plot off it by

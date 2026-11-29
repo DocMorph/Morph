@@ -564,7 +564,7 @@ static class ImageSharpPainter
         var hasRotation = group.RotationDegrees != 0;
         if (hasRotation)
         {
-            canvas.Save(ImageSharpShapeDrawing.BuildRotation((float) (group.RotationDegrees * Math.PI / 180.0), pixelX + pixelWidth / 2f, pixelY + pixelHeight / 2f));
+            canvas.Save(ImageSharpShapeDrawing.BuildRotation((float) (group.RotationDegrees * Math.PI / 180.0), pixelX + pixelWidth * (float) group.PivotX, pixelY + pixelHeight * (float) group.PivotY));
         }
 
         foreach (var shape in group.Shapes)
@@ -597,7 +597,8 @@ static class ImageSharpPainter
                               {
                                   StrokeOptions = new()
                                   {
-                                      LineCap = LineCap.Square,
+                                      // Flat unless the line declares a cap (GroupShape.SquareCap)
+                                      LineCap = shape.RoundCap ? LineCap.Round : shape.SquareCap ? LineCap.Square : LineCap.Butt,
                                       LineJoin = LineJoin.Bevel
                                   }
                               });

@@ -20,6 +20,10 @@ sealed partial class DocumentParser(string? defaultFont = null, bool? useLetterP
     // customized DefaultFontSettings.DefaultFont) still overrides the family - see the constructor.
     const string builtInDefaultFontFamily = "Aptos";
 
+    // The complex-script face a right-to-left or w:cs run takes when neither it nor docDefaults names
+    // one: Times New Roman, which _probe_rtlfont's w:rtl run (no styles part) draws in (2026-11-29).
+    const string builtInComplexScriptFontFamily = "Times New Roman";
+
     // A package with no styles part but a theme is set in the theme's minor font, at the built-in
     // size: a bare package with only labels/12's theme added (minor font Georgia) came out in
     // Georgia 12pt on Word 16.0.20527 (2026-11-08, read off its XPS). With a styles part the
@@ -310,6 +314,10 @@ sealed partial class DocumentParser(string? defaultFont = null, bool? useLetterP
     // defaultFont when the document doesn't specify one. Used by every run that doesn't carry an explicit font.
     string effectiveDefaultFont = "";
 
+    // The complex-script face a right-to-left or w:cs run takes when it names none of its own:
+    // docDefaults' rFonts/@cs, else builtInComplexScriptFontFamily.
+    string effectiveDefaultComplexScriptFont = builtInComplexScriptFontFamily;
+
     // Document-default run font size resolved from docDefaults (w:rPrDefault/w:sz); falls back to
     // Word's built-in Normal size when the document doesn't specify one. Used by every run that
     // doesn't carry an explicit size — including runs with no w:rPr at all, which must not fall
@@ -407,6 +415,8 @@ sealed partial class DocumentParser(string? defaultFont = null, bool? useLetterP
         // for a package with no styles part, then to the constructor's defaultFont.
         effectiveDefaultFont = ResolveDocDefaultFont(mainPart) ?? StylelessThemeFont(mainPart) ?? defaultFont ?? builtInDefaultFontFamily;
         effectiveDefaultFontSizePoints = ResolveDocDefaultFontSizePoints(mainPart) ?? builtInDefaultFontSizePoints;
+        effectiveDefaultComplexScriptFont = ComplexScriptFontFamily(
+            mainPart.StyleDefinitionsPart?.Styles?.DocDefaults?.RunPropertiesDefault?.RunPropertiesBaseStyle?.GetFirstChild<RunFonts>()) ?? builtInComplexScriptFontFamily;
         effectiveDefaultKerningMinPoints = ResolveDocDefaultKerningMinPoints(mainPart);
 
         // Before any paragraph is read: each one carries the rule unless it suppresses it.

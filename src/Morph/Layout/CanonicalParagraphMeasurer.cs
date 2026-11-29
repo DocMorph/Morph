@@ -34,6 +34,13 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
 
     const double slideLineEms = 1.2;
 
+    // A run that declares its own line (RunProperties.LinePitchPoints: a sheet's wrapped cell) sets
+    // it on that; any other on its face's.
+    float RunPitch(FontMetrics metrics, RunProperties properties) =>
+        properties.LinePitchPoints is { } declared
+            ? (float) declared
+            : SinglePitch(metrics, properties.FontSizePoints);
+
     // Where the baseline sits in the line box (CanonicalTextMeasurer.LineAscentPoints). Word stands
     // it at the face's own ascent and puts what an expanding multiple adds below it. PowerPoint
     // stands it by the multiple alone, whatever the face, on two rules. Probed in PowerPoint 16
@@ -513,7 +520,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             return 0;
         }
 
-        return (float) metrics.BaselineAscentPoints(fontProperties.FontSizePoints) + ShadowRise(fontProperties);
+        return (float) (metrics.BaselineAscentPoints(fontProperties.FontSizePoints) + DeclaredRise(metrics, fontProperties)) + ShadowRise(fontProperties);
     }
 
     // The same ascent before its descent is put on the pixel grid: what a line's box is made of, as
@@ -526,8 +533,17 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             return 0;
         }
 
-        return (float) ((double) metrics.BaselineAscentUnits / metrics.UnitsPerEm * fontProperties.FontSizePoints) + ShadowRise(fontProperties);
+        return (float) ((double) metrics.BaselineAscentUnits / metrics.UnitsPerEm * fontProperties.FontSizePoints + DeclaredRise(metrics, fontProperties)) + ShadowRise(fontProperties);
     }
+
+    // A run that declares its own line (RunProperties.LinePitchPoints) puts the share of what the line
+    // adds over the face's box that LinePitchShareAbove says above its text: Excel prints a wrapped
+    // cell of one line where it prints the same text unwrapped, business-plan-checklist's top-aligned
+    // first lines 3-4px under the row's rule as before and a bottom-aligned cell's line no higher.
+    static double DeclaredRise(FontMetrics metrics, RunProperties properties) =>
+        properties.LinePitchPoints is { } declared
+            ? (declared - metrics.LinePitchPoints(properties.FontSizePoints)) * properties.LinePitchShareAbove
+            : 0;
 
     // A run's w14:shadow takes room in its line: Word deepens the line by the shadow's vertical offset,
     // under the text for a shadow cast down and over it for one cast up. Probed on menus/07's 66pt
@@ -1863,7 +1879,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             // A superscript or subscript measures at its reduced size and carries its shift; the line
             // pitch stays the run's declared size, since the reduced glyphs sit inside the full box.
             var size = VerticalRunPosition.RenderSizePoints(run.Properties);
-            var pitch = SinglePitch(metrics, run.Properties.FontSizePoints) + ShadowReach(run.Properties);
+            var pitch = RunPitch(metrics, run.Properties) + ShadowReach(run.Properties);
             var baselineShift = VerticalRunPosition.BaselineShiftPoints(
                 run.Properties,
                 (double) metrics.DescentUnits / metrics.UnitsPerEm * run.Properties.FontSizePoints);
@@ -2076,7 +2092,8 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
     // built-in Normal) and four corpus templates that do not kern (letters/13, resumes/06,
     // newsletters/04, business/03).
     // - In modes 12 and 14 a glyph is the 26.6 scaled advance round(units x ppem x 64 / upm) rounded up
-    //   from 30/64px; in mode 15 rounded to the nearest pixel. A run that kerns adds the pair's kern: in
+    //   from 30/64px; in mode 15 rounded to the nearest pixel, and for a face whose hinting moves its
+    //   advances (Century Gothic, Arial, Georgia) the width the hinting gives (NaturalWidths). A run that kerns adds the pair's kern: in
     //   modes 12 and 14 rounded to a whole pixel at the unrounded em and added to that pixel (1360 of
     //   1360 Aptos advances, 1364 of 1364 Calibri); in mode 15 joined to the advance before rounding
     //   (94% at 12pt). A run that does not kern draws the plain pixel (99-100% in the templates).
@@ -2173,7 +2190,9 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                         // The kern belongs to the piece's last glyph, the one before the next piece.
                         var withKern = advance + (runeIndex == runes.Count - 1 ? kern : 0);
                         var scaled = (long) Math.Round(withKern * ppem * 64 / metrics.UnitsPerEm, MidpointRounding.AwayFromZero);
-                        pixels += (scaled + 32) / 64;
+                        // A face whose hinting moves its advances is drawn at the hinted width
+                        // (NaturalWidths): the rounded advance and what the hinting adds to it.
+                        pixels += (scaled + 32) / 64 + (metrics.NaturalWidths?.Adjustment((int) ppem, runes[runeIndex].Value) ?? 0);
                     }
                     else
                     {
@@ -2316,7 +2335,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
 
         // A shadowed mark takes its shadow's room as a shadowed run does (ShadowReach): menus/09's
         // empty Title paragraphs beside its "Menu" set the row 2.1pt deeper in Word.
-        return SinglePitch(metrics, mark.FontSizePoints) + ShadowReach(mark);
+        return RunPitch(metrics, mark) + ShadowReach(mark);
     }
 
     // The font that sizes a paragraph's mark line. Word sizes a blank line by the mark's own run

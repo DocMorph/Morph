@@ -128,6 +128,12 @@ static class ParagraphGap
             return 0;
         }
 
+        // Under w:doNotUseHTMLParagraphAutoSpacing the two are added (ParagraphProperties.AddsSpacingBefore)
+        if (current.AddsSpacingBefore)
+        {
+            return (float) current.SpacingBeforePoints;
+        }
+
         return Math.Max(0f, (float) current.SpacingBeforePoints - previousAfter);
     }
 }

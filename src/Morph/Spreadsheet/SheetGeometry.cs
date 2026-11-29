@@ -10,27 +10,24 @@
 /// </summary>
 sealed class SheetGeometry
 {
-    const double pointsPerPixel = 72.0 / 96.0;
-
     const double defaultColumnWidthChars = 8.43;
 
     readonly SheetRange range;
     readonly double[] columnWidths;
     readonly SheetRows rows;
-    readonly double maxDigitWidthPixels;
+    readonly ColumnUnit columnUnit;
 
     /// <remarks>
-    /// <paramref name="maxDigitWidthPixels"/> is the measured unit from
-    /// <see cref="SheetGridBuilder.MaxDigitWidth"/>, and must be the SAME value the grid was built
-    /// with — this class exists so a drawing's cell anchor resolves to the rectangle the cells
-    /// actually occupy, and it hardcoded 7 while the builder measured the real face, so the two
-    /// disagreed on every workbook whose body font was not Calibri-like. <paramref name="rows"/> is
-    /// the builder's <see cref="SheetGridBuilder.RowHeights"/> for the same reason.
+    /// <paramref name="columnUnit"/> must be the SAME unit the grid was built with — this class exists
+    /// so a drawing's cell anchor resolves to the rectangle the cells actually occupy, and it hardcoded
+    /// 7 while the builder measured the real face, so the two disagreed on every workbook whose body
+    /// font was not Calibri-like. <paramref name="rows"/> is the builder's
+    /// <see cref="SheetGridBuilder.RowHeights"/> for the same reason.
     /// </remarks>
-    public SheetGeometry(S.Worksheet worksheet, SheetRange range, double scale, double maxDigitWidthPixels, SheetRows rows)
+    public SheetGeometry(S.Worksheet worksheet, SheetRange range, double scale, ColumnUnit columnUnit, SheetRows rows)
     {
         this.range = range;
-        this.maxDigitWidthPixels = maxDigitWidthPixels;
+        this.columnUnit = columnUnit;
         this.rows = rows;
 
         var declared = worksheet.GetFirstChild<S.Columns>()?.Elements<S.Column>().ToArray() ?? [];
@@ -53,6 +50,9 @@ sealed class SheetGeometry
 
     public double RowHeight(int row) =>
         rows.Height(row);
+
+    /// <summary>What a drawing's vertical EMU go through onto the page beside the sheet's scale (<see cref="SheetRows.PrintRatio"/>).</summary>
+    public double PrintRatio => rows.PrintRatio;
 
     /// <summary>
     /// Distance in points from the grid's left edge to the left edge of a 1-based column. Columns
@@ -84,24 +84,18 @@ sealed class SheetGeometry
 
     public double TotalWidth => columnWidths.Sum();
 
-    // Mirrors SheetGridBuilder.ToPoints exactly: the stored width already contains the cell
-    // padding, so it is a plain multiple of the max digit width.
-    double ToPoints(double characters)
-    {
-        if (characters <= 0)
-        {
-            return 0;
-        }
-
-        return characters * maxDigitWidthPixels * pointsPerPixel;
-    }
+    // The grid's own rule (SheetGridBuilder.ColumnPoints), so drawings and cells agree.
+    double ToPoints(double characters) => columnUnit.Points(characters);
 }
 
 /// <summary>
 /// A sheet's row heights in points (<see cref="SheetGridBuilder.RowHeights"/>): the rows
 /// <c>sheetData</c> holds, and <paramref name="Absent"/> for a row it leaves out.
+/// <paramref name="PrintRatio"/> is what Excel maps the sheet's height through onto the printer
+/// (<see cref="ExcelRowHeights.PrintRatio"/>), 1 for a sheet drawn rather than printed: a drawing's
+/// offset into its row and its height go through it as the rows do.
 /// </summary>
-sealed record SheetRows(IReadOnlyDictionary<int, double> Rows, double Absent)
+sealed record SheetRows(IReadOnlyDictionary<int, double> Rows, double Absent, double PrintRatio = 1)
 {
     public double Height(int row) => Rows.GetValueOrDefault(row, Absent);
 }

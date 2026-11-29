@@ -117,6 +117,22 @@ sealed record RunProperties
     /// <summary>Drop-shadow behind text (w14:shadow). Null = no shadow.</summary>
     public TextShadow? Shadow { get; init; }
 
+    /// <summary>
+    /// The single-spaced line this run sets its line on, in points, in place of its face's own line
+    /// box. Null for the face's own. A sheet's wrapped cell sets it: Excel stacks wrapped lines at the
+    /// standard row height of each line's font (<c>ExcelRowHeights.LinePitch</c>).
+    /// </summary>
+    public double? LinePitchPoints { get; init; }
+
+    /// <summary>
+    /// How much of what <see cref="LinePitchPoints"/> adds over the face's own line box stands above
+    /// the text rather than under it, from 0 to 1. Excel stacks a wrapped cell's lines a standard
+    /// height apart and aligns the block as it aligns one line, so a cell of one line prints where
+    /// the same text unwrapped does: all of it above in a bottom-aligned cell, none in a top-aligned
+    /// one, half in a centred one.
+    /// </summary>
+    public double LinePitchShareAbove { get; init; } = 1;
+
     /// <summary>Soft halo around text (w14:glow). Null = no glow.</summary>
     public TextGlow? Glow { get; init; }
 

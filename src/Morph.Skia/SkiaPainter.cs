@@ -695,7 +695,7 @@ static class SkiaPainter
         canvas.Save();
         if (group.RotationDegrees != 0)
         {
-            canvas.RotateDegrees((float) group.RotationDegrees, pixelX + pixelWidth / 2f, pixelY + pixelHeight / 2f);
+            canvas.RotateDegrees((float) group.RotationDegrees, pixelX + pixelWidth * (float) group.PivotX, pixelY + pixelHeight * (float) group.PivotY);
         }
 
         foreach (var shape in group.Shapes)
@@ -726,7 +726,8 @@ static class SkiaPainter
                     Color = SkiaShapeDrawing.ParseColor(shape.ColorHex, shape.LineAlpha),
                     Style = SKPaintStyle.Stroke,
                     StrokeWidth = (float) (shape.LineWidthEmu > 0 ? shape.LineWidthEmu / OoxmlUnits.EmusPerPointF : 0.75) * context.Scale,
-                    StrokeCap = SKStrokeCap.Square,
+                    // Flat unless the line declares a cap (GroupShape.SquareCap)
+                    StrokeCap = shape.RoundCap ? SKStrokeCap.Round : shape.SquareCap ? SKStrokeCap.Square : SKStrokeCap.Butt,
                     IsAntialias = true
                 };
                 using var lineDash = Dash(linePaint, shape.LineDashPattern);

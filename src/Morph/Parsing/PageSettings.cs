@@ -26,6 +26,13 @@ sealed record PageSettings
     public double MarginBottom { get; init; } = 72;
 
     /// <summary>
+    /// How much of the height above the bottom margin the body leaves unfilled, in points: zero for a
+    /// document; six printer pixels for a sheet, which Excel fills rows into short of its margin
+    /// (<c>SpreadsheetParser</c>). Pagination alone reads it, so the margin a page reports stays its own.
+    /// </summary>
+    public double FillAllowancePoints { get; init; }
+
+    /// <summary>
     /// True when <c>w:pgMar/@w:bottom</c> was NEGATIVE: <see cref="MarginBottom"/> is then the absolute
     /// distance from the page's foot to the body's, and a footer taller than the margin overlaps the
     /// body. A positive margin is a MINIMUM, and the body stops at the top of a footer that reaches

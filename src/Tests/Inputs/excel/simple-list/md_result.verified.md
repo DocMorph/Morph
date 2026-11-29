@@ -19,81 +19,119 @@
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
-|  |  |  |  |  |
-| --- | --- | --- | --- | --- |
-|  | **To Do List** |  |  |  |
-|  |  |  |  |  |
-|  | **To Do** | **Assigned To** | **Due Date** | **Done (Yes or No)** |
-|  | Task 1 |  |  |  |
-|  | Task 2 |  |  |  |
-|  | Task 3 |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  | **Shopping List** |  |  |  |
-|  |  |  |  |  |
-|  | **Product** | **Brand** | **Store Area** | **Purchased (Yes or No)** |
-|  | Product 1 |  |  |  |
-|  | Product 2 |  |  |  |
-|  | Product 3 |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-|  | **Contact List** |  |  |  |
-|  |  |  |  |  |
-|  | **Name** | **Address** | **City** | **State** |
-|  | Sydney Mattos | 4567 Main St | Buffalo | NY |
-|  | Nathan Rigby |  |  |  |
-|  | Mateo Gomez |  |  |  |
-|  | Wesley Brooks |  |  |  |
-|  | Olivia Wilson |  |  |  |
-|  | Maria Sullivan |  |  |  |
-|  |  |  |  |  |
-|  |  |  |  |  |
-
 |  |  |  |  |
 | --- | --- | --- | --- |
+|  | **To Do List** |  |  |
 |  |  |  |  |
-|  |  |  |  |
-| **More info** |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-| **More info** |  |  |  |
+|  | **To Do** | **Assigned To** | **Due Date** |
+|  | Task 1 |  |  |
+|  | Task 2 |  |  |
+|  | Task 3 |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
+|  | **Shopping List** |  |  |
 |  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-| **Zip Code** | **Phone** | **Email** | **Birth Date** |
-| 98052 | 425-555-0100 | <u>sydney@adatum.com</u> | 9/01/1990 |
-|  |  |  |  |
+|  | **Product** | **Brand** | **Store Area** |
+|  | Product 1 |  |  |
+|  | Product 2 |  |  |
+|  | Product 3 |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
+|  | **Contact List** |  |  |
+|  |  |  |  |
+|  | **Name** | **Address** | **City** |
+|  | Sydney Mattos | 4567 Main St | Buffalo |
+|  | Nathan Rigby |  |  |
+|  | Mateo Gomez |  |  |
+|  | Wesley Brooks |  |  |
+|  | Olivia Wilson |  |  |
+|  | Maria Sullivan |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+|  |  |  |
+| --- | --- | --- |
+|  |  |  |
+|  |  |  |
+| **Done (Yes or No)** | **More info** |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+| **Purchased (Yes or No)** | **More info** |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+| **State** | **Zip Code** | **Phone** |
+| NY | 98052 | 425-555-0100 |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+
+|  |  |
+| --- | --- |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+| **Email** | **Birth Date** |
+| <u>sydney@adatum.com</u> | 9/01/1990 |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
 
 |  |
 | --- |

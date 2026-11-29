@@ -61,6 +61,25 @@ public class WordChartTests
         await Assert.That(legend.Y + legend.Height).IsEqualTo(column.Y + column.Height - 5 - 4.1f).Within(0.5f);
     }
 
+    // A Word chart's legend key is 0.549 of its legend's size and stands 0.27 of it before its text
+    // (_probe_legsz): the column chart's 10pt legend keys North with a 5.49pt square 2.7pt short of
+    // the text.
+    [Test]
+    public async Task A_legend_key_and_its_gap_scale_with_the_legend()
+    {
+        var document = Parse("chart_column_line");
+        var laidOut = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
+            .Layout(document.Elements, document.PageSettings);
+        var column = laidOut.Pages[0].Items.OfType<PlacedLine>().SelectMany(_ => _.Images).First(_ => _.Composed != null);
+        var legend = column.Composed!.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "North"));
+        var key = column.Composed!.OfType<PlacedShape>()
+            .Where(_ => _.Y >= legend.Y && _.Y + _.Height <= legend.Y + legend.Height && _.X + _.Width <= legend.X + 0.01f)
+            .MaxBy(_ => _.X)!;
+
+        await Assert.That((double) key.Width).IsEqualTo(5.49).Within(0.01);
+        await Assert.That((double) (legend.X - key.X - key.Width)).IsEqualTo(2.7).Within(0.01);
+    }
+
     [Test]
     public async Task An_anchored_chart_floats_at_its_anchor()
     {

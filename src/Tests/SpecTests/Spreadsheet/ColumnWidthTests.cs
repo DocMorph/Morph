@@ -1,14 +1,17 @@
 /// <summary>
 /// Spec tests for Excel's column-width unit (ECMA-376 §18.3.1.13), probed at A4 against printed
-/// gridlines across six faces. Two properties are pinned:
-///
-/// The advance is EXACT, never rounded to whole pixels — Excel's fitted unit is 7.519 for
-/// Calibri 11 against the face's 7.434, never an integer, and whole-pixel rounding costs up to
-/// 5.8% per column, worst on the faces that round UP.
+/// gridlines. Three properties are pinned:
 ///
 /// It is the widest of the digits 0-9, not the '0' — which only shows on a face with proportional
 /// figures. Of the six probed, Corbel alone has a digit wider than its zero (7.691 against 7.534),
 /// and taking the maximum moves its predicted width from 2.0% wide to 0.1%.
+///
+/// As PRINTED it is a whole pixel of the 600-dpi printer: the digit's advance at the printer's whole
+/// ppem, rounded (2026-11-29, columns printed over COM stepping 47px a character under Calibri 11, 50
+/// under Segoe UI 11, 51 under Century Gothic 11, 56 under Georgia 11 and 46 under Arial 10). That
+/// gives every unit fitted to printed gridlines earlier — 7.519 for Calibri 11 where its advance is
+/// 7.434, an earlier whole-pixel rounding at 96 dpi having cost up to 5.8% — and
+/// <see cref="SheetGridBuilder.MaxDigitWidth"/> is the unrounded advance it is rounded from.
 /// </summary>
 public class ColumnWidthTests
 {
@@ -67,6 +70,46 @@ public class ColumnWidthTests
         var unit = Measure("Arial", 11, _ => "Georgia");
 
         await Assert.That(unit).IsEqualTo(8.157).Within(0.01);
+    }
+
+    static ColumnUnit Unit(string family, double sizePoints)
+    {
+        var fontDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts");
+        using var resolver = LayoutFonts.CreateResolver(fontDirectory, null);
+        return ColumnUnit.Of(LayoutFonts.ToDelegate(resolver), family, sizePoints);
+    }
+
+    // The digit in whole pixels of the 120-dpi screen and the 600-dpi printer: what Excel's columns
+    // step by per character on each
+    [Test]
+    [Arguments("Calibri", 11, 9, 47)]
+    [Arguments("Segoe UI", 11, 10, 50)]
+    [Arguments("Century Gothic", 11, 10, 51)]
+    [Arguments("Georgia", 11, 11, 56)]
+    [Arguments("Arial", 10, 9, 46)]
+    [Arguments("Corbel", 11, 9, 48)]
+    [Arguments("Consolas", 11, 10, 51)]
+    public async Task Unit_IsAWholePixelOnEachDevice(string family, double sizePoints, int screenPixels, int printerPixels)
+    {
+        var unit = Unit(family, sizePoints);
+
+        await Assert.That(unit.ScreenPixels).IsEqualTo(screenPixels);
+        await Assert.That(unit.PrinterPixels).IsEqualTo(printerPixels);
+    }
+
+    // A stored width is held in whole screen pixels and printed from them: simple-blue-timesheet-invoice's
+    // 14.625-character Segoe UI 11 column is 146px on the screen and 730 on the printer, where 14.625
+    // printer digits would be 731; Calibri 11's 16 screen pixels (1.777 characters) print 84
+    [Test]
+    [Arguments("Segoe UI", 14.625, 730)]
+    [Arguments("Calibri", 1.77734375, 84)]
+    [Arguments("Calibri", 2.77734375, 131)]
+    [Arguments("Georgia", 1.6328125, 92)]
+    public async Task Column_PrintsItsScreenPixels(string family, double characters, int printerPixels)
+    {
+        var points = Unit(family, 11).Points(characters);
+
+        await Assert.That(points).IsEqualTo(printerPixels * 72.0 / 600).Within(1e-9);
     }
 
     [Test]

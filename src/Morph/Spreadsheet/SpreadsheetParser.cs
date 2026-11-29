@@ -94,7 +94,7 @@ sealed class SpreadsheetParser(
         // the painter drew whatever the map named: 7.835 against Georgia's 9.002 at 11pt, 15% out.
         var (bodyFamily, bodySize) = styles.DefaultFont;
         using var fontResolver = LayoutFonts.CreateResolver(fontDirectory, fontFallback);
-        var maxDigitWidth = SheetGridBuilder.MaxDigitWidth(
+        var columnUnit = ColumnUnit.Of(
             LayoutFonts.ToDelegate(fontResolver),
             bodyFamily,
             bodySize);
@@ -102,7 +102,7 @@ sealed class SpreadsheetParser(
         // Row heights are the body font's too: Excel prints a row through the ratio of the body
         // font's standard heights on its printer and its screen (ExcelRowHeights)
         var rowHeights = new ExcelRowHeights(bodyFamily, bodySize, LayoutFonts.ToDelegate(fontResolver));
-        var builder = new SheetGridBuilder(styles, new(workbookPart), defaultFont, maxDigitWidth, rowHeights, culture ?? CultureInfo.InvariantCulture, LayoutFonts.ToDelegate(fontResolver), themeFonts);
+        var builder = new SheetGridBuilder(styles, new(workbookPart), defaultFont, columnUnit, rowHeights, culture ?? CultureInfo.InvariantCulture, LayoutFonts.ToDelegate(fontResolver), themeFonts);
         var drawings = new SheetDrawingParser(
             themeColors,
             themeFonts,
@@ -183,8 +183,8 @@ sealed class SpreadsheetParser(
                 // A strip's drawings are placed against the whole print area and moved left by the
                 // columns before the strip, so one reaching in from an earlier strip shows its part
                 // there; the fragmenter clips each to its grid's columns
-                var printedGeometry = new SheetGeometry(worksheet, printed, scale, maxDigitWidth, builder.RowHeights(worksheet, scale, printed: true));
-                foreach (var strip in Strips(builder, worksheet, worksheetPart, printed, scale, settings.ContentWidth, maxDigitWidth))
+                var printedGeometry = new SheetGeometry(worksheet, printed, scale, columnUnit, builder.RowHeights(worksheet, scale, printed: true));
+                foreach (var strip in Strips(builder, worksheet, worksheetPart, printed, scale, settings.ContentWidth, columnUnit))
                 {
                     if (builder.Build(worksheet, strip, scale, printed: true, definedNames.PrintTitleRows(name), conditional, tableStyles, centered) is { } table)
                     {
@@ -204,7 +204,7 @@ sealed class SpreadsheetParser(
                 List<DocumentElement> art = [];
                 if (worksheetPart != null)
                 {
-                    art = drawings.Parse(worksheetPart, new(worksheet, artRange, scale, maxDigitWidth, builder.RowHeights(worksheet, scale, !onePagePerSheet)), scale, 0, GridLeft(table, settings) - artShift, printed: !onePagePerSheet);
+                    art = drawings.Parse(worksheetPart, new(worksheet, artRange, scale, columnUnit, builder.RowHeights(worksheet, scale, !onePagePerSheet)), scale, 0, GridLeft(table, settings) - artShift, printed: !onePagePerSheet);
                 }
 
                 if (first == null)
@@ -604,7 +604,7 @@ sealed class SpreadsheetParser(
 
             var cells = row.Elements<S.Cell>()
                 .Select(_ => (Cell: _, Column: CellReference.ColumnOf(_.CellReference?.Value)))
-                .Where(_ => _.Column > 0 && builder.ShowsValue(_.Cell))
+                .Where(_ => _.Column > 0 && (builder.ShowsValue(_.Cell) || builder.HoldsBlankText(_.Cell)))
                 .OrderBy(_ => _.Column)
                 .ToList();
             for (var index = 0; index < cells.Count; index++)
@@ -612,10 +612,14 @@ sealed class SpreadsheetParser(
                 var (cell, column) = cells[index];
                 if (column > bounds.LastColumn ||
                     merged.Contains(cell.CellReference?.Value ?? string.Empty) ||
-                    builder.OverflowPoints(cell) is not { } reach)
+                    builder.OverflowPoints(cell) is not var (points, centred))
                 {
                     continue;
                 }
+
+                // Centred text runs out as far on each side, so its right half reaches half of what it
+                // exceeds its column by past the column's right edge
+                var reach = centred ? (Width(column) + points) / 2 : points;
 
                 // The text runs on through empty neighbours until it has room, and no further than
                 // the cell before the next one holding a value.
@@ -798,7 +802,7 @@ sealed class SpreadsheetParser(
     /// of landscape A4: Excel prints A to L down two pages and nothing of M, whose cells only carry
     /// the sheet's green, where every column had been centred onto one page past both margins.
     /// </summary>
-    static IEnumerable<SheetRange> Strips(SheetGridBuilder builder, S.Worksheet worksheet, WorksheetPart? worksheetPart, SheetRange range, double scale, double contentWidth, double maxDigitWidth)
+    static IEnumerable<SheetRange> Strips(SheetGridBuilder builder, S.Worksheet worksheet, WorksheetPart? worksheetPart, SheetRange range, double scale, double contentWidth, ColumnUnit columnUnit)
     {
         var widths = builder.ColumnWidths(worksheet, range, scale);
         if (widths.Sum() <= contentWidth + 0.5)
@@ -808,7 +812,7 @@ sealed class SpreadsheetParser(
         }
 
         var valued = ValuedColumns(builder, worksheet, range);
-        var geometry = new SheetGeometry(worksheet, range, scale, maxDigitWidth, builder.RowHeights(worksheet, scale, printed: true));
+        var geometry = new SheetGeometry(worksheet, range, scale, columnUnit, builder.RowHeights(worksheet, scale, printed: true));
         var first = 0;
         var offset = 0d;
         var yielded = false;
@@ -869,6 +873,9 @@ sealed class SpreadsheetParser(
         return columns;
     }
 
+    /// <summary>What Excel's fit-to-width leaves unused of the width between the margins: a point (measured 0.92 to 1.04).</summary>
+    const double fitAllowancePoints = 1;
+
     static double ResolveScale(SheetGridBuilder builder, S.Worksheet worksheet, SheetRange range, PageSettings settings, (int First, int Last)? titleColumns)
     {
         var setup = worksheet.GetFirstChild<S.PageSetup>();
@@ -900,38 +907,62 @@ sealed class SpreadsheetParser(
             // are part of it on the first page: construction-proposal's $B:$B titles print it at 61%,
             // and at 71% without them (probed over COM, 2026-11-22: B is 131pt of 910 at 100%, and
             // 559pt of A4 holds 61% of 910, 71% of the 779 the range is without it).
-            var natural = builder.NaturalWidthPoints(worksheet, range);
+            var columns = builder.ColumnWidths(worksheet, range, 1).AsEnumerable();
             if (titleColumns is { } titles)
             {
-                natural += builder.NaturalWidthPoints(worksheet, range with { FirstColumn = titles.First, LastColumn = titles.Last });
+                columns = columns.Concat(builder.ColumnWidths(worksheet, range with { FirstColumn = titles.First, LastColumn = titles.Last }, 1));
             }
 
-            var available = settings.ContentWidth * pagesWide;
-            if (natural > available &&
-                natural > 0)
-            {
-                scale = available / natural;
-            }
+            // Excel takes the largest whole percent at which its columns, each printed in whole printer
+            // pixels, fit a point less than the margins leave. Probed over COM (2026-11-29, A4): at 0.7in
+            // margins (494.48pt between them) a 493.2pt column prints at 100% and 493.8pt at 99%, 498pt
+            // at 99% and 498.6pt at 98%; at 0.75in (487.28pt) 486pt at 100% and 486.6pt at 99%;
+            // simple-blue-timesheet-invoice's columns at 89% where 90% reaches 493.56pt, and
+            // business-plan-checklist's at 70%, where its columns each rounded come to 486.24pt but
+            // scaling their sum by the ratio gives 69.99%
+            var printerPixels = columns.Select(_ => Math.Round(_ * printerDpi / 72)).ToArray();
+            var available = (settings.ContentWidth - fitAllowancePoints) * pagesWide * printerDpi / 72;
+            scale = FitPercent(printerPixels, available) / 100.0;
         }
 
         if (pagesTall > 0)
         {
             var natural = builder.NaturalHeightPoints(worksheet, range);
-            var available = (settings.HeightPoints - settings.MarginTop - settings.MarginBottom) * pagesTall;
+            var available = (settings.HeightPoints - settings.MarginTop - settings.MarginBottom - settings.FillAllowancePoints) * pagesTall;
             if (natural > available &&
                 natural > 0)
             {
-                scale = Math.Min(scale, available / natural);
+                // Excel quantises the fit DOWN to a whole percent — the integer its Page Setup dialog
+                // shows — rather than shrinking by the exact ratio. Probed at A4 as a pure ratio so the
+                // digit-width unit cancels: grids needing 93.06 / 86.79 / 81.45 / 74.42 / 68.56 /
+                // 62.04 percent render at 92.21 / 85.99 / 81.20 / 74.01 / 68.07 / 61.09.
+                scale = Math.Min(scale, Math.Floor(available / natural * 100) / 100);
             }
         }
 
-        // Excel quantises the fit DOWN to a whole percent — the integer its Page Setup dialog
-        // shows — rather than shrinking by the exact ratio. Probed at A4 as a pure ratio so the
-        // digit-width unit cancels (the same fixture rendered with and without fitToPage, the scale
-        // read as one column's fitted width over its unfitted width): grids needing 93.06 / 86.79 /
-        // 81.45 / 74.42 / 68.56 / 62.04 percent render at 92.21 / 85.99 / 81.20 / 74.01 / 68.07 /
-        // 61.09.
-        return Math.Floor(scale * 100) / 100;
+        return scale;
+    }
+
+    const int printerDpi = 600;
+
+    /// <summary>What Excel leaves unfilled of a page's height between the margins: six printer pixels (measured 5.4 to 7.5).</summary>
+    const double pageHeightAllowancePoints = 6 * 72.0 / printerDpi;
+
+    /// <summary>
+    /// The largest whole percent, 100 at most and 10 at least, at which the columns, each printed in
+    /// whole printer pixels, fit <paramref name="available"/> printer pixels.
+    /// </summary>
+    static int FitPercent(double[] printerPixels, double available)
+    {
+        for (var percent = 100; percent > 10; percent--)
+        {
+            if (printerPixels.Sum(_ => Math.Round(_ * percent / 100, MidpointRounding.AwayFromZero)) <= available)
+            {
+                return percent;
+            }
+        }
+
+        return 10;
     }
 
     /// <summary>
@@ -977,6 +1008,12 @@ sealed class SpreadsheetParser(
             MarginRight = (margins?.Right?.Value ?? 0.7) * pointsPerInch,
             MarginTop = (margins?.Top?.Value ?? 0.75) * pointsPerInch,
             MarginBottom = (margins?.Bottom?.Value ?? 0.75) * pointsPerInch,
+            // Excel fills a page's rows into six printer pixels less than its margins leave: probed over
+            // COM (2026-11-29, A4, 0.75in bottom margin, rows of Calibri 11's 121px standard height),
+            // a 51st row ending 6171px down printed on page 1 with 6178px between the margins and moved
+            // to page 2 with 6176px. social-media-editorial-theme-calendar's page 1 holds one row fewer
+            // than its margins would.
+            FillAllowancePoints = pageHeightAllowancePoints,
             HeaderDistance = (margins?.Header?.Value ?? 0.3) * pointsPerInch,
             FooterDistance = (margins?.Footer?.Value ?? 0.3) * pointsPerInch,
             // The other half of printOptions: horizontalCentered is the table's own alignment (see

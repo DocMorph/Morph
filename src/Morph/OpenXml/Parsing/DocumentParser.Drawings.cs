@@ -400,6 +400,8 @@ sealed partial class DocumentParser
                         LineWidthEmu = stroke.WidthEmu,
                         LineAlpha = stroke.Alpha,
                         LineDashPattern = stroke.DashPattern,
+                        RoundCap = shapeProps.GetFirstChild<A.Outline>()?.CapType?.Value == A.LineCapValues.Round,
+                        SquareCap = shapeProps.GetFirstChild<A.Outline>()?.CapType?.Value == A.LineCapValues.Square,
                         FlipVertical = member.FlipVertical,
                         FlipHorizontal = member.FlipHorizontal,
                         Geometry = geometry,
@@ -474,6 +476,9 @@ sealed partial class DocumentParser
                 ChildExtentX = outerChildExtentX,
                 ChildExtentY = outerChildExtentY,
                 RotationDegrees = rotationDegrees,
+                // about the centre of the extent, inside the box its effect edges widen
+                PivotX = (effectL + extent.Cx.Value / 2.0) / outerCx,
+                PivotY = (effectT + extent.Cy.Value / 2.0) / outerCy,
 
                 // In compatibility mode 12, and in a document that declares no mode, Word draws the
                 // group its left and top effect edges further in AGAIN, past the inner box; in modes
