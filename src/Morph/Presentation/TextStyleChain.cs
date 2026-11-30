@@ -7,6 +7,7 @@ using A = DocumentFormat.OpenXml.Drawing;
 /// <item>the shape's own <c>a:lstStyle</c> on the slide</item>
 /// <item>the matching layout placeholder's <c>a:lstStyle</c></item>
 /// <item>the master placeholder's <c>a:lstStyle</c></item>
+/// <item>the colour of the shape style's <c>a:fontRef</c></item>
 /// <item>the master's <c>p:txStyles</c> list for the placeholder's kind (title / body / other)</item>
 /// <item>the presentation's <c>p:defaultTextStyle</c></item>
 /// </list>

@@ -1,3 +1,5 @@
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
 using A = DocumentFormat.OpenXml.Drawing;
 
 /// <summary>
@@ -279,5 +281,106 @@ public class SlideFidelityTests
         await Assert.That(shadow.WidthPoints).IsEqualTo(title.WidthPoints * 1.07).Within(0.01);
         await Assert.That(shadow.HorizontalPositionPoints + shadow.WidthPoints / 2)
             .IsEqualTo(title.HorizontalPositionPoints + title.WidthPoints / 2).Within(0.01);
+    }
+
+    // A shape PowerPoint inserts says fontRef lt1, over an otherStyle and defaultTextStyle of tx1.
+    [Test]
+    [Arguments("", "", "FF0000")]
+    [Arguments("", """<a:lstStyle><a:lvl1pPr><a:defRPr><a:solidFill><a:srgbClr val="00B050"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>""", "00B050")]
+    [Arguments("""<a:solidFill><a:srgbClr val="0000FF"/></a:solidFill>""", "", "0000FF")]
+    public async Task A_shape_styles_font_reference_colours_its_text(string runFill, string listStyle, string expected)
+    {
+        var slide = SlideOf(
+            $"""
+             <p:sp><p:nvSpPr><p:cNvPr id="2" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+             <p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1270000" cy="1270000"/></a:xfrm><a:prstGeom prst="rect"/></p:spPr>
+             <p:style><a:lnRef idx="0"><a:srgbClr val="FFFFFF"/></a:lnRef><a:fillRef idx="0"><a:srgbClr val="FFFFFF"/></a:fillRef><a:effectRef idx="0"><a:srgbClr val="FFFFFF"/></a:effectRef><a:fontRef idx="minor"><a:srgbClr val="FF0000"/></a:fontRef></p:style>
+             <p:txBody><a:bodyPr/>{listStyle}<a:p><a:r><a:rPr>{runFill}</a:rPr><a:t>Text</a:t></a:r></a:p></p:txBody></p:sp>
+             """);
+
+        await Assert.That(Paragraph(TextBox(slide, "Text"), "Text").Runs[0].Properties.ColorHex).IsEqualTo(expected);
+    }
+
+    // PowerPoint 16 at every type and size: 2, 3 or 5 line widths, 2pt the least width counted. The
+    // line is 100pt long and ends at x=110, y=10; a diamond and an oval are centred there.
+    [Test]
+    [Arguments("triangle", "med", 5, 95, 110, 15)]
+    [Arguments("triangle", "sm", 5, 100, 110, 10)]
+    [Arguments("triangle", "lg", 5, 85, 110, 25)]
+    [Arguments("triangle", "med", 1, 104, 110, 6)]
+    [Arguments("stealth", "med", 5, 95, 110, 15)]
+    [Arguments("diamond", "med", 5, 102.5, 117.5, 15)]
+    [Arguments("oval", "med", 5, 102.5, 117.5, 15)]
+    public async Task A_line_end_is_drawn_at_its_size(string type, string size, int lineWidth, double left, double right, double height)
+    {
+        var shapes = SlideOf(Line("p:cxnSp", "", $"""<a:tailEnd type="{type}" w="{size}" len="{size}"/>""", lineWidth)).OfType<FloatingShapeElement>().ToList();
+
+        await Assert.That(shapes.Count).IsEqualTo(2);
+        await Assert.That(shapes[1].FillColorHex).IsEqualTo("112233");
+        await Assert.That(shapes[1].HorizontalPositionPoints).IsEqualTo(left).Within(0.01);
+        await Assert.That(shapes[1].HorizontalPositionPoints + shapes[1].WidthPoints).IsEqualTo(right).Within(0.01);
+        await Assert.That(shapes[1].HeightPoints).IsEqualTo(height).Within(0.01);
+        await Assert.That(shapes[1].VerticalPositionPoints + height / 2).IsEqualTo(10).Within(0.01);
+    }
+
+    // An open arrow's mitred tip stands on the end point.
+    [Test]
+    public async Task An_open_arrow_ends_on_the_end_point()
+    {
+        var arrow = SlideOf(Line("p:cxnSp", "", """<a:tailEnd type="arrow"/>""", 5)).OfType<FloatingShapeElement>().Last();
+
+        await Assert.That(arrow.HorizontalPositionPoints + arrow.WidthPoints).IsEqualTo(110).Within(0.01);
+        await Assert.That(arrow.HeightPoints).IsGreaterThan(17.5);
+    }
+
+    // Both ends, on a p:sp line, and at a flip and a rotation that each put the head on the right.
+    [Test]
+    [Arguments("p:sp", "", 10)]
+    [Arguments("p:cxnSp", "", 10)]
+    [Arguments("p:cxnSp", "flipH=\"1\"", 95)]
+    [Arguments("p:cxnSp", "rot=\"10800000\"", 95)]
+    public async Task A_head_end_is_at_the_lines_start(string element, string transform, double left)
+    {
+        var shapes = SlideOf(Line(element, transform, """<a:headEnd type="triangle"/><a:tailEnd type="oval"/>""", 5)).OfType<FloatingShapeElement>().ToList();
+
+        await Assert.That(shapes.Count).IsEqualTo(3);
+        await Assert.That(shapes[1].HorizontalPositionPoints).IsEqualTo(left).Within(0.01);
+    }
+
+    // type="none" is how PowerPoint writes a plain end, and it adds nothing.
+    [Test]
+    public async Task A_none_line_end_draws_nothing() =>
+        await Assert.That(SlideOf(Line("p:cxnSp", "", """<a:headEnd type="none"/><a:tailEnd type="none"/>""", 5)).OfType<FloatingShapeElement>().Count()).IsEqualTo(1);
+
+    static string Line(string element, string transform, string ends, int width)
+    {
+        var name = element == "p:sp" ? "Sp" : "CxnSp";
+        return $"""
+                <{element}><p:nv{name}Pr><p:cNvPr id="2" name="Line"/><p:cNv{name}Pr/><p:nvPr/></p:nv{name}Pr>
+                <p:spPr><a:xfrm {transform}><a:off x="127000" y="127000"/><a:ext cx="1270000" cy="0"/></a:xfrm><a:prstGeom prst="line"/><a:ln w="{width * 12700}"><a:solidFill><a:srgbClr val="112233"/></a:solidFill>{ends}</a:ln></p:spPr></{element}>
+                """;
+    }
+
+    // A one-slide deck of the given shapes, whose master and presentation text styles are black.
+    static List<DocumentElement> SlideOf(string shapes)
+    {
+        const string namespaces = """xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" """;
+        const string group = """<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>""";
+        const string black = """<a:lvl1pPr><a:defRPr><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:defRPr></a:lvl1pPr>""";
+        using var stream = new MemoryStream();
+        using (var document = PresentationDocument.Create(stream, PresentationDocumentType.Presentation))
+        {
+            var presentation = document.AddPresentationPart();
+            var slide = presentation.AddNewPart<SlidePart>();
+            var layout = slide.AddNewPart<SlideLayoutPart>();
+            var master = layout.AddNewPart<SlideMasterPart>();
+            master.SlideMaster = new($"<p:sldMaster {namespaces}><p:cSld><p:spTree>{group}</p:spTree></p:cSld><p:txStyles><p:otherStyle>{black}</p:otherStyle></p:txStyles></p:sldMaster>");
+            layout.SlideLayout = new($"<p:sldLayout {namespaces}><p:cSld><p:spTree>{group}</p:spTree></p:cSld></p:sldLayout>");
+            slide.Slide = new($"<p:sld {namespaces}><p:cSld><p:spTree>{group}{shapes}</p:spTree></p:cSld></p:sld>");
+            presentation.Presentation = new($"""<p:presentation {namespaces}><p:sldIdLst><p:sldId id="256" r:id="{presentation.GetIdOfPart(slide)}"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/><p:defaultTextStyle>{black}</p:defaultTextStyle></p:presentation>""");
+        }
+
+        stream.Position = 0;
+        return PowerPointConverter.Parse(stream, null).Elements.ToList();
     }
 }

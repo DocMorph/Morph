@@ -239,6 +239,16 @@ sealed class SlideShapeParser(
         {
             switch (child)
             {
+                // A line drawn as a p:sp draws its arrowheads as a connector does.
+                case P.Shape shape when IsDecoratedLine(shape):
+                    foreach (var element in ParseLine(shape.ShapeProperties, shape.ShapeStyle, transform, ordinal))
+                    {
+                        elements.Add(element);
+                        ordinal++;
+                    }
+
+                    break;
+
                 case P.Shape shape:
                     if (ParseShape(shape, transform, placeholders, defaultTextStyle, master, ordinal, hostPart) is { } parsed)
                     {
@@ -272,9 +282,9 @@ sealed class SlideShapeParser(
                 // diagonal of its box. Templates use them for rules and frames — the four coral
                 // frame lines on the memo layout are cxnSp, not sp.
                 case P.ConnectionShape connector:
-                    if (ParseConnector(connector, transform, ordinal) is { } line)
+                    foreach (var element in ParseLine(connector.ShapeProperties, connector.ShapeStyle, transform, ordinal))
                     {
-                        elements.Add(line);
+                        elements.Add(element);
                         ordinal++;
                     }
 
@@ -524,19 +534,33 @@ sealed class SlideShapeParser(
         return false;
     }
 
-    DocumentElement? ParseConnector(P.ConnectionShape connector, SlideTransform transform, uint ordinal)
+    // A p:sp that is a straight line with an arrowhead at either end, and no text of its own.
+    static bool IsDecoratedLine(P.Shape shape)
     {
-        var shapeProperties = connector.ShapeProperties;
+        var preset = shape.ShapeProperties?.GetFirstChild<A.PresetGeometry>()?.Preset?.Value;
+        var outline = shape.ShapeProperties?.GetFirstChild<A.Outline>();
+        return (preset == A.ShapeTypeValues.Line || preset == A.ShapeTypeValues.StraightConnector1) &&
+               !HasVisibleText(shape.TextBody) &&
+               (SlideLineEnd.Read(outline?.GetFirstChild<A.HeadEnd>(), 1) != null ||
+                SlideLineEnd.Read(outline?.GetFirstChild<A.TailEnd>(), 1) != null);
+    }
+
+    /// <summary>
+    /// A straight line, then the decoration at each end that has one: the line is stroked and a
+    /// decoration is filled, so they are separate elements.
+    /// </summary>
+    IEnumerable<DocumentElement> ParseLine(P.ShapeProperties? shapeProperties, P.ShapeStyle? style, SlideTransform transform, uint ordinal)
+    {
         var geometry = ResolveGeometry(shapeProperties?.Transform2D, transform);
         if (geometry is not { } box)
         {
-            return null;
+            yield break;
         }
 
-        var outline = ResolveOutline(shapeProperties, connector.ShapeStyle);
+        var outline = ResolveOutline(shapeProperties, style);
         if (outline.ColorHex == null)
         {
-            return null;
+            yield break;
         }
 
         // A straight connector runs corner to corner of its box; the flips choose WHICH diagonal.
@@ -544,8 +568,21 @@ sealed class SlideShapeParser(
         // result does not depend on how a painter chooses to apply flips to a subpath.
         var startX = box.FlipHorizontal ? 1d : 0d;
         var startY = box.FlipVertical ? 1d : 0d;
+        (double X, double Y) start = (startX, startY);
+        (double X, double Y) end = (1 - startX, 1 - startY);
 
-        return new FloatingShapeElement
+        var declared = shapeProperties?.GetFirstChild<A.Outline>();
+        var lineWidth = outline.WidthPoints ?? 1;
+        var head = SlideLineEnd.Read(declared?.GetFirstChild<A.HeadEnd>(), lineWidth);
+        var tail = SlideLineEnd.Read(declared?.GetFirstChild<A.TailEnd>(), lineWidth);
+
+        // Each end stops short under its decoration, the two meeting where the line is too short for both
+        var length = Math.Sqrt(box.Width * box.Width + box.Height * box.Height);
+        var headTrim = (head?.Trim ?? 0) / length;
+        var tailTrim = (tail?.Trim ?? 0) / length;
+        var shrink = Math.Max(1, headTrim + tailTrim);
+
+        yield return new FloatingShapeElement
         {
             WidthPoints = box.Width,
             HeightPoints = box.Height,
@@ -556,12 +593,72 @@ sealed class SlideShapeParser(
             LineColorHex = outline.ColorHex,
             LineWidthPoints = outline.WidthPoints,
             // A connector's a:prstDash and a:ln/@cap: offset's frame of dashed rules drew solid
-            LineDashPattern = DocumentParser.MapPresetDashPattern(shapeProperties?.GetFirstChild<A.Outline>()?.GetFirstChild<A.PresetDash>()?.Val),
-            RoundCap = shapeProperties?.GetFirstChild<A.Outline>()?.CapType?.Value == A.LineCapValues.Round,
-            Subpaths = [[(startX, startY), (1 - startX, 1 - startY)]],
+            LineDashPattern = DocumentParser.MapPresetDashPattern(declared?.GetFirstChild<A.PresetDash>()?.Val),
+            RoundCap = declared?.CapType?.Value == A.LineCapValues.Round,
+            Subpaths = [[Between(start, end, headTrim / shrink), Between(end, start, tailTrim / shrink)]],
             RotationDegrees = box.RotationDegrees,
             RelativeHeight = ordinal
         };
+
+        if (head != null)
+        {
+            ordinal++;
+            yield return Decoration(head, start, end, box, outline.ColorHex, ordinal);
+        }
+
+        if (tail != null)
+        {
+            ordinal++;
+            yield return Decoration(tail, end, start, box, outline.ColorHex, ordinal);
+        }
+    }
+
+    static (double X, double Y) Between((double X, double Y) from, (double X, double Y) to, double fraction) =>
+        (from.X + (to.X - from.X) * fraction, from.Y + (to.Y - from.Y) * fraction);
+
+    // A line end's outline set on the end point it decorates, facing away from the other one, with the
+    // line's own rotation applied to its points.
+    static FloatingShapeElement Decoration(SlideLineEnd lineEnd, (double X, double Y) at, (double X, double Y) other, ResolvedBox box, string colorHex, uint ordinal)
+    {
+        var radians = box.RotationDegrees * Math.PI / 180;
+        var cos = Math.Cos(radians);
+        var sin = Math.Sin(radians);
+        var tip = OnSlide(at);
+        var far = OnSlide(other);
+        var length = Math.Sqrt((far.X - tip.X) * (far.X - tip.X) + (far.Y - tip.Y) * (far.Y - tip.Y));
+        var backX = (far.X - tip.X) / length;
+        var backY = (far.Y - tip.Y) / length;
+        var points = lineEnd.Outline
+            .Select(_ => (
+                X: tip.X + backX * _.Back - backY * _.Across,
+                Y: tip.Y + backY * _.Back + backX * _.Across))
+            .ToList();
+        var left = points.Min(_ => _.X);
+        var top = points.Min(_ => _.Y);
+        var width = points.Max(_ => _.X) - left;
+        var height = points.Max(_ => _.Y) - top;
+
+        return new()
+        {
+            WidthPoints = width,
+            HeightPoints = height,
+            HorizontalPositionPoints = left,
+            VerticalPositionPoints = top,
+            HorizontalAnchor = HorizontalAnchor.Page,
+            VerticalAnchor = VerticalAnchor.Paragraph,
+            FillColorHex = colorHex,
+            Subpaths = [points.Select(_ => ((_.X - left) / width, (_.Y - top) / height)).ToArray()],
+            RelativeHeight = ordinal
+        };
+
+        (double X, double Y) OnSlide((double X, double Y) unit)
+        {
+            var x = (unit.X - 0.5) * box.Width;
+            var y = (unit.Y - 0.5) * box.Height;
+            return (
+                box.X + box.Width / 2 + x * cos - y * sin,
+                box.Y + box.Height / 2 + x * sin + y * cos);
+        }
     }
 
     /// <summary>
@@ -1370,9 +1467,38 @@ sealed class SlideShapeParser(
             shape.TextBody?.ListStyle,
             ..placeholders.Matches(placeholder)
                 .Select(OpenXmlElement? (_) => _.TextBody?.ListStyle),
+            FontReferenceStyle(shape.ShapeStyle),
             MasterStyle(master, placeholder),
             defaultTextStyle
         ]);
+    }
+
+    // A shape style's a:fontRef colour, as a list style of that colour at every level. Probed in
+    // PowerPoint 16 (2026-11-30): it loses to the run's own colour and the shape's a:lstStyle, and
+    // wins over the master's text styles, for a placeholder as for a plain shape. PowerPoint gives
+    // every shape it inserts an lt1 one, while otherStyle and defaultTextStyle say tx1, so ranked
+    // below them the text on a filled shape drew black.
+    static A.ListStyle? FontReferenceStyle(OpenXmlElement? style)
+    {
+        var color = style?.GetFirstChild<A.FontReference>()?.FirstChild;
+        if (color == null)
+        {
+            return null;
+        }
+
+        return new(
+            new A.Level1ParagraphProperties(Colored()),
+            new A.Level2ParagraphProperties(Colored()),
+            new A.Level3ParagraphProperties(Colored()),
+            new A.Level4ParagraphProperties(Colored()),
+            new A.Level5ParagraphProperties(Colored()),
+            new A.Level6ParagraphProperties(Colored()),
+            new A.Level7ParagraphProperties(Colored()),
+            new A.Level8ParagraphProperties(Colored()),
+            new A.Level9ParagraphProperties(Colored()));
+
+        A.DefaultRunProperties Colored() =>
+            new(new A.SolidFill(color.CloneNode(true)));
     }
 
     // The master's title / body / other list for the placeholder's kind, the same three-way split
