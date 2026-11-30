@@ -465,8 +465,8 @@ static class TableHeightCalculator
 
         // The after-spacing of what stands before a block (already in the height), and the after the
         // block leaves for the paragraph that follows it: a WordArt's own, nothing after a table.
-        var carriedAfter = 0f;
-        var blockAfter = 0f;
+        float carriedAfter;
+        float blockAfter;
 
         void Charge(List<DocumentElement> standing)
         {

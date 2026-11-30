@@ -289,8 +289,14 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             {
                 var cell = cells[position];
                 var span = cell.Properties.GridSpan;
-                if (cell.Properties.Borders is { Bottom.IsVisible: true } borders &&
-                    cell.Properties.VerticalMerge == VerticalMergeType.None &&
+                if (cell.Properties is
+                    {
+                        Borders:
+                        {
+                            Bottom.IsVisible: true
+                        } borders,
+                        VerticalMerge: VerticalMergeType.None
+                    } &&
                     Beneath(lower, below, column, span) is { } matches)
                 {
                     var edge = borders.Bottom;
