@@ -129,6 +129,93 @@ public class PagedDocumentTests
         await Assert.That(() => document.RenderPage(0, 96)).Throws<ObjectDisposedException>();
     }
 
+    // Left at every place the work can be left, a document comes out as it does in one go: the same pages,
+    // painted the same, with the same text over them.
+    [Test]
+    [MethodDataSource(typeof(Sample), nameof(Sample.Formats))]
+    public async Task OpenedInTurns_IsTheSameDocument(InputFormat source)
+    {
+        var bytes = Sample.BytesFor(source);
+        using var expected = PagedDocument.Open(bytes, source, Sample.FontDirectory, traceSources: true);
+        var pauses = 0;
+        var pacer = Counting(() => pauses++);
+
+        using var document = await PagedDocument.OpenAsync(bytes, source, Sample.FontDirectory, true, pacer);
+        await document.TraceAsync(pacer);
+
+        await Assert.That(pauses).IsGreaterThan(1);
+        await Assert.That(document.PageCount).IsEqualTo(expected.PageCount);
+        for (var index = 0; index < document.PageCount; index++)
+        {
+            await Assert.That(document.TextLayer(index).Json).IsEqualTo(expected.TextLayer(index).Json);
+            await Assert.That(document.RenderPage(index, 72).AsSpan().SequenceEqual(expected.RenderPage(index, 72))).IsTrue();
+        }
+    }
+
+    // A table is measured before any of it is placed, and can be many pages long: it is left at each row
+    // measured for itself, for the cells merged down from it, and placed, so that it is never one piece
+    // of work.
+    [Test]
+    public async Task ALongTable_IsLeftAtEveryRow()
+    {
+        const int rows = 150;
+        var row = "<w:tr><w:tc><w:p><w:r><w:t>One</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Two</w:t></w:r></w:p></w:tc></w:tr>";
+        var docx = EditFixtures.Build($"<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"3000\"/><w:gridCol w:w=\"3000\"/></w:tblGrid>{string.Concat(Enumerable.Repeat(row, rows))}</w:tbl>{EditFixtures.P("")}");
+        var pauses = 0;
+
+        using var document = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, false, Counting(() => pauses++));
+
+        await Assert.That(document.PageCount).IsGreaterThan(2);
+        await Assert.That(pauses).IsGreaterThanOrEqualTo(3 * rows);
+    }
+
+    [Test]
+    public async Task OnPage_HearsEachPageAsItIsLaidOut()
+    {
+        var heard = new List<int>();
+        var paragraphs = string.Concat(Enumerable.Range(0, 200).Select(_ => EditFixtures.P("", EditFixtures.R($"Paragraph {_}."))));
+
+        using var document = await PagedDocument.OpenAsync(EditFixtures.Build(paragraphs), InputFormat.Docx, Sample.FontDirectory, false, Pacer.None, heard.Add);
+
+        await Assert.That(document.PageCount).IsGreaterThan(2);
+        await Assert.That(heard.SequenceEqual(Enumerable.Range(1, document.PageCount))).IsTrue();
+    }
+
+    // A file opened over another's opening has that one end at its next pause.
+    [Test]
+    public async Task APauseThatThrows_EndsTheOpening()
+    {
+        var pauses = 0;
+        var pacer = Counting(
+            () =>
+            {
+                if (++pauses == 3)
+                {
+                    throw new OperationCanceledException();
+                }
+            });
+
+        await Assert.That(async () => await PagedDocument.OpenAsync(Sample.DocxBytes, InputFormat.Docx, Sample.FontDirectory, true, pacer))
+            .Throws<OperationCanceledException>();
+        await Assert.That(pauses).IsEqualTo(3);
+    }
+
+    // Every turn is over at once, and each pause is told of; some give the thread up, as the browser's do.
+    static Pacer Counting(Action paused)
+    {
+        var count = 0;
+        return new(
+            TimeSpan.Zero,
+            async () =>
+            {
+                paused();
+                if (++count % 7 == 0)
+                {
+                    await Task.Yield();
+                }
+            });
+    }
+
     // PNG IHDR: width then height, big-endian, at byte offsets 16 and 20.
     static int Width(byte[] png) =>
         (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];

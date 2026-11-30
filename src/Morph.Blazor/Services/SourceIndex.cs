@@ -34,13 +34,18 @@ sealed class SourceIndex
     public int Lost { get; private set; }
 
     /// <summary>The index of a laid-out document, or null when its runs carry no sources to index.</summary>
-    public static SourceIndex? Build(LaidOutDocument document)
+    public static SourceIndex? Build(LaidOutDocument document) =>
+        BuildAsync(document, Pacer.None).GetAwaiter().GetResult();
+
+    /// <summary><see cref="Build"/> in turns with the browser, a page at a time.</summary>
+    public static async Task<SourceIndex?> BuildAsync(LaidOutDocument document, Pacer pacer)
     {
         var index = new SourceIndex();
         var cursors = new Dictionary<ParagraphElement, Cursor?>(ReferenceEqualityComparer.Instance);
         foreach (var page in document.Pages)
         {
             index.Walk(page.Items, cursors);
+            await pacer.StepAsync();
         }
 
         if (index.lines.Count == 0)

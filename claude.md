@@ -469,6 +469,20 @@ edit's parts, and fails otherwise. **A change to `CanonicalParagraphMeasurer.Fla
 text a run lays out as — has to be mirrored in `SourceIndex.Cursor.Drawn`**; `SourceIndexTests.Corpus_IsFollowedThroughout`
 fails if the two part ways.
 
+**Opening a file takes turns with the browser** (`Pacer`): the runtime has one thread, `Task.Run` only queues
+work on it, and a long document held the tab for over ten seconds. `Fragmenter.Steps` is the flow as an
+iterator — a step after each element, each table row measured and each placed — and `Layout` runs it to the
+end, so there is one flow whoever calls it. `PagedDocument.OpenAsync`, `SourceIndex.BuildAsync`,
+`EditMap.BuildAsync` and the viewer's own loops call `Pacer.StepAsync` between steps, which waits only once
+the turn is over; with `Pacer.None` nothing ever waits, and the synchronous callers take the result at once.
+Three things follow. **A method that returns steps does nothing unless they are taken**: calling
+`PlaceTableRowByRowSteps` and dropping what it returns places no table. Other work can now run on the thread
+between two steps, so **nothing a step relies on may be ambient** — the flow's state is in its instance, and
+the thread-static scopes of an edit (`DocumentReading.Capture`, `ParagraphIds.Stamping`) never span a pause.
+And a pause can find that the reader has opened something else or left, which ends the work there
+(`MorphViewer.PauseOpeningAsync`). Reading the file — loading its XML and parsing it — and an edit's own
+re-layout are still each one piece of work.
+
 **WOPI** (`src/Morph.Wopi/`, `Morph.Blazor`'s `MorphWopi`): the editor as a WOPI client, in two halves
 because the editor runs in the browser. `Morph.Wopi` is an ASP.NET Core library (`AddMorphWopi` /
 `MapMorphWopi`): the discovery a host reads (`/hosting/discovery`: docx view and edit, xlsx and pptx view,

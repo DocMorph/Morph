@@ -52,7 +52,15 @@ sealed class PagedDocument : IDisposable
     /// came from (<see cref="PageTextLayer.Sources"/>), which ties the viewer's comments and tracked
     /// changes to the page. It changes nothing that is drawn, and a preview has no use for it.
     /// </summary>
-    public static PagedDocument Open(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources = false)
+    public static PagedDocument Open(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources = false) =>
+        OpenAsync(bytes, source, fontDirectory, traceSources, Pacer.None).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// <see cref="Open"/> in turns with the browser, as <paramref name="pacer"/> has it. Reading the file
+    /// is one piece of work, whatever its size; laying it out is left wherever an element or a table's row
+    /// ends. <paramref name="onPage"/> hears the count of pages laid out so far, as each one is.
+    /// </summary>
+    public static async Task<PagedDocument> OpenAsync(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources, Pacer pacer, Action<int>? onPage = null)
     {
         // The DPI is irrelevant to parsing and layout; each render supplies its own.
         var options = ConversionService.ImageOptions(96, fontDirectory);
@@ -60,6 +68,31 @@ sealed class PagedDocument : IDisposable
         // What the public render entry points do before parsing: it locks the process-wide default font.
         DefaultFontSettings.MarkRenderOccurred();
 
+        var document = Parse(bytes, source, options, traceSources);
+        await pacer.StepAsync();
+
+        // Only the layout reports: the options kept are every later render's too.
+        var reporting = options;
+        if (onPage != null)
+        {
+            reporting = options with
+            {
+                OnProgress = _ => onPage(_.Page)
+            };
+        }
+
+        LaidOutDocument? laidOut = null;
+        foreach (var step in ImageSharpDocumentConverter.LayoutSteps(document, reporting))
+        {
+            laidOut = step;
+            await pacer.StepAsync();
+        }
+
+        return new(document, laidOut!, options);
+    }
+
+    static ParsedDocument Parse(byte[] bytes, InputFormat source, ImageExportOptions options, bool traceSources)
+    {
         // A file the editor has just written is read from the package its edit still holds open, whose
         // tree is that file's: reading the body's XML again was half of the parse.
         if (source != InputFormat.Docx ||
@@ -75,7 +108,7 @@ sealed class PagedDocument : IDisposable
             };
         }
 
-        return new(document, ImageSharpDocumentConverter.Layout(document, options), options);
+        return document;
     }
 
     public int PageCount => laidOut.Pages.Count;
@@ -115,8 +148,13 @@ sealed class PagedDocument : IDisposable
     /// Where the document's paragraphs are on the pages, for editing them in place.
     /// <paramref name="outline"/> is the same file read for editing.
     /// </summary>
-    public EditMap Edits(DocumentOutline outline)
+    public EditMap Edits(DocumentOutline outline) =>
+        EditsAsync(outline, Pacer.None).GetAwaiter().GetResult();
+
+    /// <summary><see cref="Edits"/> in turns with the browser, a page at a time.</summary>
+    public Task<EditMap> EditsAsync(DocumentOutline outline, Pacer pacer)
     {
+        // Held only while the document's own state is read: the pages themselves never change.
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -135,7 +173,24 @@ sealed class PagedDocument : IDisposable
                     body.Add(paragraph.Ordinal);
                 }
             }
-            return EditMap.Build(laidOut, SourcesLocked(), _ => outline.ParagraphOf(_)?.Ordinal, body);
+            return EditMap.BuildAsync(laidOut, SourcesLocked(), _ => outline.ParagraphOf(_)?.Ordinal, body, pacer);
+        }
+    }
+
+    /// <summary>
+    /// Reads where the pages' text came from (<see cref="Sources"/>) in turns with the browser, ahead of
+    /// the first text layer, which would otherwise read all of it at once.
+    /// </summary>
+    public async Task TraceAsync(Pacer pacer)
+    {
+        var built = await SourceIndex.BuildAsync(laidOut, pacer);
+        lock (gate)
+        {
+            if (!sourcesBuilt)
+            {
+                sources = built;
+                sourcesBuilt = true;
+            }
         }
     }
 

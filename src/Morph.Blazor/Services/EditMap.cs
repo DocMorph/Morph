@@ -35,11 +35,12 @@ sealed class EditMap
     public static EditMap Empty { get; } = new(0);
 
     /// <summary>
-    /// The map of a laid-out document. <paramref name="paragraphOf"/> names the paragraph a run of
-    /// the main part belongs to, for the paragraphs the layout made copies of; <paramref name="body"/>
-    /// holds the paragraphs that stand in the page's own columns.
+    /// The map of a laid-out document, read in turns with the browser a page at a time.
+    /// <paramref name="paragraphOf"/> names the paragraph a run of the main part belongs to, for the
+    /// paragraphs the layout made copies of; <paramref name="body"/> holds the paragraphs that stand in
+    /// the page's own columns.
     /// </summary>
-    public static EditMap Build(LaidOutDocument document, SourceIndex? sources, Func<int, int?> paragraphOf, IReadOnlySet<int> body)
+    public static async Task<EditMap> BuildAsync(LaidOutDocument document, SourceIndex? sources, Func<int, int?> paragraphOf, IReadOnlySet<int> body, Pacer pacer)
     {
         var pages = document.Pages;
         var map = new EditMap(pages.Count);
@@ -49,6 +50,7 @@ sealed class EditMap
             var walk = new Walk(map, sources, index, page.Settings, paragraphOf, body);
             walk.Items(page.Items, null);
             walk.Close();
+            await pacer.StepAsync();
         }
 
         return map;

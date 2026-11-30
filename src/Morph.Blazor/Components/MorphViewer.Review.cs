@@ -927,7 +927,7 @@ public partial class MorphViewer
             if (relayout)
             {
                 opening = ++generation;
-                opened = await Task.Run(() => Open(bytes, InputFormat.Docx, fonts, true), lifetime.Token);
+                opened = await Task.Run(() => OpenFileAsync(bytes, InputFormat.Docx, fonts, true, Pacer.None), lifetime.Token);
                 if (opening != generation || disposed)
                 {
                     opened.Document.Dispose();

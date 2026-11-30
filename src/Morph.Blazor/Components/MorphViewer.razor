@@ -241,7 +241,7 @@
                 @if (Opening)
                 {
                     <div class="viewer-overlay">
-                        <ConversionProgress Label="@(progressLabel ?? "Opening…")" Detail="@progressDetail" />
+                        <ConversionProgress @ref="progress" Label="@(progressLabel ?? "Opening…")" Detail="@progressDetail" />
                         @if (printing)
                         {
                             <button type="button" class="viewer-overlay-cancel" @onclick="CancelPrint">Cancel</button>
