@@ -1343,8 +1343,20 @@
     // A new document, or one opened: what the editor shows while nothing is open.
     internal override RenderFragment EmptyState =>
         @<div class="viewer-empty editor-start">
-            <p class="viewer-empty-title">Write a document</p>
-            <p class="viewer-empty-note">Start a new Word document or Excel workbook, or open a .docx or .xlsx to edit. Nothing leaves this device.</p>
+            @if (ShowNew)
+            {
+                <p class="viewer-empty-title">Write a document</p>
+                <p class="viewer-empty-note">Start a new Word document or Excel workbook, or open a .docx or .xlsx to edit. Nothing leaves this device.</p>
+            }
+            else if (ShowOpenFile)
+            {
+                <p class="viewer-empty-title">Open a document</p>
+                <p class="viewer-empty-note">A .docx or .xlsx to edit. Nothing leaves this device.</p>
+            }
+            else
+            {
+                <p class="viewer-empty-title">No document is open</p>
+            }
             @if (recovery is { } found)
             {
                 <div class="editor-recover" role="group" aria-label="Unsaved document">
@@ -1358,20 +1370,26 @@
             {
                 <p class="viewer-empty-note" role="status">@note</p>
             }
-            <div class="editor-start-actions">
-                <button type="button" class="editor-start-new" @onclick="NewAsync">
-                    <Iconify Value="Lucide.FilePlus2" aria-hidden="true" focusable="false" />
-                    Blank document
-                </button>
-                <button type="button" class="editor-start-new" @onclick="NewBookAsync">
-                    <Iconify Value="Lucide.FileSpreadsheet" aria-hidden="true" focusable="false" />
-                    Blank workbook
-                </button>
-                @if (ShowOpenFile)
-                {
-                    <button type="button" class="viewer-empty-open" data-viewer-action="open">Open a file</button>
-                }
-            </div>
+            @if (ShowNew || ShowOpenFile)
+            {
+                <div class="editor-start-actions">
+                    @if (ShowNew)
+                    {
+                        <button type="button" class="editor-start-new" @onclick="NewAsync">
+                            <Iconify Value="Lucide.FilePlus2" aria-hidden="true" focusable="false" />
+                            Blank document
+                        </button>
+                        <button type="button" class="editor-start-new" @onclick="NewBookAsync">
+                            <Iconify Value="Lucide.FileSpreadsheet" aria-hidden="true" focusable="false" />
+                            Blank workbook
+                        </button>
+                    }
+                    @if (ShowOpenFile)
+                    {
+                        <button type="button" class="viewer-empty-open" data-viewer-action="open">Open a file</button>
+                    }
+                </div>
+            }
             @if (ShowOpenFile)
             {
                 <p class="viewer-empty-note">or drop one anywhere here</p>

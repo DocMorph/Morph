@@ -72,8 +72,9 @@ public partial class MorphEditor
     string? galleryStyle;
 
     /// <summary>
-    /// Whether the File menu offers a new blank document. Default true; a host that opened one file for
-    /// editing, as <see cref="MorphWopi"/> does, turns it off.
+    /// Whether the File menu and the start page offer a new blank document. Default true; a host that
+    /// opened one file for editing, as <see cref="MorphWopi"/> does, turns it off, so that
+    /// a new one cannot be saved over that file by <see cref="MorphViewer.OnSave"/>.
     /// </summary>
     [Parameter]
     public bool ShowNew { get; set; } = true;
@@ -723,9 +724,14 @@ public partial class MorphEditor
 
     // A new document
 
-    Task NewAsync()
+    internal Task NewAsync()
     {
         menu = null;
+        if (!ShowNew)
+        {
+            return Task.CompletedTask;
+        }
+
         waitingOpen = null;
         if (Dirty)
         {
@@ -737,9 +743,14 @@ public partial class MorphEditor
     }
 
     // A new workbook over edits not saved asks first, as opening a file does.
-    Task NewBookAsync()
+    internal Task NewBookAsync()
     {
         menu = null;
+        if (!ShowNew)
+        {
+            return Task.CompletedTask;
+        }
+
         return OpenOrAskAsync(NewWorkbookAsync);
     }
 

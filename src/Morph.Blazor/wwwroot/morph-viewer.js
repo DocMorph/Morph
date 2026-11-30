@@ -53,6 +53,7 @@ export function attachViewer(root, dotNet, maxDpi, maxPagePixels) {
         load: (documentId, sizes, texts, pageIndex, zoom, pageNoun) => viewer.load(documentId, sizes, texts, pageIndex, zoom, pageNoun),
         reload: (documentId, sizes, texts) => viewer.reload(documentId, sizes, texts),
         unload: () => viewer.unload(),
+        painted: () => painted(),
         setPageImage: (documentId, pageIndex, png, dpi) => viewer.setPageImage(documentId, pageIndex, png, dpi),
         setPageSvg: (documentId, pageIndex, markup, images, lengths, measure) => viewer.setPageSvg(documentId, pageIndex, markup, images, lengths, measure),
         setThumbnail: (documentId, pageIndex, png) => viewer.setThumbnail(documentId, pageIndex, png),
@@ -100,6 +101,23 @@ export function attachViewer(root, dotNet, maxDpi, maxPagePixels) {
         cancelPrint: () => viewer.cancelPrint(),
         dispose: () => viewer.dispose(),
     };
+}
+
+// Settles once the browser has drawn the page as it now is. A frame's callback runs just before the frame
+// is drawn, so it is a task queued there that comes after it. A page that is hidden, or a window the
+// browser has stopped drawing, is given no frames: nobody is looking, and the document still has to open.
+function painted() {
+    if (document.hidden) {
+        return Promise.resolve();
+    }
+
+    return new Promise(resolve => {
+        const unseen = setTimeout(resolve, 500);
+        requestAnimationFrame(() => setTimeout(() => {
+            clearTimeout(unseen);
+            resolve();
+        }));
+    });
 }
 
 // How the reader's browser spells a date, for a .NET runtime with no culture data of its own: Intl's

@@ -323,6 +323,66 @@ public class MorphViewerTests : BunitTestContext
         await Assert.That(cut.Find(".error-report a").GetAttribute("href")).StartsWith("https://github.com/Papyrine/Morph/issues/new?");
     }
 
+    // The work of opening holds the one thread, and with it the screen: the progress bar is drawn first.
+    // A file that cannot be opened tells whether the work has begun, by its error.
+    [Test]
+    public async Task Opening_ShowsTheProgressBar_BeforeTheWorkBegins()
+    {
+        var painted = controller.SetupVoid("painted", _ => true);
+        var cut = Render<MorphViewer>();
+
+        var opening = cut.InvokeAsync(() => cut.Instance.OpenAsync([1, 2, 3], "broken.docx", Sample.FontDirectory));
+        cut.WaitForState(() => controller.Invocations["painted"].Count == 1);
+
+        await Assert.That(cut.Find(".progress-label").TextContent).Contains("Opening Word document…");
+        await Assert.That(cut.FindAll(".viewer-empty")).IsEmpty();
+        await Assert.That(cut.FindAll(".error-message")).IsEmpty();
+
+        painted.SetVoidResult();
+        await opening;
+
+        await Assert.That(cut.Find(".error-message").TextContent).StartsWith("Could not open the Word document");
+        await Assert.That(cut.FindAll(".viewer-overlay")).IsEmpty();
+    }
+
+    // A component renders before its parameters are acted on, here as it waits on the browser.
+    [Test]
+    public async Task AFileOnItsWay_ShowsTheProgressBar_FromTheFirstRender()
+    {
+        JSInterop.SetupModule($"./{MorphAssets.Script}").Setup<string?>("userAgent");
+
+        var cut = Render<MorphViewer>(_ => _
+            .Add(_ => _.Source, Sample.DocxBytes)
+            .Add(_ => _.FileName, "minutes.docx"));
+
+        await Assert.That(cut.FindAll(".viewer-overlay").Count).IsEqualTo(1);
+        await Assert.That(cut.FindAll(".viewer-empty")).IsEmpty();
+    }
+
+    [Test]
+    public async Task AUrlOnItsWay_ShowsTheProgressBar_FromTheFirstRender()
+    {
+        JSInterop.SetupModule($"./{MorphAssets.Script}").Setup<string?>("userAgent");
+
+        var cut = Render<MorphViewer>(_ => _.Add(_ => _.Url, "files/minutes.docx"));
+
+        await Assert.That(cut.FindAll(".viewer-overlay").Count).IsEqualTo(1);
+        await Assert.That(cut.FindAll(".viewer-empty")).IsEmpty();
+    }
+
+    // The progress bar a download put up comes down again when what came is not a file that opens.
+    [Test]
+    public async Task AFileThatDoesNotOpen_LeavesNoProgressBar()
+    {
+        var cut = Render<MorphViewer>();
+        await cut.InvokeAsync(() => cut.Instance.BeginBusy("Downloading notes.txt…"));
+
+        await cut.InvokeAsync(() => cut.Instance.OpenAsync([1, 2, 3], "notes.txt", Sample.FontDirectory));
+
+        await Assert.That(cut.FindAll(".viewer-overlay")).IsEmpty();
+        await Assert.That(cut.Find(".error-message").TextContent).Contains("Can't read 'notes.txt'");
+    }
+
     [Test]
     public async Task Dispose_ReleasesTheController()
     {

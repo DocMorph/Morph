@@ -21,6 +21,10 @@ sealed class ViewerHandle(IJSObjectReference controller) : IAsyncDisposable
     public ValueTask UnloadAsync() =>
         controller.InvokeVoidAsync("unload");
 
+    // Returns once the browser has drawn what was last rendered: for work that is about to hold the thread.
+    public ValueTask PaintedAsync() =>
+        controller.InvokeVoidAsync("painted");
+
     public ValueTask SetPageImageAsync(int documentId, int pageIndex, byte[] png, int dpi) =>
         controller.InvokeVoidAsync("setPageImage", documentId, pageIndex, png, dpi);
 

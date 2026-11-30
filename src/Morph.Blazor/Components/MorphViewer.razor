@@ -233,15 +233,15 @@
             <div class="viewer-main">
                 <div class="viewer-pages" tabindex="0" role="region" aria-label="Document"></div>
 
-                @if (!HasDocument && !busy)
+                @if (!HasDocument && !Opening)
                 {
                     @EmptyState
                 }
 
-                @if (busy)
+                @if (Opening)
                 {
                     <div class="viewer-overlay">
-                        <ConversionProgress Label="@progressLabel" Detail="@progressDetail" />
+                        <ConversionProgress Label="@(progressLabel ?? "Opening…")" Detail="@progressDetail" />
                         @if (printing)
                         {
                             <button type="button" class="viewer-overlay-cancel" @onclick="CancelPrint">Cancel</button>

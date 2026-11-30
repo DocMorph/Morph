@@ -180,6 +180,27 @@ public partial class MorphViewer : IAsyncDisposable
 
     internal bool HasDocument => document is not null;
 
+    // Whether a file the host handed in is still to be opened. The first render comes before the
+    // parameters are acted on (OnInitializedAsync waits on the browser), and what is shown while nothing
+    // is open is not for a reader whose file is on its way.
+    bool Awaiting
+    {
+        get
+        {
+            if (Source is { } bytes)
+            {
+                return !ReferenceEquals(bytes, openedSource) &&
+                       !ReferenceEquals(bytes, emitted);
+            }
+
+            return Url is { } url &&
+                   url != openedUrl;
+        }
+    }
+
+    // Whether the pages give way to the progress bar.
+    bool Opening => busy || (Awaiting && !HasDocument);
+
     string RootClass
     {
         get
@@ -410,11 +431,13 @@ public partial class MorphViewer : IAsyncDisposable
 
         try
         {
+            BeginBusy($"Opening {name}…");
             var fontDirectory = await FontStore.EnsureAsync(Http);
             await OpenAsync(bytes, name, fontDirectory);
         }
         catch (Exception exception)
         {
+            EndBusy();
             ReportError($"Could not open '{name}'", exception);
             await InvokeAsync(StateHasChanged);
         }
@@ -476,6 +499,7 @@ public partial class MorphViewer : IAsyncDisposable
     {
         try
         {
+            BeginBusy($"Opening {name}…");
             var fontDirectory = await FontStore.EnsureAsync(Http);
             await OpenAsync(bytes, name, fontDirectory);
         }
@@ -514,6 +538,7 @@ public partial class MorphViewer : IAsyncDisposable
         issueUrl = null;
         if (ConversionService.Detect(name) is not { } info)
         {
+            EndBusy();
             errorMessage = UnreadableMessage(name);
             await InvokeAsync(StateHasChanged);
             return;
@@ -524,6 +549,16 @@ public partial class MorphViewer : IAsyncDisposable
         BeginBusy($"Opening {info.DisplayName}…");
         try
         {
+            // Nothing is drawn once the work below has the one thread, and Task.Run is no pause to draw
+            // in: the browser may run it ahead of its next frame, and the reader would then look at
+            // what was there before for as long as it takes.
+            var viewer = await attached.Task;
+            await viewer.PaintedAsync();
+            if (opening != generation || disposed)
+            {
+                return;
+            }
+
             // Parse, lay out and read every page's text in one go; the pages themselves paint later, on demand.
             var opened = await Task.Run(() => Open(bytes, info.Format, fontDirectory, !ReadOnly), lifetime.Token);
             if (opening != generation || disposed)
@@ -544,7 +579,6 @@ public partial class MorphViewer : IAsyncDisposable
             currentPage = Math.Clamp(InitialPage, 1, Math.Max(1, pageCount));
             pageInput = currentPage.ToString(CultureInfo.InvariantCulture);
 
-            var viewer = await attached.Task;
             documentId = opening;
             await viewer.LoadAsync(opening, pageSizes, opened.Json, currentPage - 1, ZoomName(InitialZoom), info.PageNoun);
             await viewer.SetPicturesAsync(opening, opened.Pictures);
@@ -1479,7 +1513,7 @@ public partial class MorphViewer : IAsyncDisposable
         return RunSearchAsync();
     }
 
-    void BeginBusy(string label)
+    internal void BeginBusy(string label)
     {
         busy = true;
         progressLabel = label;

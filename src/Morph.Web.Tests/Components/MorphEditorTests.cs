@@ -1638,6 +1638,51 @@ public class MorphEditorTests : BunitTestContext
         await Assert.That(cut.Find(".editor-name").TextContent).Contains("edit.docx");
     }
 
+    // A host that opened one file (ShowNew off) is not offered another to save over it, least of all where
+    // that file could not be opened and the start page is what is left.
+
+    [Test]
+    public async Task WithoutNew_TheStartPage_OffersNoNewDocument()
+    {
+        var cut = Render<MorphEditor>(_ => _
+            .Add(_ => _.ShowNew, false)
+            .Add(_ => _.ShowOpenFile, false));
+
+        await Assert.That(cut.Find(".viewer-empty-title").TextContent).IsEqualTo("No document is open");
+        await Assert.That(cut.FindAll(".viewer-empty button")).IsEmpty();
+    }
+
+    [Test]
+    public async Task WithoutNew_TheStartPage_StillOffersToOpenAFile()
+    {
+        var cut = Render<MorphEditor>(_ => _.Add(_ => _.ShowNew, false));
+
+        await Assert.That(cut.Find(".viewer-empty-title").TextContent).IsEqualTo("Open a document");
+        await Assert.That(cut.FindAll(".editor-start-new")).IsEmpty();
+        await Assert.That(cut.FindAll(".viewer-empty-open").Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task WithoutNew_AFileThatDoesNotOpen_CannotBeSavedOver()
+    {
+        var saved = new List<byte[]>();
+        var cut = await Open([1, 2, 3], _ => _
+            .Add(_ => _.ShowNew, false)
+            .Add(_ => _.ShowOpenFile, false)
+            .Add(_ => _.OnSave, saved.Add), "broken.docx");
+
+        await Assert.That(cut.Find(".error-message").TextContent).StartsWith("Could not open the Word document");
+        await Assert.That(cut.FindAll(".editor-start-new")).IsEmpty();
+
+        // Nor by any way round the buttons.
+        await cut.InvokeAsync(() => cut.Instance.NewAsync());
+        await cut.InvokeAsync(() => cut.Instance.NewBookAsync());
+        await cut.InvokeAsync(() => cut.Instance.SaveAsync());
+
+        await Assert.That(cut.Instance.HasDocument).IsFalse();
+        await Assert.That(saved).IsEmpty();
+    }
+
     // Snapshots of what the editor draws: the start page, each tab of the ribbon, each menu and
     // dialog, and the status bar, over the three-paragraph fixture.
 
