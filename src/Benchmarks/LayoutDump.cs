@@ -57,6 +57,14 @@ static class LayoutDump
                     lines.Add($"{name} differs when left at every step");
                     Console.Error.WriteLine($"{name}: differs when left at every step");
                 }
+
+                if (format == InputFormat.Docx &&
+                    !RememberedAlike(bytes))
+                {
+                    differing++;
+                    lines.Add($"{name} differs when an edit is laid out by a measurer that remembers");
+                    Console.Error.WriteLine($"{name}: differs when an edit is laid out by a measurer that remembers");
+                }
             }
             catch (Exception exception)
             {
@@ -65,7 +73,7 @@ static class LayoutDump
         }
 
         File.WriteAllLines(output, lines);
-        Console.WriteLine($"{lines.Count} lines written to {output}, hashing {described:N0} characters of layout; {differing} documents differ when left at every step.");
+        Console.WriteLine($"{lines.Count} lines written to {output}, hashing {described:N0} characters of layout; {differing} documents differ when left at every step or when an edit is laid out from what was measured before it ({edited} edited, {kept:N0} of their {paragraphs:N0} paragraphs kept).");
         return differing;
     }
 
@@ -89,6 +97,78 @@ static class LayoutDump
             var text = new StringBuilder();
             Describe(text, page.Items);
             pages.Add(Hash(text));
+        }
+
+        return pages;
+    }
+
+    // How many documents an edit could be made to, and of their paragraphs how many the measurer kept.
+    static int edited;
+    static long paragraphs;
+    static long kept;
+
+    // A paragraph of the document is typed into, as the editor would, and the edited file laid out twice:
+    // by a measurer that has laid the file out as it was and remembers (MeasureMemory), and by one that
+    // has measured nothing. The two have to come to the same pages, to the last digit. True too for a
+    // document nothing can be typed into.
+    static bool RememberedAlike(byte[] bytes)
+    {
+        byte[] after;
+        try
+        {
+            var target = DocumentOutline.Read(bytes).Paragraphs
+                .Where(_ => _.Part == ReviewPart.Body && _.Units.Any(_ => _.Editable && _.Text.Length > 0))
+                .MaxBy(_ => _.Length);
+            if (target == null)
+            {
+                return true;
+            }
+
+            var items = target.Units
+                .Select((unit, index) => new NewItem(index, unit.Editable ? unit.Text : null))
+                .ToList();
+            var last = items.FindLastIndex(_ => _.Text != null);
+            items[last] = items[last] with
+            {
+                Text = items[last].Text + " and a few words more, typed at its end"
+            };
+            after = DocumentEditor.Rewrite(bytes, target.Ordinal, [new(items)], new("Ann", new(2026, 10, 20, 9, 0, 0, TimeSpan.Zero), Track: false)).Document;
+        }
+        catch (Exception)
+        {
+            // Not a document the editor edits.
+            return true;
+        }
+
+        var memory = new MeasureMemory(options.FontDirectory, options.FontFallback, options.FontWidthScale);
+        var before = Parsed(bytes);
+        EditBenchmarks.LayOut(memory.For(before), before);
+        var now = Parsed(after);
+        var remembered = Pages(EditBenchmarks.LayOut(memory.For(now), now));
+        edited++;
+        paragraphs += memory.Last.Paragraphs;
+        kept += memory.Last.Kept;
+
+        using var resolver = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
+        var cold = Parsed(after);
+        var measurer = new CanonicalParagraphMeasurer(LayoutFonts.ToDelegate(resolver), options.FontWidthScale, cold.Compatibility, LayoutFonts.Covers(resolver));
+        return remembered.SequenceEqual(Pages(EditBenchmarks.LayOut(measurer, cold)));
+    }
+
+    static ParsedDocument Parsed(byte[] bytes)
+    {
+        using var stream = new MemoryStream(bytes);
+        return DocumentConverter.Parse(stream, options.DefaultFont, options.UseLetterPageSize, captureSources: true, options.Culture);
+    }
+
+    static List<string> Pages(LaidOutDocument laidOut)
+    {
+        var pages = new List<string>();
+        foreach (var page in laidOut.Pages)
+        {
+            var text = new StringBuilder();
+            Describe(text, page.Items);
+            pages.Add(text.ToString());
         }
 
         return pages;

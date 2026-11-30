@@ -491,6 +491,19 @@ And a pause can find that the reader has opened something else or left, which en
 (`MorphViewer.PauseOpeningAsync`). Reading the file — loading its XML and parsing it — and an edit's own
 re-layout are still each one piece of work.
 
+**An edit's layout remembers what was measured** (`MeasureMemory`, `MeasuredAlike`, in `src/Morph/Layout/`):
+the editor still parses and lays the whole document out after every edit, but nearly all of a layout is
+breaking paragraphs into lines, and the paragraphs an edit left alone break as they did. The viewer keeps
+one measurer for as long as a Word document is open for editing; before each layout the body's paragraphs
+of the parse before are paired with this parse's, from the front and from the back for as long as they are
+alike, and the measurer hands each one's lines on to its pair and forgets the rest
+(`CanonicalParagraphMeasurer.Carry`). **`MeasuredAlike` errs one way only**: a paragraph it cannot be sure
+of (a run with a picture, shapes, a chart) is measured again. Every property of `ParagraphElement` and
+`Run` is named there as compared or left out, and `MeasureMemoryTests.EveryProperty_IsComparedOrLeftOut`
+fails on one that is not: **a new property a measurer reads has to be compared there**, or two paragraphs
+that differ in it would be set in each other's lines. `Benchmarks -- dump` makes an edit to every corpus
+document and compares the remembered layout with a cold one, to the last digit.
+
 **WOPI** (`src/Morph.Wopi/`, `Morph.Blazor`'s `MorphWopi`): the editor as a WOPI client, in two halves
 because the editor runs in the browser. `Morph.Wopi` is an ASP.NET Core library (`AddMorphWopi` /
 `MapMorphWopi`): the discovery a host reads (`/hosting/discovery`: docx view and edit, xlsx and pptx view,

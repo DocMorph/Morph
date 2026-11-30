@@ -44,6 +44,8 @@ public class EditBenchmarks
     ParsedDocument? parsed;
     FontResolver<FontMetrics>? fonts;
     CanonicalParagraphMeasurer? measurer;
+    MeasureMemory? memory;
+    byte[] editedBytes = [];
     string before = "";
     string after = "";
     SourcePosition boldStart;
@@ -99,6 +101,11 @@ public class EditBenchmarks
         fonts = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
         measurer = Measurer(fonts, parsed);
         LayOut(measurer, parsed);
+
+        // And a memory that has laid the file out as it was, for laying it out as edited (Remembered).
+        editedBytes = DocumentEditor.Rewrite(bytes, paragraph, typed, plain).Document;
+        memory = new(options.FontDirectory, options.FontFallback, options.FontWidthScale);
+        LayOut(memory.For(parsed), parsed);
     }
 
     [GlobalCleanup]
@@ -200,6 +207,20 @@ public class EditBenchmarks
     [BenchmarkCategory("Reload")]
     public int Placing() =>
         LayOut(measurer!, parsed!).Pages.Count;
+
+    /// <summary>
+    /// The edited file parsed and laid out by a measurer that laid the file out before the edit and
+    /// remembers what it measured (<see cref="MeasureMemory"/>), as the editor lays an edit out: against
+    /// <c>Parse</c> and <c>Layout</c> together, which is the same work by a measurer that knows nothing.
+    /// </summary>
+    [Benchmark]
+    [BenchmarkCategory("Reload")]
+    public int Remembered()
+    {
+        using var stream = new MemoryStream(editedBytes);
+        var document = DocumentConverter.Parse(stream, options.DefaultFont, options.UseLetterPageSize, captureSources: true, options.Culture);
+        return LayOut(memory!.For(document), document).Pages.Count;
+    }
 
     [Benchmark]
     [BenchmarkCategory("Reload")]

@@ -1600,9 +1600,14 @@ that remains unbuilt; today the painter-fidelity `Verify`-PNG suite is still the
 
 ## Open questions
 
-- **Incremental relayout** — not needed (Morph is batch, not interactive), so the tree is immutable and
-  recomputed wholesale. This removes the hardest part of real layout engines, and nothing since has wanted
-  the other behaviour.
+- **Incremental relayout** — the tree is immutable and recomputed wholesale, for an editor too: every edit
+  parses and lays the whole document out again. What the editor keeps from one layout to the next is the
+  measuring, which is nearly all of a layout's time (a 750-page document of text lays out in 676ms, of
+  which placing is 16ms): `MeasureMemory` holds one measurer while a document is open and hands what it
+  measured of each paragraph an edit left alone on to that paragraph in the next parse (`MeasuredAlike`
+  says which those are). Parse and layout of an edit to that document fell from 707ms to 62ms. The flow
+  itself still walks every element; restarting it at the edit and taking the old pages where the flow's
+  state rejoins them is unbuilt, and at 16ms of placing has not been wanted.
 - **The structural layout-tree snapshot** described under "Testing strategy" — still unbuilt. Pagination is
   gated by page counts and targeted placement assertions; full-geometry diffing against Word's XPS box tree
   would replace the rasterized backstop, and is the one piece of the original testing argument left on the

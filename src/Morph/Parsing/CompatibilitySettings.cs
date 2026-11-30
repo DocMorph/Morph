@@ -75,4 +75,15 @@ sealed class CompatibilitySettings
     /// the spreadsheet parser; the measurer reads it (<c>CanonicalParagraphMeasurer</c>).
     /// </summary>
     public bool DrawsAtLinearAdvances { get; init; }
+
+    /// <summary>
+    /// Whether these are the settings <paramref name="other"/> has, every one: what is measured under the
+    /// one is then what is measured under the other (<c>MeasureMemory</c>). A setting added above has to
+    /// be compared here.
+    /// </summary>
+    public bool Same(CompatibilitySettings other) =>
+        CompatibilityMode == other.CompatibilityMode &&
+        UsesFixedAutoSpacing == other.UsesFixedAutoSpacing &&
+        UsesSlideLinePitch == other.UsesSlideLinePitch &&
+        DrawsAtLinearAdvances == other.DrawsAtLinearAdvances;
 }

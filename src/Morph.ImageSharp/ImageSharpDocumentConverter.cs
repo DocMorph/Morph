@@ -91,6 +91,16 @@ public sealed class ImageSharpDocumentConverter : DocumentConverter
     {
         using var fontResolver = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
         var measurer = new CanonicalParagraphMeasurer(LayoutFonts.ToDelegate(fontResolver), options.FontWidthScale, document.Compatibility, LayoutFonts.Covers(fontResolver));
+        foreach (var step in LayoutSteps(document, options, measurer))
+        {
+            yield return step;
+        }
+    }
+
+    // The same with a measurer of the caller's, which may know the document's paragraphs from laying an
+    // earlier parse of it out (MeasureMemory).
+    internal static IEnumerable<LaidOutDocument?> LayoutSteps(ParsedDocument document, ImageExportOptions options, CanonicalParagraphMeasurer measurer)
+    {
         var steps = new Fragmenter(measurer, document.Compatibility).Steps(
             document.Elements,
             document.PageSettings,

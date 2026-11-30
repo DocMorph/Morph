@@ -66,7 +66,7 @@ sealed class PagedDocument : IDisposable
     /// is one piece of work, whatever its size; laying it out is left wherever an element or a table's row
     /// ends. <paramref name="onPage"/> hears the count of pages laid out so far, as each one is.
     /// </summary>
-    public static async Task<PagedDocument> OpenAsync(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources, Pacer pacer, Action<int>? onPage = null)
+    public static async Task<PagedDocument> OpenAsync(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources, Pacer pacer, Action<int>? onPage = null, MeasureMemory? memory = null)
     {
         // The DPI is irrelevant to parsing and layout; each render supplies its own.
         var options = ConversionService.ImageOptions(96, fontDirectory);
@@ -88,13 +88,25 @@ sealed class PagedDocument : IDisposable
         }
 
         LaidOutDocument? laidOut = null;
-        foreach (var step in ImageSharpDocumentConverter.LayoutSteps(document, reporting))
+        foreach (var step in Steps(document, reporting, memory))
         {
             laidOut = step;
             await pacer.StepAsync();
         }
 
         return new(document, laidOut!, options);
+    }
+
+    // The layout's steps, measured by the memory's measurer where there is one: it knows the paragraphs an
+    // edit left alone from the layout before.
+    static IEnumerable<LaidOutDocument?> Steps(ParsedDocument document, ImageExportOptions options, MeasureMemory? memory)
+    {
+        if (memory == null)
+        {
+            return ImageSharpDocumentConverter.LayoutSteps(document, options);
+        }
+
+        return ImageSharpDocumentConverter.LayoutSteps(document, options, memory.For(document));
     }
 
     static ParsedDocument Parse(byte[] bytes, InputFormat source, ImageExportOptions options, bool traceSources)

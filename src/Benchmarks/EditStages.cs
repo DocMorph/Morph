@@ -39,6 +39,7 @@ static class EditStages
                 Time("Parse", () => benchmarks.Parse());
                 Time("Layout", () => benchmarks.Layout());
                 Time("Placing (a layout with the lines kept)", () => benchmarks.Placing());
+                Time("Parse and layout of an edit, remembering", () => benchmarks.Remembered());
                 Time("Open (parse and layout)", () => benchmarks.Open());
                 Time("Open and every text layer", () => benchmarks.TextLayers());
                 Time("Review and outline", () => benchmarks.ReviewAndOutline());
