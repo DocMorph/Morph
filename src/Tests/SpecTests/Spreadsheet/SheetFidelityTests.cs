@@ -56,7 +56,7 @@ public class SheetFidelityTests
     {
         var widths = Grid("simple-blue-timesheet-invoice").Properties.GridColumnWidths!;
 
-        await Assert.That((double) widths[2]).IsEqualTo(650 * 72.0 / 600).Within(1e-9);
+        await Assert.That(widths[2]).IsEqualTo(650 * 72.0 / 600).Within(1e-9);
     }
 
     // A rich string keeps its runs' own look: "Strengths:" is bold before a regular remainder.
