@@ -110,6 +110,15 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             yield break;
         }
 
+        // Where every field already reads what this layout would have it read, as in a file whose
+        // numbers were right when it was saved and still are, the second layout would be of the same
+        // text and come to the same pages: the first is the answer.
+        if (texts.All(_ => _.Value == _.Key.Text))
+        {
+            yield return laidOut;
+            yield break;
+        }
+
         var second = new Flow(
             measurer,
             compatibility ?? new(),

@@ -2434,7 +2434,26 @@ public partial class MorphViewer
 
     // Counting
 
+    // The count of the document as it now is, and what it was counted from: the status bar asks at every
+    // render, of which there is one for each page scrolled past, and the counting reads every word.
+    (DocumentOutline Outline, EditMap Map, int Pages, DocumentCount Count)? counted;
+
     internal DocumentCount Count()
+    {
+        if (counted is { } kept &&
+            ReferenceEquals(kept.Outline, outline) &&
+            ReferenceEquals(kept.Map, editMap) &&
+            kept.Pages == pageCount)
+        {
+            return kept.Count;
+        }
+
+        var count = CountDocument();
+        counted = (outline, editMap, pageCount, count);
+        return count;
+    }
+
+    DocumentCount CountDocument()
     {
         var words = 0;
         var characters = 0;
