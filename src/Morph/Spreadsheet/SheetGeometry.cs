@@ -10,12 +10,9 @@
 /// </summary>
 sealed class SheetGeometry
 {
-    const double defaultColumnWidthChars = 8.43;
-
     readonly SheetRange range;
     readonly double[] columnWidths;
     readonly SheetRows rows;
-    readonly ColumnUnit columnUnit;
 
     /// <remarks>
     /// <paramref name="columnUnit"/> must be the SAME unit the grid was built with — this class exists
@@ -27,11 +24,10 @@ sealed class SheetGeometry
     public SheetGeometry(S.Worksheet worksheet, SheetRange range, double scale, ColumnUnit columnUnit, SheetRows rows)
     {
         this.range = range;
-        this.columnUnit = columnUnit;
         this.rows = rows;
 
         var declared = worksheet.GetFirstChild<S.Columns>()?.Elements<S.Column>().ToArray() ?? [];
-        var fallbackWidth = worksheet.SheetFormatProperties?.DefaultColumnWidth?.Value ?? defaultColumnWidthChars;
+        var fallbackWidth = columnUnit.DefaultCharacters(worksheet);
 
         columnWidths = new double[range.ColumnCount];
         for (var i = 0; i < columnWidths.Length; i++)
@@ -42,7 +38,7 @@ sealed class SheetGeometry
 
             // A hidden column occupies no width at all rather than its declared one.
             var chars = match?.Hidden?.Value == true ? 0 : match?.Width?.Value ?? fallbackWidth;
-            columnWidths[i] = ToPoints(chars) * scale;
+            columnWidths[i] = columnUnit.Points(chars, scale);
         }
     }
 
@@ -83,9 +79,6 @@ sealed class SheetGeometry
     }
 
     public double TotalWidth => columnWidths.Sum();
-
-    // The grid's own rule (SheetGridBuilder.ColumnPoints), so drawings and cells agree.
-    double ToPoints(double characters) => columnUnit.Points(characters);
 }
 
 /// <summary>

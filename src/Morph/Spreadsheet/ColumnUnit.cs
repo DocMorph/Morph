@@ -1,18 +1,23 @@
+using S = DocumentFormat.OpenXml.Spreadsheet;
+
 /// <summary>
 /// Excel's column-width unit as it holds and prints a column: the workbook's body font's widest digit
 /// in whole pixels of its 120-dpi screen and of its 600-dpi printer. Probed over COM and Excel's XPS
 /// (2026-11-29, a 120-dpi screen, Microsoft Print to PDF at A4):
 /// <list type="bullet">
-/// <item>Each digit is the max digit's advance at that device's whole ppem, rounded: 9 and 47px under
-/// a Calibri 11 body, 10 and 50 under Segoe UI 11, 10 and 51 under Century Gothic 11, 11 and 56 under
-/// Georgia 11, 9 and 46 under Arial 10.</item>
+/// <item>Each digit is the max digit's width at that device's whole ppem, its advance rounded or what
+/// its hinting makes it (<see cref="ExcelDigits"/>): 9 and 47px under a Calibri 11 body, 10 and 50 under
+/// Segoe UI 11, 10 and 51 under Century Gothic 11, 11 and 56 under Georgia 11, 9 and 46 under Arial
+/// 10.</item>
 /// <item>Excel holds a column in whole screen pixels, a stored width of <c>w</c> characters being
 /// ECMA-376's <c>Truncate(((256w + Truncate(128 / digit)) / 256) × digit)</c> (<c>Columns.Width</c>
 /// reads back that many 0.6pt pixels; 14.625 characters of Segoe UI 11 is 146px, 67.75 of Arial 11
-/// 677).</item>
+/// 677). The 5px cell padding is ALREADY IN the stored width — §18.3.1.13 writes it
+/// <c>(chars × digit + 5) / digit</c> — so adding 5 again double-counts it: fitted to printed gridlines
+/// under six faces it measures −0.22 to +0.22px, i.e. zero.</item>
 /// <item>It prints those pixels at <c>round(pixels ÷ screen digit × printer digit)</c> printer pixels,
-/// then scales them by the zoom: Calibri 11's 16, 21 and 25px columns print 84, 110 and 131px, and
-/// simple-blue-timesheet-invoice's 146px column 730 (650 at its 89%).</item>
+/// then scales them by the zoom and rounds again: Calibri 11's 16, 21 and 25px columns print 84, 110 and
+/// 131px, and simple-blue-timesheet-invoice's 146px column 730 (650 at its 89%).</item>
 /// </list>
 /// The unrounded advance (<c>SheetGridBuilder.MaxDigitWidth</c>) had run Segoe UI's printed columns 1.2%
 /// narrow and Calibri's 1.1% wide; the rounding gives every unit fitted to printed gridlines before the
@@ -23,15 +28,19 @@ readonly record struct ColumnUnit(int ScreenPixels, int PrinterPixels)
     const int screenDpi = 120;
     const int printerDpi = 600;
 
-    /// <summary>A stored width of <paramref name="characters"/> as printed at 100%, in points.</summary>
-    public double Points(double characters)
+    /// <summary>
+    /// A stored width of <paramref name="characters"/> as printed at <paramref name="scale"/>, in points:
+    /// the column's whole printer pixels at 100%, scaled and rounded to whole pixels again. Probed
+    /// 2026-11-30 over COM and Excel's XPS, gridlines read as vectors: sixty columns under seven body
+    /// fonts at fifteen zooms from 10 to 200% are this in all 6300 cases, where scaling alone is in 1533
+    /// and rounding the columns' edges rather than their widths in 4914.
+    /// </summary>
+    public double Points(double characters, double scale = 1)
     {
-        if (characters <= 0)
-        {
-            return 0;
-        }
-
-        return PrinterPixelsOf(characters) * 72.0 / printerDpi;
+        // in integers, so a half rounds up: the zoom is a whole percent
+        var zoom = (long) Math.Round(scale * 100, MidpointRounding.AwayFromZero);
+        var zoomed = (PrinterPixelsOf(characters) * zoom + 50) / 100;
+        return zoomed * 72.0 / printerDpi;
     }
 
     /// <summary>A stored width of <paramref name="characters"/> in whole 600-dpi printer pixels, at 100%.</summary>
@@ -48,17 +57,42 @@ readonly record struct ColumnUnit(int ScreenPixels, int PrinterPixels)
         return (long) Math.Round(screen / ScreenPixels * PrinterPixels, MidpointRounding.AwayFromZero);
     }
 
-    /// <summary>The unit of a body font: its widest digit's advance in ems at each device's whole ppem, rounded.</summary>
+    /// <summary>
+    /// The stored width, in characters, of a column the sheet gives no width to: its
+    /// <c>defaultColWidth</c>, or when it states none, the one Excel works out from
+    /// <c>baseColWidth</c> (8 unless stated). That many digits and their padding, two sides of
+    /// <c>ceil(digit / 4)</c> pixels and one for the gridline, are rounded up to a whole eight pixels.
+    ///
+    /// Probed 2026-11-30 over COM (a 120-dpi screen): under eighteen body fonts, with
+    /// <c>baseColWidth</c> absent, 5, 8, 10, 12 and 20, all 126 columns are this many pixels, and
+    /// Calibri 11's 80 print 418 printer pixels, 50.16pt. A fixed 8.43 characters, Excel's
+    /// <c>StandardWidth</c> for Calibri 11 on a 96-dpi screen and not a stored width, printed them
+    /// 47.64pt.
+    /// </summary>
+    public double DefaultCharacters(S.Worksheet worksheet)
+    {
+        var format = worksheet.SheetFormatProperties;
+        if (format?.DefaultColumnWidth?.Value is { } stated)
+        {
+            return stated;
+        }
+
+        var characters = format?.BaseColumnWidth?.Value ?? 8;
+        var padding = 2 * Math.Ceiling(ScreenPixels / 4.0) + 1;
+        var pixels = Math.Ceiling((characters * ScreenPixels + padding) / 8) * 8;
+        return pixels / ScreenPixels;
+    }
+
+    /// <summary>The unit of a body font: its widest digit in pixels at each device's whole ppem (<see cref="ExcelDigits"/>).</summary>
     public static ColumnUnit Of(Func<string, bool, bool, FontMetrics?> resolveFont, string family, double sizePoints)
     {
         // the max digit's advance in ems, from its 96-dpi width (which falls back to Calibri 11's)
         var ems = SheetGridBuilder.MaxDigitWidth(resolveFont, family, sizePoints) * 72 / 96 / sizePoints;
-        return new(Device(ems, sizePoints, screenDpi), Device(ems, sizePoints, printerDpi));
+        return new(
+            ExcelDigits.Screen(family, ems, Ppem(sizePoints, screenDpi)),
+            ExcelDigits.Printer(family, ems, Ppem(sizePoints, printerDpi)));
     }
 
-    static int Device(double ems, double sizePoints, int dpi)
-    {
-        var ppem = Math.Round(sizePoints * dpi / 72, MidpointRounding.AwayFromZero);
-        return Math.Max(1, (int) Math.Round(ems * ppem, MidpointRounding.AwayFromZero));
-    }
+    static int Ppem(double sizePoints, int dpi) =>
+        (int) Math.Round(sizePoints * dpi / 72, MidpointRounding.AwayFromZero);
 }

@@ -1,3 +1,5 @@
+using S = DocumentFormat.OpenXml.Spreadsheet;
+
 /// <summary>
 /// Spec tests for Excel's column-width unit (ECMA-376 §18.3.1.13), probed at A4 against printed
 /// gridlines. Three properties are pinned:
@@ -97,6 +99,75 @@ public class ColumnWidthTests
         await Assert.That(unit.PrinterPixels).IsEqualTo(printerPixels);
     }
 
+    // A face whose hinting or bitmaps move its digits has GDI's, not its advance rounded (ExcelDigits):
+    // each pair read off Excel (2026-11-30), where rounding has a screen digit of 8 for Calibri and Aptos
+    // Narrow 9, 10 for Batang 10, 8 for Georgia 7.5 and 7 for Times New Roman 8, and a printer digit of 36
+    // for Californian FB 8 and 140 for Verdana 26.5
+    [Test]
+    [Arguments("Calibri", 9, 7, 38)]
+    [Arguments("Aptos Narrow", 9, 7, 38)]
+    [Arguments("Batang", 10, 9, 49)]
+    [Arguments("Georgia", 7.5, 9, 39)]
+    [Arguments("Times New Roman", 8, 6, 34)]
+    [Arguments("Californian FB", 8, 7, 35)]
+    [Arguments("Verdana", 26.5, 28, 141)]
+    public async Task Unit_HasItsHintedDigit(string family, double sizePoints, int screenPixels, int printerPixels)
+    {
+        var unit = Unit(family, sizePoints);
+
+        await Assert.That(unit.ScreenPixels).IsEqualTo(screenPixels);
+        await Assert.That(unit.PrinterPixels).IsEqualTo(printerPixels);
+    }
+
+    // GDI's digit on a screen is 112 at 213ppem, and Excel prints 111
+    [Test]
+    public async Task Unit_IsThePrintersOwnWhereTheTwoDiffer() =>
+        await Assert.That(Unit("Tenorite", 25.5).PrinterPixels).IsEqualTo(111);
+
+    // Under 12ppem, 7pt on a 120-dpi screen, Excel's screen digit is the same under every body font,
+    // while its printer's is still the font's
+    [Test]
+    [Arguments(1, 2)]
+    [Arguments(2, 2)]
+    [Arguments(2.5, 3)]
+    [Arguments(3, 3)]
+    [Arguments(3.5, 3)]
+    [Arguments(4, 4)]
+    [Arguments(4.5, 5)]
+    [Arguments(5.5, 5)]
+    [Arguments(6, 6)]
+    [Arguments(6.5, 6)]
+    public async Task Unit_OfASmallFontIsNotTheFonts(double sizePoints, int screenPixels)
+    {
+        foreach (var family in new[] { "Calibri", "Arial Black", "Georgia", "Consolas" })
+        {
+            await Assert.That(Unit(family, sizePoints).ScreenPixels).IsEqualTo(screenPixels);
+        }
+    }
+
+    [Test]
+    public async Task Unit_OfASmallFontPrintsTheFonts()
+    {
+        await Assert.That(Unit("Calibri", 6.5).PrinterPixels).IsEqualTo(27);
+        await Assert.That(Unit("Arial Black", 6.5).PrinterPixels).IsEqualTo(36);
+    }
+
+    // The table is of one face: a substitute of the same name, or another file of it, has its own advance
+    // and is rounded, as the grid follows the face the painter draws with. Georgia stands in for Calibri 9
+    // here, and is its own 9px rather than the table's 7
+    [Test]
+    public async Task Unit_OfASubstitutedFaceIsRounded()
+    {
+        var fontDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts");
+        using var resolver = LayoutFonts.CreateResolver(fontDirectory, null);
+        var georgia = LayoutFonts.ToDelegate(resolver)("Georgia", false, false);
+
+        var unit = ColumnUnit.Of((_, _, _) => georgia, "Calibri", 9);
+
+        await Assert.That(unit.ScreenPixels).IsEqualTo(9);
+        await Assert.That(unit.PrinterPixels).IsEqualTo(46);
+    }
+
     // A stored width is held in whole screen pixels and printed from them: simple-blue-timesheet-invoice's
     // 14.625-character Segoe UI 11 column is 146px on the screen and 730 on the printer, where 14.625
     // printer digits would be 731; Calibri 11's 16 screen pixels (1.777 characters) print 84
@@ -110,6 +181,110 @@ public class ColumnWidthTests
         var points = Unit(family, 11).Points(characters);
 
         await Assert.That(points).IsEqualTo(printerPixels * 72.0 / 600).Within(1e-9);
+    }
+
+    // A zoomed column is its printer pixels at 100%, scaled and rounded to whole pixels again, each column
+    // on its own: read off Excel's gridlines (2026-11-30). org-charts-visual's 784px columns are 212 at 27%
+    // and not 211.68, and a half rounds up, where 1159 at 150% is 1738.5
+    [Test]
+    [Arguments("Batang", 10, 16, 27, 212)]
+    [Arguments("Batang", 10, 15.5703125, 27, 206)]
+    [Arguments("Calibri", 11, 1, 10, 5)]
+    [Arguments("Calibri", 11, 1, 50, 24)]
+    [Arguments("Calibri", 11, 1, 100, 47)]
+    [Arguments("Segoe UI", 11, 14.625, 89, 650)]
+    [Arguments("Aptos Narrow", 11, 24.625, 150, 1739)]
+    public async Task Column_IsRoundedAgainAtTheZoom(string family, double sizePoints, double characters, int zoom, int printerPixels)
+    {
+        var points = Unit(family, sizePoints).Points(characters, zoom / 100d);
+
+        await Assert.That(points).IsEqualTo(printerPixels * 72.0 / 600).Within(1e-9);
+    }
+
+    // The grid's columns and the drawings' anchors take the same zoomed widths
+    [Test]
+    public async Task Geometry_IsRoundedAtTheZoomToo()
+    {
+        var unit = Unit("Calibri", 11);
+        var geometry = new SheetGeometry(Sheet(null, null), new(1, 1, 1, 3), 0.27, unit, new(new Dictionary<int, double>(), 15));
+
+        // 418 at 27% is 112.86
+        await Assert.That(geometry.TotalWidth).IsEqualTo(3 * 113 * 72.0 / 600).Within(1e-9);
+    }
+
+    static S.Worksheet Sheet(uint? baseWidth, double? defaultWidth)
+    {
+        var format = new S.SheetFormatProperties();
+        if (baseWidth is { } characters)
+        {
+            format.BaseColumnWidth = characters;
+        }
+
+        if (defaultWidth is { } width)
+        {
+            format.DefaultColumnWidth = width;
+        }
+
+        return new(format, new S.SheetData());
+    }
+
+    // A column the sheet gives no width to is Excel's default: baseColWidth digits (8 unless stated) and
+    // their padding, rounded up to eight screen pixels. The printer pixels are read off Excel's own export
+    // of each (2026-11-30). Calibri 18's digit is 15px, whose padding is 9: a fixed 5 makes it 128 and not 136
+    [Test]
+    [Arguments("Calibri", 8, null, 311)]
+    [Arguments("Calibri", 9, null, 347)]
+    [Arguments("Calibri", 11, null, 418)]
+    [Arguments("Calibri", 11, 8u, 418)]
+    [Arguments("Calibri", 11, 5u, 292)]
+    [Arguments("Calibri", 11, 10u, 543)]
+    [Arguments("Calibri", 11, 12u, 627)]
+    [Arguments("Calibri", 11, 20u, 1003)]
+    [Arguments("Calibri", 18, null, 689)]
+    [Arguments("Calibri", 24, null, 889)]
+    [Arguments("Arial", 10, null, 409)]
+    [Arguments("Corbel", 11, null, 427)]
+    [Arguments("Georgia", 11, null, 489)]
+    [Arguments("Segoe UI", 11, null, 440)]
+    [Arguments("Verdana", 10, null, 463)]
+    public async Task Default_IsWorkedOutFromTheBodyFont(string family, double sizePoints, uint? baseWidth, int printerPixels)
+    {
+        var unit = Unit(family, sizePoints);
+
+        await Assert.That(unit.PrinterPixelsOf(unit.DefaultCharacters(Sheet(baseWidth, null)))).IsEqualTo(printerPixels);
+    }
+
+    // A worksheet with no sheetFormatPr at all is the same default
+    [Test]
+    public async Task Default_OfASheetWithoutAFormat()
+    {
+        var unit = Unit("Calibri", 11);
+
+        await Assert.That(unit.PrinterPixelsOf(unit.DefaultCharacters(new(new S.SheetData())))).IsEqualTo(418);
+    }
+
+    // A stated defaultColWidth is a stored width like a column's own, not rounded to eight pixels, and
+    // baseColWidth does not enter it
+    [Test]
+    [Arguments(8.43, null, 397)]
+    [Arguments(9.140625, null, 428)]
+    [Arguments(12.5, null, 585)]
+    [Arguments(11.7109375, 10u, 548)]
+    public async Task Default_StatedByTheSheetIsItsOwn(double defaultWidth, uint? baseWidth, int printerPixels)
+    {
+        var unit = Unit("Calibri", 11);
+
+        await Assert.That(unit.PrinterPixelsOf(unit.DefaultCharacters(Sheet(baseWidth, defaultWidth)))).IsEqualTo(printerPixels);
+    }
+
+    // Drawings resolve their anchors against the same default the grid is built from
+    [Test]
+    public async Task Default_IsTheGeometrysToo()
+    {
+        var unit = Unit("Calibri", 11);
+        var geometry = new SheetGeometry(Sheet(null, null), new(1, 1, 1, 3), 1, unit, new(new Dictionary<int, double>(), 15));
+
+        await Assert.That(geometry.TotalWidth).IsEqualTo(3 * 418 * 72.0 / 600).Within(1e-9);
     }
 
     [Test]

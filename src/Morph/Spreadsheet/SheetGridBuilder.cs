@@ -13,9 +13,6 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
 {
     const double pointsPerPixel = 72.0 / 96.0;
 
-    /// <summary>Excel's default when a sheet declares no width of its own.</summary>
-    const double defaultColumnWidthChars = 8.43;
-
     double? indentPoints;
 
     /// <summary>
@@ -1036,7 +1033,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     public double[] ColumnWidths(S.Worksheet worksheet, SheetRange range, double scale)
     {
         var declared = worksheet.GetFirstChild<S.Columns>()?.Elements<S.Column>().ToArray() ?? [];
-        var fallback = worksheet.SheetFormatProperties?.DefaultColumnWidth?.Value ?? defaultColumnWidthChars;
+        var fallback = columnUnit.DefaultCharacters(worksheet);
 
         var widths = new double[range.ColumnCount];
         for (var i = 0; i < widths.Length; i++)
@@ -1051,7 +1048,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                 ? 0
                 : match?.Width?.Value ?? fallback;
 
-            widths[i] = ToPoints(chars) * scale;
+            widths[i] = columnUnit.Points(chars, scale);
         }
 
         return widths;
@@ -1080,15 +1077,6 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
 
         return total;
     }
-
-    /// <summary>
-    /// A declared <c>col/@width</c> as a length: a multiple of the digit in whole pixels of each
-    /// device (<see cref="ColumnUnit"/>), nothing added. The 5px cell padding is ALREADY IN the stored
-    /// width — ECMA-376 §18.3.1.13 writes it <c>(chars*MDW + 5)/MDW</c> — so adding 5 again
-    /// double-counts it. Probed at A4 across six faces with printed gridlines: the fitted padding
-    /// measures −0.22 to +0.22px, i.e. zero.
-    /// </summary>
-    double ToPoints(double characters) => columnUnit.Points(characters);
 
     /// <summary>
     /// Excel's column-width unit: the widest of the digits 0-9 in the workbook's body font, at

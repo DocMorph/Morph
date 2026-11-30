@@ -268,7 +268,8 @@ static class ExcelStandardHeights
         return result;
     }
 
-    static IEnumerable<string[]> Lines(string name)
+    /// <summary>The tab-separated fields of an embedded table's lines, its comments left out.</summary>
+    public static IEnumerable<string[]> Lines(string name)
     {
         var assembly = typeof(ExcelStandardHeights).Assembly;
         var resource = assembly.GetManifestResourceNames().Single(_ => _.EndsWith("." + name, StringComparison.Ordinal));

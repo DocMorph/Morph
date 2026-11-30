@@ -9,7 +9,7 @@ using S = DocumentFormat.OpenXml.Spreadsheet;
 /// </summary>
 public class TextOverflowRangeTests
 {
-    // A1 alone, in the default Calibri 11 at the default 8.43-character columns (64px).
+    // A1 alone, in the default Calibri 11 at the default column, 80px of a 120-dpi screen.
     static int PrintedColumns(Action<S.SheetData> fill)
     {
         using var stream = new MemoryStream();
@@ -39,7 +39,7 @@ public class TextOverflowRangeTests
         new(new S.InlineString(new S.Text(text))) { CellReference = reference, DataType = S.CellValues.InlineString };
 
     // Fifteen "i"s are fifteen characters, nearly two columns by count, but 40pt at Calibri's 0.23 em
-    // in a 48pt column; thirty "W"s are four columns and more.
+    // in a 50.16pt column; thirty "W"s are four columns and more.
     [Test]
     public async Task Text_reaches_as_far_as_its_measured_width()
     {
