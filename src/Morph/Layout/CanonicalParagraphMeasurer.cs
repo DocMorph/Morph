@@ -865,6 +865,39 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             static (key, measurer) => measurer.RaiseForLabel(key.Paragraph, measurer.BuildWrap(key.Paragraph, key.MaxWidth, buildItems: true)),
             this);
 
+    /// <summary>
+    /// Hands what was measured of each paragraph in <paramref name="kept"/> on to the paragraph it is
+    /// paired with, and forgets everything else: for a measurer that outlives one parse of a document
+    /// (<see cref="MeasureMemory"/>), each parse making its paragraphs afresh. The pairing is the
+    /// caller's word that the two are measured alike. Returns how many wraps were handed on.
+    /// </summary>
+    public int Carry(IReadOnlyDictionary<ParagraphElement, ParagraphElement> kept)
+    {
+        var carried = 0;
+        var wraps = wrapCache.ToArray();
+        wrapCache.Clear();
+        foreach (var (key, lines) in wraps)
+        {
+            if (kept.TryGetValue(key.Paragraph, out var now))
+            {
+                wrapCache[(now, key.MaxWidth)] = lines;
+                carried++;
+            }
+        }
+
+        var tokens = longestTokenCache.ToArray();
+        longestTokenCache.Clear();
+        foreach (var (paragraph, width) in tokens)
+        {
+            if (kept.TryGetValue(paragraph, out var now))
+            {
+                longestTokenCache[now] = width;
+            }
+        }
+
+        return carried;
+    }
+
     // A list paragraph's first line is as tall as its label needs: the label's ascent over the text's
     // descent, where that is more than the text's own box (LabelAscentPoints).
     IReadOnlyList<WrapLine> RaiseForLabel(ParagraphElement paragraph, IReadOnlyList<WrapLine> lines)

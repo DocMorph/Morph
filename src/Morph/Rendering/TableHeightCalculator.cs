@@ -22,6 +22,25 @@ static class TableHeightCalculator
         bool addInteriorBorders = false)
     {
         var heights = new float[table.Rows.Count];
+        foreach (var _ in RowHeightSteps(table, colWidths, measurer, heights, addInteriorBorders))
+        {
+        }
+
+        return heights;
+    }
+
+    /// <summary>
+    /// <see cref="CalculateRowHeights"/> as steps, for a caller that can leave the work between them: one
+    /// after each row whose content is measured. <paramref name="heights"/>, an element to a row, holds
+    /// the answer once the last has been taken, and nothing of use before.
+    /// </summary>
+    public static IEnumerable<int> RowHeightSteps(
+        TableElement table,
+        float[] colWidths,
+        IParagraphMeasurer measurer,
+        float[] heights,
+        bool addInteriorBorders)
+    {
         var colCount = colWidths.Length;
 
         // First pass: Calculate heights for non-merged cells only.
@@ -91,6 +110,8 @@ static class TableHeightCalculator
             {
                 heights[rowIndex] = maxHeight;
             }
+
+            yield return rowIndex;
         }
 
         // Second pass: Apply explicit row heights (w:trHeight). "exact" (w:hRule="exact") pins the row
@@ -176,6 +197,8 @@ static class TableHeightCalculator
 
                 gridColIndex += span;
             }
+
+            yield return rowIndex;
         }
 
         // Fourth pass: border-collapse height. Word grows the table box by every collapsed horizontal
@@ -231,8 +254,6 @@ static class TableHeightCalculator
                 }
             }
         }
-
-        return heights;
     }
 
     // A row whose w:trHeight carries w:hRule="exact": its height is that value verbatim, so neither
@@ -444,8 +465,8 @@ static class TableHeightCalculator
 
         // The after-spacing of what stands before a block (already in the height), and the after the
         // block leaves for the paragraph that follows it: a WordArt's own, nothing after a table.
-        var carriedAfter = 0f;
-        var blockAfter = 0f;
+        float carriedAfter;
+        float blockAfter;
 
         void Charge(List<DocumentElement> standing)
         {

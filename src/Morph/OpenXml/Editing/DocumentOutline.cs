@@ -113,6 +113,7 @@ sealed class DocumentOutline
         var bookmarks = new List<BookmarkPlace>();
         var contents = false;
         var tables = new Dictionary<Table, int>();
+        var rows = new Dictionary<OpenXmlElement, int>(ReferenceEqualityComparer.Instance);
         var lastInStory = new Dictionary<OpenXmlElement, int>(ReferenceEqualityComparer.Instance);
         var read = stories.SelectMany((story, index) => ParagraphContent.ReadAll(story.Root).Select(_ => (story.Part, story.Root, Index: index, _.Paragraph, _.Units)));
         foreach (var (part, root, rootIndex, paragraph, units) in read)
@@ -149,7 +150,7 @@ sealed class DocumentOutline
                     PreviousInStory = previous,
                     InTable = paragraph.Ancestors<DocumentFormat.OpenXml.Wordprocessing.TableCell>().Any(),
                     Fallback = paragraph.Ancestors<AlternateContentFallback>().Any(),
-                    Cell = CellOf(paragraph, tables),
+                    Cell = CellOf(paragraph, tables, rows),
                     ListLevel = ListLevel(paragraph, styles, defaultStyle),
                     Indented = unindents(paragraph),
                     NextStyle = NextStyle(paragraph, styles)
@@ -313,8 +314,10 @@ sealed class DocumentOutline
         return (false, false);
     }
 
-    // The innermost cell a paragraph is in, its table numbered the first time one of its paragraphs is read.
-    static EditCell? CellOf(Paragraph paragraph, Dictionary<Table, int> tables)
+    // The innermost cell a paragraph is in, its table numbered the first time one of its paragraphs is read,
+    // and the table's rows with it: counted afresh for each cell, they made a long table's reading grow with
+    // the square of its length.
+    static EditCell? CellOf(Paragraph paragraph, Dictionary<Table, int> tables, Dictionary<OpenXmlElement, int> rows)
     {
         if (paragraph.Parent is not DocumentFormat.OpenXml.Wordprocessing.TableCell
             {
@@ -330,8 +333,13 @@ sealed class DocumentOutline
         if (!tables.TryGetValue(table, out var number))
         {
             tables[table] = number = tables.Count;
+            var index = 0;
+            foreach (var each in table.Elements<DocumentFormat.OpenXml.Wordprocessing.TableRow>())
+            {
+                rows[each] = index++;
+            }
         }
 
-        return new(number, table.Elements<DocumentFormat.OpenXml.Wordprocessing.TableRow>().ToList().IndexOf(row), row.Elements<DocumentFormat.OpenXml.Wordprocessing.TableCell>().ToList().IndexOf(cell));
+        return new(number, rows[row], row.Elements<DocumentFormat.OpenXml.Wordprocessing.TableCell>().ToList().IndexOf(cell));
     }
 }

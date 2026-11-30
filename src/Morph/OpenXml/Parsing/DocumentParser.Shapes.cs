@@ -1517,7 +1517,7 @@ sealed partial class DocumentParser
             (double X, double Y) Unit((double X, double Y) point) =>
                 ((point.X + reach) / boxWidth, (point.Y + reach) / boxHeight);
 
-            List<IReadOnlyList<(double X, double Y)>> contours = [new[] { Unit(start), Unit(end) }];
+            List<IReadOnlyList<(double X, double Y)>> contours = [[Unit(start), Unit(end)]];
             if (head is { } headEnd)
             {
                 contours.Add(Disc(start, end, headEnd).Select(Unit).ToArray());

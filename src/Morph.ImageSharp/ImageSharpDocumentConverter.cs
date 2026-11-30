@@ -76,9 +76,32 @@ public sealed class ImageSharpDocumentConverter : DocumentConverter
     // the tree is in points — so the same LaidOutDocument serves every context CreateContext makes.
     internal static LaidOutDocument Layout(ParsedDocument document, ImageExportOptions options)
     {
+        LaidOutDocument? laidOut = null;
+        foreach (var step in LayoutSteps(document, options))
+        {
+            laidOut = step;
+        }
+
+        return laidOut!;
+    }
+
+    // Layout as steps, for the viewer, which shares its thread with the browser: null wherever the work can
+    // be left a while, and the document last (Fragmenter.Steps).
+    internal static IEnumerable<LaidOutDocument?> LayoutSteps(ParsedDocument document, ImageExportOptions options)
+    {
         using var fontResolver = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
         var measurer = new CanonicalParagraphMeasurer(LayoutFonts.ToDelegate(fontResolver), options.FontWidthScale, document.Compatibility, LayoutFonts.Covers(fontResolver));
-        return new Fragmenter(measurer, document.Compatibility).Layout(
+        foreach (var step in LayoutSteps(document, options, measurer))
+        {
+            yield return step;
+        }
+    }
+
+    // The same with a measurer of the caller's, which may know the document's paragraphs from laying an
+    // earlier parse of it out (MeasureMemory).
+    internal static IEnumerable<LaidOutDocument?> LayoutSteps(ParsedDocument document, ImageExportOptions options, CanonicalParagraphMeasurer measurer)
+    {
+        var steps = new Fragmenter(measurer, document.Compatibility).Steps(
             document.Elements,
             document.PageSettings,
             document.Header,
@@ -89,10 +112,14 @@ public sealed class ImageSharpDocumentConverter : DocumentConverter
             document.EvenPageFooter,
             DocumentNotes.From(document),
             document.Bookmarks,
-            ProgressReports.Layout(options.OnProgress))
-            .WithComments(document, measurer, options.ShowComments)
-            .FitToContent(options.Dpi)
-            .Restrict(options.Pages);
+            ProgressReports.Layout(options.OnProgress));
+        foreach (var step in steps)
+        {
+            yield return step?
+                .WithComments(document, measurer, options.ShowComments)
+                .FitToContent(options.Dpi)
+                .Restrict(options.Pages);
+        }
     }
 
     internal static ImageSharpRenderContext CreateContext(ParsedDocument document, ImageExportOptions options) =>

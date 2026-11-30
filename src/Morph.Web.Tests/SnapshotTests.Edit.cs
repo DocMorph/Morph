@@ -1062,7 +1062,8 @@ public partial class SnapshotTests
     // Escape hands the paragraph in and leaves it; once the page has been drawn again with what was
     // typed, the test goes on with no paragraph open. An Escape the paragraph takes for itself first —
     // ending extend mode, leaving the caret before a picture it selected — is followed by another.
-    static async Task HandInAsync(IPage page)
+    // timeout: how long each of the two waits may be, in milliseconds, for the benchmark's long documents.
+    static async Task HandInAsync(IPage page, float timeout = 60000)
     {
         for (var attempt = 0; attempt < 3; attempt++)
         {
@@ -1079,13 +1080,13 @@ public partial class SnapshotTests
             new()
             {
                 State = WaitForSelectorState.Detached,
-                Timeout = 60000
+                Timeout = timeout
             });
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",
             new()
             {
-                Timeout = 60000
+                Timeout = timeout
             });
     }
 

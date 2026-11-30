@@ -252,7 +252,7 @@ public class WopiConnectionTests : BunitTestContext
         var cut = await OpenAsync(host);
         var save = Editor(cut).OnSave;
 
-        var thrown = await Assert.That(async () => await cut.InvokeAsync(() => save.InvokeAsync("edited"u8.ToArray())))
+        var thrown = await Assert.That(() => cut.InvokeAsync(() => save.InvokeAsync("edited"u8.ToArray())))
             .Throws<InvalidOperationException>();
 
         await Assert.That(thrown!.Message).IsEqualTo("The file is too large for the host to save.");

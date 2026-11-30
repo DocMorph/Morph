@@ -162,6 +162,14 @@ public partial class MorphViewer : IAsyncDisposable
     int[] renderQueue = [];
     bool rendering;
 
+    // How long the work of opening a file goes on before it lets the browser in; without end where the
+    // work is on a thread of its own. The tests set it, to be let in.
+    internal TimeSpan turn = OperatingSystem.IsBrowser() ? Pacer.BrowserTurn : Timeout.InfiniteTimeSpan;
+
+    static readonly TimeSpan progressInterval = TimeSpan.FromMilliseconds(250);
+    long progressDrawn;
+    ConversionProgress? progress;
+
     internal bool busy;
     string? progressLabel;
     string? progressDetail;
@@ -559,8 +567,12 @@ public partial class MorphViewer : IAsyncDisposable
                 return;
             }
 
-            // Parse, lay out and read every page's text in one go; the pages themselves paint later, on demand.
-            var opened = await Task.Run(() => Open(bytes, info.Format, fontDirectory, !ReadOnly), lifetime.Token);
+            // Parse, lay out and read every page's text; the pages themselves paint later, on demand.
+            var pages = 0;
+            var pacer = new Pacer(turn, () => PauseOpeningAsync(viewer, opening, info, pages));
+            // What is measured of this file is kept for as long as it is open, for the layouts its edits ask for.
+            var remembered = Remember(info.Format, fontDirectory);
+            var opened = await Task.Run(() => OpenFileAsync(bytes, info.Format, fontDirectory, !ReadOnly, pacer, _ => pages = _, remembered), lifetime.Token);
             if (opening != generation || disposed)
             {
                 opened.Document.Dispose();
@@ -636,11 +648,42 @@ public partial class MorphViewer : IAsyncDisposable
         }
     }
 
+    // Between two turns of the work of opening (Pacer): the progress is shown, and the browser draws and
+    // delivers what the reader did. What they did may have been to open something else, or to leave, and
+    // this file's work then ends here rather than after the pages nobody will see.
+    async Task PauseOpeningAsync(ViewerHandle viewer, int opening, InputFormatInfo info, int pages)
+    {
+        if (pages > 0 &&
+            Stopwatch.GetElapsedTime(progressDrawn) >= progressInterval)
+        {
+            progressDrawn = Stopwatch.GetTimestamp();
+            await InvokeAsync(() =>
+            {
+                if (opening != generation || disposed)
+                {
+                    return;
+                }
+
+                // Kept for when the whole component is next drawn, which is not asked for here.
+                progressDetail = $"{char.ToUpperInvariant(info.PageNoun[0])}{info.PageNoun[1..]} {pages}";
+                progress?.Report(progressDetail);
+            });
+        }
+
+        // A task of the browser's own, as between two pages painted (RenderLoopAsync), and asked for where
+        // the script is called from, which this work may not be on.
+        await InvokeAsync(() => viewer.PauseAsync(lifetime.Token).AsTask());
+        if (opening != generation || disposed)
+        {
+            throw new OperationCanceledException();
+        }
+    }
+
     // A Word document is opened for editing first, and the parse and the reading of its review and
     // outline read that one package, which the first edit then starts from (DocumentReading.Prepare):
     // the body's XML is read once rather than three times. Where nothing will be edited the package is
     // let go once read.
-    static OpenedDocument Open(byte[] bytes, InputFormat format, string fontDirectory, bool keep)
+    static async Task<OpenedDocument> OpenFileAsync(byte[] bytes, InputFormat format, string fontDirectory, bool keep, Pacer pacer, Action<int>? onPage = null, MeasureMemory? memory = null)
     {
         if (format == InputFormat.Docx)
         {
@@ -649,7 +692,7 @@ public partial class MorphViewer : IAsyncDisposable
 
         try
         {
-            return Load(bytes, format, fontDirectory);
+            return await LoadAsync(bytes, format, fontDirectory, pacer, onPage, memory);
         }
         finally
         {
@@ -660,11 +703,12 @@ public partial class MorphViewer : IAsyncDisposable
         }
     }
 
-    static OpenedDocument Load(byte[] bytes, InputFormat format, string fontDirectory)
+    static async Task<OpenedDocument> LoadAsync(byte[] bytes, InputFormat format, string fontDirectory, Pacer pacer, Action<int>? onPage, MeasureMemory? memory)
     {
-        var document = PagedDocument.Open(bytes, format, fontDirectory, traceSources: true);
+        var document = await PagedDocument.OpenAsync(bytes, format, fontDirectory, traceSources: true, pacer, onPage, memory);
         try
         {
+            await document.TraceAsync(pacer);
             var count = document.PageCount;
             var sizes = new double[count * 2];
             var json = new string[count];
@@ -678,10 +722,14 @@ public partial class MorphViewer : IAsyncDisposable
                 json[index] = layer.Json;
                 texts[index] = layer.Text;
                 sources[index] = layer.Sources;
+                await pacer.StepAsync();
             }
 
             var (review, outline) = ReviewAndOutline(bytes, format);
-            return new(document, sizes, json, texts, review, new(sources), outline, Edits(document, outline), Pictures(document, outline, format));
+            await pacer.StepAsync();
+            var edits = await EditsAsync(document, outline, pacer);
+            var pictures = await PicturesAsync(document, outline, format, pacer);
+            return new(document, sizes, json, texts, review, new(sources), outline, edits, pictures);
         }
         catch
         {
@@ -690,7 +738,7 @@ public partial class MorphViewer : IAsyncDisposable
         }
     }
 
-    static double[] Pictures(PagedDocument document, DocumentOutline outline, InputFormat format)
+    static async Task<double[]> PicturesAsync(PagedDocument document, DocumentOutline outline, InputFormat format, Pacer pacer)
     {
         if (format != InputFormat.Docx)
         {
@@ -704,6 +752,8 @@ public partial class MorphViewer : IAsyncDisposable
             {
                 numbers.AddRange([page, picture.X, picture.Y, picture.Width, picture.Height, picture.Paragraph, picture.Offset, picture.Behind ? 1 : 0]);
             }
+
+            await pacer.StepAsync();
         }
 
         return [.. numbers];
@@ -764,14 +814,14 @@ public partial class MorphViewer : IAsyncDisposable
         }
     }
 
-    static EditMap Edits(PagedDocument document, DocumentOutline outline)
+    static async Task<EditMap> EditsAsync(PagedDocument document, DocumentOutline outline, Pacer pacer)
     {
         if (outline.Paragraphs.Count == 0)
         {
             return EditMap.Empty;
         }
 
-        return document.Edits(outline);
+        return await document.EditsAsync(outline, pacer);
     }
 
     void Adopt(OpenedDocument opened)
@@ -786,6 +836,23 @@ public partial class MorphViewer : IAsyncDisposable
         outline = opened.Outline;
         editMap = opened.Edits;
         session = null;
+    }
+
+    // What was measured of the open document, for the layout after an edit to it (MeasureMemory): a Word
+    // document's only, and only where it can be edited.
+    MeasureMemory? measured;
+
+    MeasureMemory? Remember(InputFormat format, string fonts)
+    {
+        measured = null;
+        if (format == InputFormat.Docx &&
+            Editing)
+        {
+            var options = ConversionService.ImageOptions(96, fonts);
+            measured = new(options.FontDirectory, options.FontFallback, options.FontWidthScale);
+        }
+
+        return measured;
     }
 
     async Task CloseDocumentAsync()
@@ -867,9 +934,10 @@ public partial class MorphViewer : IAsyncDisposable
                    document is { } current &&
                    handle is { } viewer)
             {
-                // A real macrotask, not Task.Yield: the browser paints and delivers scroll and input events
-                // between two pages — which is also what brings the script's next wish list in.
-                await Task.Delay(1, lifetime.Token);
+                // A task of the browser's own, not Task.Yield: the browser paints and delivers scroll and
+                // input events between two pages — which is also what brings the script's next wish list
+                // in. Nor Task.Delay, a browser timer that would wait 4ms or more before every page.
+                await viewer.PauseAsync(lifetime.Token);
                 if (disposed || printing || renderQueue.Length < 3 || !ReferenceEquals(current, document))
                 {
                     continue;

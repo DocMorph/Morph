@@ -54,6 +54,7 @@ export function attachViewer(root, dotNet, maxDpi, maxPagePixels) {
         reload: (documentId, sizes, texts) => viewer.reload(documentId, sizes, texts),
         unload: () => viewer.unload(),
         painted: () => painted(),
+        pause: () => pause(),
         setPageImage: (documentId, pageIndex, png, dpi) => viewer.setPageImage(documentId, pageIndex, png, dpi),
         setPageSvg: (documentId, pageIndex, markup, images, lengths, measure) => viewer.setPageSvg(documentId, pageIndex, markup, images, lengths, measure),
         setThumbnail: (documentId, pageIndex, png) => viewer.setThumbnail(documentId, pageIndex, png),
@@ -117,6 +118,22 @@ function painted() {
             clearTimeout(unseen);
             resolve();
         }));
+    });
+}
+
+// Settles in a task of its own, as soon as the browser gets to it: the pause long work takes between its
+// turns (Pacer in .NET), in which the browser draws and delivers what the reader did. A message and not a
+// timer: a timer set from a timer's own callback waits 4ms at the least, which every pause would then
+// cost, and a browser may hold a timer back further in a page that is not shown. One channel serves every
+// pause, each message settling the oldest still waiting.
+const pauses = [];
+const pauseChannel = new MessageChannel();
+pauseChannel.port1.onmessage = () => pauses.shift()?.();
+
+function pause() {
+    return new Promise(resolve => {
+        pauses.push(resolve);
+        pauseChannel.port2.postMessage(null);
     });
 }
 

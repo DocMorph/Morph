@@ -10,9 +10,9 @@
     {
         <div class="progress-label">
             <span>@Label</span>
-            @if (Detail is not null)
+            @if ((reported ?? Detail) is { } detail)
             {
-                <span class="progress-count">@Detail</span>
+                <span class="progress-count">@detail</span>
             }
         </div>
     }

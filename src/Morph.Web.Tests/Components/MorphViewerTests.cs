@@ -256,6 +256,9 @@ public class MorphViewerTests : BunitTestContext
         await Assert.That((string) page.Arguments[2]!).Contains("<text ");
         await Assert.That(controller.Invocations["setThumbnailSvg"].Single().Arguments[1]).IsEqualTo(0);
         await Assert.That(controller.Invocations["setPageImage"].Count).IsEqualTo(0);
+
+        // Before each, the browser's next task, asked of the script rather than of a timer.
+        await Assert.That(controller.Invocations["pause"].Count).IsGreaterThanOrEqualTo(2);
     }
 
     // The script asks for pages as (kind, page, dpi) triples; each is rendered and pushed back. Painted
@@ -381,6 +384,108 @@ public class MorphViewerTests : BunitTestContext
 
         await Assert.That(cut.FindAll(".viewer-overlay")).IsEmpty();
         await Assert.That(cut.Find(".error-message").TextContent).Contains("Can't read 'notes.txt'");
+    }
+
+    // Opening takes turns with the browser (Pacer). What can happen meanwhile: here the file has many pages
+    // and every turn is over at once, so there is always a pause to come.
+    static byte[] ManyPages { get; } = EditFixtures.Build(
+        string.Concat(
+            Enumerable.Range(0, 400)
+                .Select(_ => EditFixtures.P("", EditFixtures.R($"Paragraph {_} of a file with a good many pages to lay out.")))));
+
+    async Task<(IRenderedComponent<MorphViewer> Viewer, Task Opening)> PartWayThroughOpening()
+    {
+        var cut = Render<MorphViewer>();
+        cut.Instance.turn = TimeSpan.Zero;
+        var opening = cut.InvokeAsync(() => cut.Instance.OpenAsync(ManyPages, "many.docx", Sample.FontDirectory));
+        // The count of pages laid out is shown from the first of them.
+        await cut.WaitForElementAsync(".progress-count", TimeSpan.FromSeconds(30));
+        return (cut, opening);
+    }
+
+    [Test]
+    public async Task Opening_SaysHowFarItHasGot()
+    {
+        var (cut, opening) = await PartWayThroughOpening();
+
+        await Assert.That(cut.Find(".progress-count").TextContent).StartsWith("Page ");
+        await Assert.That(cut.Find(".progress-label").TextContent).Contains("Opening Word document…");
+        await Assert.That(controller.Invocations["load"]).IsEmpty();
+
+        // Nothing is held up by the rest of it.
+        cut.Instance.turn = Timeout.InfiniteTimeSpan;
+        await cut.InvokeAsync(() => cut.Instance.DisposeAsync().AsTask());
+        await opening;
+    }
+
+    [Test]
+    public async Task AFileOpenedMeanwhile_TakesOver()
+    {
+        var (cut, first) = await PartWayThroughOpening();
+
+        cut.Instance.turn = Timeout.InfiniteTimeSpan;
+        await cut.InvokeAsync(() => cut.Instance.OpenAsync(Sample.DocxBytes, "minutes.docx", Sample.FontDirectory));
+        // At its next pause, not after the pages nobody will see: its turns are still over at once, and
+        // there are hundreds to go.
+        await first.WaitAsync(TimeSpan.FromSeconds(2));
+
+        // Only the second file reached the pages, and the first's end is nobody's error.
+        await Assert.That(controller.Invocations["load"].Count).IsEqualTo(1);
+        await Assert.That(cut.Instance.fileName).IsEqualTo("minutes.docx");
+        await Assert.That(cut.FindAll(".error-message")).IsEmpty();
+        await Assert.That(cut.FindAll(".viewer-overlay")).IsEmpty();
+    }
+
+    [Test]
+    public async Task ViewerDisposedMeanwhile_OpensNothing()
+    {
+        var (cut, opening) = await PartWayThroughOpening();
+
+        await cut.InvokeAsync(() => cut.Instance.DisposeAsync().AsTask());
+        await opening;
+
+        await Assert.That(controller.Invocations["load"]).IsEmpty();
+        await Assert.That(cut.Instance.HasDocument).IsFalse();
+    }
+
+    [Test]
+    public async Task OpeningInTurns_OpensTheSameDocument()
+    {
+        var atOnce = await OpenSample();
+        var expected = controller.Invocations["load"][^1].Arguments;
+
+        var cut = Render<MorphViewer>();
+        cut.Instance.turn = TimeSpan.Zero;
+        await cut.InvokeAsync(() => cut.Instance.OpenAsync(Sample.DocxBytes, "minutes.docx", Sample.FontDirectory));
+        var found = controller.Invocations["load"][^1].Arguments;
+
+        await Assert.That(((double[]) found[1]!).SequenceEqual((double[]) expected[1]!)).IsTrue();
+        await Assert.That(((string[]) found[2]!).SequenceEqual((string[]) expected[2]!)).IsTrue();
+        await Assert.That(cut.Instance.pageCount).IsEqualTo(atOnce.Instance.pageCount);
+        await Assert.That(cut.FindAll(".progress-count")).IsEmpty();
+    }
+
+    // The pause between two turns is the browser's next task, asked of the script. A timer would wait 4ms
+    // at the least before each turn.
+    [Test]
+    public async Task OpeningInTurns_PausesOnTheScript()
+    {
+        var cut = Render<MorphViewer>();
+        cut.Instance.turn = TimeSpan.Zero;
+
+        await cut.InvokeAsync(() => cut.Instance.OpenAsync(Sample.DocxBytes, "minutes.docx", Sample.FontDirectory));
+
+        await Assert.That(controller.Invocations["pause"].Count).IsGreaterThan(1);
+        await Assert.That(cut.Instance.HasDocument).IsTrue();
+    }
+
+    // Where the work has a thread of its own it is never left, and the script is not asked.
+    [Test]
+    public async Task OpeningAtOnce_NeverPauses()
+    {
+        await OpenSample();
+
+        await Assert.That(controller.Invocations["pause"]).IsEmpty();
     }
 
     [Test]

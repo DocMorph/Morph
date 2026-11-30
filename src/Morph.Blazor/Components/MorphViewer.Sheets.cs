@@ -84,7 +84,7 @@ public partial class MorphViewer
 
         pagesStale = false;
         var opening = ++generation;
-        var opened = await Task.Run(() => Open(bytes, info.Format, fonts, false), lifetime.Token);
+        var opened = await Task.Run(() => OpenFileAsync(bytes, info.Format, fonts, false, Pacer.None), lifetime.Token);
         if (opening != generation || disposed)
         {
             opened.Document.Dispose();

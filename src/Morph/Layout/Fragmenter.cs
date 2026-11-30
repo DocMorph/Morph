@@ -36,6 +36,33 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         IReadOnlyList<Bookmark>? bookmarks = null,
         Action<int>? onPage = null)
     {
+        LaidOutDocument? laidOut = null;
+        foreach (var step in Steps(elements, page, header, footer, firstPageHeader, firstPageFooter, evenPageHeader, evenPageFooter, notes, bookmarks, onPage))
+        {
+            laidOut = step;
+        }
+
+        return laidOut!;
+    }
+
+    /// <summary>
+    /// <see cref="Layout"/> as steps, for a caller that shares its thread and can leave the work between
+    /// them: null after each element and each row of a table, and the laid-out document last. There is
+    /// one flow, so however the steps are taken they come to the same pages.
+    /// </summary>
+    public IEnumerable<LaidOutDocument?> Steps(
+        IReadOnlyList<DocumentElement> elements,
+        PageSettings page,
+        HeaderFooterContent? header,
+        HeaderFooterContent? footer,
+        HeaderFooterContent? firstPageHeader,
+        HeaderFooterContent? firstPageFooter,
+        HeaderFooterContent? evenPageHeader,
+        HeaderFooterContent? evenPageFooter,
+        DocumentNotes? notes,
+        IReadOnlyList<Bookmark>? bookmarks,
+        Action<int>? onPage)
+    {
         // onPage hears the number of each page as the flow finishes it, for a host showing progress.
         // A body page field lays the document out twice; the second pass stays quiet until it passes
         // the first's count, so the number a host shows never runs backwards.
@@ -62,7 +89,15 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         {
             OnPage = report
         };
-        var laidOut = flow.Run(elements);
+        LaidOutDocument? laidOut = null;
+        foreach (var step in flow.Run(elements))
+        {
+            laidOut = step;
+            if (step == null)
+            {
+                yield return null;
+            }
+        }
 
         // A PAGE, NUMPAGES or SECTIONPAGES field in the body reads the page it lands on, which only the
         // layout knows: the document is laid out once to learn it, and again with the fields read.
@@ -71,24 +106,37 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         if (!Flow.HasPageField(elements) ||
             flow.BodyPageFieldTexts(elements, bookmarks) is not { Count: > 0 } texts)
         {
-            return laidOut;
+            yield return laidOut;
+            yield break;
         }
 
-        return new Flow(
-                measurer,
-                compatibility ?? new(),
-                page,
-                header,
-                footer,
-                firstPageHeader,
-                firstPageFooter,
-                evenPageHeader,
-                evenPageFooter,
-                notes)
-            {
-                OnPage = report
-            }
-            .Run(Flow.MapPageFields(elements, _ => texts.TryGetValue(_, out var value) ? _.WithText(value) : _));
+        // Where every field already reads what this layout would have it read, as in a file whose
+        // numbers were right when it was saved and still are, the second layout would be of the same
+        // text and come to the same pages: the first is the answer.
+        if (texts.All(_ => _.Value == _.Key.Text))
+        {
+            yield return laidOut;
+            yield break;
+        }
+
+        var second = new Flow(
+            measurer,
+            compatibility ?? new(),
+            page,
+            header,
+            footer,
+            firstPageHeader,
+            firstPageFooter,
+            evenPageHeader,
+            evenPageFooter,
+            notes)
+        {
+            OnPage = report
+        };
+        foreach (var step in second.Run(Flow.MapPageFields(elements, _ => texts.TryGetValue(_, out var value) ? _.WithText(value) : _)))
+        {
+            yield return step;
+        }
     }
 
     // The numbered headings at `level` (paragraphs in the style "Heading N") the pages hold, in the
@@ -1260,7 +1308,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             atRegionTop = false;
         }
 
-        public LaidOutDocument Run(IReadOnlyList<DocumentElement> elements)
+        // The flow as steps (Fragmenter.Steps). Everything it knows between two of them is in this
+        // instance, so nothing is lost by the thread going elsewhere meanwhile.
+        public IEnumerable<LaidOutDocument?> Run(IReadOnlyList<DocumentElement> elements)
         {
             // The body starts below whatever the FIRST page's header variant reserves — a different question
             // from ApplyGeometry's, which adopts a later section's plain header. Read off `current` rather
@@ -1294,6 +1344,13 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                     FloatingWordArtElement))
                 {
                     FlushBorderRun();
+                }
+
+                // What the element keeps with may be a table, which KeepAfter below measures whole:
+                // measured here first, a step to a row.
+                foreach (var _ in KeptTableSteps(elements, index))
+                {
+                    yield return null;
                 }
 
                 switch (element)
@@ -1363,11 +1420,19 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                         break;
 
                     case TableElement { Properties.IsSheetGrid: true } sheet when bodyFloats.Count > floatRunStart:
-                        PlaceSheetUnderFloats(sheet, KeepAfter(elements, index));
+                        foreach (var _ in PlaceSheetUnderFloatsSteps(sheet, KeepAfter(elements, index)))
+                        {
+                            yield return null;
+                        }
+
                         break;
 
                     case TableElement table:
-                        PlaceTable(table, KeepAfter(elements, index));
+                        foreach (var _ in PlaceTableSteps(table, KeepAfter(elements, index)))
+                        {
+                            yield return null;
+                        }
+
                         break;
 
                     case FloatingImageElement image when IsDrawable(image):
@@ -1448,6 +1513,8 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 {
                     floatRunStart = bodyFloats.Count;
                 }
+
+                yield return null;
             }
 
             // The body ended, so close the last border run before the trailing floats append — the box
@@ -1483,7 +1550,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 FinishPage(false);
             }
 
-            return new(AssemblePages());
+            yield return new(AssemblePages());
         }
 
         // Emits the in-progress page and starts a fresh one at its first column. A page is kept when
@@ -2392,13 +2459,16 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // floats are taken back, the grid is placed, and each page gets the floats shifted to where its rows
         // put them, clipped to those rows (PlacedClipGroup). Repeated print-title rows are not part of the
         // band: the sheet carries on under them.
-        void PlaceSheetUnderFloats(TableElement sheet, float keepAfter)
+        IEnumerable<int> PlaceSheetUnderFloatsSteps(TableElement sheet, float keepAfter)
         {
             var floats = bodyFloats.GetRange(floatRunStart, bodyFloats.Count - floatRunStart);
             bodyFloats.RemoveRange(floatRunStart, floats.Count);
             var firstPage = floats[0].Page;
             var origin = y;
-            PlaceTable(sheet, keepAfter);
+            foreach (var row in PlaceTableSteps(sheet, keepAfter))
+            {
+                yield return row;
+            }
 
             // How much of the sheet the pages before this one have shown.
             var shown = 0f;
@@ -3583,16 +3653,29 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // follows — see KeepAfter. Zero when that row does not keep with next.
         void PlaceTable(TableElement table, float keepAfter = 0)
         {
+            foreach (var _ in PlaceTableSteps(table, keepAfter))
+            {
+            }
+        }
+
+        // PlaceTable as steps: one after each row measured, and one after each row placed.
+        IEnumerable<int> PlaceTableSteps(TableElement table, float keepAfter)
+        {
             // Floating tables take no flow space (PlaceFloatingTable); an empty table places nothing.
             if (table.Properties.IsFloating || table.Rows.Count == 0)
             {
-                return;
+                yield break;
             }
 
             var colCount = TableLayout.GetColumnCount(table);
             if (colCount == 0)
             {
-                return;
+                yield break;
+            }
+
+            foreach (var row in TableGeometrySteps(table, colCount, columnWidth))
+            {
+                yield return row;
             }
 
             var (colWidths, rowHeights) = TableGeometry(table, colCount, columnWidth);
@@ -3635,8 +3718,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 (atRegionTop &&
                  !TableFitsHere(totalHeight)))
             {
-                PlaceTableRowByRow(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter);
-                return;
+                foreach (var row in PlaceTableRowByRowSteps(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter))
+                {
+                    yield return row;
+                }
+
+                yield break;
             }
 
             // An exact-height row is a verbatim box Word never lets cross the margin — and it never lifts
@@ -3649,8 +3736,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 HasExactRow(table) &&
                 totalHeight > contentBottom - y)
             {
-                PlaceTableRowByRow(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter);
-                return;
+                foreach (var row in PlaceTableRowByRowSteps(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter))
+                {
+                    yield return row;
+                }
+
+                yield break;
             }
 
             // A table that merely does not fit the space left ALSO flows row by row — Word's own behaviour
@@ -3660,8 +3751,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             if (!atRegionTop &&
                 !TableFitsHere(totalHeight))
             {
-                PlaceTableRowByRow(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter);
-                return;
+                foreach (var row in PlaceTableRowByRowSteps(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter))
+                {
+                    yield return row;
+                }
+
+                yield break;
             }
 
             // A declared row FLOOR is strict against the hard bottom on the whole-table path too, as it is
@@ -3680,8 +3775,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             // is placed row by row, where each run is settled at the break Word walks back to.
             if (!KeptRowsFit(table, colWidths, rowHeights, keepAfter))
             {
-                PlaceTableRowByRow(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter);
-                return;
+                foreach (var row in PlaceTableRowByRowSteps(table, colWidths, rowHeights, colCount, tableX, tableWidth, keepAfter))
+                {
+                    yield return row;
+                }
+
+                yield break;
             }
 
             // A table only reaches here when it fits where it stands (TableFitsHere), so it is placed whole.
@@ -3692,6 +3791,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 CommitRowNotes(table.Rows[rowIndex], y + rowHeights[rowIndex]);
                 y += rowHeights[rowIndex];
                 atRegionTop = false;
+                yield return rowIndex;
             }
         }
 
@@ -3732,7 +3832,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // rows is carried like any other row, not absorbed: Word moves a 100pt row holding only an empty
         // paragraph onto the next page with its height honoured (_probe_trail2_para: the paragraph after the
         // table starts at 174.72pt, where absorption predicts 75.36), and LibreOffice has no absorption rule.
-        void PlaceTableRowByRow(TableElement table, float[] colWidths, float[] rowHeights, int colCount, float tableX, float tableWidth, float keepAfter)
+        IEnumerable<int> PlaceTableRowByRowSteps(TableElement table, float[] colWidths, float[] rowHeights, int colCount, float tableX, float tableWidth, float keepAfter)
         {
             var headerCount = 0;
             while (headerCount < table.Rows.Count &&
@@ -3743,6 +3843,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
             for (var rowIndex = 0; rowIndex < table.Rows.Count; rowIndex++)
             {
+                // Before the row rather than after it: a row ends in one of three places below.
+                yield return rowIndex;
+
                 var rowHeight = rowHeights[rowIndex];
                 var row = table.Rows[rowIndex];
 
@@ -4708,17 +4811,36 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
         (float[] ColWidths, float[] RowHeights) TableGeometry(TableElement table, int colCount, float width)
         {
-            if (tableGeometryCache.TryGetValue((table, width), out var cached))
+            foreach (var _ in TableGeometrySteps(table, colCount, width))
             {
-                return cached;
             }
 
-            var colWidths = TableLayout.CalculateColumnWidths(table, colCount, width, measurer);
-            var rowHeights = TableHeightCalculator.CalculateRowHeights(
-                table, colWidths, measurer, addInteriorBorders: true);
-            var geometry = (colWidths, rowHeights);
-            tableGeometryCache[(table, width)] = geometry;
-            return geometry;
+            return tableGeometryCache[(table, width)];
+        }
+
+        // TableGeometry as steps, one after each row measured, for its columns' widths (which only a table
+        // that fits its columns to their content measures for) and then for its own height; none for a
+        // table already measured.
+        IEnumerable<int> TableGeometrySteps(TableElement table, int colCount, float width)
+        {
+            if (tableGeometryCache.ContainsKey((table, width)))
+            {
+                yield break;
+            }
+
+            var colWidths = new float[colCount];
+            foreach (var row in TableLayout.ColumnWidthSteps(table, colCount, width, measurer, colWidths))
+            {
+                yield return row;
+            }
+
+            var rowHeights = new float[table.Rows.Count];
+            foreach (var row in TableHeightCalculator.RowHeightSteps(table, colWidths, measurer, rowHeights, addInteriorBorders: true))
+            {
+                yield return row;
+            }
+
+            tableGeometryCache[(table, width)] = (colWidths, rowHeights);
         }
 
         // The total height a table would occupy at the given width — the sum of its row heights. Used to
@@ -6146,6 +6268,65 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             }
 
             return Math.Max(0f, bottom - overhang);
+        }
+
+        // The measuring of the tables KeepAfter reaches from an element, as steps (TableGeometrySteps),
+        // for the flow to take before it asks KeepAfter: a heading or a caption keeps with the table
+        // under it, KeepAfter measures that table whole to add its kept rows up, and a table pages long
+        // would be one piece of work inside the heading's own step. KeepAfter then finds it measured.
+        //
+        // The walk is KeepAfter's, less what takes a paragraph's lines to know (whether it can split,
+        // which ends the chain), so this can reach a table KeepAfter stops short of. That table is
+        // then measured a little early and no differently: its geometry is the table's, the width's
+        // and the measurer's alone, and the flow measures it at this width when it comes to it.
+        IEnumerable<int> KeptTableSteps(IReadOnlyList<DocumentElement> elements, int index)
+        {
+            if (!KeepsWithNext(elements[index]))
+            {
+                yield break;
+            }
+
+            for (var next = index + 1; next < elements.Count; next++)
+            {
+                var element = elements[next];
+                if (!TakesFlowSpace(element))
+                {
+                    continue;
+                }
+
+                if (FlowParagraph(element) is { } paragraph)
+                {
+                    if (paragraph.Properties.PageBreakBefore ||
+                        !paragraph.Properties.KeepNext)
+                    {
+                        yield break;
+                    }
+
+                    continue;
+                }
+
+                if (element is not TableElement table)
+                {
+                    yield break;
+                }
+
+                var colCount = TableLayout.GetColumnCount(table);
+                if (table.Rows.Count == 0 || colCount == 0)
+                {
+                    continue;
+                }
+
+                foreach (var row in TableGeometrySteps(table, colCount, columnWidth))
+                {
+                    yield return row;
+                }
+
+                // KeepAfter goes on past a table only when every row of it keeps with the next.
+                if (!RowKeeps(table.Rows[^1]))
+                {
+                    yield break;
+                }
+            }
         }
 
         // The flow space under a paragraph that closes its border box — the bottom edge's w:space and rule,

@@ -1,5 +1,3 @@
-using System.IO.Compression;
-
 /// <summary>
 /// The advances Word draws glyphs at in compatibility mode 15, where they are not the linear advance
 /// rounded to the pixel. Word 16 in mode 15 draws each glyph at the hinted width GDI gives for

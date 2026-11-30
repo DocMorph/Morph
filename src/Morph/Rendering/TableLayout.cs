@@ -373,6 +373,22 @@ static class TableLayout
     /// </summary>
     internal static float[] CalculateColumnWidths(TableElement table, int colCount, float availableWidth, IParagraphMeasurer? measurer = null)
     {
+        var widths = new float[colCount];
+        foreach (var _ in ColumnWidthSteps(table, colCount, availableWidth, measurer, widths))
+        {
+        }
+
+        return widths;
+    }
+
+    /// <summary>
+    /// <see cref="CalculateColumnWidths"/> as steps, for a caller that can leave the work between them:
+    /// one after each row whose cells' content is measured, which an autofit table's is and a long
+    /// one's takes a while. <paramref name="widths"/>, an element to a column and all zero, holds the
+    /// answer once the last has been taken, and nothing of use before.
+    /// </summary>
+    internal static IEnumerable<int> ColumnWidthSteps(TableElement table, int colCount, float availableWidth, IParagraphMeasurer? measurer, float[] widths)
+    {
         // Under compatibility modes 12 and 14 the text column bounds the TEXT extent, and the border
         // box may run the cell margins wider (TableProperties.WidthOverhangPoints, Word-probed): a
         // percentage is taken of that outdented box and an over-wide autofit table squeezes to it,
@@ -380,7 +396,6 @@ static class TableLayout
         // 540pt column stays put, so the plain autofit grow below still targets the column.
         var outdented = availableWidth + (float) table.Properties.WidthOverhangPoints;
 
-        var widths = new float[colCount];
         var gridWidths = table.Properties.GridColumnWidths;
         var isAutoFit = table.Properties.IsAutoFit;
 
@@ -474,7 +489,14 @@ static class TableLayout
             measurer != null &&
             GridShapeIsStale(gridWidths, widths))
         {
-            return CalculateContentBasedColumnWidths(table, colCount, outdented, measurer, widths);
+            // The declared widths seed the fit, which writes the fitted ones over them.
+            var declared = (float[]) widths.Clone();
+            foreach (var row in ContentBasedColumnWidthSteps(table, colCount, outdented, measurer, widths, declared))
+            {
+                yield return row;
+            }
+
+            yield break;
         }
 
         if (hasExplicitWidths &&
@@ -629,7 +651,12 @@ static class TableLayout
             if (isAutoFit &&
                 measurer != null)
             {
-                return CalculateContentBasedColumnWidths(table, colCount, outdented, measurer);
+                foreach (var row in ContentBasedColumnWidthSteps(table, colCount, outdented, measurer, widths))
+                {
+                    yield return row;
+                }
+
+                yield break;
             }
 
             var cellWidth = availableWidth / colCount;
@@ -642,10 +669,11 @@ static class TableLayout
         if (isAutoFit &&
             measurer != null)
         {
-            WidenToMinimums(table, widths, measurer);
+            foreach (var row in WidenToMinimumSteps(table, widths, measurer))
+            {
+                yield return row;
+            }
         }
-
-        return widths;
     }
 
     /// <summary>
@@ -658,9 +686,14 @@ static class TableLayout
     /// the column (CanonicalParagraphMeasurer.SplitOverlong), which Word does only where no
     /// width is left to give: a FIXED-layout table, or columns already at their minimums.
     /// </summary>
-    static void WidenToMinimums(TableElement table, float[] widths, IParagraphMeasurer measurer)
+    static IEnumerable<int> WidenToMinimumSteps(TableElement table, float[] widths, IParagraphMeasurer measurer)
     {
-        var (_, mins) = ColumnContentWidths(table, widths.Length, measurer, preferred: false);
+        var mins = new float[widths.Length];
+        foreach (var row in ColumnContentWidthSteps(table, widths.Length, measurer, preferred: false, new float[widths.Length], mins))
+        {
+            yield return row;
+        }
+
         var deficit = 0f;
         var slack = 0f;
         for (var i = 0; i < widths.Length; i++)
@@ -679,7 +712,7 @@ static class TableLayout
         // Within the wrap's own tolerance a word already fits, and there is nothing to move.
         if (deficit <= 0.01f || slack < deficit)
         {
-            return;
+            yield break;
         }
 
         var share = deficit / slack;
@@ -763,12 +796,15 @@ static class TableLayout
     /// in proportion to their slack above their own minimums, which is what the interpolation
     /// below already does. The table total stays pinned to <c>w:tblW</c> (701.45pt there).</para>
     /// </summary>
-    static float[] CalculateContentBasedColumnWidths(TableElement table, int colCount, float availableWidth, IParagraphMeasurer measurer, float[]? declaredPrefs = null)
+    static IEnumerable<int> ContentBasedColumnWidthSteps(TableElement table, int colCount, float availableWidth, IParagraphMeasurer measurer, float[] widths, float[]? declaredPrefs = null)
     {
         var tableProps = table.Properties;
-        var (prefs, mins) = ColumnContentWidths(table, colCount, measurer, preferred: true);
-
-        var widths = new float[colCount];
+        var prefs = new float[colCount];
+        var mins = new float[colCount];
+        foreach (var row in ColumnContentWidthSteps(table, colCount, measurer, preferred: true, prefs, mins))
+        {
+            yield return row;
+        }
 
         if (declaredPrefs != null)
         {
@@ -806,7 +842,7 @@ static class TableLayout
                 widths[i] = equal;
             }
 
-            return widths;
+            yield break;
         }
 
         if (sumPref <= fitTarget)
@@ -870,19 +906,17 @@ static class TableLayout
                 widths[i] = equal;
             }
         }
-
-        return widths;
     }
 
     /// <summary>
     /// Per column, the widest preferred (single-line natural) and minimum (longest unbreakable token)
-    /// width over its cells, each with the cell's chrome. <paramref name="preferred"/> false measures
-    /// the minimums alone, leaving every preferred width zero.
+    /// width over its cells, each with the cell's chrome, written into <paramref name="prefs"/> and
+    /// <paramref name="mins"/>, which come in all zero. <paramref name="preferred"/> false measures
+    /// the minimums alone, leaving every preferred width zero. As steps, one after each row: this is
+    /// where a table's content is measured for its columns, which for a long table is long work.
     /// </summary>
-    static (float[] Prefs, float[] Mins) ColumnContentWidths(TableElement table, int colCount, IParagraphMeasurer measurer, bool preferred)
+    static IEnumerable<int> ColumnContentWidthSteps(TableElement table, int colCount, IParagraphMeasurer measurer, bool preferred, float[] prefs, float[] mins)
     {
-        var prefs = new float[colCount];
-        var mins = new float[colCount];
         var tableProps = table.Properties;
 
         for (var rowIndex = 0; rowIndex < table.Rows.Count; rowIndex++)
@@ -966,9 +1000,9 @@ static class TableLayout
 
                 gridColIndex += span;
             }
-        }
 
-        return (prefs, mins);
+            yield return rowIndex;
+        }
     }
 
     static (float Preferred, float Minimum) MeasureCellContentWidth(TableCell cell, IParagraphMeasurer measurer, bool preferred = true)

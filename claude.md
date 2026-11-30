@@ -469,6 +469,41 @@ edit's parts, and fails otherwise. **A change to `CanonicalParagraphMeasurer.Fla
 text a run lays out as — has to be mirrored in `SourceIndex.Cursor.Drawn`**; `SourceIndexTests.Corpus_IsFollowedThroughout`
 fails if the two part ways.
 
+**Opening a file takes turns with the browser** (`Pacer`): the runtime has one thread, `Task.Run` only queues
+work on it, and a long document held the tab for over ten seconds. `Fragmenter.Steps` is the flow as an
+iterator — a step after each element, each table row measured (for the columns' widths, where the table fits
+them to its content: `TableLayout.ColumnWidthSteps`; then for its height) and each placed — and `Layout` runs
+it to the end, so there is one flow whoever calls it. A table that a heading or a caption keeps with is
+measured for the heading's sake, inside `KeepAfter`, which is no place to stop: `KeptTableSteps` takes that
+measuring as steps first, and anything else that measures a table whole for an element before it has to do
+the same. `PagedDocument.OpenAsync`, `SourceIndex.BuildAsync`,
+`EditMap.BuildAsync` and the viewer's own loops call `Pacer.StepAsync` between steps, which waits only once
+the turn is over; with `Pacer.None` nothing ever waits, and the synchronous callers take the result at once.
+**The pause is a message, not a timer** (`ViewerHandle.PauseAsync`, `pause` in morph-viewer.js): the runtime
+makes a browser timer of `Task.Delay` and of a queued continuation alike, and a timer set from a timer's
+callback waits 4ms or more, which every pause then costs. `RenderLoopAsync` pauses the same way between
+two pages.
+Three things follow. **A method that returns steps does nothing unless they are taken**: calling
+`PlaceTableRowByRowSteps` and dropping what it returns places no table. Other work can now run on the thread
+between two steps, so **nothing a step relies on may be ambient** — the flow's state is in its instance, and
+the thread-static scopes of an edit (`DocumentReading.Capture`, `ParagraphIds.Stamping`) never span a pause.
+And a pause can find that the reader has opened something else or left, which ends the work there
+(`MorphViewer.PauseOpeningAsync`). Reading the file — loading its XML and parsing it — and an edit's own
+re-layout are still each one piece of work.
+
+**An edit's layout remembers what was measured** (`MeasureMemory`, `MeasuredAlike`, in `src/Morph/Layout/`):
+the editor still parses and lays the whole document out after every edit, but nearly all of a layout is
+breaking paragraphs into lines, and the paragraphs an edit left alone break as they did. The viewer keeps
+one measurer for as long as a Word document is open for editing; before each layout the body's paragraphs
+of the parse before are paired with this parse's, from the front and from the back for as long as they are
+alike, and the measurer hands each one's lines on to its pair and forgets the rest
+(`CanonicalParagraphMeasurer.Carry`). **`MeasuredAlike` errs one way only**: a paragraph it cannot be sure
+of (a run with a picture, shapes, a chart) is measured again. Every property of `ParagraphElement` and
+`Run` is named there as compared or left out, and `MeasureMemoryTests.EveryProperty_IsComparedOrLeftOut`
+fails on one that is not: **a new property a measurer reads has to be compared there**, or two paragraphs
+that differ in it would be set in each other's lines. `Benchmarks -- dump` makes an edit to every corpus
+document and compares the remembered layout with a cold one, to the last digit.
+
 **WOPI** (`src/Morph.Wopi/`, `Morph.Blazor`'s `MorphWopi`): the editor as a WOPI client, in two halves
 because the editor runs in the browser. `Morph.Wopi` is an ASP.NET Core library (`AddMorphWopi` /
 `MapMorphWopi`): the discovery a host reads (`/hosting/discovery`: docx view and edit, xlsx and pptx view,

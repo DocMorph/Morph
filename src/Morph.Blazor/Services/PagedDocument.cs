@@ -28,6 +28,12 @@ sealed class PagedDocument : IDisposable
     SourceIndex? sources;
     bool sourcesBuilt;
 
+    // Where each floating picture of the body is in the markup, by its image's own array (null for an
+    // array two pictures share), and the arrays of those behind the text: read off the document on the
+    // first page asked for its pictures, since every page asks and the reading is of the whole document.
+    Dictionary<byte[], RunSource?>? pictureSources;
+    HashSet<byte[]> picturesBehind = new(ReferenceEqualityComparer.Instance);
+
     // Most recently used last.
     List<(int Dpi, ImageSharpRenderContext Context)> contexts = [];
 
@@ -52,7 +58,15 @@ sealed class PagedDocument : IDisposable
     /// came from (<see cref="PageTextLayer.Sources"/>), which ties the viewer's comments and tracked
     /// changes to the page. It changes nothing that is drawn, and a preview has no use for it.
     /// </summary>
-    public static PagedDocument Open(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources = false)
+    public static PagedDocument Open(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources = false) =>
+        OpenAsync(bytes, source, fontDirectory, traceSources, Pacer.None).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// <see cref="Open"/> in turns with the browser, as <paramref name="pacer"/> has it. Reading the file
+    /// is one piece of work, whatever its size; laying it out is left wherever an element or a table's row
+    /// ends. <paramref name="onPage"/> hears the count of pages laid out so far, as each one is.
+    /// </summary>
+    public static async Task<PagedDocument> OpenAsync(byte[] bytes, InputFormat source, string fontDirectory, bool traceSources, Pacer pacer, Action<int>? onPage = null, MeasureMemory? memory = null)
     {
         // The DPI is irrelevant to parsing and layout; each render supplies its own.
         var options = ConversionService.ImageOptions(96, fontDirectory);
@@ -60,6 +74,43 @@ sealed class PagedDocument : IDisposable
         // What the public render entry points do before parsing: it locks the process-wide default font.
         DefaultFontSettings.MarkRenderOccurred();
 
+        var document = Parse(bytes, source, options, traceSources);
+        await pacer.StepAsync();
+
+        // Only the layout reports: the options kept are every later render's too.
+        var reporting = options;
+        if (onPage != null)
+        {
+            reporting = options with
+            {
+                OnProgress = _ => onPage(_.Page)
+            };
+        }
+
+        LaidOutDocument? laidOut = null;
+        foreach (var step in Steps(document, reporting, memory))
+        {
+            laidOut = step;
+            await pacer.StepAsync();
+        }
+
+        return new(document, laidOut!, options);
+    }
+
+    // The layout's steps, measured by the memory's measurer where there is one: it knows the paragraphs an
+    // edit left alone from the layout before.
+    static IEnumerable<LaidOutDocument?> Steps(ParsedDocument document, ImageExportOptions options, MeasureMemory? memory)
+    {
+        if (memory == null)
+        {
+            return ImageSharpDocumentConverter.LayoutSteps(document, options);
+        }
+
+        return ImageSharpDocumentConverter.LayoutSteps(document, options, memory.For(document));
+    }
+
+    static ParsedDocument Parse(byte[] bytes, InputFormat source, ImageExportOptions options, bool traceSources)
+    {
         // A file the editor has just written is read from the package its edit still holds open, whose
         // tree is that file's: reading the body's XML again was half of the parse.
         if (source != InputFormat.Docx ||
@@ -75,7 +126,7 @@ sealed class PagedDocument : IDisposable
             };
         }
 
-        return new(document, ImageSharpDocumentConverter.Layout(document, options), options);
+        return document;
     }
 
     public int PageCount => laidOut.Pages.Count;
@@ -115,8 +166,13 @@ sealed class PagedDocument : IDisposable
     /// Where the document's paragraphs are on the pages, for editing them in place.
     /// <paramref name="outline"/> is the same file read for editing.
     /// </summary>
-    public EditMap Edits(DocumentOutline outline)
+    public EditMap Edits(DocumentOutline outline) =>
+        EditsAsync(outline, Pacer.None).GetAwaiter().GetResult();
+
+    /// <summary><see cref="Edits"/> in turns with the browser, a page at a time.</summary>
+    public Task<EditMap> EditsAsync(DocumentOutline outline, Pacer pacer)
     {
+        // Held only while the document's own state is read: the pages themselves never change.
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -135,7 +191,24 @@ sealed class PagedDocument : IDisposable
                     body.Add(paragraph.Ordinal);
                 }
             }
-            return EditMap.Build(laidOut, SourcesLocked(), _ => outline.ParagraphOf(_)?.Ordinal, body);
+            return EditMap.BuildAsync(laidOut, SourcesLocked(), _ => outline.ParagraphOf(_)?.Ordinal, body, pacer);
+        }
+    }
+
+    /// <summary>
+    /// Reads where the pages' text came from (<see cref="Sources"/>) in turns with the browser, ahead of
+    /// the first text layer, which would otherwise read all of it at once.
+    /// </summary>
+    public async Task TraceAsync(Pacer pacer)
+    {
+        var built = await SourceIndex.BuildAsync(laidOut, pacer);
+        lock (gate)
+        {
+            if (!sourcesBuilt)
+            {
+                sources = built;
+                sourcesBuilt = true;
+            }
         }
     }
 
@@ -152,42 +225,11 @@ sealed class PagedDocument : IDisposable
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            var sources = new Dictionary<byte[], RunSource?>(ReferenceEqualityComparer.Instance);
-            var behind = new HashSet<byte[]>(ReferenceEqualityComparer.Instance);
-            Collect(document.Elements);
+            var sources = PictureSourcesLocked();
+            var behind = picturesBehind;
             var found = new List<PagePicture>();
             Walk(laidOut.Pages[pageIndex].Items);
             return found;
-
-            void Collect(IEnumerable<DocumentElement> elements)
-            {
-                foreach (var element in elements)
-                {
-                    if (element is FloatingImageElement image)
-                    {
-                        foreach (var data in new[] {image.ImageData, image.RasterFallbackData}.OfType<byte[]>())
-                        {
-                            // An array two pictures share cannot say which is which.
-                            if (!sources.TryAdd(data, image.Source))
-                            {
-                                sources[data] = null;
-                            }
-
-                            if (image.BehindText)
-                            {
-                                behind.Add(data);
-                            }
-                        }
-                    }
-                    else if (element is TableElement table)
-                    {
-                        foreach (var cell in table.Rows.SelectMany(_ => _.Cells))
-                        {
-                            Collect(cell.Content);
-                        }
-                    }
-                }
-            }
 
             void Walk(IReadOnlyList<PlacedItem> items)
             {
@@ -215,6 +257,49 @@ sealed class PagedDocument : IDisposable
                             }
 
                             break;
+                    }
+                }
+            }
+        }
+    }
+
+    Dictionary<byte[], RunSource?> PictureSourcesLocked()
+    {
+        if (pictureSources is { } read)
+        {
+            return read;
+        }
+
+        var sources = new Dictionary<byte[], RunSource?>(ReferenceEqualityComparer.Instance);
+        Collect(document.Elements);
+        pictureSources = sources;
+        return sources;
+
+        void Collect(IEnumerable<DocumentElement> elements)
+        {
+            foreach (var element in elements)
+            {
+                if (element is FloatingImageElement image)
+                {
+                    foreach (var data in new[] {image.ImageData, image.RasterFallbackData}.OfType<byte[]>())
+                    {
+                        // An array two pictures share cannot say which is which.
+                        if (!sources.TryAdd(data, image.Source))
+                        {
+                            sources[data] = null;
+                        }
+
+                        if (image.BehindText)
+                        {
+                            picturesBehind.Add(data);
+                        }
+                    }
+                }
+                else if (element is TableElement table)
+                {
+                    foreach (var cell in table.Rows.SelectMany(_ => _.Cells))
+                    {
+                        Collect(cell.Content);
                     }
                 }
             }
