@@ -28,7 +28,7 @@ sealed class ViewerHandle(IJSObjectReference controller) : IAsyncDisposable
     // Returns in the browser's next task: what long work waits on between its turns (Pacer), and the
     // render loop between two pages. Not Task.Delay, which the runtime makes a browser timer of: one set
     // from a timer's callback waits 4ms or more.
-    public ValueTask PauseAsync(CancellationToken cancel) =>
+    public ValueTask PauseAsync(Cancel cancel) =>
         controller.InvokeVoidAsync("pause", cancel);
 
     public ValueTask SetPageImageAsync(int documentId, int pageIndex, byte[] png, int dpi) =>

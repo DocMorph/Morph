@@ -1,5 +1,3 @@
-using System.Globalization;
-
 /// <summary>
 /// The stages of <see cref="EditBenchmarks"/> timed by a stopwatch (run with
 /// <c>dotnet run -c Release -- stages</c>, or <c>-- stages long-text long-table</c> for those documents):

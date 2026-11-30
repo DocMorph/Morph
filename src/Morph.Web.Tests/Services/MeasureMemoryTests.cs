@@ -1,5 +1,3 @@
-using System.Reflection;
-
 // An edit lays the whole document out again, and what was measured of the paragraphs it left alone is
 // kept from the layout before (MeasureMemory). The pages have to be those a layout from nothing makes.
 public class MeasureMemoryTests
@@ -93,7 +91,15 @@ public class MeasureMemoryTests
         var memory = Memory();
         using var first = await PagedDocument.OpenAsync(Sample.DocxBytes, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
 
-        var target = DocumentOutline.Read(Sample.DocxBytes).Paragraphs.First(_ => _.Part == ReviewPart.Body && _.Units.Any(unit => unit.Editable && unit.Text.Length > 20));
+        var target = DocumentOutline.Read(Sample.DocxBytes)
+            .Paragraphs
+            .First(_ => _.Part == ReviewPart.Body &&
+                        _.Units.Any(
+                            _ => _ is
+                            {
+                                Editable: true,
+                                Text.Length: > 20
+                            }));
         var edited = Typed(Sample.DocxBytes, target.Ordinal, " Typed.");
         using var remembered = await PagedDocument.OpenAsync(edited, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
         using var cold = PagedDocument.Open(edited, InputFormat.Docx, Sample.FontDirectory, traceSources: true);

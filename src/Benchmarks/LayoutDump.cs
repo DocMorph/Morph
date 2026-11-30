@@ -1,9 +1,3 @@
-using System.Collections;
-using System.Globalization;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-
 /// <summary>
 /// Every corpus document laid out and written down, for telling whether a change to the layout moved
 /// anything: run <c>dotnet run -c Release -- dump before.txt</c> on a build without the change, again on
@@ -117,7 +111,12 @@ static class LayoutDump
         try
         {
             var target = DocumentOutline.Read(bytes).Paragraphs
-                .Where(_ => _.Part == ReviewPart.Body && _.Units.Any(_ => _.Editable && _.Text.Length > 0))
+                .Where(_ => _.Part == ReviewPart.Body &&
+                            _.Units.Any(_ => _ is
+                            {
+                                Editable: true,
+                                Text.Length: > 0
+                            }))
                 .MaxBy(_ => _.Length);
             if (target == null)
             {
