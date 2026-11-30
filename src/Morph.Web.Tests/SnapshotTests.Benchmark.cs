@@ -9,13 +9,19 @@ using static EditFixtures;
 // Explicit, so it never runs in the suite: the figures are the machine's as much as the code's, and
 // only runs on one machine, back to back, compare. Build Release (what is deployed) and run
 //
-//   dotnet src/Morph.Web.Tests/bin/Release/net10.0/Morph.Web.Tests.dll --treenode-filter "/*/*/SnapshotTests/Benchmark_Editor"
+//   dotnet src/Morph.Web.Tests/bin/Release/net11.0/Morph.Web.Tests.dll --treenode-filter "/*/*/SnapshotTests/Benchmark_Editor"
 //
 // then read the report it names (benchmarks/editor-*.md beside the test assembly, with the raw figures
 // in a .json beside it). MORPH_BENCH_THROTTLE=4 slows the browser's CPU fourfold, as a slower machine
 // would be; MORPH_BENCH_PROFILE=1 also records a CPU profile of each document's first round, to open in
 // DevTools' Performance panel; MORPH_BENCH_PAGES=svg opens the editor with its pages drawn as SVG
-// (MorphViewer.VectorPages).
+// (MorphViewer.VectorPages); MORPH_BENCH_DOCUMENTS=plain,table runs only the documents whose names have
+// one of those in them, the long ones taking minutes each, and MORPH_BENCH_ROUNDS=1 makes one round of
+// each rather than three (0 none, which times the opening alone).
+//
+// To compare two builds of the app back to back: the app is served from blazor-publish beside the
+// directory this assembly is in, so a copy of one build's bin/Release/blazor-publish, with a copy of this
+// build's bin/Release/net11.0 beside it, is that build under this benchmark. Run the assembly in each.
 //
 // Each document opens in a page of its own, and then, three rounds over:
 //   - a paragraph is clicked: the time until its editor is up;
@@ -30,6 +36,13 @@ using static EditFixtures;
 public partial class SnapshotTests
 {
     const string benchmarkText = "The quick brown fox jumps over the lazy dog. ";
+
+    // How long a step may take before the benchmark gives it up, in milliseconds: an edit to a document
+    // hundreds of pages long lays all of it out again, which the browser's runtime takes minutes over.
+    const float slowStep = 600000;
+
+    // MORPH_BENCH_ROUNDS: three, or as many as it says; none times the opening alone.
+    static int Rounds { get; } = int.TryParse(Environment.GetEnvironmentVariable("MORPH_BENCH_ROUNDS"), out var rounds) && rounds >= 0 ? rounds : 3;
 
     // Installed before the app loads. Long tasks and long animation frames come from the browser's own
     // observers; a key's latency is measured here, because the browser reports only those over 16 ms.
@@ -112,6 +125,26 @@ public partial class SnapshotTests
         yield return new("60 plain paragraphs", Plain(60), "Paragraph 4 of", "Paragraph 2 of");
         yield return new("300 plain paragraphs", Plain(300), "Paragraph 4 of", "Paragraph 2 of");
         yield return new("Business plan", File.ReadAllBytes(ProjectFiles.corpus.business_plan_docx), "If capital is", "Creating an extensive");
+
+        // Hundreds of pages each (LongDocuments), where laying the whole document out again is most of
+        // what an edit costs. Each opens with the same numbered paragraphs.
+        yield return new("4,000 plain paragraphs", LongDocuments.Text(4000), "Paragraph 4 of", "Paragraph 2 of");
+        yield return new("150 tables of 50 rows", LongDocuments.Tables(150, 50), "Paragraph 4 of", "Paragraph 2 of");
+        yield return new("One table of 1,200 rows", LongDocuments.OneTable(1200), "Paragraph 4 of", "Paragraph 2 of");
+        yield return new("60 chapters and their contents", LongDocuments.Contents(60, 60), "Paragraph 4 of", "Paragraph 2 of");
+    }
+
+    // MORPH_BENCH_DOCUMENTS: all of them, or those named.
+    static IEnumerable<BenchmarkDocument> ChosenDocuments()
+    {
+        var named = (Environment.GetEnvironmentVariable("MORPH_BENCH_DOCUMENTS") ?? "")
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (named.Length == 0)
+        {
+            return BenchmarkDocuments();
+        }
+
+        return BenchmarkDocuments().Where(_ => named.Any(name => _.Name.Contains(name, StringComparison.OrdinalIgnoreCase)));
     }
 
     // Paragraphs of plain text, each several lines long and numbered so that one can be found.
@@ -135,7 +168,7 @@ public partial class SnapshotTests
         // after each, so that a run stopped part way still says what it found.
         var path = Path.Combine(directory, $"editor-{stamp}.md");
         var results = new List<DocumentTimings>();
-        foreach (var document in BenchmarkDocuments())
+        foreach (var document in ChosenDocuments())
         {
             var profilePath = profile ? Path.Combine(directory, $"editor-{stamp}-{results.Count + 1}.cpuprofile") : null;
             try
@@ -144,7 +177,7 @@ public partial class SnapshotTests
             }
             catch (Exception exception)
             {
-                results.Add(new(document.Name, 0, double.NaN, double.NaN, [], 0, 0, [], exception.Message.Split('\n')[0]));
+                results.Add(new(document.Name, 0, double.NaN, double.NaN, double.NaN, [], [], 0, 0, [], exception.Message.Split('\n')[0]));
             }
 
             Console.WriteLine($"{document.Name}: {results[^1].Error ?? "done"}");
@@ -204,6 +237,7 @@ public partial class SnapshotTests
                     Timeout = 600000
                 });
             var opened = watch.Elapsed.TotalMilliseconds;
+            var shown = await NowAsync(page);
             if (await page.QuerySelectorAsync(".error, .viewer-page-message") is { } error)
             {
                 throw new InvalidOperationException($"The editor could not show the document: {await error.InnerTextAsync()}");
@@ -212,9 +246,19 @@ public partial class SnapshotTests
             var openIdle = Math.Max(0, await QuietAsync(page) - opening);
             var pages = await page.Locator(".viewer-page").CountAsync();
 
+            // How long the page answered nothing while the file opened, and for how long at a stretch:
+            // read now that it is quiet, a long task being reported a little after it ends.
+            var openTasks = (await ReadAsync<List<LongTask>>(page, "morphBenchmark.tasks"))
+                .Where(_ => Overlaps(_, opening, shown))
+                .ToList();
+            var openBlocked = Blocked(openTasks, opening, shown);
+            var openLong = openTasks
+                .Select(_ => _ with { Start = _.Start - opening })
+                .ToList();
+
             var editing = await NowAsync(page);
             var rounds = new List<RoundTimings>();
-            for (var round = 0; round < 3; round++)
+            for (var round = 0; round < Rounds; round++)
             {
                 var profiling = profile != null &&
                                 round == 0;
@@ -246,6 +290,8 @@ public partial class SnapshotTests
                 pages,
                 opened,
                 openIdle,
+                openBlocked,
+                openLong,
                 rounds,
                 frames.Sum(_ => _.Duration),
                 frames.Sum(_ => _.Layout),
@@ -269,7 +315,7 @@ public partial class SnapshotTests
             editor,
             new()
             {
-                Timeout = 120000
+                Timeout = slowStep
             });
         var openParagraph = watch.Elapsed.TotalMilliseconds;
         var session = await first!.GetAttributeAsync("data-edit-session");
@@ -289,7 +335,7 @@ public partial class SnapshotTests
             $".edit-box[contenteditable=true]:not([data-edit-session='{session}'])",
             new()
             {
-                Timeout = 120000
+                Timeout = slowStep
             });
         var nextParagraph = watch.Elapsed.TotalMilliseconds;
 
@@ -302,7 +348,7 @@ public partial class SnapshotTests
         // Handing the second in.
         var handingFrom = await NowAsync(page);
         watch.Restart();
-        await HandInAsync(page);
+        await HandInAsync(page, slowStep);
         var handIn = watch.Elapsed.TotalMilliseconds;
         var idleAt = await QuietAsync(page);
 
@@ -338,7 +384,7 @@ public partial class SnapshotTests
             from + text.Length,
             new()
             {
-                Timeout = 120000
+                Timeout = slowStep
             });
         return await ReadAsync<List<KeyTiming>>(page, $"morphBenchmark.keys.slice({from})");
     }
@@ -401,7 +447,7 @@ public partial class SnapshotTests
             text,
             new()
             {
-                Timeout = 120000
+                Timeout = slowStep
             });
         var point = await found.JsonValueAsync<JsonElement>();
         if (point.ValueKind != JsonValueKind.Array)
@@ -487,7 +533,7 @@ public partial class SnapshotTests
         builder.AppendLine();
         builder.AppendLine(
             $"Chromium {browser!.Version}, {Environment.ProcessorCount} logical cores, CPU throttled {throttle}x, " +
-            $"{configuration} build, pages {Environment.GetEnvironmentVariable("MORPH_BENCH_PAGES") ?? "svg (the default)"}, {DateTime.Now:yyyy-MM-dd HH:mm}. Milliseconds; a step's time is the median of three rounds, " +
+            $"{configuration} build, pages {Environment.GetEnvironmentVariable("MORPH_BENCH_PAGES") ?? "svg (the default)"}, {DateTime.Now:yyyy-MM-dd HH:mm}. Milliseconds; a step's time is the median of {Rounds} rounds, " +
             "a key's the percentile over all of them. A key is timed from the browser receiving it to the end of the frame " +
             "that shows it; its handler is the editor's own beforeinput. A long task is one over 50 ms, during which the page answers nothing.");
         builder.AppendLine();
@@ -506,6 +552,32 @@ public partial class SnapshotTests
                 $"{Ms(Percentile(latencies, 0.5))} | {Ms(Percentile(latencies, 0.95))} | {Ms(Percentile(latencies, 1))} | " +
                 $"{Ms(Percentile(handlers, 0.5))} | {Ms(Percentile(handlers, 1))} | {Ms(result.Rounds.Sum(_ => _.BlockedWhileTyping))} | " +
                 $"{Ms(Percentile(hurried, 0.5))} | {Ms(Percentile(hurried, 0.95))} | {Ms(Percentile(hurried, 1))} |");
+        }
+
+        // While a file opens the work takes turns with the browser (Pacer), so the time until its first
+        // page is one thing and how long the page answered nothing another.
+        builder.AppendLine();
+        builder.AppendLine("## Opening");
+        builder.AppendLine();
+        builder.AppendLine("| Document | Pages | Open → first page | Open → idle | Long tasks until the first page | Longest task |");
+        builder.AppendLine("| --- | ---: | ---: | ---: | ---: | ---: |");
+        foreach (var result in results)
+        {
+            builder.AppendLine(
+                $"| {result.Name} | {result.Pages} | {Ms(result.Open)} | {Ms(result.OpenIdle)} | {Ms(result.OpenBlocked)} | {Ms(result.OpenLongest)} |");
+        }
+
+        // The turns the work takes are long tasks too, each a little over the turn's length. What stands
+        // out of them is work that is still one piece: reading the file, or a part of it not yet in steps.
+        builder.AppendLine();
+        builder.AppendLine("## The longest tasks while opening");
+        builder.AppendLine();
+        builder.AppendLine("Each of a fifth of a second or more, as its start after the file was chosen, then its length.");
+        builder.AppendLine();
+        foreach (var result in results)
+        {
+            var tasks = result.OpenTasks.Where(_ => _.Duration >= 200).Select(_ => $"{Ms(_.Start)}+{Ms(_.Duration)}");
+            builder.AppendLine($"- {result.Name}: {string.Join(", ", tasks)}");
         }
 
         builder.AppendLine();
@@ -614,9 +686,14 @@ public partial class SnapshotTests
         int Pages,
         double Open,
         double OpenIdle,
+        double OpenBlocked,
+        List<LongTask> OpenTasks,
         List<RoundTimings> Rounds,
         double FrameTotal,
         double FrameLayout,
         List<ScriptTime> Scripts,
-        string? Error = null);
+        string? Error = null)
+    {
+        public double OpenLongest => OpenTasks.Select(_ => _.Duration).DefaultIfEmpty(0).Max();
+    }
 }

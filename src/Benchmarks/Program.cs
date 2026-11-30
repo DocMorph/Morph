@@ -4,6 +4,18 @@ if (args is ["smoke"])
     return;
 }
 
+if (args is ["stages", .. var documents])
+{
+    EditStages.Run(documents);
+    return;
+}
+
+if (args is ["dump", var output])
+{
+    Environment.ExitCode = LayoutDump.Run(output);
+    return;
+}
+
 BenchmarkSwitcher.FromAssemblies([typeof(ConversionBenchmarks).Assembly]).Run(args);
 
 [MemoryDiagnoser]

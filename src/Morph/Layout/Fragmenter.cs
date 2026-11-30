@@ -1337,6 +1337,13 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                     FlushBorderRun();
                 }
 
+                // What the element keeps with may be a table, which KeepAfter below measures whole:
+                // measured here first, a step to a row.
+                foreach (var _ in KeptTableSteps(elements, index))
+                {
+                    yield return null;
+                }
+
                 switch (element)
                 {
                     case PageBreakElement:
@@ -4802,7 +4809,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             return tableGeometryCache[(table, width)];
         }
 
-        // TableGeometry as steps, one after each row measured; none for a table already measured.
+        // TableGeometry as steps, one after each row measured, for its columns' widths (which only a table
+        // that fits its columns to their content measures for) and then for its own height; none for a
+        // table already measured.
         IEnumerable<int> TableGeometrySteps(TableElement table, int colCount, float width)
         {
             if (tableGeometryCache.ContainsKey((table, width)))
@@ -4810,7 +4819,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 yield break;
             }
 
-            var colWidths = TableLayout.CalculateColumnWidths(table, colCount, width, measurer);
+            var colWidths = new float[colCount];
+            foreach (var row in TableLayout.ColumnWidthSteps(table, colCount, width, measurer, colWidths))
+            {
+                yield return row;
+            }
+
             var rowHeights = new float[table.Rows.Count];
             foreach (var row in TableHeightCalculator.RowHeightSteps(table, colWidths, measurer, rowHeights, addInteriorBorders: true))
             {
@@ -6245,6 +6259,65 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             }
 
             return Math.Max(0f, bottom - overhang);
+        }
+
+        // The measuring of the tables KeepAfter reaches from an element, as steps (TableGeometrySteps),
+        // for the flow to take before it asks KeepAfter: a heading or a caption keeps with the table
+        // under it, KeepAfter measures that table whole to add its kept rows up, and a table pages long
+        // would be one piece of work inside the heading's own step. KeepAfter then finds it measured.
+        //
+        // The walk is KeepAfter's, less what takes a paragraph's lines to know (whether it can split,
+        // which ends the chain), so this can reach a table KeepAfter stops short of. That table is
+        // then measured a little early and no differently: its geometry is the table's, the width's
+        // and the measurer's alone, and the flow measures it at this width when it comes to it.
+        IEnumerable<int> KeptTableSteps(IReadOnlyList<DocumentElement> elements, int index)
+        {
+            if (!KeepsWithNext(elements[index]))
+            {
+                yield break;
+            }
+
+            for (var next = index + 1; next < elements.Count; next++)
+            {
+                var element = elements[next];
+                if (!TakesFlowSpace(element))
+                {
+                    continue;
+                }
+
+                if (FlowParagraph(element) is { } paragraph)
+                {
+                    if (paragraph.Properties.PageBreakBefore ||
+                        !paragraph.Properties.KeepNext)
+                    {
+                        yield break;
+                    }
+
+                    continue;
+                }
+
+                if (element is not TableElement table)
+                {
+                    yield break;
+                }
+
+                var colCount = TableLayout.GetColumnCount(table);
+                if (table.Rows.Count == 0 || colCount == 0)
+                {
+                    continue;
+                }
+
+                foreach (var row in TableGeometrySteps(table, colCount, columnWidth))
+                {
+                    yield return row;
+                }
+
+                // KeepAfter goes on past a table only when every row of it keeps with the next.
+                if (!RowKeeps(table.Rows[^1]))
+                {
+                    yield break;
+                }
+            }
         }
 
         // The flow space under a paragraph that closes its border box — the bottom edge's w:space and rule,

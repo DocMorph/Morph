@@ -81,4 +81,10 @@
     <Content Include="..\Tests\Inputs\word\business-plans\12\input.docx" Link="corpus\business_plan.docx" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- And the generated ones, hundreds of pages long, that the stage benchmarks (Benchmarks/EditBenchmarks.cs)
+       time too: one file, so that both time the same documents. -->
+  <ItemGroup>
+    <Compile Include="..\Benchmarks\LongDocuments.cs" Link="LongDocuments.cs" />
+  </ItemGroup>
+
 </Project>

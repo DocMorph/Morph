@@ -61,6 +61,29 @@ public class PagedDocumentTests
         await Assert.That(pictures[0].Behind).IsTrue();
     }
 
+    // Where the document's pictures came from is read once, by whichever page asks first, and every
+    // page is then given its own and no other's.
+    [Test]
+    public async Task Pictures_AreEachPagesOwn()
+    {
+        var options = new EditOptions("Ann", DateTimeOffset.UnixEpoch, Track: false);
+        var pixel = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var twoPages = EditFixtures.Build(
+            EditFixtures.P("", EditFixtures.R("On the first page.")) +
+            EditFixtures.P("", "<w:r><w:br w:type=\"page\"/></w:r>") +
+            EditFixtures.P("", EditFixtures.R("On the second page.")));
+        var pictured = DocumentEditor.InsertPicture(twoPages, 2, 3, new(pixel, "image/png", 100, 50), options).Document;
+        var floating = DocumentEditor.SetPictureWrap(pictured, 2, 3, PictureWrap.Square, options);
+
+        using var document = PagedDocument.Open(floating, InputFormat.Docx, Sample.FontDirectory, traceSources: true);
+        var outline = DocumentOutline.Read(floating);
+
+        await Assert.That(document.PageCount).IsEqualTo(2);
+        await Assert.That(document.Pictures(0, outline)).IsEmpty();
+        await Assert.That(document.Pictures(1, outline).Select(_ => (_.Paragraph, _.Offset))).IsEquivalentTo([(2, 3)]);
+        await Assert.That(document.Pictures(0, outline)).IsEmpty();
+    }
+
     // The painter truncates the page's pixel size, as every Morph raster does.
     [Test]
     [MethodDataSource(typeof(Sample), nameof(Sample.Formats))]
@@ -153,20 +176,59 @@ public class PagedDocumentTests
     }
 
     // A table is measured before any of it is placed, and can be many pages long: it is left at each row
-    // measured for itself, for the cells merged down from it, and placed, so that it is never one piece
-    // of work.
+    // measured for the columns' widths (this one fits its columns to what is in them), for itself, for
+    // the cells merged down from it, and placed, so that it is never one piece of work.
     [Test]
     public async Task ALongTable_IsLeftAtEveryRow()
     {
-        const int rows = 150;
-        var row = "<w:tr><w:tc><w:p><w:r><w:t>One</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Two</w:t></w:r></w:p></w:tc></w:tr>";
-        var docx = EditFixtures.Build($"<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"3000\"/><w:gridCol w:w=\"3000\"/></w:tblGrid>{string.Concat(Enumerable.Repeat(row, rows))}</w:tbl>{EditFixtures.P("")}");
         var pauses = 0;
 
-        using var document = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, false, Counting(() => pauses++));
+        using var document = await PagedDocument.OpenAsync(EditFixtures.Build(LongTable), InputFormat.Docx, Sample.FontDirectory, false, Counting(() => pauses++));
 
         await Assert.That(document.PageCount).IsGreaterThan(2);
-        await Assert.That(pauses).IsGreaterThanOrEqualTo(3 * rows);
+        await Assert.That(pauses).IsGreaterThanOrEqualTo(4 * longTableRows);
+    }
+
+    // A heading or a caption keeps with the table under it, and to place it the layout has to know how
+    // much of the table that is: the table is measured for the heading. That is left at every row too,
+    // rather than being one piece of the heading's own work.
+    [Test]
+    public async Task ALongTableUnderAHeading_IsLeftAtEveryRow()
+    {
+        var heading = EditFixtures.P("<w:keepNext/>", EditFixtures.R("Table 1"));
+        var pauses = 0;
+
+        using var document = await PagedDocument.OpenAsync(EditFixtures.Build(heading + LongTable), InputFormat.Docx, Sample.FontDirectory, false, Counting(() => pauses++));
+
+        await Assert.That(document.PageCount).IsGreaterThan(2);
+        await Assert.That(pauses).IsGreaterThanOrEqualTo(4 * longTableRows);
+    }
+
+    // However the table's measuring was come to, the pages are the same.
+    [Test]
+    public async Task ALongTableUnderAHeading_IsLaidOutAsInOneGo()
+    {
+        var docx = EditFixtures.Build(EditFixtures.P("<w:keepNext/>", EditFixtures.R("Table 1")) + LongTable);
+        using var expected = PagedDocument.Open(docx, InputFormat.Docx, Sample.FontDirectory);
+
+        using var document = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, false, Counting(() => { }));
+
+        await Assert.That(document.PageCount).IsEqualTo(expected.PageCount);
+        for (var index = 0; index < document.PageCount; index++)
+        {
+            await Assert.That(document.TextLayer(index).Json).IsEqualTo(expected.TextLayer(index).Json);
+        }
+    }
+
+    const int longTableRows = 150;
+
+    static string LongTable
+    {
+        get
+        {
+            var row = "<w:tr><w:tc><w:p><w:r><w:t>One</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Two</w:t></w:r></w:p></w:tc></w:tr>";
+            return $"<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"3000\"/><w:gridCol w:w=\"3000\"/></w:tblGrid>{string.Concat(Enumerable.Repeat(row, longTableRows))}</w:tbl>{EditFixtures.P("")}";
+        }
     }
 
     [Test]

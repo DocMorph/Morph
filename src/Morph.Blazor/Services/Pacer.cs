@@ -12,10 +12,13 @@ sealed class Pacer(TimeSpan turn, Func<Task> pause)
     long started = Stopwatch.GetTimestamp();
 
     /// <summary>
-    /// How long a turn is in the browser: short enough that typing and scrolling are not felt to wait, and
-    /// no shorter, since a browser makes each pause at least 4ms and the work is that much longer for it.
+    /// How long a turn is in the browser: half of what a browser counts a long task (50ms), so that
+    /// typing and scrolling are not felt to wait and a step that runs over the turn still ends short of
+    /// one. The pause is a message and not a timer (<c>ViewerHandle.PauseAsync</c>), and costs too little
+    /// for a longer turn to be worth having: 750 pages of text opened in the same 12.2s with a turn of
+    /// 16, 25 and 50ms, of which 1.9s was in long tasks at 16 and at 25ms, and 11.5s at 50ms.
     /// </summary>
-    public static TimeSpan BrowserTurn { get; } = TimeSpan.FromMilliseconds(50);
+    public static TimeSpan BrowserTurn { get; } = TimeSpan.FromMilliseconds(25);
 
     /// <summary>The pacer of work that is never left part way.</summary>
     public static Pacer None { get; } = new(Timeout.InfiniteTimeSpan, () => Task.CompletedTask);

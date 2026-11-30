@@ -569,7 +569,7 @@ public partial class MorphViewer : IAsyncDisposable
 
             // Parse, lay out and read every page's text; the pages themselves paint later, on demand.
             var pages = 0;
-            var pacer = new Pacer(turn, () => PauseOpeningAsync(opening, info, pages));
+            var pacer = new Pacer(turn, () => PauseOpeningAsync(viewer, opening, info, pages));
             var opened = await Task.Run(() => OpenFileAsync(bytes, info.Format, fontDirectory, !ReadOnly, pacer, _ => pages = _), lifetime.Token);
             if (opening != generation || disposed)
             {
@@ -649,7 +649,7 @@ public partial class MorphViewer : IAsyncDisposable
     // Between two turns of the work of opening (Pacer): the progress is shown, and the browser draws and
     // delivers what the reader did. What they did may have been to open something else, or to leave, and
     // this file's work then ends here rather than after the pages nobody will see.
-    async Task PauseOpeningAsync(int opening, InputFormatInfo info, int pages)
+    async Task PauseOpeningAsync(ViewerHandle viewer, int opening, InputFormatInfo info, int pages)
     {
         if (pages > 0 &&
             Stopwatch.GetElapsedTime(progressDrawn) >= progressInterval)
@@ -668,8 +668,9 @@ public partial class MorphViewer : IAsyncDisposable
             });
         }
 
-        // A real macrotask, as between two pages painted (RenderLoopAsync).
-        await Task.Delay(1, lifetime.Token);
+        // A task of the browser's own, as between two pages painted (RenderLoopAsync), and asked for where
+        // the script is called from, which this work may not be on.
+        await InvokeAsync(() => viewer.PauseAsync(lifetime.Token).AsTask());
         if (opening != generation || disposed)
         {
             throw new OperationCanceledException();
@@ -914,9 +915,10 @@ public partial class MorphViewer : IAsyncDisposable
                    document is { } current &&
                    handle is { } viewer)
             {
-                // A real macrotask, not Task.Yield: the browser paints and delivers scroll and input events
-                // between two pages — which is also what brings the script's next wish list in.
-                await Task.Delay(1, lifetime.Token);
+                // A task of the browser's own, not Task.Yield: the browser paints and delivers scroll and
+                // input events between two pages — which is also what brings the script's next wish list
+                // in. Nor Task.Delay, a browser timer that would wait 4ms or more before every page.
+                await viewer.PauseAsync(lifetime.Token);
                 if (disposed || printing || renderQueue.Length < 3 || !ReferenceEquals(current, document))
                 {
                     continue;

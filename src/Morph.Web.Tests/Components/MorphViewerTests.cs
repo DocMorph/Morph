@@ -256,6 +256,9 @@ public class MorphViewerTests : BunitTestContext
         await Assert.That((string) page.Arguments[2]!).Contains("<text ");
         await Assert.That(controller.Invocations["setThumbnailSvg"].Single().Arguments[1]).IsEqualTo(0);
         await Assert.That(controller.Invocations["setPageImage"].Count).IsEqualTo(0);
+
+        // Before each, the browser's next task, asked of the script rather than of a timer.
+        await Assert.That(controller.Invocations["pause"].Count).IsGreaterThanOrEqualTo(2);
     }
 
     // The script asks for pages as (kind, page, dpi) triples; each is rendered and pushed back. Painted
@@ -460,6 +463,29 @@ public class MorphViewerTests : BunitTestContext
         await Assert.That(((string[]) found[2]!).SequenceEqual((string[]) expected[2]!)).IsTrue();
         await Assert.That(cut.Instance.pageCount).IsEqualTo(atOnce.Instance.pageCount);
         await Assert.That(cut.FindAll(".progress-count")).IsEmpty();
+    }
+
+    // The pause between two turns is the browser's next task, asked of the script. A timer would wait 4ms
+    // at the least before each turn.
+    [Test]
+    public async Task OpeningInTurns_PausesOnTheScript()
+    {
+        var cut = Render<MorphViewer>();
+        cut.Instance.turn = TimeSpan.Zero;
+
+        await cut.InvokeAsync(() => cut.Instance.OpenAsync(Sample.DocxBytes, "minutes.docx", Sample.FontDirectory));
+
+        await Assert.That(controller.Invocations["pause"].Count).IsGreaterThan(1);
+        await Assert.That(cut.Instance.HasDocument).IsTrue();
+    }
+
+    // Where the work has a thread of its own it is never left, and the script is not asked.
+    [Test]
+    public async Task OpeningAtOnce_NeverPauses()
+    {
+        await OpenSample();
+
+        await Assert.That(controller.Invocations["pause"]).IsEmpty();
     }
 
     [Test]

@@ -10,10 +10,15 @@
 /// <item><c>EditMap</c> — every paragraph's box read off the laid-out tree</item>
 /// </list>
 /// <c>RoundTrip</c> is the sum as <c>MorphViewer.Open</c> runs it, after the edit. The stages are
-/// separate so a change to one is visible rather than lost in the others.
+/// separate so a change to one is visible rather than lost in the others. <c>Open</c> is taken apart
+/// again into <c>Parse</c>, <c>Layout</c> and <c>Placing</c>: the last is a layout with every
+/// paragraph's lines already broken, so <c>Layout</c> less <c>Placing</c> is what measuring costs,
+/// and what would be saved were it kept from one edit to the next.
 ///
 /// The document parameter spans what the editor sees: a one-page letter, the 12-page synthetic
-/// document, and a 5.5MB newsletter whose pictures every save has to re-zip.
+/// document, a 5.5MB newsletter whose pictures every save has to re-zip, and four of
+/// <see cref="LongDocuments"/>, hundreds of pages long. Those take seconds an operation: pick
+/// documents with <c>--filter</c> and BenchmarkDotNet's parameter filters rather than running all.
 /// </summary>
 [MemoryDiagnoser]
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
@@ -27,7 +32,7 @@ public class EditBenchmarks
         Track = true
     };
 
-    [Params("letter", "twelve-pages", "newsletter")]
+    [Params("letter", "twelve-pages", "newsletter", "long-text", "long-tables", "long-table", "long-contents")]
     public string Document { get; set; } = "";
 
     byte[] bytes = [];
@@ -35,6 +40,10 @@ public class EditBenchmarks
     NewParagraph[] typed = [];
     PagedDocument? opened;
     DocumentOutline outline = DocumentOutline.Empty;
+    ImageExportOptions options = new();
+    ParsedDocument? parsed;
+    FontResolver<FontMetrics>? fonts;
+    CanonicalParagraphMeasurer? measurer;
     string before = "";
     string after = "";
     SourcePosition boldStart;
@@ -48,6 +57,10 @@ public class EditBenchmarks
             "letter" => File.ReadAllBytes(Path.Combine(inputsDir, "letters", "01", "input.docx")),
             "twelve-pages" => BenchmarkDocs.HeaderLogoRaster,
             "newsletter" => File.ReadAllBytes(Path.Combine(inputsDir, "newsletters", "03", "input.docx")),
+            "long-text" => LongDocuments.Text(4000),
+            "long-tables" => LongDocuments.Tables(150, 50),
+            "long-table" => LongDocuments.OneTable(1200),
+            "long-contents" => LongDocuments.Contents(60, 60),
             _ => throw new ArgumentOutOfRangeException(nameof(Document))
         };
 
@@ -78,11 +91,48 @@ public class EditBenchmarks
         after = before.Insert(before.Length / 2, "x");
 
         opened = PagedDocument.Open(bytes, InputFormat.Docx, fontDirectory, traceSources: true);
+
+        // The document parsed once, and laid out once with a measurer that is then kept: its cache
+        // holds every paragraph's lines, keyed on the very elements of this parse (Placing).
+        options = ConversionService.ImageOptions(96, fontDirectory);
+        parsed = ParseDocument();
+        fonts = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
+        measurer = Measurer(fonts, parsed);
+        LayOut(measurer, parsed);
     }
 
     [GlobalCleanup]
-    public void Cleanup() =>
+    public void Cleanup()
+    {
         opened?.Dispose();
+        fonts?.Dispose();
+    }
+
+    internal int Pages => opened?.PageCount ?? 0;
+
+    ParsedDocument ParseDocument()
+    {
+        using var stream = new MemoryStream(bytes);
+        return DocumentConverter.Parse(stream, options.DefaultFont, options.UseLetterPageSize, captureSources: true, options.Culture);
+    }
+
+    CanonicalParagraphMeasurer Measurer(FontResolver<FontMetrics> resolver, ParsedDocument document) =>
+        new(LayoutFonts.ToDelegate(resolver), options.FontWidthScale, document.Compatibility, LayoutFonts.Covers(resolver));
+
+    // The layout as ImageSharpDocumentConverter.LayoutSteps runs it, less what it does to the pages
+    // afterwards (comments in the margin, a crop), which no document here has.
+    internal static LaidOutDocument LayOut(CanonicalParagraphMeasurer measurer, ParsedDocument document) =>
+        new Fragmenter(measurer, document.Compatibility).Layout(
+            document.Elements,
+            document.PageSettings,
+            document.Header,
+            document.Footer,
+            document.FirstPageHeader,
+            document.FirstPageFooter,
+            document.EvenPageHeader,
+            document.EvenPageFooter,
+            DocumentNotes.From(document),
+            document.Bookmarks);
 
     [Benchmark]
     [BenchmarkCategory("Edit")]
@@ -124,6 +174,44 @@ public class EditBenchmarks
     {
         using var document = PagedDocument.Open(bytes, InputFormat.Docx, fontDirectory, traceSources: true);
         return document.PageCount;
+    }
+
+    [Benchmark]
+    [BenchmarkCategory("Reload")]
+    public int Parse() =>
+        ParseDocument().Elements.Count;
+
+    /// <summary>A layout from nothing: the fonts read, every paragraph broken into lines, and placed.</summary>
+    [Benchmark]
+    [BenchmarkCategory("Reload")]
+    public int Layout()
+    {
+        using var resolver = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
+        return LayOut(Measurer(resolver, parsed!), parsed!).Pages.Count;
+    }
+
+    /// <summary>
+    /// A layout by the measurer that has laid these very elements out before, so that no paragraph is
+    /// broken into lines again: what is left is placing them, and working out each table's geometry,
+    /// which a flow keeps only for itself. A paragraph with a page field is the exception, being made
+    /// afresh for the second pass.
+    /// </summary>
+    [Benchmark]
+    [BenchmarkCategory("Reload")]
+    public int Placing() =>
+        LayOut(measurer!, parsed!).Pages.Count;
+
+    [Benchmark]
+    [BenchmarkCategory("Reload")]
+    public int Pictures()
+    {
+        var count = 0;
+        for (var page = 0; page < opened!.PageCount; page++)
+        {
+            count += opened.Pictures(page, outline).Count;
+        }
+
+        return count;
     }
 
     [Benchmark]

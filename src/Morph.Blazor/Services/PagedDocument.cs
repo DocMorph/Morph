@@ -28,6 +28,12 @@ sealed class PagedDocument : IDisposable
     SourceIndex? sources;
     bool sourcesBuilt;
 
+    // Where each floating picture of the body is in the markup, by its image's own array (null for an
+    // array two pictures share), and the arrays of those behind the text: read off the document on the
+    // first page asked for its pictures, since every page asks and the reading is of the whole document.
+    Dictionary<byte[], RunSource?>? pictureSources;
+    HashSet<byte[]> picturesBehind = new(ReferenceEqualityComparer.Instance);
+
     // Most recently used last.
     List<(int Dpi, ImageSharpRenderContext Context)> contexts = [];
 
@@ -207,42 +213,11 @@ sealed class PagedDocument : IDisposable
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            var sources = new Dictionary<byte[], RunSource?>(ReferenceEqualityComparer.Instance);
-            var behind = new HashSet<byte[]>(ReferenceEqualityComparer.Instance);
-            Collect(document.Elements);
+            var sources = PictureSourcesLocked();
+            var behind = picturesBehind;
             var found = new List<PagePicture>();
             Walk(laidOut.Pages[pageIndex].Items);
             return found;
-
-            void Collect(IEnumerable<DocumentElement> elements)
-            {
-                foreach (var element in elements)
-                {
-                    if (element is FloatingImageElement image)
-                    {
-                        foreach (var data in new[] {image.ImageData, image.RasterFallbackData}.OfType<byte[]>())
-                        {
-                            // An array two pictures share cannot say which is which.
-                            if (!sources.TryAdd(data, image.Source))
-                            {
-                                sources[data] = null;
-                            }
-
-                            if (image.BehindText)
-                            {
-                                behind.Add(data);
-                            }
-                        }
-                    }
-                    else if (element is TableElement table)
-                    {
-                        foreach (var cell in table.Rows.SelectMany(_ => _.Cells))
-                        {
-                            Collect(cell.Content);
-                        }
-                    }
-                }
-            }
 
             void Walk(IReadOnlyList<PlacedItem> items)
             {
@@ -270,6 +245,49 @@ sealed class PagedDocument : IDisposable
                             }
 
                             break;
+                    }
+                }
+            }
+        }
+    }
+
+    Dictionary<byte[], RunSource?> PictureSourcesLocked()
+    {
+        if (pictureSources is { } read)
+        {
+            return read;
+        }
+
+        var sources = new Dictionary<byte[], RunSource?>(ReferenceEqualityComparer.Instance);
+        Collect(document.Elements);
+        pictureSources = sources;
+        return sources;
+
+        void Collect(IEnumerable<DocumentElement> elements)
+        {
+            foreach (var element in elements)
+            {
+                if (element is FloatingImageElement image)
+                {
+                    foreach (var data in new[] {image.ImageData, image.RasterFallbackData}.OfType<byte[]>())
+                    {
+                        // An array two pictures share cannot say which is which.
+                        if (!sources.TryAdd(data, image.Source))
+                        {
+                            sources[data] = null;
+                        }
+
+                        if (image.BehindText)
+                        {
+                            picturesBehind.Add(data);
+                        }
+                    }
+                }
+                else if (element is TableElement table)
+                {
+                    foreach (var cell in table.Rows.SelectMany(_ => _.Cells))
+                    {
+                        Collect(cell.Content);
                     }
                 }
             }

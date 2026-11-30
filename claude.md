@@ -471,10 +471,18 @@ fails if the two part ways.
 
 **Opening a file takes turns with the browser** (`Pacer`): the runtime has one thread, `Task.Run` only queues
 work on it, and a long document held the tab for over ten seconds. `Fragmenter.Steps` is the flow as an
-iterator — a step after each element, each table row measured and each placed — and `Layout` runs it to the
-end, so there is one flow whoever calls it. `PagedDocument.OpenAsync`, `SourceIndex.BuildAsync`,
+iterator — a step after each element, each table row measured (for the columns' widths, where the table fits
+them to its content: `TableLayout.ColumnWidthSteps`; then for its height) and each placed — and `Layout` runs
+it to the end, so there is one flow whoever calls it. A table that a heading or a caption keeps with is
+measured for the heading's sake, inside `KeepAfter`, which is no place to stop: `KeptTableSteps` takes that
+measuring as steps first, and anything else that measures a table whole for an element before it has to do
+the same. `PagedDocument.OpenAsync`, `SourceIndex.BuildAsync`,
 `EditMap.BuildAsync` and the viewer's own loops call `Pacer.StepAsync` between steps, which waits only once
 the turn is over; with `Pacer.None` nothing ever waits, and the synchronous callers take the result at once.
+**The pause is a message, not a timer** (`ViewerHandle.PauseAsync`, `pause` in morph-viewer.js): the runtime
+makes a browser timer of `Task.Delay` and of a queued continuation alike, and a timer set from a timer's
+callback waits 4ms or more, which every pause then costs. `RenderLoopAsync` pauses the same way between
+two pages.
 Three things follow. **A method that returns steps does nothing unless they are taken**: calling
 `PlaceTableRowByRowSteps` and dropping what it returns places no table. Other work can now run on the thread
 between two steps, so **nothing a step relies on may be ambient** — the flow's state is in its instance, and
