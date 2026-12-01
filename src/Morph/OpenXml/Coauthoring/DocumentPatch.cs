@@ -32,6 +32,18 @@ sealed class DocumentPatch
     /// <summary>What turns <paramref name="from"/> into <paramref name="to"/>.</summary>
     public static DocumentPatch Diff(byte[] from, byte[] to)
     {
+        // Told by the two directories, only what differs is inflated: the pictures never are.
+        if (RawZip.Read(from) is { } was &&
+            RawZip.Read(to) is { } now)
+        {
+            var differing = now.Entries.Values
+                .Where(_ => !Folder(_.Name) &&
+                            (!was.Entries.TryGetValue(_.Name, out var entry) ||
+                             !RawZip.Same(entry, _)))
+                .ToDictionary(_ => _.Name, RawZip.Content, StringComparer.Ordinal);
+            return new(differing, [.. was.Entries.Keys.Where(_ => !Folder(_) && !now.Entries.ContainsKey(_))]);
+        }
+
         var before = PackageEntries.Read(from);
         var after = PackageEntries.Read(to);
         var changed = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -49,6 +61,10 @@ sealed class DocumentPatch
             .ToList();
         return new(changed, removed);
     }
+
+    // A folder's own entry, which holds nothing (PackageEntries.Read).
+    static bool Folder(string name) =>
+        name.EndsWith('/');
 
     /// <summary>The package <paramref name="docx"/> becomes with this patch applied.</summary>
     public byte[] Apply(byte[] docx)

@@ -495,7 +495,9 @@ the turn is over; with `Pacer.None` nothing ever waits, and the synchronous call
 **The pause is a message, not a timer** (`ViewerHandle.PauseAsync`, `pause` in morph-viewer.js): the runtime
 makes a browser timer of `Task.Delay` and of a queued continuation alike, and a timer set from a timer's
 callback waits 4ms or more, which every pause then costs. `RenderLoopAsync` pauses the same way between
-two pages.
+two pages. **A page's text layer is built when it is wanted**, not with the rest of the opening: the script
+asks `OnTextLayer` for it in one synchronous call (which only the WebAssembly runtime allows), `TextSearch` and
+`ReviewMap` when they are first used.
 Three things follow. **A method that returns steps does nothing unless they are taken**: calling
 `PlaceTableRowByRowSteps` and dropping what it returns places no table. Other work can now run on the thread
 between two steps, so **nothing a step relies on may be ambient** — the flow's state is in its instance, and

@@ -70,7 +70,6 @@ public partial class MorphViewer
     ElementReference draftInput;
     internal DocumentReview review = DocumentReview.Empty;
     ReviewMap reviewMap = ReviewMap.Empty;
-    string[] pageTexts = [];
     IReadOnlyList<ReviewEntry> entries = [];
     ReviewFilter reviewFilter;
     internal bool reviewOpen;
@@ -145,7 +144,6 @@ public partial class MorphViewer
     {
         review = DocumentReview.Empty;
         reviewMap = ReviewMap.Empty;
-        pageTexts = [];
         entries = [];
         activeKey = null;
         revealKey = null;
@@ -391,10 +389,10 @@ public partial class MorphViewer
         var builder = new StringBuilder();
         for (var page = selection[0];
              page <= selection[2] &&
-             page < pageTexts.Length;
+             page < pageCount;
              page++)
         {
-            var text = pageTexts[page];
+            var text = PageText(page);
             var from = page == selection[0] ? Math.Clamp(selection[1], 0, text.Length) : 0;
             var to = page == selection[2] ? Math.Clamp(selection[3], from, text.Length) : text.Length;
             builder.Append(text, from, to - from);
@@ -403,15 +401,18 @@ public partial class MorphViewer
         return builder.ToString();
     }
 
+    string PageText(int page) =>
+        document?.TextLayer(page).Text ?? "";
+
     int[] SelectionTriples()
     {
         var triples = new List<int>();
         for (var page = selection[0];
              page <= selection[2] &&
-             page < pageTexts.Length;
+             page < pageCount;
              page++)
         {
-            var length = pageTexts[page].Length;
+            var length = PageText(page).Length;
             var from = page == selection[0] ? Math.Clamp(selection[1], 0, length) : 0;
             var to = page == selection[2] ? Math.Clamp(selection[3], from, length) : length;
             if (to > from)
@@ -986,7 +987,7 @@ public partial class MorphViewer
             {
                 if (opened != null)
                 {
-                    await viewer.ReloadAsync(opening, pageSizes, opened.Json);
+                    await viewer.ReloadAsync(opening, pageSizes);
                     await viewer.SetPicturesAsync(opening, opened.Pictures);
                     if (Editing)
                     {

@@ -98,6 +98,6 @@ public partial class MorphViewer
         previous?.Dispose();
         currentPage = Math.Clamp(currentPage, 1, Math.Max(1, pageCount));
         pageInput = currentPage.ToString(CultureInfo.InvariantCulture);
-        await viewer.ReloadAsync(opening, pageSizes, opened.Json);
+        await viewer.ReloadAsync(opening, pageSizes);
     }
 }

@@ -14,17 +14,44 @@ sealed class ReviewMap
     // between them — the space a justified line dropped, a wrap, a list marker — rather than text.
     const int bridge = 8;
 
-    readonly IReadOnlyList<LayerSource>[] pages;
+    // Each page's sources, asked for when first wanted: a place on a page needs that page's alone.
+    readonly Pages pages;
 
-    // Where each run was drawn: the page, and its index among that page's sources.
-    readonly Dictionary<int, List<(int Page, int Index)>> drawn = [];
-
-    // The runs drawn, ascending.
-    readonly int[] runs;
-
-    public ReviewMap(IEnumerable<IReadOnlyList<LayerSource>> pageSources)
+    sealed class Pages(int count, Func<int, IReadOnlyList<LayerSource>> read)
     {
-        pages = pageSources.ToArray();
+        readonly IReadOnlyList<LayerSource>?[] kept = new IReadOnlyList<LayerSource>?[count];
+
+        public int Length => kept.Length;
+
+        public IReadOnlyList<LayerSource> this[int page] => kept[page] ??= read(page);
+    }
+
+    // Where each run was drawn, the page and its index among that page's sources, and the runs drawn,
+    // ascending. Every page is read for these, the first time a run is looked for.
+    (Dictionary<int, List<(int Page, int Index)>> Drawn, int[] Runs)? everyRun;
+
+    (Dictionary<int, List<(int Page, int Index)>> Drawn, int[] Runs) EveryRun => everyRun ??= ReadAll();
+
+    Dictionary<int, List<(int Page, int Index)>> drawn => EveryRun.Drawn;
+
+    int[] runs => EveryRun.Runs;
+
+    public ReviewMap(IEnumerable<IReadOnlyList<LayerSource>> pageSources) :
+        this(pageSources.ToArray())
+    {
+    }
+
+    ReviewMap(IReadOnlyList<LayerSource>[] pageSources) :
+        this(pageSources.Length, _ => pageSources[_])
+    {
+    }
+
+    public ReviewMap(int pageCount, Func<int, IReadOnlyList<LayerSource>> pageSources) =>
+        pages = new(pageCount, pageSources);
+
+    (Dictionary<int, List<(int Page, int Index)>> Drawn, int[] Runs) ReadAll()
+    {
+        var drawn = new Dictionary<int, List<(int Page, int Index)>>();
         for (var page = 0; page < pages.Length; page++)
         {
             var sources = pages[page];
@@ -39,7 +66,7 @@ sealed class ReviewMap
             }
         }
 
-        runs = drawn.Keys.Order().ToArray();
+        return (drawn, drawn.Keys.Order().ToArray());
     }
 
     public static ReviewMap Empty { get; } = new([]);

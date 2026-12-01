@@ -7,12 +7,18 @@
 /// breaks in the page matches any run in the query. That is what lets a phrase match across a soft wrap,
 /// a paragraph's line break or a table cell. A match never spans pages (PDF.js's rule too).
 /// </summary>
-sealed class TextSearch(IEnumerable<string> pageTexts)
+sealed class TextSearch(Func<IEnumerable<string>> pageTexts)
 {
     // Past this the count reads "10000+" and the rest is not worth materialising.
     internal const int MaxMatches = 10_000;
 
-    Page[] pages = pageTexts.Select(Collapse).ToArray();
+    // Read when first searched: every page's text, which a document nobody searches has no need of.
+    Page[]? read;
+
+    public TextSearch(IEnumerable<string> pageTexts) :
+        this(() => pageTexts)
+    {
+    }
 
     public IReadOnlyList<TextMatch> Find(string query, bool matchCase)
     {
@@ -23,6 +29,7 @@ sealed class TextSearch(IEnumerable<string> pageTexts)
             return matches;
         }
 
+        var pages = read ??= pageTexts().Select(Collapse).ToArray();
         var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         for (var pageIndex = 0; pageIndex < pages.Length; pageIndex++)
         {

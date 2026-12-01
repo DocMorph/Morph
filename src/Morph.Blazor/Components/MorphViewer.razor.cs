@@ -592,7 +592,7 @@ public partial class MorphViewer : IAsyncDisposable
             pageInput = currentPage.ToString(CultureInfo.InvariantCulture);
 
             documentId = opening;
-            await viewer.LoadAsync(opening, pageSizes, opened.Json, currentPage - 1, ZoomName(InitialZoom), info.PageNoun);
+            await viewer.LoadAsync(opening, pageSizes, currentPage - 1, ZoomName(InitialZoom), info.PageNoun);
             await viewer.SetPicturesAsync(opening, opened.Pictures);
             if (Editing)
             {
@@ -711,25 +711,20 @@ public partial class MorphViewer : IAsyncDisposable
             await document.TraceAsync(pacer);
             var count = document.PageCount;
             var sizes = new double[count * 2];
-            var json = new string[count];
-            var texts = new string[count];
-            var sources = new IReadOnlyList<LayerSource>[count];
             for (var index = 0; index < count; index++)
             {
                 sizes[2 * index] = document.WidthPoints(index);
                 sizes[2 * index + 1] = document.HeightPoints(index);
-                var layer = document.TextLayer(index);
-                json[index] = layer.Json;
-                texts[index] = layer.Text;
-                sources[index] = layer.Sources;
-                await pacer.StepAsync();
             }
 
             var (review, outline) = ReviewAndOutline(bytes, format);
             await pacer.StepAsync();
             var edits = await EditsAsync(document, outline, pacer);
             var pictures = await PicturesAsync(document, outline, format, pacer);
-            return new(document, sizes, json, texts, review, new(sources), outline, edits, pictures);
+
+            // A page's text layer is built when it is first wanted (PagedDocument.TextLayer): by the script
+            // for a page it comes to, and here by a search, a selection or a comment's place.
+            return new(document, sizes, review, new(count, _ => document.TextLayer(_).Sources), outline, edits, pictures);
         }
         catch
         {
@@ -827,8 +822,8 @@ public partial class MorphViewer : IAsyncDisposable
     void Adopt(OpenedDocument opened)
     {
         document = opened.Document;
-        search = new(opened.Texts);
-        pageTexts = opened.Texts;
+        var text = opened.Document;
+        search = new(() => Enumerable.Range(0, text.PageCount).Select(_ => text.TextLayer(_).Text));
         pageCount = opened.Document.PageCount;
         pageSizes = opened.Sizes;
         review = opened.Review;
@@ -910,6 +905,25 @@ public partial class MorphViewer : IAsyncDisposable
             renderQueue = jobs;
             StartRenderLoop();
         });
+
+    /// <summary>
+    /// Called from JavaScript for a page's text layer, as JSON, when it comes to build it; null when the
+    /// document is no longer the one asked about. Not a task: the script waits for it where it stands.
+    /// </summary>
+    [JSInvokable]
+    public string? OnTextLayer(int documentId, int page)
+    {
+        if (documentId != this.documentId ||
+            disposed ||
+            document is not { } current ||
+            page < 0 ||
+            page >= current.PageCount)
+        {
+            return null;
+        }
+
+        return current.TextLayer(page).Json;
+    }
 
     // Not awaited by the caller: the script's call returns at once, and the loop keeps going until the
     // queue runs dry — which the script refills as the view changes.
@@ -1630,8 +1644,6 @@ public partial class MorphViewer : IAsyncDisposable
     sealed record OpenedDocument(
         PagedDocument Document,
         double[] Sizes,
-        string[] Json,
-        string[] Texts,
         DocumentReview Review,
         ReviewMap Map,
         DocumentOutline Outline,

@@ -10,13 +10,13 @@
 /// </summary>
 sealed class ViewerHandle(IJSObjectReference controller) : IAsyncDisposable
 {
-    public ValueTask LoadAsync(int documentId, double[] sizesPoints, string[] textLayers, int pageIndex, string zoom, string pageNoun) =>
-        controller.InvokeVoidAsync("load", documentId, sizesPoints, textLayers, pageIndex, zoom, pageNoun);
+    public ValueTask LoadAsync(int documentId, double[] sizesPoints, int pageIndex, string zoom, string pageNoun) =>
+        controller.InvokeVoidAsync("load", documentId, sizesPoints, pageIndex, zoom, pageNoun);
 
     // The same document after an edit, laid out again: the pages are swapped in place and the view stays
     // where it was.
-    public ValueTask ReloadAsync(int documentId, double[] sizesPoints, string[] textLayers) =>
-        controller.InvokeVoidAsync("reload", documentId, sizesPoints, textLayers);
+    public ValueTask ReloadAsync(int documentId, double[] sizesPoints) =>
+        controller.InvokeVoidAsync("reload", documentId, sizesPoints);
 
     public ValueTask UnloadAsync() =>
         controller.InvokeVoidAsync("unload");

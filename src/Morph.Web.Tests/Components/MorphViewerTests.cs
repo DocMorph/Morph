@@ -71,12 +71,16 @@ public class MorphViewerTests : BunitTestContext
 
         var load = controller.Invocations["load"].Single();
         var sizes = (double[]) load.Arguments[1]!;
-        var texts = (string[]) load.Arguments[2]!;
         await Assert.That(sizes.SequenceEqual([612d, 792, 612, 792])).IsTrue();
-        await Assert.That(texts.Length).IsEqualTo(2);
-        await Assert.That(load.Arguments[3]).IsEqualTo(0);
-        await Assert.That(load.Arguments[4]).IsEqualTo("auto");
-        await Assert.That(load.Arguments[5]).IsEqualTo("page");
+        await Assert.That(load.Arguments[2]).IsEqualTo(0);
+        await Assert.That(load.Arguments[3]).IsEqualTo("auto");
+        await Assert.That(load.Arguments[4]).IsEqualTo("page");
+
+        // A page's text is asked for when the script comes to it, of the document it is showing.
+        var documentId = (int) load.Arguments[0]!;
+        await Assert.That(cut.Instance.OnTextLayer(documentId, 1)).IsNotNull();
+        await Assert.That(cut.Instance.OnTextLayer(documentId, 2)).IsNull();
+        await Assert.That(cut.Instance.OnTextLayer(documentId - 1, 0)).IsNull();
         await Assert.That(cut.Find(".viewer-page-count").TextContent).IsEqualTo("of 2");
         await Assert.That(cut.Find(".viewer-title").TextContent).IsEqualTo("minutes.docx");
         await Assert.That(cut.FindAll(".viewer-empty")).IsEmpty();
@@ -90,8 +94,8 @@ public class MorphViewerTests : BunitTestContext
             .Add(_ => _.InitialPage, 2));
 
         var load = controller.Invocations["load"].Single();
-        await Assert.That(load.Arguments[3]).IsEqualTo(1);
-        await Assert.That(load.Arguments[4]).IsEqualTo("page-fit");
+        await Assert.That(load.Arguments[2]).IsEqualTo(1);
+        await Assert.That(load.Arguments[3]).IsEqualTo("page-fit");
     }
 
     // A deck's pages are slides, in the labels too.
@@ -101,7 +105,7 @@ public class MorphViewerTests : BunitTestContext
         var cut = Render<MorphViewer>();
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(Sample.PptxBytes, "deck.pptx", Sample.FontDirectory));
 
-        await Assert.That(controller.Invocations["load"].Single().Arguments[5]).IsEqualTo("slide");
+        await Assert.That(controller.Invocations["load"].Single().Arguments[4]).IsEqualTo("slide");
         await Assert.That(cut.Find(".viewer-page-input").GetAttribute("aria-label")).IsEqualTo("Slide number");
     }
 
@@ -460,7 +464,11 @@ public class MorphViewerTests : BunitTestContext
         var found = controller.Invocations["load"][^1].Arguments;
 
         await Assert.That(((double[]) found[1]!).SequenceEqual((double[]) expected[1]!)).IsTrue();
-        await Assert.That(((string[]) found[2]!).SequenceEqual((string[]) expected[2]!)).IsTrue();
+        for (var page = 0; page < cut.Instance.pageCount; page++)
+        {
+            await Assert.That(cut.Instance.OnTextLayer((int) found[0]!, page)).IsEqualTo(atOnce.Instance.OnTextLayer((int) expected[0]!, page));
+        }
+
         await Assert.That(cut.Instance.pageCount).IsEqualTo(atOnce.Instance.pageCount);
         await Assert.That(cut.FindAll(".progress-count")).IsEmpty();
     }

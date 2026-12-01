@@ -39,7 +39,7 @@ const maxImages = 24;
 // The pictures a file dropped in the editor is put in as: what Insert › Picture takes (MorphViewer.Picture).
 const pictureTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/bmp'];
 
-// Text layers for every page are built in idle time, so the browser's own find can reach them all. Past
+// Text layers for every page are asked for and built in idle time, so the browser's own find can reach them all. Past
 // this many characters of layer data only the pages around the current one are built.
 const textBudget = 24000000;
 
@@ -50,8 +50,8 @@ export function attachViewer(root, dotNet, maxDpi, maxPagePixels) {
     const viewer = new Viewer(root, dotNet, maxDpi, maxPagePixels);
     // Plain closures, so the calls work however the interop layer binds `this`.
     return {
-        load: (documentId, sizes, texts, pageIndex, zoom, pageNoun) => viewer.load(documentId, sizes, texts, pageIndex, zoom, pageNoun),
-        reload: (documentId, sizes, texts) => viewer.reload(documentId, sizes, texts),
+        load: (documentId, sizes, pageIndex, zoom, pageNoun) => viewer.load(documentId, sizes, pageIndex, zoom, pageNoun),
+        reload: (documentId, sizes) => viewer.reload(documentId, sizes),
         unload: () => viewer.unload(),
         painted: () => painted(),
         pause: () => pause(),
@@ -369,7 +369,6 @@ class Viewer {
         this.documentId = 0;
         this.pageNoun = 'page';
         this.pages = [];
-        this.texts = [];
         this.textCharacters = 0;
         this.fontsLoaded = false;
 
@@ -537,11 +536,10 @@ class Viewer {
 
     // Document lifecycle
 
-    load(documentId, sizes, texts, pageIndex, zoom, pageNoun) {
+    load(documentId, sizes, pageIndex, zoom, pageNoun) {
         this.unload();
         this.documentId = documentId;
         this.pageNoun = pageNoun || 'page';
-        this.texts = texts;
         this.textCharacters = 0;
 
         const count = sizes.length / 2;
@@ -654,9 +652,9 @@ class Viewer {
     // again. The pages that are still there keep their elements and, until the new render arrives, the
     // image they show: an edit rarely moves more than a line, so swapping in place reads as the page
     // updating rather than the document reopening. The view stays where it was.
-    reload(documentId, sizes, texts) {
+    reload(documentId, sizes) {
         if (!this.pages.length) {
-            this.load(documentId, sizes, texts, 0, this.zoomMode, this.pageNoun);
+            this.load(documentId, sizes, 0, this.zoomMode, this.pageNoun);
             return;
         }
 
@@ -681,7 +679,6 @@ class Viewer {
         }
 
         this.documentId = documentId;
-        this.texts = texts;
         this.textCharacters = 0;
 
         // .NET forgets the selection with the file it was made in, so the same text selected again
@@ -806,7 +803,6 @@ class Viewer {
 
         this.cancelText();
         this.pages = [];
-        this.texts = [];
         this.visible.clear();
         this.near.clear();
         this.visibleThumbs.clear();
@@ -1128,7 +1124,7 @@ class Viewer {
     }
 
     updateBusy() {
-        const pendingText = this.pages.some(_ => !_.textBuilt && this.texts[_.index]);
+        const pendingText = this.pages.some(_ => !_.textBuilt);
         if (this.queueLength > 0 || (pendingText && this.withinTextBudget())) {
             this.root.dataset.busy = '';
         } else {
@@ -1143,7 +1139,9 @@ class Viewer {
             return false;
         }
 
-        const json = this.texts[page.index];
+        // Asked of .NET where it is wanted, and waited for: it builds the one page's. Null when .NET has
+        // gone on to another document, whose load or reload is on its way.
+        const json = this.dotNet.invokeMethod('OnTextLayer', this.documentId, page.index);
         if (!json) {
             return false;
         }
@@ -1151,7 +1149,6 @@ class Viewer {
         buildTextLayer(page.layer, JSON.parse(json));
         page.textBuilt = true;
         this.textCharacters += json.length;
-        this.texts[page.index] = null;
         page.element.dataset.textState = 'ready';
         return true;
     }
@@ -1171,11 +1168,17 @@ class Viewer {
             this.textHandle = 0;
             const started = performance.now();
             const order = this.pages
-                .filter(_ => !_.textBuilt && this.texts[_.index] && (this.withinTextBudget() || Math.abs(_.index - this.current) <= 50))
+                .filter(_ => !_.textBuilt && (this.withinTextBudget() || Math.abs(_.index - this.current) <= 50))
                 .sort((first, second) => Math.abs(first.index - this.current) - Math.abs(second.index - this.current));
             let built = false;
             for (const page of order) {
-                built = this.ensureText(page) || built;
+                if (!this.ensureText(page)) {
+                    // No longer the document .NET has: what comes next starts this again.
+                    order.length = 0;
+                    break;
+                }
+
+                built = true;
                 const exhausted = deadline ? deadline.timeRemaining() < 2 : performance.now() - started > 8;
                 if (exhausted) {
                     break;
@@ -1183,7 +1186,7 @@ class Viewer {
             }
 
             for (const page of this.pages) {
-                if (!page.textBuilt && this.texts[page.index] && !this.withinTextBudget() && Math.abs(page.index - this.current) > 50) {
+                if (!page.textBuilt && !this.withinTextBudget() && Math.abs(page.index - this.current) > 50) {
                     page.element.dataset.textState = 'deferred';
                 }
             }
