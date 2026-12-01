@@ -185,7 +185,7 @@ public class DropTests
         var result = Drag(docx, 1, 0, 3, 0, 0, 6);
 
         await Assert.That(Text(result.Document)).IsEqualTo("First Second line. | Third line.paragraph here. | Last.");
-        var alignments = Read(result.Document, _ => _.MainDocumentPart!.Document!.Body!.Elements<Paragraph>().Select(paragraph => paragraph.ParagraphProperties?.Justification?.Val?.ToString() ?? "-").ToList());
+        var alignments = Read(result.Document, _ => _.MainDocumentPart!.Document!.Body!.Elements<Paragraph>().Select(_ => _.ParagraphProperties?.Justification?.Val?.ToString() ?? "-").ToList());
         await Assert.That(string.Join(' ', alignments)).IsEqualTo("center - -");
     }
 

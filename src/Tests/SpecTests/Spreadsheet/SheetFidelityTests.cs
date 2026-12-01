@@ -64,7 +64,7 @@ public class SheetFidelityTests
     public async Task A_rich_strings_runs_keep_their_own_look()
     {
         var runs = Cells(Grid("business-plan-checklist"))
-            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(paragraph => paragraph.Runs).ToList())
+            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(_ => _.Runs).ToList())
             .First(_ => _.Count > 1 && _[0].Text.StartsWith("Strengths:"));
 
         await Assert.That(runs[0].Properties.Bold).IsTrue();
@@ -79,7 +79,7 @@ public class SheetFidelityTests
     public async Task A_wrapped_cells_lines_stack_at_their_fonts_standard_heights()
     {
         var runs = Cells(Grid("business-plan-checklist"))
-            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(paragraph => paragraph.Runs).ToList())
+            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(_ => _.Runs).ToList())
             .First(_ => _.Count > 1 && _[0].Text.StartsWith("Strengths:"));
 
         var bold = runs[0].Properties.LinePitchPoints!.Value;
@@ -213,7 +213,7 @@ public class SheetFidelityTests
     {
         var runs = Cells(Grid("back-to-school-planner"))
             .Select(_ => _.Cell.Content.OfType<ParagraphElement>().First())
-            .First(_ => _.Runs.Any(run => run.IsTab));
+            .First(_ => _.Runs.Any(_ => _.IsTab));
 
         await Assert.That(runs.Runs[0].Text.Trim()).IsEqualTo("$");
         await Assert.That(runs.Properties.TabStops.Single().Alignment).IsEqualTo(TabAlignment.Right);

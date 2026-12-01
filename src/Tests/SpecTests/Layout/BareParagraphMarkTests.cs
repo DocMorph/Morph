@@ -49,7 +49,7 @@ public class BareParagraphMarkTests
     {
         var document = new DocumentParser().Parse(fixture);
         var spacer = CellParagraphs(document).First(_ => _.Runs.Count == 0);
-        var dated = CellParagraphs(document).First(_ => string.Concat(_.Runs.Select(run => run.Text)).StartsWith("September"));
+        var dated = CellParagraphs(document).First(_ => string.Concat(_.Runs.Select(_ => _.Text)).StartsWith("September"));
 
         var spacerLine = LayoutTestFonts.Measurer.LayoutLineContents(spacer, 500)[0];
         var textLine = LayoutTestFonts.Measurer.LayoutLineContents(dated, 500)[0];

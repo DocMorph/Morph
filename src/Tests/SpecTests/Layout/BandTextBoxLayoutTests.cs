@@ -73,7 +73,7 @@ public class BandTextBoxLayoutTests
                 DocumentNotes.From(document));
 
         var line = laidOut.Pages[0].Items.OfType<PlacedLine>()
-            .SingleOrDefault(_ => _.Paragraph.Runs.Any(run => run.Text.Contains("BAND TEXT BOX")));
+            .SingleOrDefault(_ => _.Paragraph.Runs.Any(_ => _.Text.Contains("BAND TEXT BOX")));
         await Assert.That(line).IsNotNull();
         // Page-anchored box: 523.1pt across, 18.4pt down, 80.3pt x 13pt.
         // No w:jc, so the text starts at the box's left edge rather than centred in it.

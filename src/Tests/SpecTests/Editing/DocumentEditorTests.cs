@@ -705,7 +705,7 @@ public class DocumentEditorTests
         var parsed = DocumentConverter.Parse(stream, null, captureSources: true);
 
         var paragraphs = parsed.Elements.OfType<ParagraphElement>().ToList();
-        await Assert.That(string.Join('|', paragraphs.Select(_ => string.Concat(_.Runs.Select(run => run.Text))))).IsEqualTo("Hello, inserted world |removed.More.");
+        await Assert.That(string.Join('|', paragraphs.Select(_ => string.Concat(_.Runs.Select(_ => _.Text))))).IsEqualTo("Hello, inserted world |removed.More.");
         await Assert.That(paragraphs.Select(_ => _.Source).SequenceEqual([0, 1])).IsTrue();
     }
 }

@@ -72,7 +72,7 @@ public class MultiParagraphTextBoxLayoutTests
     }
 
     static List<PlacedLine> Lines(LaidOutPage page, string text) =>
-        [.. page.Items.OfType<PlacedLine>().Where(_ => _.Paragraph.Runs.Any(run => run.Text.Contains(text)))];
+        [.. page.Items.OfType<PlacedLine>().Where(_ => _.Paragraph.Runs.Any(_ => _.Text.Contains(text)))];
 
     [Test]
     [Arguments(true)]
@@ -88,7 +88,7 @@ public class MultiParagraphTextBoxLayoutTests
         await Assert.That(first[1].X).IsEqualTo(518.75f).Within(0.5f);
         await Assert.That(first[0].Y).IsBetween(17.5f, 19f);
         await Assert.That(first[1].Y).IsGreaterThan(first[0].Y);
-        await Assert.That(page.Items.OfType<PlacedLine>().Any(_ => _.Paragraph.Runs.Any(run => run.Text.Contains("PARASECOND")))).IsFalse();
+        await Assert.That(page.Items.OfType<PlacedLine>().Any(_ => _.Paragraph.Runs.Any(_ => _.Text.Contains("PARASECOND")))).IsFalse();
     }
 
     [Test]

@@ -3540,7 +3540,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                     // but only once a line with real content appears, so an empty spacer paragraph at a page
                     // boundary does not claim the float for the wrong page.
                     if (pendingFloats.Count > 0 &&
-                        (placedLine.Images.Count > 0 || placedLine.Runs.Any(run => !string.IsNullOrWhiteSpace(run.Text))))
+                        (placedLine.Images.Count > 0 || placedLine.Runs.Any(_ => !string.IsNullOrWhiteSpace(_.Text))))
                     {
                         ResolvePendingFloats();
                     }
@@ -5877,7 +5877,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         public static bool HasPageField(IReadOnlyList<DocumentElement> elements) =>
             elements.Any(_ => _ switch
             {
-                ParagraphElement paragraph => paragraph.Runs.Any(run => run.PageField != PageFieldKind.None),
+                ParagraphElement paragraph => paragraph.Runs.Any(_ => _.PageField != PageFieldKind.None),
                 TableElement table => table.Rows.Any(row => row.Cells.Any(cell => HasPageField(cell.Content))),
                 _ => false
             });

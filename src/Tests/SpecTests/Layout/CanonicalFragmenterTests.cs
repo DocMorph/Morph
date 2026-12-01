@@ -1180,7 +1180,7 @@ public class CanonicalFragmenterTests
             };
 
         static float BeeY(LaidOutDocument document) =>
-            document.Pages[0].Items.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "B")).Y;
+            document.Pages[0].Items.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "B")).Y;
 
         var withAfter = BeeY(fragmenter.Layout([P("A"), Empty(10), P("B")], Page(400)));
         var withoutAfter = BeeY(fragmenter.Layout([P("A"), Empty(0), P("B")], Page(400)));
@@ -1375,7 +1375,7 @@ public class CanonicalFragmenterTests
         };
 
         var lines = fragmenter.Layout([wrapped, Text("After")], Page(400)).Pages[0].Items.OfType<PlacedLine>().ToList();
-        var boxLine = lines.Single(_ => _.Runs.Any(run => run.Text.StartsWith("Bordered")));
+        var boxLine = lines.Single(_ => _.Runs.Any(_ => _.Text.StartsWith("Bordered")));
         var index = lines.IndexOf(boxLine);
         var plainPitch = lines[1].Y - lines[0].Y;
         var growth = (float) BorderStroke.LineGrowth(7);
@@ -1466,8 +1466,8 @@ public class CanonicalFragmenterTests
         await Assert.That(document.Pages.Count).IsEqualTo(2);
         foreach (var laidOutPage in document.Pages)
         {
-            var headerLine = laidOutPage.Items.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "My Header"));
-            var bodyTop = laidOutPage.Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(run => run.Text!.StartsWith("body"))).Min(_ => _.Y);
+            var headerLine = laidOutPage.Items.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "My Header"));
+            var bodyTop = laidOutPage.Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(_ => _.Text!.StartsWith("body"))).Min(_ => _.Y);
             // The header sits at the header distance (10pt), above the body's top margin (20pt).
             await Assert.That(headerLine.Y).IsEqualTo(10f).Within(2f);
             await Assert.That(headerLine.Y < bodyTop).IsTrue();
@@ -1613,7 +1613,7 @@ public class CanonicalFragmenterTests
         };
 
     static IEnumerable<string> PageTexts(LaidOutPage page) =>
-        page.Items.OfType<PlacedLine>().Select(_ => string.Concat(_.Runs.Select(run => run.Text)));
+        page.Items.OfType<PlacedLine>().Select(_ => string.Concat(_.Runs.Select(_ => _.Text)));
 
     [Test]
     public async Task A_page_field_in_the_body_reads_the_page_it_lands_on()
@@ -1801,7 +1801,7 @@ public class CanonicalFragmenterTests
         var box = items.OfType<PlacedShape>().Single();
         await Assert.That(box.Shape.FillColorHex).IsEqualTo("C0E3EC");
         await Assert.That(box.Width).IsEqualTo(200f);
-        var boxedLine = items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "boxed"));
+        var boxedLine = items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "boxed"));
         await Assert.That(boxedLine.Y >= 0).IsTrue();
     }
 
@@ -1851,7 +1851,7 @@ public class CanonicalFragmenterTests
 
         // The unwarped WordArt paints its box frame and its centred text.
         await Assert.That(items.OfType<PlacedShape>().Single().Shape.LineColorHex).IsEqualTo("000000");
-        await Assert.That(items.OfType<PlacedLine>().Any(_ => _.Runs.Any(run => run.Text == "LOGO"))).IsTrue();
+        await Assert.That(items.OfType<PlacedLine>().Any(_ => _.Runs.Any(_ => _.Text == "LOGO"))).IsTrue();
     }
 
     [Test]
@@ -1875,8 +1875,8 @@ public class CanonicalFragmenterTests
         var withGap = fragmenter.Layout([P("above", spaced), wordArt], Page(400)).Pages[0].Items;
         var withoutGap = fragmenter.Layout([P("above"), wordArt], Page(400)).Pages[0].Items;
 
-        var gapTop = withGap.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "LOGO")).Y;
-        var flushTop = withoutGap.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "LOGO")).Y;
+        var gapTop = withGap.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "LOGO")).Y;
+        var flushTop = withoutGap.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "LOGO")).Y;
         await Assert.That(gapTop - flushTop).IsEqualTo(20f).Within(0.01f);
     }
 
@@ -1901,7 +1901,7 @@ public class CanonicalFragmenterTests
         {
             var items = fragmenter.Layout([P("above", new() {SpacingAfterPoints = 6}), wordArt, P("below")], Page(400)).Pages[0].Items;
             return (items.OfType<PlacedWordArt>().Single().Y,
-                items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "below")).Y);
+                items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "below")).Y);
         }
 
         var flush = Layout(WordArt(0, 0));
@@ -2124,7 +2124,7 @@ public class CanonicalFragmenterTests
             });
 
         static int Page1TailLines(LaidOutDocument document) =>
-            document.Pages[0].Items.OfType<PlacedLine>().Count(_ => _.Runs.Any(run => run.Text.Contains("lorem")));
+            document.Pages[0].Items.OfType<PlacedLine>().Count(_ => _.Runs.Any(_ => _.Text.Contains("lorem")));
 
         await Assert.That(Page1TailLines(fragmenter.Layout([.. fillers, Tail(false)], Page(200)))).IsGreaterThan(0);
         await Assert.That(Page1TailLines(fragmenter.Layout([.. fillers, Tail(true)], Page(200)))).IsEqualTo(0);
@@ -2146,7 +2146,7 @@ public class CanonicalFragmenterTests
             });
 
         static int Page1TailLines(LaidOutDocument document) =>
-            document.Pages[0].Items.OfType<PlacedLine>().Count(_ => _.Runs.Any(run => run.Text.Contains("lorem")));
+            document.Pages[0].Items.OfType<PlacedLine>().Count(_ => _.Runs.Any(_ => _.Text.Contains("lorem")));
 
         await Assert.That(Page1TailLines(fragmenter.Layout([.. fillers, Tail(false)], Page(200)))).IsGreaterThan(0);
         await Assert.That(Page1TailLines(fragmenter.Layout([.. fillers, Tail(true)], Page(200)))).IsEqualTo(0);
@@ -2699,7 +2699,7 @@ public class CanonicalFragmenterTests
 
         var cell = fragmenter.Layout([outer], Page(400)).Pages[0].Items.OfType<PlacedTableRow>().Single().Cells[0];
         var nestedRow = cell.Content.OfType<PlacedTableRow>().Single();
-        var beforeLine = cell.Content.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "before"));
+        var beforeLine = cell.Content.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "before"));
 
         // The nested table's two cells carry their text, and the whole table sits below the cell's paragraph.
         await Assert.That(nestedRow.Cells.Count).IsEqualTo(2);
@@ -3288,9 +3288,9 @@ public class CanonicalFragmenterTests
                 SpacingAfterPoints = 30
             });
         var items = fragmenter.Layout([above, floatingTable, P("below")], Page(400)).Pages[0].Items.ToList();
-        var aboveLine = items.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "above"));
+        var aboveLine = items.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "above"));
         var row = items.OfType<PlacedTableRow>().Single();
-        var belowLine = items.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "below"));
+        var belowLine = items.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "below"));
 
         // A text-anchored floating table takes flow space rather than overlaying: the preceding paragraph's
         // 30pt after-spacing pushes it down (agendas-minutes/11's placeholder gap), and the following
@@ -3376,7 +3376,7 @@ public class CanonicalFragmenterTests
             Properties = new()
         };
         var items = fragmenter.Layout([ruleParagraph, P("below")], Page(400)).Pages[0].Items.ToList();
-        var belowLine = items.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "below"));
+        var belowLine = items.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "below"));
 
         // A 0.5pt-tall inline drawing in an otherwise-empty paragraph (a heading-rule template) must still
         // reserve the paragraph's own font line height (~14.5pt for Aptos-11), so the next paragraph clears
@@ -3553,7 +3553,7 @@ public class CanonicalFragmenterTests
             Page(200));
 
         await Assert.That(document.Pages.Count).IsEqualTo(3);
-        await Assert.That(document.Pages[1].Items.OfType<PlacedLine>().Any(_ => _.Runs.Any(run => !string.IsNullOrWhiteSpace(run.Text)))).IsFalse();
+        await Assert.That(document.Pages[1].Items.OfType<PlacedLine>().Any(_ => _.Runs.Any(_ => !string.IsNullOrWhiteSpace(_.Text)))).IsFalse();
         await Assert.That(document.Pages[2].Items.OfType<PlacedLine>().SelectMany(_ => _.Runs).Any(_ => _.Text == "second")).IsTrue();
     }
 
@@ -3587,9 +3587,9 @@ public class CanonicalFragmenterTests
             Page(120));
 
         var lines = document.Pages[0].Items.OfType<PlacedLine>().ToList();
-        var masthead = lines.Single(_ => _.Runs.Any(run => run.Text == "MASTHEAD"));
+        var masthead = lines.Single(_ => _.Runs.Any(_ => _.Text == "MASTHEAD"));
         var breakY = masthead.Y + masthead.Height;
-        var bodyLines = lines.Where(_ => _.Runs.Any(run => run.Text == "body")).ToList();
+        var bodyLines = lines.Where(_ => _.Runs.Any(_ => _.Text == "body")).ToList();
         var column0 = bodyLines.Where(_ => _.X < 100f).ToList();
         var column1 = bodyLines.Where(_ => _.X > 100f).ToList();
 
@@ -3667,7 +3667,7 @@ public class CanonicalFragmenterTests
             ],
             ThreeColumnSheet(3));
 
-        var itemLines = document.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(run => run.Text.StartsWith("Item"))).ToList();
+        var itemLines = document.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(_ => _.Text.StartsWith("Item"))).ToList();
         await Assert.That(itemLines.Count(_ => _.X < 100f)).IsEqualTo(2);
         await Assert.That(itemLines.Count(_ => _.X is >= 100f and < 250f)).IsEqualTo(2);
         await Assert.That(itemLines.Count(_ => _.X >= 250f)).IsEqualTo(2);
@@ -3723,7 +3723,7 @@ public class CanonicalFragmenterTests
         var items = Enumerable.Range(1, 6).Select(_ => P($"Item {_}")).ToArray();
         var document = fragmenter.Layout([.. items], ThreeColumnSheet(3));
 
-        var itemLines = document.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(run => run.Text.StartsWith("Item"))).ToList();
+        var itemLines = document.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(_ => _.Text.StartsWith("Item"))).ToList();
         await Assert.That(itemLines.Count).IsEqualTo(6);
         await Assert.That(itemLines.All(_ => _.X < 100f)).IsTrue();
     }

@@ -104,7 +104,7 @@ public class ContextualSpacingAtTablesTests
         var before = page.Items.OfType<PlacedLine>().Last(_ => _.Y < row.Y);
         var after = page.Items.OfType<PlacedLine>().First(_ => _.Y >= row.Y + row.Height - 0.01f);
         var cellLines = row.Cells.SelectMany(_ => _.Content).OfType<PlacedLine>().ToList();
-        var date = cellLines.First(_ => _.Runs.Any(run => run.Text == "Date"));
+        var date = cellLines.First(_ => _.Runs.Any(_ => _.Text == "Date"));
         var last = cellLines.OrderBy(_ => _.Baseline).Last();
 
         await Assert.That(date.Baseline - before.Baseline).IsEqualTo(12.6f).Within(0.5f);

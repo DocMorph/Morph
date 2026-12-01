@@ -73,10 +73,10 @@ public class SheetDrawingPaginationTests
     public async Task A_drawing_that_does_not_print_with_the_sheet_is_left_off_the_page()
     {
         static FloatingTextBoxElement Button(ParsedDocument document) =>
-            document.Elements.OfType<FloatingTextBoxElement>().First(_ => _.Content.OfType<ParagraphElement>().Any(paragraph => paragraph.Runs.Any(run => run.Text.Contains("go"))));
+            document.Elements.OfType<FloatingTextBoxElement>().First(_ => _.Content.OfType<ParagraphElement>().Any(_ => _.Runs.Any(_ => _.Text.Contains("go"))));
 
         static bool Drawn(LaidOutDocument laidOut) =>
-            laidOut.Pages.Take(2).Any(_ => DocumentConverter.Lines(_.Items).Any(line => string.Concat(line.Runs.Select(run => run.Text)).Contains("go >")));
+            laidOut.Pages.Take(2).Any(_ => DocumentConverter.Lines(_.Items).Any(line => string.Concat(line.Runs.Select(_ => _.Text)).Contains("go >")));
 
         var printed = Parse();
         await Assert.That(Button(printed).NotPrinted).IsTrue();

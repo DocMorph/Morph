@@ -110,7 +110,7 @@ public class SectionBandTests
         new() {Elements = [.. Enumerable.Range(1, lines).Select(DocumentElement (_) => Text($"{name} {_}"))]};
 
     static float BodyTop(LaidOutPage page, string text) =>
-        page.Items.OfType<PlacedLine>().First(_ => string.Concat(_.Runs.Select(run => run.Text)) == text).Y;
+        page.Items.OfType<PlacedLine>().First(_ => string.Concat(_.Runs.Select(_ => _.Text)) == text).Y;
 
     // A page's body clears the header THAT page shows. Six lines of header reach well past a 72pt top
     // margin from a 36pt header distance; one line stays inside it. menus/01 is the corpus case: its

@@ -15,7 +15,7 @@ public class NumberingIndentTests
         var document = new DocumentParser().Parse(Fixture);
         var title = AllParagraphs(document.Elements)
             .First(_ => _.Properties.StyleId == "Title" &&
-                        _.Runs.Any(run => run.Text == "Business"));
+                        _.Runs.Any(_ => _.Text == "Business"));
         var heading = AllParagraphs(document.Elements)
             .First(_ => _.Properties.StyleId == "Heading1");
 
@@ -40,7 +40,7 @@ public class NumberingIndentTests
         var document = new DocumentParser().Parse(fixture);
         var heading = AllParagraphs(document.Elements)
             .First(_ => _.Properties.StyleId == "Heading1" &&
-                        _.Runs.Any(run => run.Text.StartsWith("Lorem ipsum dolor", StringComparison.Ordinal)));
+                        _.Runs.Any(_ => _.Text.StartsWith("Lorem ipsum dolor", StringComparison.Ordinal)));
 
         await Assert.That(heading.Properties.LeftIndentPoints).IsEqualTo(0).Within(0.01);
         await Assert.That(heading.Properties.FirstLineIndentPoints).IsEqualTo(18).Within(0.01);

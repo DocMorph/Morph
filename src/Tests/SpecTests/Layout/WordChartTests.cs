@@ -56,7 +56,7 @@ public class WordChartTests
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings);
         var column = laidOut.Pages[0].Items.OfType<PlacedLine>().SelectMany(_ => _.Images).First(_ => _.Composed != null);
-        var legend = column.Composed!.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "North"));
+        var legend = column.Composed!.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "North"));
 
         await Assert.That(legend.Y + legend.Height).IsEqualTo(column.Y + column.Height - 5 - 4.1f).Within(0.5f);
     }
@@ -71,7 +71,7 @@ public class WordChartTests
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings);
         var column = laidOut.Pages[0].Items.OfType<PlacedLine>().SelectMany(_ => _.Images).First(_ => _.Composed != null);
-        var legend = column.Composed!.OfType<PlacedLine>().First(_ => _.Runs.Any(run => run.Text == "North"));
+        var legend = column.Composed!.OfType<PlacedLine>().First(_ => _.Runs.Any(_ => _.Text == "North"));
         var key = column.Composed!.OfType<PlacedShape>()
             .Where(_ => _.Y >= legend.Y && _.Y + _.Height <= legend.Y + legend.Height && _.X + _.Width <= legend.X + 0.01f)
             .MaxBy(_ => _.X)!;

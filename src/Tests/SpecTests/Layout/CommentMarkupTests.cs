@@ -73,7 +73,7 @@ public class CommentMarkupTests
         var lines = group.Items.OfType<PlacedLine>().ToList();
 
         float LineTop(string text) =>
-            lines.Single(_ => _.Runs.Any(run => run.Text == text)).Y;
+            lines.Single(_ => _.Runs.Any(_ => _.Text == text)).Y;
 
         await Assert.That(balloons.Count).IsEqualTo(3);
         await Assert.That(balloons[0].Y).IsEqualTo(LineTop("First paragraph.")).Within(0.01f);
@@ -91,7 +91,7 @@ public class CommentMarkupTests
         var group = Group(Layout(new DocumentParser().Parse(Input("02"))).Pages[0]);
         var first = BalloonLines(group)
             .Where(_ => _.Y < 120)
-            .Select(_ => string.Concat(_.Runs.Select(run => run.Text)).Trim())
+            .Select(_ => string.Concat(_.Runs.Select(_ => _.Text)).Trim())
             .ToList();
 
         await Assert.That(first).IsEquivalentTo(

@@ -35,7 +35,7 @@ public class WrappedTextBoxLayoutTests
     {
         var page = Layout();
 
-        var box = page.Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(run => run.Text.Contains("Box line"))).ToList();
+        var box = page.Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(_ => _.Text.Contains("Box line"))).ToList();
         await Assert.That(box.Count).IsEqualTo(2);
 
         // At the column's left plus 228pt, inside the box's inset.
@@ -51,7 +51,7 @@ public class WrappedTextBoxLayoutTests
         var page = Layout();
 
         var beside = page.Items.OfType<PlacedLine>()
-            .Where(_ => _.Runs.Any(run => run.Text.Contains("Words to fill")) && _.Y < 72 + 80)
+            .Where(_ => _.Runs.Any(_ => _.Text.Contains("Words to fill")) && _.Y < 72 + 80)
             .ToList();
         await Assert.That(beside.Count).IsGreaterThan(2);
 

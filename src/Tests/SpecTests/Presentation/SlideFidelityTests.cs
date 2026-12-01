@@ -30,10 +30,10 @@ public class SlideFidelityTests
 
     static FloatingTextBoxElement TextBox(List<DocumentElement> slide, string text) =>
         slide.OfType<FloatingTextBoxElement>()
-            .First(_ => _.Content.OfType<ParagraphElement>().Any(paragraph => string.Concat(paragraph.Runs.Select(run => run.Text)).Contains(text)));
+            .First(_ => _.Content.OfType<ParagraphElement>().Any(_ => string.Concat(_.Runs.Select(_ => _.Text)).Contains(text)));
 
     static ParagraphElement Paragraph(FloatingTextBoxElement box, string text) =>
-        box.Content.OfType<ParagraphElement>().First(_ => string.Concat(_.Runs.Select(run => run.Text)).Contains(text));
+        box.Content.OfType<ParagraphElement>().First(_ => string.Concat(_.Runs.Select(_ => _.Text)).Contains(text));
 
     // fashion-infographics-poster's logo is a PNG clear around its lettering in a picture placeholder
     // its layout fills bg1, black on the dark slide: the fill stands under the picture.
@@ -133,7 +133,7 @@ public class SlideFidelityTests
     {
         var footers = Slide("savon", 7).OfType<FloatingTextBoxElement>()
             .SelectMany(_ => _.Content.OfType<ParagraphElement>())
-            .Where(_ => string.Concat(_.Runs.Select(run => run.Text)).Contains("Sample Footer Text"))
+            .Where(_ => string.Concat(_.Runs.Select(_ => _.Text)).Contains("Sample Footer Text"))
             .ToList();
 
         await Assert.That(footers.Count).IsEqualTo(2);
@@ -236,7 +236,7 @@ public class SlideFidelityTests
     [Test]
     public async Task A_hidden_shape_is_not_drawn() =>
         await Assert.That(Slide("business-cards-horizontal-layout", 1).OfType<FloatingTextBoxElement>()
-            .Any(_ => _.Content.OfType<ParagraphElement>().Any(paragraph => paragraph.Runs.Any(run => run.Text.Contains("Business Cards"))))).IsFalse();
+            .Any(_ => _.Content.OfType<ParagraphElement>().Any(_ => _.Runs.Any(_ => _.Text.Contains("Business Cards"))))).IsFalse();
 
     // offset's layout frames the slide in dashed connectors.
     [Test]

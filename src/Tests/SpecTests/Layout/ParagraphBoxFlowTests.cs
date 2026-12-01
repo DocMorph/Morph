@@ -14,7 +14,7 @@ public class ParagraphBoxFlowTests
     });
 
     static PlacedLine Line(LaidOutPage page, string text) =>
-        page.Items.OfType<PlacedLine>().First(_ => string.Concat(_.Runs.Select(run => run.Text)) == text);
+        page.Items.OfType<PlacedLine>().First(_ => string.Concat(_.Runs.Select(_ => _.Text)) == text);
 
     // A box carried to the top of a page keeps its top rule and w:space in the flow: Word's rule is
     // at the margin and the text below it, where a plain paragraph's line would start at the margin.
@@ -49,7 +49,7 @@ public class ParagraphBoxFlowTests
         await Assert.That(boxes.Count).IsEqualTo(3);
         await Assert.That(shadow.Paragraph.Properties.SharesBorderGroupWith(frame.Paragraph.Properties)).IsFalse();
         await Assert.That(frame.Paragraph.Properties.SharesBorderGroupWith(both.Paragraph.Properties)).IsFalse();
-        await Assert.That(fixture.Value.Pages[4].Items.OfType<PlacedLine>().Any(_ => _.Runs.Any(run => run.Text.StartsWith("10. Table cell borders")))).IsTrue();
+        await Assert.That(fixture.Value.Pages[4].Items.OfType<PlacedLine>().Any(_ => _.Runs.Any(_ => _.Text.StartsWith("10. Table cell borders")))).IsTrue();
     }
 
     // The shadow: a black band the edge's width, outside the right and bottom rules, each starting

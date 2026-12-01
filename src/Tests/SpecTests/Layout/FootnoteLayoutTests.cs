@@ -27,8 +27,8 @@ public class FootnoteLayoutTests
         await Assert.That(laidOut.Pages.Count).IsEqualTo(1);
         var items = laidOut.Pages[0].Items;
         var rule = items.OfType<PlacedShading>().Single();
-        var note = items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "Note one."));
-        var body = items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "Body"));
+        var note = items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "Note one."));
+        var body = items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "Body"));
 
         // The note's line box ends on the content bottom; the rule is 144pt from the column left and
         // sits above the note, below the body.
@@ -67,7 +67,7 @@ public class FootnoteLayoutTests
             .Layout([Paragraph("Body", footnote: "1")], page, notes: notes);
 
         var rule = laidOut.Pages[0].Items.OfType<PlacedShading>().Single();
-        var note = laidOut.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "Note one."));
+        var note = laidOut.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "Note one."));
         var separatorLine = LayoutTestFonts.Measurer.LayoutLineContents(separator, 260)[0];
         var separatorTop = note.Y - separatorLine.Height;
         var baseline = separatorTop + separatorLine.Ascent;
@@ -89,7 +89,7 @@ public class FootnoteLayoutTests
 
         var plainFirstPage = plain.Pages[0].Items.OfType<PlacedLine>().Count();
         var notedFirstPage = noted.Pages[0].Items.OfType<PlacedLine>().Count(_ => _.Paragraph.Runs[0].Text.StartsWith("line"));
-        var noteLine = noted.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "Note one."));
+        var noteLine = noted.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "Note one."));
         var lastBody = noted.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Paragraph.Runs[0].Text.StartsWith("line")).Max(_ => _.Y + _.Height);
 
         await Assert.That(notedFirstPage).IsEqualTo(plainFirstPage - 2);
@@ -142,7 +142,7 @@ public class FootnoteLayoutTests
         await Assert.That(firstBody).DoesNotContain("line 19");
         await Assert.That(laidOut.Pages[0].Items.OfType<PlacedShading>().Count()).IsEqualTo(0);
         await Assert.That(laidOut.Pages[1].Items.OfType<PlacedShading>().Count()).IsEqualTo(1);
-        await Assert.That(laidOut.Pages[1].Items.OfType<PlacedLine>().Any(_ => _.Runs.Any(run => run.Text == "Note one."))).IsTrue();
+        await Assert.That(laidOut.Pages[1].Items.OfType<PlacedLine>().Any(_ => _.Runs.Any(_ => _.Text == "Note one."))).IsTrue();
     }
 
     [Test]
@@ -150,14 +150,30 @@ public class FootnoteLayoutTests
     {
         var table = new TableElement
         {
-            Rows = [new() { Cells = [new() { Properties = new(), Content = [Paragraph("cell", footnote: "2")] }] }],
+            Rows = [
+                new()
+                {
+                    Cells = [
+                        new()
+                        {
+                            Properties = new(),
+                            Content = [Paragraph("cell", footnote: "2")]
+                        }]
+                }],
             Properties = new() { GridColumnWidths = [260] }
         };
         List<DocumentElement> elements = [Paragraph("Body", footnote: "1"), table, Paragraph("Again", footnote: "1")];
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
             .Layout(elements, page, notes: Notes(("1", ["Note one."]), ("2", ["Note two."])));
 
-        var noteLines = laidOut.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(run => run.Text.StartsWith("Note"))).OrderBy(_ => _.Y).Select(_ => _.Runs[0].Text).ToList();
+        var noteLines = laidOut
+            .Pages[0]
+            .Items
+            .OfType<PlacedLine>()
+            .Where(_ => _.Runs.Any(_ => _.Text.StartsWith("Note")))
+            .OrderBy(_ => _.Y)
+            .Select(_ => _.Runs[0].Text)
+            .ToList();
         await Assert.That(noteLines).IsEquivalentTo(["Note one.", "Note two."]);
     }
 
@@ -172,9 +188,9 @@ public class FootnoteLayoutTests
         // A short body: the rule follows it and the note follows the rule, on page 1.
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
             .Layout([Paragraph("Body", endnote: "1")], page, notes: notes);
-        var body = laidOut.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "Body"));
+        var body = laidOut.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "Body"));
         var rule = laidOut.Pages[0].Items.OfType<PlacedShading>().Single();
-        var note = laidOut.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == "Endnote one."));
+        var note = laidOut.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "Endnote one."));
         await Assert.That(rule.Y).IsGreaterThan(body.Y + body.Height);
         await Assert.That(note.Y).IsGreaterThan(rule.Y);
         await Assert.That(rule.Width).IsEqualTo(144).Within(0.01f);
@@ -211,7 +227,7 @@ public class FootnoteLayoutTests
             .Layout([Paragraph("Body", footnote: "1")], page, notes: notes);
 
         var row = document.Pages[0].Items.OfType<PlacedTableRow>().Single();
-        var noteLine = document.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text.Contains("Note")));
+        var noteLine = document.Pages[0].Items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text.Contains("Note")));
         await Assert.That(row.Y).IsGreaterThan(noteLine.Y);
         await Assert.That(row.Y + row.Height).IsLessThanOrEqualTo(280f + 0.01f);
     }

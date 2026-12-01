@@ -11,7 +11,7 @@ public class DocumentGridTests
             .Elements.OfType<ParagraphElement>().ToList();
 
     static ParagraphElement Labelled(List<ParagraphElement> paragraphs, string label) =>
-        paragraphs.First(_ => _.Runs.Any(run => run.Text.StartsWith(label)));
+        paragraphs.First(_ => _.Runs.Any(_ => _.Text.StartsWith(label)));
 
     [Test]
     public async Task A_paragraph_on_a_typed_grid_snaps_to_its_pitch()

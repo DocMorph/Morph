@@ -121,7 +121,7 @@ public class CellFloatingTableTests
             .Single();
 
     static PlacedLine Line(PlacedTableRow row, string text) =>
-        row.Cells[0].Content.OfType<PlacedLine>().Single(_ => _.Runs.Any(run => run.Text == text));
+        row.Cells[0].Content.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == text));
 
     static PlacedTableRow Table(PlacedTableRow row) =>
         row.Cells[0].Content.OfType<PlacedTableRow>().Single();

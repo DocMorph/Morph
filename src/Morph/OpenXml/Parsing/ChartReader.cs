@@ -450,7 +450,7 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
         // A title with no text of its own reads as its one series' name, or as Office's placeholder
         // "Chart Title" over several series, which PowerPoint, Word and Excel all draw.
         var content = rich != null
-            ? string.Join('\n', rich.Elements().Where(_ => _.LocalName == "p").Select(_ => string.Concat(_.Descendants<A.Text>().Select(run => run.Text))))
+            ? string.Join('\n', rich.Elements().Where(_ => _.LocalName == "p").Select(_ => string.Concat(_.Descendants<A.Text>().Select(_ => _.Text))))
             : series.Count == 1
                 ? series[0].Name
                 : "Chart Title";
