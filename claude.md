@@ -223,7 +223,7 @@ there too.
 **Email** (`src/Morph.Email/`): `EmailConverter` reads `.eml` / Outlook `.msg` (MsgReader) into an
 HTML document — a header block with the sender, date, recipients, subject and attachment names, then the
 body with its `cid:` images inlined — and imports that as a `.docx` (OpenXmlHtml); `PdfEmailConverter`
-renders it through `PdfDocumentConverter`. A package of its own so the readers stay out of `Morph.Blazor`'s
+renders it through `PdfDocumentConverter`. A package of its own so the readers stay out of `Morph.Blazor.Pdf`'s
 browser payload. `PdfEmailConverterTests`: the HTML snapshots and the PDF's text run on any machine, the PDF
 snapshots only in the container.
 
@@ -237,6 +237,19 @@ unlike `Morph.Web` — it builds and packs everywhere, including the linux/amd64
 types stay in the single `Morph` namespace like every other assembly, which is why the option-panel
 component is `ExportOptionsPanel`: `ExportOptions` is already Morph's own record. See
 `src/Morph.Blazor/README.md`.
+
+**PDF in the browser is `Morph.Blazor.Pdf`** (`src/Morph.Blazor.Pdf/`), and `Morph.Blazor` must reference
+neither `Morph.Pdf` nor anything else native. Krilla's `buildTransitive` targets add its browser-wasm
+archive to the link of every WebAssembly app that reaches the package, however indirectly, so through
+`Morph.Blazor` an app that only edits would be relinked with it, at +4.7 MB, and need the `wasm-tools`
+workload. (With the workload installed the SDK relinks any trimmed Release publish, and one with
+`InvariantGlobalization` or no time zones always, as the sample's client is: a `wasm-ld` in the log is not
+Krilla. Krilla is `Krilla.*.wasm` in `_framework`.) The package is one call, `AddMorphPdf()`, which hands
+`ConversionService` a `PdfWriter` (`ConversionService.WritePdfWith`); until then `WritableFormats`, and so
+the converter's picker and the editor's File menu, has no PDF, and `ToPdf` throws, naming the package. That
+is static, as `ConversionService` is: whether an app writes PDFs is what is linked into it. `Morph.Web` and
+the tests (`ModuleInitializer`) add it; `Morph.Wopi.Sample.Client` is the app that does not.
+`PdfOutputTests` (StaticSettingTests) and `WopiSampleTests.AnEditorWithoutPdf_LoadsNoneOfIt` pin both halves.
 
 `MorphViewer` is the package's second widget: a browser-PDF-viewer-style view of a `.docx`/`.xlsx`/`.pptx`
 (thumbnails, zoom and fit modes, rotation, find, presentation mode, print, download). It rests on
@@ -626,7 +639,7 @@ in `.github/workflows/deploy-blazor.yml` passes `RunAOTCompilation` (main only),
 tests' own publish and pull requests stay interpreted — never set it in a csproj, or every test build
 becomes a 15-minute AOT publish. **After a local AOT publish, delete `src/Morph.Web/obj/Release` before the
 next interpreted one**: the interpreted publish reuses the AOT build's assemblies, whose IL AOT stripped, and
-the tests then serve an app that never starts. The workarounds AOT needs are in `Morph.Blazor/build/Morph.Blazor.targets`,
+the tests then serve an app that never starts. The workaround AOT needs is in `Morph.Blazor/build/Morph.Blazor.targets`,
 and the deploy's `test-aot` job runs the browser tests against the AOT app
 (`Morph.Web.Tests -p:SkipBlazorPublish=true` serves whatever is in `bin/Release/blazor-publish`). See
 `src/Morph.Web/README.md`.
@@ -654,7 +667,7 @@ path for every output format, PDF included.
 - **Export scenario tests** (`src/Tests/SpecTests/Export/ExportScenarioTests.cs`): snapshot the HTML/Markdown/PDF exporters per scenario. PDF snapshots route through Verify.PDFium (`VerifyPDFium.Initialize()` in `ModuleInitializer`), expanding each into `pdf_result.verified.txt` (page count/sizes/document properties), `pdf_result.verified.pdf`, and per-page `pdf_result#page_*.verified.png` rendered by PDFium — the page images feed `compare-all-pdf.md`.
 - **RenderHelper** (`src/RenderHelper/`): .NET Framework 4.8.1 project that generates reference images using Microsoft Word, Excel and PowerPoint via COM interop (Windows-only, not part of normal test runs). One test per format: `GenerateExpectedImage` (Word), `GenerateExpectedExcelImage`, `GenerateExpectedPowerPointImage`. Claude may run it for a **single scenario** (e.g. to seed `expected_0001.png` for a newly added input). Do not run the whole-suite `GenerateExpectedImages` test. The project uses NUnit/VSTest, but `global.json` pins `Microsoft.Testing.Platform` so `dotnet test` fails — invoke `vstest.console.exe` directly against the built DLL. Example: `"C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" src/RenderHelper/bin/Debug/net481/RenderHelper.dll /TestCaseFilter:"FullyQualifiedName~<scenarioName>"` (build first with `dotnet build src/RenderHelper/RenderHelper.csproj`).
 - **Parallelism** (`src/Tests/CoreCountLimit.cs`): `[assembly: ParallelLimiter<CoreCountLimit>]` caps concurrent tests at the core count. TUnit's auto-detected default is 4x that, which oversubscribes a suite whose heavy tests are rasterisation and out-of-process Chromium — measured on 12 cores the default was consistently the slowest setting, by between 9% and 23% depending on machine conditions, while anything from 1x to 2x cores was flat. Note that absolute suite times drift enough between runs (3m05s to 3m47s for one configuration in a single session) that **only back-to-back runs are comparable**. Override for an experiment with `--maximum-parallel-tests <n>`; keep the measured table in that file current if you change it.
-- **Static-setting tests** (`src/StaticSettingTests/`): isolated project that mutates process-wide settings on `DefaultFontSettings` (e.g. the render-locked default font). Runs single-threaded via `[assembly: ParallelLimiter<SingleThreaded>]` and a `[BeforeEvery(HookType.Test)]` hook in `ResetHook.cs` resets the static state between tests. Must stay in its own assembly so the `renderOccurred` latch does not leak from scenario tests. Run with `dotnet run --project src/StaticSettingTests`.
+- **Static-setting tests** (`src/StaticSettingTests/`): isolated project that mutates process-wide settings: those on `DefaultFontSettings` (e.g. the render-locked default font), and `AddMorphPdf`. Runs single-threaded via `[assembly: ParallelLimiter<SingleThreaded>]` and a `[BeforeEvery(HookType.Test)]` hook in `ResetHook.cs` resets the static state between tests. Must stay in its own assembly so the `renderOccurred` latch does not leak from scenario tests. Run with `dotnet run --project src/StaticSettingTests`.
 
 ### Excel references need an A4 printer
 

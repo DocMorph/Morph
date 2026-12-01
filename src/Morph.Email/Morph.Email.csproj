@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <!-- Its own package rather than part of Morph.Pdf: the email reader (MsgReader) and the HTML
-         importer (OpenXmlHtml) are a server-side dependency, and Morph.Pdf is what the Blazor package
+         importer (OpenXmlHtml) are a server-side dependency, and Morph.Pdf is what Morph.Blazor.Pdf
          ships to the browser. -->
     <ProjectReference Include="..\Morph.Pdf\Morph.Pdf.csproj" />
     <PackageReference Include="AngleSharp" />

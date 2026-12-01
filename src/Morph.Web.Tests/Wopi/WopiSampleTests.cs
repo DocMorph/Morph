@@ -305,6 +305,32 @@ public class WopiSampleTests
         await Assert.That(await again.InnerTextAsync(".wopi-status")).DoesNotContain("Read-only");
     }
 
+    // The sample's editor references Morph.Blazor and not Morph.Blazor.Pdf, as an app that only edits does:
+    // its page downloads nothing of PDF, neither Morph's nor Krilla's, whose native library would be linked
+    // into the runtime, and its File menu offers the other formats. Read off what the page asked for rather
+    // than the published folder, where the files of an earlier publish stay.
+    [Test]
+    public async Task AnEditorWithoutPdf_LoadsNoneOfIt()
+    {
+        var page = await NewPageAsync();
+        var requests = new ConcurrentQueue<string>();
+        page.Request += (_, request) => requests.Enqueue(Path.GetFileName(new Uri(request.Url).AbsolutePath));
+        var frame = await OpenAsync(page);
+
+        await Assert.That(requests).Contains(_ => _.StartsWith("Morph.Blazor."));
+        await Assert.That(requests).DoesNotContain(_ => _.StartsWith("Morph.Pdf."));
+        await Assert.That(requests).DoesNotContain(_ => _.StartsWith("Krilla."));
+
+        await frame.ClickAsync(".editor-file");
+        await frame.WaitForSelectorAsync(".editor-file-menu");
+        var items = await frame.Locator(".editor-file-menu .editor-menu-item").AllInnerTextsAsync();
+        await Assert.That(items).Contains(_ => _.Contains("(.html)"));
+        await Assert.That(items).DoesNotContain(_ => _.Contains("(.pdf)"));
+
+        await page.Keyboard.PressAsync("Escape");
+        await CloseAsync(page, frame);
+    }
+
     static Task OpenParagraphAsync(IFrame frame, string text) =>
         frame.Locator(".text-layer span", new() { HasTextString = text }).First.ClickAsync();
 

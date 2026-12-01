@@ -14,6 +14,10 @@ static partial class ModuleInitializer
         // column widths — otherwise falls to the machine's region: A4 here, Letter on a US runner.
         DefaultPageSize.UseLetterSize = false;
 
+        // With PDF, as Morph.Web adds it: for the process, so here rather than in the tests that write one.
+        // What is written without it is StaticSettingTests' PdfOutputTests and, in an app, WopiSampleTests'.
+        new ServiceCollection().AddMorphPdf();
+
         // bUnit stamps a fresh element-reference GUID on InputFile each render; pin it so component
         // snapshots stay stable. Only matches the bUnit attribute, so Playwright/text snapshots are untouched.
         VerifierSettings.ScrubLinesWithReplace(_ =>

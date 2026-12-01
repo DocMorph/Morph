@@ -1,9 +1,9 @@
 # Morph.Blazor
 
 Reusable Blazor WebAssembly components that convert Word `.docx`, Excel `.xlsx` and PowerPoint `.pptx`
-files to **PNG**, **PDF**, **HTML**, **Markdown** or **plain text**, show them as they are — the way a
+files to **PNG**, **HTML**, **Markdown** or **plain text**, show them as they are — the way a
 browser shows a PDF — or edit a Word document the way Word does, entirely in the browser. No file ever
-leaves the device.
+leaves the device. **PDF** is added by a package of its own, [`Morph.Blazor.Pdf`](#pdf).
 
 This is the converter, viewer and editor that power [morph.papyrine.org](https://morph.papyrine.org/),
 packaged so any Blazor app can drop them in. The app in `src/Morph.Web` is now only a shell — header,
@@ -51,8 +51,8 @@ Then use it:
 That is the whole widget — upload panel (click it, or drop a file anywhere on the converter; or one of
 three bundled samples), a live page-image preview,
 an output-format picker with per-format options, and a download button. On a viewport wider than 1200px
-it also shows the selected format's real output beside the preview: Markdown and plain text inline, PDF
-and HTML in an iframe.
+it also shows the selected format's real output beside the preview: Markdown and plain text inline, HTML
+(and [PDF](#pdf), where it is added) in an iframe.
 
 ### `MorphConverter` parameters
 
@@ -61,12 +61,34 @@ and HTML in an iframe.
 | `ShowSamples` | `true` | Offers the bundled sample document, workbook and deck. |
 | `ShowResultPane` | `true` | Lets a wide viewport show converted output beside the preview. Off also stops the conversion feeding it. |
 | `ResultPaneMinWidth` | `1200` | Viewport width at or above which that pane may show. Match it to the stylesheet if the breakpoint is overridden. |
-| `Formats` | every format | Restricts the output formats offered. |
+| `Formats` | every format the app writes (`ConversionService.WritableFormats`) | Restricts the output formats offered. |
 | `InitialTarget` | `OutputFormat.Png` | The format selected on first render. |
 | `PreviewDpi` | `110` | Resolution of the on-screen preview. The PNG download uses the user's own choice. |
 | `MaxFileSize` | 25 MB | Largest upload the component will read. |
 | `ShowIssueLink` | `true` | Whether an unexpected failure offers a pre-filled GitHub issue against the Morph repo. |
 | `Class` | — | Extra CSS classes for the root element. Any other attribute is splatted onto it too. |
+
+## PDF
+
+Writing PDFs takes a second package, [`Morph.Blazor.Pdf`](/src/Morph.Blazor.Pdf/README.md), and one more call:
+
+```
+dotnet add package Morph.Blazor.Pdf
+```
+
+```csharp
+builder.Services.AddMorph();
+builder.Services.AddMorphPdf();
+```
+
+`MorphConverter`'s picker and `MorphEditor`'s File menu then offer PDF, and `ConversionService.ToPdf` writes
+one. It is apart because PDFs are written by a native library, Krilla, which has to be linked into the app's
+own `.wasm`: an app that adds it is a native build (`WasmBuildNative`), needs the `wasm-tools` workload, and
+downloads about 4.7 MB more runtime (1.7 MB gzipped). This package on its own brings nothing native: an app
+needs neither the workload nor a native build for it.
+
+Up to 1.33 PDF was part of this package.
+[What changes for an app that used it](/src/Morph.Blazor.Pdf/README.md#coming-from-morphblazor-133-and-earlier).
 
 ## Selectable text
 
@@ -176,7 +198,7 @@ there wraps to the screen's width.
 
 | ribbon | what it does |
 | --- | --- |
-| File | New blank document (Word's own, as Word makes it), Open, Save a copy, Export as PNG, PDF, HTML, Markdown or plain text, Print. A new document over edits not yet saved asks first, and so does another file opened over them — from Open, dropped on the editor, or handed in as `Source` or `Url` — which opens once the edits are saved or discarded, and not at all on Cancel. |
+| File | New blank document (Word's own, as Word makes it), Open, Save a copy, Export as PNG, HTML, Markdown or plain text (or [PDF](#pdf), where it is added), Print. A new document over edits not yet saved asks first, and so does another file opened over them — from Open, dropped on the editor, or handed in as `Source` or `Url` — which opens once the edits are saved or discarded, and not at all on Cancel. |
 | Home | Undo, Redo (greyed out with nothing to undo or redo; an open paragraph counts as having its own); Paste, Cut and Copy (Paste reads the clipboard, which the browser may ask the reader for; refused, the status bar says to use Ctrl+V; in a browser with no clipboard API — an insecure page, an older browser — Paste is greyed out, on the ribbon and the right-click menu); Format Painter — pressed, it picks up the character formatting where the caret is and its paragraph's, and the text selected next on the pages takes them: the characters' in place of its own, and a paragraph's too where the selection takes the paragraph whole, as Word's painter does; pressed again, it is off; the style gallery — the styles of Word's gallery drawn as their text looks, two rows at a time with arrows to page through, and a button for every style the document offers; the font (the document's own first, then common ones) and size, each a box a name or a size can be typed into, set on Enter or on leaving it; grow and shrink font; bold, italic, underline, strikethrough, superscript, subscript (each pressed as the caret moves); Change case (Shift+F3), lower to Title to upper case in the open paragraph; font colour and highlight, each a button for the colour last chosen beside a palette; clear formatting; bullets and numbering, each a button beside its library — Word's six bullets (disc, circle, square, diamonds, arrow, check mark) and seven numberings (1. 1) I. A. a) a. i.), which a list the caret is in takes whole and other paragraphs start or join — with Restart at 1 and Continue numbering under the numbering's; decrease and increase indent; Show/Hide ¶ (Ctrl+Shift+8), Word's formatting marks over the pages — a dot for each space, an arrow for each tab, a pilcrow at each paragraph's end and ¤ at a cell's; alignment; line spacing (1 to 3) and space before and after; paragraph shading, and paragraph borders (bottom, top, left, right, none, all, outside, inside horizontal, at a width — a box round several paragraphs is the same borders on each, as Word draws it); find, and replace (Ctrl+H). The launchers at the foot of the Font and Paragraph groups open Word's dialogs: Font — the font, style, size, colour, underline style (single, words only, double, thick, dotted, dashed, wave) and effects (strikethrough, double strikethrough, superscript, subscript, small caps, all caps, hidden), with a preview; Paragraph (also the spacing menu's Line spacing options…) — alignment, left and right indents in centimetres, a first-line or hanging indent, space before and after in points, line spacing (single, 1.5, double, at least, exactly, multiple), and widow and orphan control, keep with next, keep lines together and page break before. A dialog sets only what was changed in it, and Enter presses its OK. |
 | Insert | Page break; Blank page, two page breaks with the caret on the page between them; table, sized on an 8 × 10 grid (greyed out with text selected, as Word's is); picture (PNG, JPEG, GIF, BMP); link, to a web address or to one of the document's bookmarks (`#name`, which the address field offers) — text selected in a link starts from its address, and a selection over paragraphs or cells greys Link out — and Remove link; Bookmark, Word's dialog — a name for the caret's place or the text selected, the document's bookmarks listed to delete or go to; Header and Footer, which open the section's for typing (made if it has none); Page number — the page's number, or the number of pages, as a field at the caret, which the pages draw for each page they are on; Date & time, Word's dialog — a date in a format of its kinds (the culture's own short and long dates first, where the runtime has culture data), from the reader's own clock, as text or, with Update automatically (off at first, as in Word), a field that updates; greyed out with cells selected; Symbol, a palette of common symbols put in at the caret. |
 | Layout | The page of the section the caret is in: margins (Word's Normal, Narrow, Moderate and Wide, or custom, in centimetres), portrait or landscape, the paper size; columns (one, two or three, a line between them or not); breaks — a page break, a column break, or a section break that starts the next section on a new page or on the same one; Paragraph — the caret's paragraph's left and right indents in centimetres and space before and after in points, each set as it is typed in; Wrap text, for the picture selected — in line with text, square, tight, top and bottom, behind text, in front of text. Custom margins keeps the twips of a side left as it was shown. Page setup and wrapping are not tracked. |
@@ -523,8 +545,9 @@ blocks land on the same element:
 `MorphConverter` is the batteries-included option, not the only one. Everything under it is public:
 
 - **`ConversionService`** — the conversion itself, over `byte[]` in and `byte[]` out:
-  `RenderPngPages`, `ToPdf`, `ToHtml`, `ToMarkdown`, `ToText`, and `BuildDownload` (which picks the right
-  extension and MIME type, zipping a multi-page PNG render). Also `Detect`, to identify an upload by
+  `RenderPngPages`, `ToHtml`, `ToMarkdown`, `ToText`, and `BuildDownload` (which picks the right
+  extension and MIME type, zipping a multi-page PNG render), and `ToPdf` once [PDF](#pdf) is added.
+  `WritableFormats` lists what the app writes. Also `Detect`, to identify an upload by
   extension — the browser's reported MIME type is unreliable for Office files.
 - **`ConversionService.RenderPages`** — every page for display from one layout pass: the full-page PNG,
   the page size and its `PageTextLayer`. `PageTextLayer.Text` is the page's text as copying it yields.
@@ -548,10 +571,9 @@ mapped to Aptos. So any file renders — its own fonts (Calibri, Times New Roman
 **substituted with Aptos**. Layout and structure are preserved; exact glyph shapes are not. Shipping the
 real Microsoft fonts isn't an option.
 
-Why a directory rather than the fonts embedded in `Morph.dll`: PdfSharp resolves fonts through its own
-global resolver, which can't reach embedded fonts at all, and the ImageSharp path — given no directory —
-walks an OS-font fallback chain that throws in the browser the moment a document names a weight the
-embedded set doesn't include. A pinned directory sidesteps both. The text exports (HTML, Markdown, plain
+Why a directory rather than the fonts embedded in `Morph.dll`: the renderers, given no directory,
+walk an OS-font fallback chain that throws in the browser the moment a document names a weight the
+embedded set doesn't include. A pinned directory sidesteps that. The text exports (HTML, Markdown, plain
 text) rasterise nothing but take the directory too: Excel's column-width unit is the widest digit of the
 workbook's body font, so a sheet's `td` widths come out of whichever face resolves — left to the OS the
 same workbook exports different columns on every machine.
@@ -568,7 +590,7 @@ To take the ~940KB off the first render's critical path, preload them during the
 ## Trimming
 
 The package ships MSBuild targets that root the reflection-heavy dependencies
-(DocumentFormat.OpenXml, AngleSharp, ImageSharp, PdfSharp) when the host app publishes trimmed. They
+(DocumentFormat.OpenXml, AngleSharp, ImageSharp) when the host app publishes trimmed. They
 resolve types by name at runtime, so a full trim would strip types they need and surface only as a
 browser-side crash part-way through a conversion. Nothing to configure — `PublishTrimmed=true` keeps
 working.
@@ -576,12 +598,12 @@ working.
 ## AOT
 
 An app can publish with `RunAOTCompilation=true` (the `wasm-tools` workload installed, and trimming on, as
-a Blazor WebAssembly publish has by default). The same targets then supply the two workarounds it needs:
-PdfSharp is left interpreted, since it is rooted whole and one of its code samples references a library
-it does not depend on; and SixLabors.Fonts' `UnmanagedCallConv` attributes are trimmed away
+a Blazor WebAssembly publish has by default). The same targets then supply the workaround it needs:
+SixLabors.Fonts' `UnmanagedCallConv` attributes are trimmed away
 (`Morph.Blazor.AotLinkAttributes.xml`), since Mono's WebAssembly AOT compiler (10.0.13, and 11.0 RC2)
-crashes decoding them ([dotnet/runtime#136351](https://github.com/dotnet/runtime/issues/136351)). Both use internal SDK settings; if one stops working, the publish fails with a build error rather
-than the app at runtime.
+crashes decoding them ([dotnet/runtime#136351](https://github.com/dotnet/runtime/issues/136351)). It uses an
+internal SDK setting; if that stops working, the publish fails with a build error rather than the app at
+runtime.
 
 What it is worth: on morph.papyrine.org an edit to an 18-page document is back in 0.53 s rather than
 2.5 s, for a download of 33.5 MB rather than 10.5 MB (gzip), a 15–25 minute publish, and a
@@ -591,9 +613,10 @@ interpreted build. See `src/Morph.Web/README.md`.
 
 ## Backends
 
-The package uses **ImageSharp** for PNG and **PdfSharp** for PDF, both pure-managed so they run in
-WebAssembly. `Morph.Skia` is deliberately avoided: SkiaSharp needs a native `browser-wasm` build that its
-NuGet packages don't ship.
+The package uses **ImageSharp** for PNG, pure-managed so it runs in WebAssembly with nothing native.
+`Morph.Skia` is deliberately avoided: SkiaSharp needs a native `browser-wasm` build that its NuGet packages
+don't ship. PDF is written by **Krilla**, which is native and does ship a `browser-wasm` build, but one each
+app has to link into its own `.wasm`; hence [a package of its own](#pdf).
 
 The viewer and the text layer read Morph's laid-out pages directly — `Morph` and `Morph.ImageSharp` grant
 this package their internals — so it has to be used with the `Morph` packages of the same version. They

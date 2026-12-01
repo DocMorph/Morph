@@ -7,7 +7,8 @@ namespace Morph;
 /// <see cref="OutputFormat"/>, so the source only picks which of Morph's converter families to route
 /// through. Rendering uses the <see cref="ImageSharpDocumentConverter"/> family because it is pure-managed
 /// and runs in WebAssembly; the Skia backend would need a native wasm build that the NuGet assets don't
-/// ship. The rendered formats (PNG, PDF) resolve fonts against a directory of bundled Aptos faces
+/// ship. PDF is written by a package of its own, Morph.Blazor.Pdf, since what writes it is native (see
+/// <see cref="ToPdf"/>). The rendered formats (PNG, PDF) resolve fonts against a directory of bundled Aptos faces
 /// (<see cref="FontStore"/>) with every other family mapped onto Aptos — so any file renders, its own
 /// fonts substituted rather than failing. The text formats (HTML, Markdown, plain text) draw nothing
 /// but still take the directory, because a workbook's column widths are measured off its body font —
@@ -24,8 +25,33 @@ public static class ConversionService
         new(OutputFormat.Text, "Plain text", ".txt", "text/plain"),
     ];
 
-    /// <summary>Everything a source file can be converted into.</summary>
-    public static IReadOnlyList<FormatInfo> WritableFormats => AllFormats;
+    static IReadOnlyList<FormatInfo> FormatsWithoutPdf { get; } =
+        AllFormats.Where(_ => _.Format != OutputFormat.Pdf).ToList();
+
+    // For the whole process rather than a service of one container: whether an app can write PDFs is
+    // decided by what is linked into its .wasm, and this class is static throughout.
+    static PdfWriter? pdfWriter;
+
+    /// <summary>
+    /// Everything a source file can be converted into. <see cref="OutputFormat.Pdf"/> is one of them only
+    /// in an app that references the Morph.Blazor.Pdf package and has called its <c>AddMorphPdf()</c>.
+    /// </summary>
+    public static IReadOnlyList<FormatInfo> WritableFormats
+    {
+        get
+        {
+            if (pdfWriter is null)
+            {
+                return FormatsWithoutPdf;
+            }
+
+            return AllFormats;
+        }
+    }
+
+    // What Morph.Blazor.Pdf's AddMorphPdf calls.
+    internal static void WritePdfWith(PdfWriter writer) =>
+        pdfWriter = writer;
 
     /// <summary>The Office formats that can be read, in the order the upload panel offers them.</summary>
     public static IReadOnlyList<InputFormatInfo> ReadableFormats { get; } =
@@ -39,7 +65,10 @@ public static class ConversionService
     public static string ReadableAccept { get; } =
         string.Join(',', ReadableFormats.Select(_ => _.Extension));
 
-    /// <summary>Looks up the <see cref="FormatInfo"/> for an output format.</summary>
+    /// <summary>
+    /// Looks up the <see cref="FormatInfo"/> for an output format, PDF's whether or not the app can write
+    /// one (see <see cref="WritableFormats"/>).
+    /// </summary>
     public static FormatInfo? Find(OutputFormat format) =>
         AllFormats.FirstOrDefault(_ => _.Format == format);
 
@@ -209,24 +238,26 @@ public static class ConversionService
 
     /// <summary>
     /// Exports the source as a vector-text PDF. <paramref name="fontDirectory"/> supplies the fonts to
-    /// the PDF backend — in the browser this is the in-memory directory <see cref="FontStore"/> populates, since
-    /// the PDF backend can't reach Morph's embedded fonts.
+    /// the PDF backend — in the browser this is the in-memory directory <see cref="FontStore"/> populates.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The app has not added PDF: the Morph.Blazor.Pdf package writes it, once its <c>AddMorphPdf()</c> has
+    /// been called.
+    /// </exception>
     public static byte[] ToPdf(byte[] bytes, InputFormat source, string fontDirectory, Cancel cancel = default)
     {
+        if (pdfWriter is not { } write)
+        {
+            throw new InvalidOperationException("PDF output is the Morph.Blazor.Pdf package's: reference it, and call builder.Services.AddMorphPdf() at startup.");
+        }
+
         using var stream = new MemoryStream(bytes);
         PdfExportOptions options = new()
         {
             FontDirectory = fontDirectory,
             FontFallback = _ => fallbackFont,
         };
-        return source switch
-        {
-            InputFormat.Docx => PdfDocumentConverter.ConvertToPdf(stream, options, cancel),
-            InputFormat.Xlsx => PdfExcelConverter.ConvertToPdf(stream, options, cancel),
-            InputFormat.Pptx => PdfPowerPointConverter.ConvertToPdf(stream, options, cancel),
-            _ => throw UnknownSource(source),
-        };
+        return write(stream, source, options, cancel);
     }
 
     /// <summary>
@@ -253,7 +284,7 @@ public static class ConversionService
         };
     }
 
-    static ArgumentOutOfRangeException UnknownSource(InputFormat source) =>
+    internal static ArgumentOutOfRangeException UnknownSource(InputFormat source) =>
         new(nameof(source), source, "Unknown input format.");
 
     internal static DownloadPayload PngDownload(IReadOnlyList<byte[]> pages)

@@ -13,7 +13,7 @@
          BL0012 (new in .NET 11) calls StateHasChanged unnecessary, but it cannot see the handlers JS invokes
          (Ctrl+S, for one), after which Blazor renders nothing unless asked. -->
     <NoWarn>CS0618;CS1591;CS1572;BL0012;BL0016</NoWarn>
-    <Description>Blazor WebAssembly components that convert Word, Excel and PowerPoint files to PNG, PDF, HTML, Markdown or plain text — entirely in the browser.</Description>
+    <Description>Blazor WebAssembly components that convert Word, Excel and PowerPoint files to PNG, HTML, Markdown or plain text (and to PDF, with Morph.Blazor.Pdf) — entirely in the browser.</Description>
     <!-- Unlike the other Morph packages this one has setup steps (AddMorph, the stylesheet link), so the
          README travels with it to the gallery rather than living only in the repo. -->
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -34,19 +34,24 @@
          directly with synthesized pages. -->
     <InternalsVisibleTo Include="Morph.Web.Tests, PublicKey=002400000480000094000000060200000024000052534131000400000100010005AA7D6703369C6701F8527FC7536EE1F43584266AA043F7B5F58E6BF0CC55BEAD30F5D2F06DEBED488B221DBFA987C08B8178960C10E06002AB1ADC7D89AE62B78E6794ED60BA0561022EA6593F4AB3F1F1523826CBE43B6B6039B4B15291B3B83943E3A8FC1E7E35FFA862E82429410920B20B51128A53E3FB502065D56EB3" />
     <InternalsVisibleTo Include="Benchmarks, PublicKey=002400000480000094000000060200000024000052534131000400000100010005AA7D6703369C6701F8527FC7536EE1F43584266AA043F7B5F58E6BF0CC55BEAD30F5D2F06DEBED488B221DBFA987C08B8178960C10E06002AB1ADC7D89AE62B78E6794ED60BA0561022EA6593F4AB3F1F1523826CBE43B6B6039B4B15291B3B83943E3A8FC1E7E35FFA862E82429410920B20B51128A53E3FB502065D56EB3" />
+    <!-- The seam it adds PDF through: ConversionService.WritePdfWith. -->
+    <InternalsVisibleTo Include="Morph.Blazor.Pdf, PublicKey=002400000480000094000000060200000024000052534131000400000100010005AA7D6703369C6701F8527FC7536EE1F43584266AA043F7B5F58E6BF0CC55BEAD30F5D2F06DEBED488B221DBFA987C08B8178960C10E06002AB1ADC7D89AE62B78E6794ED60BA0561022EA6593F4AB3F1F1523826CBE43B6B6039B4B15291B3B83943E3A8FC1E7E35FFA862E82429410920B20B51128A53E3FB502065D56EB3" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- ImageSharp renders PNG (pure-managed, so it runs in WebAssembly — Skia would need a native
-         browser-wasm build the NuGet assets don't ship); Krilla renders PDF. AngleSharp flattens
+         browser-wasm build the NuGet assets don't ship). AngleSharp flattens
          Morph's HTML export into plain text; it arrives transitively via Morph, and the explicit
          reference makes the dependency intentional rather than incidental. -->
+    <!-- Nothing native, so that an app that references this package needs no native build of its own.
+         Morph.Pdf in particular is NOT referenced: it brings Krilla, whose targets add a browser-wasm
+         archive to link into the app's .wasm (4.7 MB of it). Morph.Blazor.Pdf references it instead, for
+         the apps that write PDFs. WopiSampleTests.AnEditorWithoutPdf_LoadsNoneOfIt fails if it comes back. -->
     <!-- Morph itself is referenced directly, not only through the backends: the viewer and the selectable
          preview bind to its internals (InternalsVisibleTo) — the parse seams, the laid-out tree the text
          layer is read from — so the dependency is a first-class one. -->
     <ProjectReference Include="..\Morph\Morph.csproj" />
     <ProjectReference Include="..\Morph.ImageSharp\Morph.ImageSharp.csproj" />
-    <ProjectReference Include="..\Morph.Pdf\Morph.Pdf.csproj" />
     <PackageReference Include="AngleSharp" />
     <PackageReference Include="IconifyBundle.Blazor" />
     <PackageReference Include="IconifyBundle.Lucide" />
@@ -56,7 +61,7 @@
   </ItemGroup>
 
   <!-- Shipped to consumers so a trimmed WebAssembly publish keeps the reflection-heavy libraries whole,
-       and an AOT one gets the two workarounds it needs; see build/Morph.Blazor.targets. buildTransitive
+       and an AOT one gets the workaround it needs; see build/Morph.Blazor.targets. buildTransitive
        as well as build, so an app that picks the package up indirectly still gets them. The targets
        find the link-attributes file beside themselves. -->
   <ItemGroup>

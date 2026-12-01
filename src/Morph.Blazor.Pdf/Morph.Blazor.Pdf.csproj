@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- Every public type sits in the single Morph namespace, matching the rest of the repo. -->
+    <RootNamespace>Morph</RootNamespace>
+    <Description>PDF output for Morph.Blazor: adds PDF to the formats its converter and editor write in the browser.</Description>
+    <!-- As Morph.Blazor: it has setup steps (AddMorphPdf, a native build), so the README travels with it. -->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A package of its own rather than part of Morph.Blazor: Morph.Pdf brings Krilla, whose targets
+         relink the runtime of every WebAssembly app that references it, however indirectly. -->
+    <ProjectReference Include="..\Morph.Blazor\Morph.Blazor.csproj" />
+    <ProjectReference Include="..\Morph.Pdf\Morph.Pdf.csproj" />
+    <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
+    <PackageReference Include="SponsorCheck" PrivateAssets="all" Condition="'$(MORPH_TEST_CONTAINER)' != '1'" />
+  </ItemGroup>
+
+</Project>

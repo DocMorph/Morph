@@ -10,7 +10,8 @@ theming, testing and deployment).
 The converter itself is **not** in this project. It is the `MorphConverter` component from
 [`Morph.Blazor`](../Morph.Blazor/README.md), the reusable package other apps consume — upload panel,
 page preview, format picker, options, result pane and download, plus the conversion services, fonts,
-samples, stylesheet and JavaScript behind them, all shipped as static web assets.
+samples, stylesheet and JavaScript behind them, all shipped as static web assets. PDF is
+[`Morph.Blazor.Pdf`](../Morph.Blazor.Pdf/README.md), which `Program.cs` adds with `AddMorphPdf()`.
 
 This project is the **shell** around it: the header with its Convert | View | Edit links, the light/dark theme
 toggle ([`ThemePreferenceService`](Services/ThemePreferenceService.cs)), the footer's version /
@@ -72,14 +73,15 @@ data URIs.
 
 ## Backend choice — ImageSharp, not Skia
 
-`Morph.Blazor` references **`Morph.ImageSharp`** and **`Morph.Pdf`**, and uses one converter trio per
-input:
+`Morph.Blazor` references **`Morph.ImageSharp`**, and `Morph.Blazor.Pdf` references **`Morph.Pdf`**. They use
+one converter trio per input:
 
 - `ImageSharpDocumentConverter` / `ImageSharpExcelConverter` / `ImageSharpPowerPointConverter` render to
   PNG. ImageSharp is pure-managed, so it runs in WebAssembly with no native assets. The Skia equivalents
   are deliberately avoided — SkiaSharp needs a native `browser-wasm` build the NuGet packages don't ship.
-- `PdfDocumentConverter` / `PdfExcelConverter` / `PdfPowerPointConverter` render to PDF (PdfSharp, also
-  pure-managed).
+- `PdfDocumentConverter` / `PdfExcelConverter` / `PdfPowerPointConverter` render to PDF with Krilla, whose
+  native library is linked into this app's own `.wasm`. That is why PDF is apart from `Morph.Blazor`: an app
+  that references only `Morph.Blazor` links nothing native.
 - `DocumentConverter` / `ExcelConverter` / `PowerPointConverter`'s static `ConvertToMarkdown` /
   `ConvertToHtml` (in core `Morph`) produce the text outputs (HTML ships as a self-contained document —
   styles inline, images embedded as data URIs); plain text is derived from the HTML by
@@ -96,10 +98,9 @@ structure are preserved, exact glyph shapes are not. Shipping the real Microsoft
 isn't an option. See [`FontStore`](../Morph.Blazor/Services/FontStore.cs) and
 [`ConversionService`](../Morph.Blazor/Services/ConversionService.cs).
 
-Why a directory rather than the fonts embedded in `Morph.dll`: PdfSharp resolves fonts through its own
-global resolver that can't reach Morph's embedded fonts at all, and the ImageSharp path, given no
-directory, walks an OS-font fallback chain that throws in the browser (and on a clean CI runner) the
-moment a document names a weight the embedded set doesn't include. A pinned directory sidesteps both.
+Why a directory rather than the fonts embedded in `Morph.dll`: the renderers, given no
+directory, walk an OS-font fallback chain that throws in the browser (and on a clean CI runner) the
+moment a document names a weight the embedded set doesn't include. A pinned directory sidesteps that.
 The text exports (HTML, Markdown, plain text) rasterise nothing but are handed the directory too: Excel's
 column-width unit is the widest digit of the workbook's body font, so a sheet's `td` widths come out of
 whichever face resolves — left to the OS the same workbook exports different columns on every machine.
@@ -113,7 +114,8 @@ the WASM boot rather than after it.
 i.e. a cross-origin-isolated page — and a service-worker shim can't reliably guarantee that isolation
 across every serving context; when it isn't isolated the threaded runtime aborts at startup
 (`mono_wasm_register_ui_thread` stack-bounds assertion). The single-threaded runtime boots reliably
-anywhere with no isolation and no service worker. (The app does relink natively, for Krilla's PDF archive, so it needs the `wasm-tools` workload.)
+anywhere with no isolation and no service worker. (The app does relink natively, for the Krilla PDF archive
+that `Morph.Blazor.Pdf` brings, so it needs the `wasm-tools` workload.)
 
 The trade-off: a conversion runs on the UI thread, so the page is briefly unresponsive while it works.
 Each conversion is still wrapped in `Task.Run`, which yields once so the "Rendering…" state paints before
@@ -122,7 +124,7 @@ that's a blink.
 
 Trimming is **on** (`PublishTrimmed=true`), but selective: the BCL, the Components framework and Morph's
 own assemblies (verified reflection-free) shrink to what's reached, while the reflection-heavy
-libraries — DocumentFormat.OpenXml, AngleSharp, ImageSharp and PdfSharp — are rooted whole, since
+libraries — DocumentFormat.OpenXml, AngleSharp and ImageSharp — are rooted whole, since
 full-trim silently strips types they resolve by name and it surfaces only as a browser-side crash
 mid-conversion. Those roots live in `Morph.Blazor/build/Morph.Blazor.targets` and ship inside that
 package, so every consuming app gets them; this app imports the file by path, because a `ProjectReference`
@@ -150,8 +152,8 @@ AOT compiles all of the app's code into `dotnet.native.wasm`, so any change to i
 fingerprint and a returning visitor downloads it again after each deploy. Interpreting only the
 libraries the editor does not need (ImageSharp, AngleSharp) was tried: it saved 4 MB of the 23 and made
 everything ImageSharp draws 2.7x slower than the interpreted build, so all of the app is compiled. The
-two workarounds AOT needs (PdfSharp left interpreted, SixLabors.Fonts' calling-convention attributes
-trimmed for a Mono compiler bug) live in `Morph.Blazor/build/Morph.Blazor.targets`, where they also reach
+workaround AOT needs (SixLabors.Fonts' calling-convention attributes
+trimmed for a Mono compiler bug) lives in `Morph.Blazor/build/Morph.Blazor.targets`, where it also reaches
 any other app that AOT-compiles the package. Turning AOT off is deleting the property from the publish line.
 
 An AOT publish run locally leaves its assemblies, IL stripped, in `obj/Release`, and the next interpreted
@@ -167,9 +169,9 @@ canonical rendering suite builds inside a pinned `linux/amd64` Docker image with
 exclusion keeps that container flow untouched. The web projects still build locally in Debug and are built
 by path (`dotnet build src/Morph.Web.Tests`) in `.github/workflows/deploy-blazor.yml`.
 
-`Morph.Blazor` is **not** excluded: it is a plain Razor class library rather than a Blazor WASM app, so it
-needs no `wasm-tools` workload and builds — and packs — everywhere, including that container and the NuGet
-publish workflow.
+`Morph.Blazor` and `Morph.Blazor.Pdf` are **not** excluded: they are plain class libraries rather than Blazor
+WASM apps, so they need no `wasm-tools` workload and build — and pack — everywhere, including that container
+and the NuGet publish workflow. (The app that references `Morph.Blazor.Pdf` is what links its native library.)
 
 ## Run locally
 

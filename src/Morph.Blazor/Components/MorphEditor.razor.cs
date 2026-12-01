@@ -6,7 +6,7 @@ namespace Morph;
 /// indent, alignment and spacing, the text's bold, italic, underline and strikethrough, puts in page
 /// breaks, tables, pictures and links, adds and deletes a table's rows and columns, finds and replaces,
 /// tracks changes, and takes comments. File starts a new document, opens one, saves a copy, exports
-/// it as PDF, HTML, Markdown, plain text or PNG, and prints it.
+/// it as HTML, Markdown, plain text or PNG, or as PDF where the app adds Morph.Blazor.Pdf, and prints it.
 ///
 /// Built on <see cref="MorphViewer"/>, whose parameters it takes: every edit is made to the file and the
 /// file laid out again, so the pages always show exactly what Save saves. An Excel workbook is edited in

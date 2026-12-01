@@ -119,8 +119,8 @@ jobs:
     # An AOT publish measured 12 minutes on 24 cores; on the runner's 4 it takes longer. The bound turns a
     # hung emscripten link into a failure rather than six hours of waiting.
     timeout-minutes: 60
-    # SponsorCheck (referenced by every packable project — Morph, Morph.ImageSharp, Morph.Pdf,
-    # Morph.Skia and Morph.Blazor) is for the nuget pack builds and
+    # SponsorCheck (referenced by every packable project — Morph, Morph.ImageSharp, Morph.Pdf, Morph.Skia,
+    # Morph.Blazor and Morph.Blazor.Pdf among them) is for the nuget pack builds and
     # needs a GitHub credential this deploy has no reason to hold. The csprojs already drop the
     # SponsorCheck reference when MORPH_TEST_CONTAINER=1 (the flag the linux/amd64 test container sets for
     # its compile-and-test-only build). This deploy is the same shape — it compiles, tests and publishes

@@ -11,6 +11,8 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <ProjectReference Include="..\Morph\Morph.csproj" />
+    <!-- Adding PDF to Morph.Blazor is a setting of the process too (PdfOutputTests). -->
+    <ProjectReference Include="..\Morph.Blazor.Pdf\Morph.Blazor.Pdf.csproj" />
   </ItemGroup>
 
 </Project>

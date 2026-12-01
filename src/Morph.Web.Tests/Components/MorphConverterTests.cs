@@ -22,6 +22,19 @@ public class MorphConverterTests : BunitTestContext
         await Assert.That(cut.FindAll(".convert-panel")).IsEmpty();
     }
 
+    // The upload box names the formats offered, so one that cannot be chosen is never promised.
+    [Test]
+    [Arguments(new[] { OutputFormat.Png, OutputFormat.Html, OutputFormat.Markdown, OutputFormat.Text }, "PNG, HTML, Markdown or plain text")]
+    [Arguments(new[] { OutputFormat.Html, OutputFormat.Pdf }, "HTML or PDF")]
+    [Arguments(new[] { OutputFormat.Pdf }, "PDF")]
+    public async Task InitialRender_NamesTheFormatsOffered(OutputFormat[] formats, string expected)
+    {
+        var cut = Render<MorphConverter>(_ => _.Add(_ => _.Formats, formats.Select(_ => ConversionService.Find(_)!).ToList()));
+
+        await Assert.That(cut.Find(".file-drop-text strong + span").TextContent)
+            .IsEqualTo($"Word .docx, Excel .xlsx or PowerPoint .pptx — converted to {expected}");
+    }
+
     // One sample button per readable format, each labelled with that format's short name.
     [Test]
     public async Task InitialRender_ShowsASampleButtonPerReadableFormat()

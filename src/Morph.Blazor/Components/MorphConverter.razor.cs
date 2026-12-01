@@ -39,7 +39,10 @@ public partial class MorphConverter : IDisposable
     [Parameter]
     public int ResultPaneMinWidth { get; set; } = 1200;
 
-    /// <summary>The output formats to offer. Defaults to every format Morph can write.</summary>
+    /// <summary>
+    /// The output formats to offer. Defaults to every format the app can write, which PDF is one of once
+    /// the Morph.Blazor.Pdf package adds it (<see cref="ConversionService.WritableFormats"/>).
+    /// </summary>
     [Parameter]
     public IReadOnlyList<FormatInfo> Formats { get; set; } = ConversionService.WritableFormats;
 
@@ -104,6 +107,29 @@ public partial class MorphConverter : IDisposable
             return "converter";
         }
     }
+
+    // The formats offered, as the upload box names them: "PNG, HTML, Markdown or plain text".
+    string FormatNames
+    {
+        get
+        {
+            var names = Formats.Select(NameOf).ToList();
+            if (names.Count < 2)
+            {
+                return string.Concat(names);
+            }
+
+            return $"{string.Join(", ", names.SkipLast(1))} or {names[^1]}";
+        }
+    }
+
+    static string NameOf(FormatInfo info) =>
+        info.Format switch
+        {
+            OutputFormat.Png => "PNG",
+            OutputFormat.Text => "plain text",
+            _ => info.DisplayName,
+        };
 
     bool ResultPaneVisible => ShowResultPane &&
                               wideViewport &&

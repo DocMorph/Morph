@@ -11,6 +11,8 @@
     linux/amd64 test container and the NuGet publish workflow.
   -->
   <Project Path="Morph.Blazor/Morph.Blazor.csproj" />
+  <!-- PDF for Morph.Blazor, apart from it so that only the apps that write PDFs link Krilla's native library. -->
+  <Project Path="Morph.Blazor.Pdf/Morph.Blazor.Pdf.csproj" />
   <!-- Morph's editor as a WOPI client: an ASP.NET Core library, which builds and packs everywhere. -->
   <Project Path="Morph.Wopi/Morph.Wopi.csproj" />
   <Folder Name="/SolutionItems/">

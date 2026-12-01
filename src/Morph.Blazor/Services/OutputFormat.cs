@@ -15,6 +15,6 @@ public enum OutputFormat
     /// <summary>Markdown.</summary>
     Markdown,
 
-    /// <summary>Vector-text PDF.</summary>
+    /// <summary>Vector-text PDF, in an app that adds it with the Morph.Blazor.Pdf package (<c>AddMorphPdf()</c>).</summary>
     Pdf,
 }
