@@ -159,8 +159,8 @@ public class GridLimitTests
             .OfType<TableElement>()
             .SelectMany(_ => _.Rows)
             .SelectMany(_ => _.Cells)
-            .SelectMany(_ => _.Content.OfType<ParagraphElement>())
-            .SelectMany(_ => _.Runs)
+            .SelectMany(_ => _.Content.Paragraphs())
+            .Runs()
             .Select(_ => _.Text)
             .Where(_ => _.Length > 0)
             .ToArray();

@@ -8,7 +8,7 @@ public class DocumentGridTests
 {
     static List<ParagraphElement> Paragraphs(string scenario) =>
         new DocumentParser().Parse(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx"))
-            .Elements.OfType<ParagraphElement>().ToList();
+            .Elements.Paragraphs().ToList();
 
     static ParagraphElement Labelled(List<ParagraphElement> paragraphs, string label) =>
         paragraphs.First(_ => _.Runs.Any(_ => _.Text.StartsWith(label)));
@@ -34,7 +34,7 @@ public class DocumentGridTests
     public async Task A_table_cell_snaps_under_adjustLineHeightInTable()
     {
         var document = new DocumentParser().Parse(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "document_grid_table", "input.docx"));
-        var cell = document.Elements.OfType<TableElement>().Single().Rows[0].Cells[0].Content.OfType<ParagraphElement>().First();
+        var cell = document.Elements.OfType<TableElement>().Single().Rows[0].Cells[0].Content.FirstParagraph();
 
         await Assert.That(cell.Properties.GridLinePitchPoints).IsEqualTo(36);
     }

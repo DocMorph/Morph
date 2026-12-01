@@ -15,7 +15,7 @@ public class NumberingTests
 
     static List<ParagraphElement> GetNumberedParagraphs(ParsedDocument doc) =>
         doc.Elements
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.Numbering != null)
             .ToList();
 
@@ -123,7 +123,7 @@ public class NumberingTests
     {
         var doc = Parse("numbered_list_tracking");
         var nonNumbered = doc.Elements
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.Numbering == null &&
                         _.Runs.Count > 0)
             .ToList();
@@ -198,7 +198,7 @@ public class NumberingTests
             foreach (var element in elements)
             {
                 if (element is ParagraphElement paragraph &&
-                    string.Concat(paragraph.Runs.Select(_ => _.Text)).Contains("Membership"))
+                    paragraph.Runs.Text().Contains("Membership"))
                 {
                     return paragraph;
                 }

@@ -30,8 +30,8 @@ public class TextDecorationTests
     public async Task The_parser_reads_every_underline_style_and_the_double_strike()
     {
         var runs = new DocumentParser().Parse(Fixture).Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .ToList();
         var styles = runs.Where(_ => _.Properties.Underline).Select(_ => _.Properties.UnderlineStyle).Distinct().ToList();
 

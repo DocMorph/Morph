@@ -27,7 +27,7 @@ public class ChangeBarTests
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings, null, null, null, null, null, null, DocumentNotes.From(document));
         var lines = laidOut.Pages[0].Items.OfType<PlacedLine>().ToList();
-        var middle = document.Elements.OfType<ParagraphElement>().ElementAt(1);
+        var middle = document.Elements.Paragraphs().ElementAt(1);
         var bars = lines
             .Where(_ => ReferenceEquals(_.Paragraph, middle) && _.ChangeBar != null)
             .Select(_ => (_.LineIndex, _.Y - _.ChangeBar!.Value.Top, _.ChangeBar.Value.Bottom - (_.Y + _.Height)))

@@ -704,8 +704,8 @@ public class DocumentEditorTests
         using var stream = new MemoryStream(docx);
         var parsed = DocumentConverter.Parse(stream, null, captureSources: true);
 
-        var paragraphs = parsed.Elements.OfType<ParagraphElement>().ToList();
-        await Assert.That(string.Join('|', paragraphs.Select(_ => string.Concat(_.Runs.Select(_ => _.Text))))).IsEqualTo("Hello, inserted world |removed.More.");
+        var paragraphs = parsed.Elements.Paragraphs().ToList();
+        await Assert.That(string.Join('|', paragraphs.Select(_ => _.Runs.Text()))).IsEqualTo("Hello, inserted world |removed.More.");
         await Assert.That(paragraphs.Select(_ => _.Source).SequenceEqual([0, 1])).IsTrue();
     }
 }

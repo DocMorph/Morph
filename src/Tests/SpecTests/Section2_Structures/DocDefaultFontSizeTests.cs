@@ -78,11 +78,11 @@ public class DocDefaultFontSizeTests
 
     // Body paragraphs plus those nested in table cells — the fixtures lay their text out both ways.
     static IEnumerable<ParagraphElement> Paragraphs(ParsedDocument doc) =>
-        doc.Elements.OfType<ParagraphElement>()
+        doc.Elements.Paragraphs()
             .Concat(doc.Elements
                 .OfType<TableElement>()
                 .SelectMany(_ => _.Rows)
                 .SelectMany(_ => _.Cells)
                 .SelectMany(_ => _.Content)
-                .OfType<ParagraphElement>());
+                .Paragraphs());
 }

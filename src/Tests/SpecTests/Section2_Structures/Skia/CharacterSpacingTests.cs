@@ -68,7 +68,7 @@ public class CharacterSpacingTests
             .SelectMany(_ => _.Rows)
             .SelectMany(_ => _.Cells)
             .SelectMany(_ => _.Content)
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.StyleId == "Subtitle")
             .SelectMany(_ => _.Runs)
             .First();

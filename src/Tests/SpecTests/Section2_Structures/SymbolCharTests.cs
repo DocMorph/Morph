@@ -257,7 +257,7 @@ public class SymbolCharTests
     }
 
     static ParagraphElement Paragraph(string runs) =>
-        Document(runs).Elements.OfType<ParagraphElement>().First();
+        Document(runs).Elements.FirstParagraph();
 
     static ParsedDocument Document(string runs)
     {

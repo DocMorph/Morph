@@ -367,13 +367,13 @@
     RenderFragment Button(string title, Icon icon, Func<Task> run, bool off) =>
         @<button type="button" class="viewer-button" title="@title" aria-label="@title" disabled="@off"
                  @onmousedown:preventDefault @onclick="run">
-            <Iconify Value="icon" aria-hidden="true" focusable="false" />
+            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
         </button>;
 
     RenderFragment Toggle(string title, Icon icon, bool on, Func<Task> run) =>
         @<button type="button" class="viewer-button" title="@title" aria-label="@title" aria-pressed="@(on ? "true" : "false")"
                  disabled="@(!Editable)" @onmousedown:preventDefault @onclick="run">
-            <Iconify Value="icon" aria-hidden="true" focusable="false" />
+            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
         </button>;
 
     RenderFragment TextButton(string title, string label, Func<Task> run) =>
@@ -384,7 +384,7 @@
         @<button type="button" class="viewer-button editor-dropdown-button" title="@title" aria-label="@title" aria-haspopup="menu"
                  aria-expanded="@(menu == name ? "true" : "false")" disabled="@(!Editable)"
                  @onmousedown:preventDefault @onclick="() => ToggleMenu(name)">
-            <Iconify Value="icon" aria-hidden="true" focusable="false" />
+            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
         </button>;
 
     RenderFragment MenuItem(string label, Func<Task> run, bool off = false) =>
@@ -394,7 +394,7 @@
     RenderFragment DropButton(string title, string label, Icon icon, string name) =>
         @<button type="button" class="editor-tool" title="@title" aria-haspopup="menu" aria-expanded="@(menu == name ? "true" : "false")"
                  disabled="@(!Editable)" @onmousedown:preventDefault @onclick="() => ToggleMenu(name)">
-            <Iconify Value="icon" aria-hidden="true" focusable="false" />
+            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
             @label
             <Iconify Value="Lucide.ChevronDown" class="editor-caret" aria-hidden="true" focusable="false" />
         </button>;

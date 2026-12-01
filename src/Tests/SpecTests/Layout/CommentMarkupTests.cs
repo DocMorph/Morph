@@ -24,8 +24,8 @@ public class CommentMarkupTests
     {
         var document = new DocumentParser().Parse(Input("02"));
         var runs = document.Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .ToList();
 
         await Assert.That(runs.Single(_ => _.Text == "Second commented paragraph.").Properties.CommentId).IsEqualTo("2");

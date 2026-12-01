@@ -79,8 +79,8 @@ public class RevisionMarkTests
         using var stream = new MemoryStream(Build(body));
         return DocumentConverter.Parse(stream, null)
             .Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .ToList();
     }
 

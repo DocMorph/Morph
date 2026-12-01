@@ -19,7 +19,7 @@ public class DocDefaultIndentTests
             .SelectMany(_ => _.Rows)
             .SelectMany(_ => _.Cells)
             .SelectMany(_ => _.Content)
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.StyleId != null &&
                         _.Runs.Count > 0)
             .ToList();
@@ -45,7 +45,7 @@ public class DocDefaultIndentTests
             .SelectMany(_ => _.Rows)
             .SelectMany(_ => _.Cells)
             .SelectMany(_ => _.Content)
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.StyleId != null &&
                         _.Runs.Count > 0)
             .ToList();
@@ -64,7 +64,7 @@ public class DocDefaultIndentTests
         await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "bold_text", "input.docx"));
         var doc = parser.Parse(stream);
 
-        var firstPara = doc.Elements.OfType<ParagraphElement>().First(_ => _.Runs.Count > 0);
+        var firstPara = doc.Elements.FirstParagraph(_ => _.Runs.Count > 0);
 
         // No doc defaults indent → should be 0
         await Assert.That(firstPara.Properties.LeftIndentPoints).IsEqualTo(0.0);

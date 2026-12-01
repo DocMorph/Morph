@@ -43,7 +43,7 @@ public class OlePreviewTests
         [.. document.Elements.OfType<FloatingImageElement>()];
 
     static List<Run> InlinePictures(ParsedDocument document) =>
-        [.. document.Elements.OfType<ParagraphElement>().SelectMany(_ => _.Runs).Where(_ => _.InlineImageData != null)];
+        [.. document.Elements.Paragraphs().Runs().Where(_ => _.InlineImageData != null)];
 
     // The chart's preview picture, pointed at a new part of the given type holding the given bytes.
     static Func<MainDocumentPart, string, string> Preview(PartTypeInfo type, byte[] data) =>

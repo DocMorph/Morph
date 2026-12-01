@@ -25,7 +25,7 @@ public class MirrorIndentsTests
         var doc = parser.Parse(inputFile);
 
         var anyMirror = doc.Elements
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Any(_ => _.Properties.MirrorIndents);
 
         await Assert.That(anyMirror).IsTrue();

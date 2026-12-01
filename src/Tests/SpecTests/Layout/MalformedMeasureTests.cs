@@ -69,7 +69,7 @@ public class MalformedMeasureTests
         using var stream = BuildLeaderDocument("sz", value);
 
         var document = new DocumentParser().Parse(stream);
-        var run = document.Elements.OfType<ParagraphElement>().First().Runs[0];
+        var run = document.Elements.FirstParagraph().Runs[0];
 
         // 12pt is the built-in default this bare package inherits (no styles part, no docDefaults).
         await Assert.That(run.Properties.FontSizePoints).IsEqualTo(12.0);
@@ -86,7 +86,7 @@ public class MalformedMeasureTests
         using var stream = BuildLeaderDocument("sz", "4294967295");
 
         var document = new DocumentParser().Parse(stream);
-        var run = document.Elements.OfType<ParagraphElement>().First().Runs[0];
+        var run = document.Elements.FirstParagraph().Runs[0];
 
         await Assert.That(run.Properties.FontSizePoints).IsEqualTo(OoxmlUnits.MaxFontSizePoints);
     }
@@ -106,7 +106,7 @@ public class MalformedMeasureTests
         using var stream = BuildDocDefaultsDocument(value);
 
         var document = new DocumentParser().Parse(stream);
-        var run = document.Elements.OfType<ParagraphElement>().First().Runs[0];
+        var run = document.Elements.FirstParagraph().Runs[0];
 
         // docDefaults IS present, so an unusable w:sz lands on the spec's 10pt, exactly as an absent
         // one does — not on the 12pt built-in that a document with no docDefaults at all inherits.

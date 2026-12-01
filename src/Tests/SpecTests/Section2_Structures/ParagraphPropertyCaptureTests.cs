@@ -25,7 +25,7 @@ public class ParagraphPropertyCaptureTests
         var parser = new DocumentParser();
         var doc = parser.Parse(inputFile);
 
-        var dropPara = doc.Elements.OfType<ParagraphElement>().FirstOrDefault(_ => _.Properties.DropCap != DropCapPosition.None);
+        var dropPara = doc.Elements.Paragraphs().FirstOrDefault(_ => _.Properties.DropCap != DropCapPosition.None);
         await Assert.That(dropPara).IsNull();
     }
 
@@ -37,7 +37,7 @@ public class ParagraphPropertyCaptureTests
         var parser = new DocumentParser();
         var doc = parser.Parse(inputFile);
 
-        var rtlPara = doc.Elements.OfType<ParagraphElement>().Any(_ => _.Properties.IsRightToLeft);
+        var rtlPara = doc.Elements.Paragraphs().Any(_ => _.Properties.IsRightToLeft);
         await Assert.That(rtlPara).IsTrue();
     }
 }

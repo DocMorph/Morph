@@ -695,7 +695,7 @@ public class ReviewEditorTests
         using var stream = new MemoryStream(docx);
         var parsed = DocumentConverter.Parse(stream, null, captureSources: true);
 
-        var text = string.Concat(parsed.Elements.OfType<ParagraphElement>().SelectMany(_ => _.Runs).Select(_ => _.Text));
+        var text = parsed.Elements.Paragraphs().Runs().Text();
         await Assert.That(text).IsEqualTo("Hello inserted world ");
         await Assert.That(parsed.Comments.Count).IsEqualTo(1);
     }

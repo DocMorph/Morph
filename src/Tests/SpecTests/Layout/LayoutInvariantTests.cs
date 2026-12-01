@@ -30,7 +30,7 @@ public class LayoutInvariantTests
 
     static List<string> Violations(ParsedDocument document, LaidOutDocument laidOut)
     {
-        var body = document.Elements.OfType<ParagraphElement>().ToHashSet(ReferenceEqualityComparer.Instance);
+        var body = document.Elements.Paragraphs().ToHashSet(ReferenceEqualityComparer.Instance);
         var violations = new List<string>();
         foreach (var page in laidOut.Pages)
         {

@@ -31,7 +31,7 @@ public class NumberingOffStyleIndentTests
         }
 
         stream.Position = 0;
-        return new DocumentParser().Parse(stream).Elements.OfType<ParagraphElement>().Single().Properties;
+        return new DocumentParser().Parse(stream).Elements.Paragraph().Properties;
     }
 
     static string Style(string basedOn, string paragraphProperties) =>

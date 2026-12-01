@@ -37,8 +37,7 @@ public class TableStyleParagraphSpacingTests
         var cell = CellParagraphs(doc)
             .First(_ => _.Runs.Any(r => r.Text.StartsWith("Company")));
         var body = doc.Elements
-            .OfType<ParagraphElement>()
-            .First(_ => _.Runs.Any(r => r.Text.StartsWith("Full Name")));
+            .FirstParagraph(_ => _.Runs.Any(r => r.Text.StartsWith("Full Name")));
 
         await Assert.That(cell.Properties.SpacingAfterPoints).IsEqualTo(0);
         await Assert.That(body.Properties.SpacingAfterPoints).IsNotEqualTo(0);
@@ -74,5 +73,5 @@ public class TableStyleParagraphSpacingTests
             .SelectMany(_ => _.Rows)
             .SelectMany(_ => _.Cells)
             .SelectMany(_ => _.Content)
-            .OfType<ParagraphElement>();
+            .Paragraphs();
 }

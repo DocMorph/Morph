@@ -21,7 +21,7 @@ public class FontAlignmentTests
     public async Task The_parser_reads_each_paragraphs_alignment()
     {
         var document = new DocumentParser().Parse(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "font_alignment", "input.docx"));
-        var alignments = document.Elements.OfType<ParagraphElement>().Take(4).Select(_ => _.Properties.FontAlignment).ToList();
+        var alignments = document.Elements.Paragraphs().Take(4).Select(_ => _.Properties.FontAlignment).ToList();
 
         await Assert.That(alignments).IsEquivalentTo([FontAlignment.Baseline, FontAlignment.Top, FontAlignment.Center, FontAlignment.Bottom]);
     }

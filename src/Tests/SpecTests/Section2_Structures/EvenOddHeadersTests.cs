@@ -58,7 +58,7 @@ public class EvenOddHeadersTests
 
     static string FlatText(HeaderFooterContent content) =>
         string.Concat(content.Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .Select(_ => _.Text));
 }

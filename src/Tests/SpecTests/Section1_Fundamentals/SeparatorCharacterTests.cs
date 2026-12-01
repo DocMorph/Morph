@@ -119,8 +119,7 @@ public class SeparatorCharacterTests
             File.WriteAllBytes(path, stream.ToArray());
             return new DocumentParser().Parse(path)
                 .Elements
-                .OfType<ParagraphElement>()
-                .First();
+                .FirstParagraph();
         }
         finally
         {

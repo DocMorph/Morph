@@ -81,7 +81,7 @@ public class KerningCascadeTests
         var parsed = new DocumentParser().Parse(stream);
         var paragraph = parsed.Elements[0] switch
         {
-            TableElement table => table.Rows[0].Cells[0].Content.OfType<ParagraphElement>().Single(),
+            TableElement table => table.Rows[0].Cells[0].Content.Paragraph(),
             var element => (ParagraphElement) element
         };
         return paragraph.Runs.Single(_ => _.Text == text).Properties;

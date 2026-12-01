@@ -604,7 +604,7 @@
                  @onmousedown:preventDefault="@(command.Handler == CommandHandler.Component)" @onclick="ClickOf(command)">
             @if (command.Icon is { } icon)
             {
-                <Iconify Value="icon" aria-hidden="true" focusable="false" />
+                <Iconify Value="@icon" aria-hidden="true" focusable="false" />
             }
             @if (look is ToolLook.Large or ToolLook.Small)
             {
@@ -623,7 +623,7 @@
     // data-squeeze that it can first get smaller — so .NET draws both forms and the stylesheet shows one.
     RenderFragment Fold(string label, Icon icon) =>
         @<button type="button" class="editor-fold" aria-haspopup="true" aria-expanded="false" @onmousedown:preventDefault>
-            <Iconify Value="icon" aria-hidden="true" focusable="false" />
+            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
             @label
             <Iconify Value="Lucide.ChevronDown" class="editor-caret" aria-hidden="true" focusable="false" />
         </button>;
@@ -961,7 +961,7 @@
     // A box of Layout › Paragraph, its command's: the caret's paragraph's value, in the unit it is typed in.
     RenderFragment ParagraphBox(EditorCommand box, string label, string unit, Icon icon, string step, string? least) =>
         @<label class="editor-size-field editor-paragraph-box" title="@($"{box.Label} ({unit})")">
-            <Iconify Value="icon" aria-hidden="true" focusable="false" />
+            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
             <span class="editor-paragraph-label" aria-hidden="true">@label</span>
             <input type="number" class="editor-input editor-paragraph-input" step="@step" min="@least" aria-label="@($"{box.Label} in {(unit == "cm" ? "centimetres" : "points")}")"
                    value="@ParagraphValue(box)" disabled="@Off(box)" @onchange="_ => OnParagraphBoxAsync(box, _)" />

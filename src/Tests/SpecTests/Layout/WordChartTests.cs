@@ -12,8 +12,8 @@ public class WordChartTests
     [Test]
     public async Task An_inline_chart_is_a_run_carrying_its_model()
     {
-        var charts = Parse("chart_column_line").Elements.OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+        var charts = Parse("chart_column_line").Elements.Paragraphs()
+            .Runs()
             .Where(_ => _.InlineChart != null)
             .ToList();
 

@@ -29,7 +29,7 @@ public class ListMarkerSuffixTests
     {
         var document = new DocumentParser().Parse(Fixture);
         var suffixes = document.Elements
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.Numbering != null)
             .Select(_ => _.Properties.Numbering!.Suffix)
             .Distinct()

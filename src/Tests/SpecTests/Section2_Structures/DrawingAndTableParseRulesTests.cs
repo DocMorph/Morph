@@ -36,9 +36,9 @@ public class DrawingAndTableParseRulesTests
         var afterBreak = elements.Skip(pageBreak + 1).TakeWhile(_ => _ is not TableElement).ToList();
 
         // The group's shapes, then the one paragraph that anchors them, with both of its spaces.
-        var paragraphs = afterBreak.OfType<ParagraphElement>().ToList();
+        var paragraphs = afterBreak.Paragraphs().ToList();
         await Assert.That(paragraphs.Count).IsEqualTo(1);
-        await Assert.That(string.Concat(paragraphs[0].Runs.Select(_ => _.Text))).IsEqualTo("  ");
+        await Assert.That(paragraphs[0].Runs.Text()).IsEqualTo("  ");
         await Assert.That(afterBreak.OfType<FloatingShapeElement>().Count()).IsGreaterThan(1);
         await Assert.That(afterBreak.OfType<FloatingShapeElement>().All(_ => ReferenceEquals(_.AnchorParagraph, paragraphs[0]))).IsTrue();
     }

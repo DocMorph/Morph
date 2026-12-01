@@ -17,7 +17,7 @@ public class SheetFidelityTests
         Sheet(workbook).OfType<TableElement>().First();
 
     static string Text(TableCell cell) =>
-        string.Concat(cell.Content.OfType<ParagraphElement>().SelectMany(_ => _.Runs).Select(_ => _.Text));
+        cell.Content.Paragraphs().Runs().Text();
 
     static IEnumerable<(TableRow Row, TableCell Cell)> Cells(TableElement grid) =>
         grid.Rows.SelectMany(row => row.Cells.Select(cell => (row, cell)));
@@ -31,7 +31,7 @@ public class SheetFidelityTests
     [Test]
     public async Task An_indent_is_three_spaces_of_the_body_font_whatever_the_zoom()
     {
-        var paragraph = Cell(Grid("social-media-editorial-theme-calendar"), "Week 1").Content.OfType<ParagraphElement>().First();
+        var paragraph = Cell(Grid("social-media-editorial-theme-calendar"), "Week 1").Content.FirstParagraph();
 
         // Arial 12's space is 27.78 of the printer's 600-dpi dots: 28, three to a level, 84 dots
         await Assert.That(paragraph.Properties.LeftIndentPoints).IsEqualTo(5 * 84 * 72 / 600.0).Within(0.001);
@@ -64,7 +64,7 @@ public class SheetFidelityTests
     public async Task A_rich_strings_runs_keep_their_own_look()
     {
         var runs = Cells(Grid("business-plan-checklist"))
-            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(_ => _.Runs).ToList())
+            .Select(_ => _.Cell.Content.Paragraphs().Runs().ToList())
             .First(_ => _.Count > 1 && _[0].Text.StartsWith("Strengths:"));
 
         await Assert.That(runs[0].Properties.Bold).IsTrue();
@@ -79,7 +79,7 @@ public class SheetFidelityTests
     public async Task A_wrapped_cells_lines_stack_at_their_fonts_standard_heights()
     {
         var runs = Cells(Grid("business-plan-checklist"))
-            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().SelectMany(_ => _.Runs).ToList())
+            .Select(_ => _.Cell.Content.Paragraphs().Runs().ToList())
             .First(_ => _.Count > 1 && _[0].Text.StartsWith("Strengths:"));
 
         var bold = runs[0].Properties.LinePitchPoints!.Value;
@@ -128,7 +128,7 @@ public class SheetFidelityTests
     [Test]
     public async Task Print_title_columns_count_again_in_the_fit()
     {
-        var header = Cell(Grid("construction-proposal"), "QUANTITY").Content.OfType<ParagraphElement>().First().Runs[0];
+        var header = Cell(Grid("construction-proposal"), "QUANTITY").Content.FirstParagraph().Runs[0];
 
         await Assert.That(header.Properties.FontSizePoints).IsEqualTo(14 * 0.61).Within(0.01);
     }
@@ -212,7 +212,7 @@ public class SheetFidelityTests
     public async Task An_accounting_fill_spans_the_cell()
     {
         var runs = Cells(Grid("back-to-school-planner"))
-            .Select(_ => _.Cell.Content.OfType<ParagraphElement>().First())
+            .Select(_ => _.Cell.Content.FirstParagraph())
             .First(_ => _.Runs.Any(_ => _.IsTab));
 
         await Assert.That(runs.Runs[0].Text.Trim()).IsEqualTo("$");
@@ -244,8 +244,8 @@ public class SheetFidelityTests
     public async Task A_shapes_text_shrinks_with_the_sheet()
     {
         var label = Sheet("inventory-list-accessibility-guide").OfType<FloatingTextBoxElement>()
-            .SelectMany(_ => _.Content.OfType<ParagraphElement>())
-            .SelectMany(_ => _.Runs)
+            .SelectMany(_ => _.Content.Paragraphs())
+            .Runs()
             .First(_ => _.Text == "Inventory list");
 
         await Assert.That(label.Properties.FontSizePoints).IsLessThan(16);
@@ -296,8 +296,8 @@ public class SheetFidelityTests
     public async Task A_shapes_text_takes_its_styles_font_colour()
     {
         var label = Sheet("basic-business-invoice").OfType<FloatingTextBoxElement>()
-            .SelectMany(_ => _.Content.OfType<ParagraphElement>())
-            .SelectMany(_ => _.Runs)
+            .SelectMany(_ => _.Content.Paragraphs())
+            .Runs()
             .First(_ => _.Text.Contains("LOGO"));
 
         await Assert.That(label.Properties.ColorHex).IsEqualTo("FFFFFF");
@@ -393,7 +393,7 @@ public class SheetFidelityTests
     [Test]
     public async Task A_merge_cut_by_the_page_lays_out_over_the_whole_merge()
     {
-        var title = Cell(Grid("to-do-list"), "TO-DO LIST").Content.OfType<ParagraphElement>().First();
+        var title = Cell(Grid("to-do-list"), "TO-DO LIST").Content.FirstParagraph();
 
         await Assert.That(title.Properties.RightIndentPoints).IsLessThan(0);
     }

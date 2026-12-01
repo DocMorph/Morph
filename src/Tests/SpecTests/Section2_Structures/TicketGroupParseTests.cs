@@ -28,7 +28,7 @@ public class TicketGroupParseTests
         var table = elements.Select((element, index) => (element, index)).First(_ => _.element is TableElement).index;
 
         // The anchor paragraph's mark (spacing after 0) takes a line before the first ticket table.
-        var mark = elements.Take(table).OfType<ParagraphElement>().Single();
+        var mark = elements.Take(table).Paragraph();
         await Assert.That(mark.Runs.Count).IsEqualTo(0);
         await Assert.That(mark.IsAnchorOnlyMark).IsFalse();
     }

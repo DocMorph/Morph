@@ -35,7 +35,7 @@ public class BulletCheckboxTests
         using var stream = new MemoryStream(BuildDocx(levels));
         return parser.Parse(stream)
             .Elements
-            .OfType<ParagraphElement>()
+            .Paragraphs()
             .Where(_ => _.Properties.Numbering != null)
             .Select(_ => _.Properties.Numbering!.Text)
             .ToList();

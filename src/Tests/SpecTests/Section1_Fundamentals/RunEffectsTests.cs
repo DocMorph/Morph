@@ -20,7 +20,7 @@ public class RunEffectsTests
             rPr.AppendChild(new Vanish());
         }, "secret");
 
-        var para = doc.Elements.OfType<ParagraphElement>().First();
+        var para = doc.Elements.FirstParagraph();
         // Hidden runs are filtered at parse time, so the paragraph ends up with no runs.
         await Assert.That(para.Runs.Count).IsEqualTo(0);
     }
@@ -33,7 +33,7 @@ public class RunEffectsTests
             rPr.AppendChild(new SpecVanish());
         }, "structural");
 
-        var para = doc.Elements.OfType<ParagraphElement>().First();
+        var para = doc.Elements.FirstParagraph();
         await Assert.That(para.Runs.Count).IsEqualTo(0);
     }
 
@@ -46,7 +46,7 @@ public class RunEffectsTests
             rPr.AppendChild(new Position { Val = "12" });
         });
 
-        var run = doc.Elements.OfType<ParagraphElement>().First().Runs[0];
+        var run = doc.Elements.FirstParagraph().Runs[0];
         await Assert.That(run.Properties.BaselineShiftPoints).IsEqualTo(6.0);
     }
 
@@ -58,7 +58,7 @@ public class RunEffectsTests
             rPr.AppendChild(new Position { Val = "-8" });
         });
 
-        var run = doc.Elements.OfType<ParagraphElement>().First().Runs[0];
+        var run = doc.Elements.FirstParagraph().Runs[0];
         await Assert.That(run.Properties.BaselineShiftPoints).IsEqualTo(-4.0);
     }
 
@@ -70,7 +70,7 @@ public class RunEffectsTests
             rPr.AppendChild(new Border { Val = BorderValues.Single, Size = 8, Color = "FF0000", Space = 4 });
         });
 
-        var run = doc.Elements.OfType<ParagraphElement>().First().Runs[0];
+        var run = doc.Elements.FirstParagraph().Runs[0];
         var border = run.Properties.Border;
         await Assert.That(border).IsNotNull();
         await Assert.That(border!.IsVisible).IsTrue();
@@ -84,15 +84,15 @@ public class RunEffectsTests
     public async Task Emboss_Imprint_OutlineOnly_FlowFromRPr()
     {
         var emboss = ParseSingleParagraph(rPr => rPr.AppendChild(new Emboss()))
-            .Elements.OfType<ParagraphElement>().First().Runs[0];
+            .Elements.FirstParagraph().Runs[0];
         await Assert.That(emboss.Properties.Emboss).IsTrue();
 
         var imprint = ParseSingleParagraph(rPr => rPr.AppendChild(new Imprint()))
-            .Elements.OfType<ParagraphElement>().First().Runs[0];
+            .Elements.FirstParagraph().Runs[0];
         await Assert.That(imprint.Properties.Imprint).IsTrue();
 
         var outlineOnly = ParseSingleParagraph(rPr => rPr.AppendChild(new OoxmlOutline()))
-            .Elements.OfType<ParagraphElement>().First().Runs[0];
+            .Elements.FirstParagraph().Runs[0];
         await Assert.That(outlineOnly.Properties.OutlineOnly).IsTrue();
     }
 
@@ -112,7 +112,7 @@ public class RunEffectsTests
                     {
                         DirectionAngle = 5400000
                     }))
-            .Elements.OfType<ParagraphElement>().First().Runs[0];
+            .Elements.FirstParagraph().Runs[0];
 
         var shadow = run.Properties.Shadow;
         await Assert.That(shadow).IsNotNull();

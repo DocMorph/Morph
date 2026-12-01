@@ -107,7 +107,7 @@ public class TableStyleInheritanceTests
     public async Task An_empty_cell_paragraph_s_mark_takes_the_table_style_s_size()
     {
         var table = Parse().Elements.OfType<TableElement>().First();
-        var empty = table.Rows[1].Cells[0].Content.OfType<ParagraphElement>().Single();
+        var empty = table.Rows[1].Cells[0].Content.Paragraph();
 
         await Assert.That(empty.Runs.Count).IsEqualTo(0);
         await Assert.That(empty.Properties.ParagraphMarkFontSizePoints).IsEqualTo(9);
@@ -119,7 +119,7 @@ public class TableStyleInheritanceTests
     [Test]
     public async Task An_empty_paragraph_naming_an_undefined_style_takes_the_document_default()
     {
-        var empty = Parse().Elements.OfType<ParagraphElement>().Last();
+        var empty = Parse().Elements.LastParagraph();
 
         await Assert.That(empty.Properties.ParagraphMarkFontSizePoints).IsEqualTo(11);
         await Assert.That(empty.Properties.ParagraphMarkFontFamily).IsEqualTo("Arial");

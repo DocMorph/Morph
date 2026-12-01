@@ -70,7 +70,7 @@ public class EastAsiaFontHintTests
     static Run FirstRun(MemoryStream stream)
     {
         var document = new DocumentParser().Parse(stream);
-        return document.Elements.OfType<ParagraphElement>().First().Runs[0];
+        return document.Elements.FirstParagraph().Runs[0];
     }
 
     static MemoryStream BuildDocument(RunFonts fonts, string text)

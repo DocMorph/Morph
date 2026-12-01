@@ -34,7 +34,7 @@ public class AutoSpacingTests
     const string autoBoth = """w:before="100" w:beforeAutospacing="1" w:after="100" w:afterAutospacing="1" """;
 
     static ParagraphProperties Properties(ParsedDocument document, int index) =>
-        document.Elements.OfType<ParagraphElement>().ElementAt(index).Properties;
+        document.Elements.Paragraphs().ElementAt(index).Properties;
 
     // B1: 5pt declared either side opened 14.2pt above and below; D1: 40pt declared opened 13.6.
     [Test]
@@ -75,7 +75,7 @@ public class AutoSpacingTests
     {
         var cell = Paragraph("first", autoBoth) + Paragraph("middle", autoBoth) + Paragraph("last", autoBoth);
         var document = Parse($"""<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr>{cell}</w:tc></w:tr></w:tbl><w:p/>""");
-        var paragraphs = ((TableElement) document.Elements[0]).Rows[0].Cells[0].Content.OfType<ParagraphElement>().Select(_ => _.Properties).ToList();
+        var paragraphs = ((TableElement) document.Elements[0]).Rows[0].Cells[0].Content.Paragraphs().Select(_ => _.Properties).ToList();
 
         await Assert.That(paragraphs[0].SpacingBeforePoints).IsEqualTo(0);
         await Assert.That(paragraphs[0].SpacingAfterPoints).IsEqualTo(14);

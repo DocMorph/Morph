@@ -16,8 +16,8 @@ public class WordSubstitutionAndSpacingTests
     [Test]
     public async Task A_right_to_left_run_takes_the_complex_script_face()
     {
-        var run = Parse(Path.Combine("feature_capture", "01")).Elements.OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+        var run = Parse(Path.Combine("feature_capture", "01")).Elements.Paragraphs()
+            .Runs()
             .Single(_ => _.Text == "All features");
 
         await Assert.That(run.Properties.FontFamily).IsEqualTo("Times New Roman");
@@ -43,8 +43,7 @@ public class WordSubstitutionAndSpacingTests
     [Test]
     public async Task Under_the_old_spacing_rule_before_and_after_add()
     {
-        var heading = Parse("ole_chart_preview").Elements.OfType<ParagraphElement>()
-            .First(_ => _.Properties.StyleId == "Heading1");
+        var heading = Parse("ole_chart_preview").Elements.FirstParagraph(_ => _.Properties.StyleId == "Heading1");
 
         await Assert.That(heading.Properties.AddsSpacingBefore).IsTrue();
         await Assert.That(ParagraphGap.Before(11.25f, "BodyText", true, heading.Properties)).IsEqualTo(12f);

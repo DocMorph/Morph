@@ -56,8 +56,8 @@ public class RichCellTextTests
         var table = document.Elements.OfType<TableElement>().Single();
         return string.Concat(
             table.Rows[0].Cells[0].Content
-                .OfType<ParagraphElement>()
-                .SelectMany(_ => _.Runs)
+                .Paragraphs()
+                .Runs()
                 .Select(_ => _.Text));
     }
 

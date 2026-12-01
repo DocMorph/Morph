@@ -256,8 +256,8 @@ public class TableCellMarginParseTests
             .OfType<TableElement>()
             .SelectMany(_ => _.Rows)
             .SelectMany(_ => _.Cells)
-            .First(_ => _.Content.OfType<ParagraphElement>()
-                .Any(para => string.Concat(para.Runs.Select(_ => _.Text))
+            .First(_ => _.Content.Paragraphs()
+                .Any(para => para.Runs.Text()
                     .Contains("problem statement", StringComparison.OrdinalIgnoreCase)));
 
         await Assert.That(headingCell.Properties.Padding).IsNotNull();

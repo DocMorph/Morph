@@ -34,7 +34,7 @@ public class StylelessDefaultFontTests
     {
         using var stream = new MemoryStream(docx);
         var document = new DocumentParser(defaultFont).Parse(stream);
-        return document.Elements.OfType<ParagraphElement>().First().Runs.First(_ => _.Text.Length > 0).Properties;
+        return document.Elements.FirstParagraph().Runs.First(_ => _.Text.Length > 0).Properties;
     }
 
     [Test]

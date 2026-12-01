@@ -67,8 +67,8 @@ public class RunSourceTests
 
         var document = Parse(docx, captureSources: true);
         var cells = document.Elements.OfType<TableElement>().Single().Rows.Single().Cells;
-        var inCells = cells.SelectMany(_ => _.Content.OfType<ParagraphElement>()).SelectMany(_ => _.Runs).ToList();
-        var last = document.Elements.OfType<ParagraphElement>().Last().Runs;
+        var inCells = cells.SelectMany(_ => _.Content.Paragraphs()).Runs().ToList();
+        var last = document.Elements.LastParagraph().Runs;
 
         await Assert.That(Stamps(inCells)).IsEqualTo("'b'@1+0 'c'@2+0");
         await Assert.That(Stamps(last)).IsEqualTo("'d'@3+0");
@@ -122,8 +122,8 @@ public class RunSourceTests
     static List<Run> Runs(byte[] docx, bool captureSources) =>
         Parse(docx, captureSources)
             .Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .ToList();
 
     static string Stamps(IEnumerable<Run> runs) =>

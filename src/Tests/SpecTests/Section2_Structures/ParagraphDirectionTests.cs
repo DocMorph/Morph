@@ -33,7 +33,7 @@ public class ParagraphDirectionTests
         $"<w:p><w:pPr>{properties}</w:pPr><w:r><w:t>{text}</w:t></w:r></w:p>";
 
     static ParagraphProperties Properties(ParsedDocument document, int index) =>
-        document.Elements.OfType<ParagraphElement>().ElementAt(index).Properties;
+        document.Elements.Paragraphs().ElementAt(index).Properties;
 
     // No jc, left and start stand the line at the right margin; right and end at the left; center stays
     [Test]

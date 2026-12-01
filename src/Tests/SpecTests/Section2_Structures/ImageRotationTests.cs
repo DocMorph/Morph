@@ -12,8 +12,8 @@ public class ImageRotationTests
         var doc = parser.Parse(inputFile);
 
         var run = doc.Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .Single(_ => _.InlineImageData is { Length: > 0 });
 
         await Assert.That(run.InlineImageRotationDegrees).IsEqualTo(45);
@@ -28,8 +28,8 @@ public class ImageRotationTests
         var doc = parser.Parse(inputFile);
 
         var run = doc.Elements
-            .OfType<ParagraphElement>()
-            .SelectMany(_ => _.Runs)
+            .Paragraphs()
+            .Runs()
             .Single(_ => _.InlineImageData is { Length: > 0 });
 
         await Assert.That(run.InlineImageRotationDegrees).IsEqualTo(0);
