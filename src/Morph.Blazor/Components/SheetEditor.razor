@@ -43,7 +43,7 @@
                         </select>
                     </div>
                     <div class="editor-row">
-                        @Toggle("Bold (Ctrl+B)", Lucide.Bold, ActiveLook.Bold, () => ToggleAsync(_ => _.Bold, _ => new() { Bold = _ }))
+                        @Toggle("Bold (Ctrl+B)", Lucide.LetterB, ActiveLook.Bold, () => ToggleAsync(_ => _.Bold, _ => new() { Bold = _ }))
                         @Toggle("Italic (Ctrl+I)", Lucide.Italic, ActiveLook.Italic, () => ToggleAsync(_ => _.Italic, _ => new() { Italic = _ }))
                         @Toggle("Underline (Ctrl+U)", Lucide.Underline, ActiveLook.Underline, () => ToggleAsync(_ => _.Underline, _ => new() { Underline = _ }))
                         @Toggle("Strikethrough", Lucide.Strikethrough, ActiveLook.Strikethrough, () => ToggleAsync(_ => _.Strikethrough, _ => new() { Strikethrough = _ }))
@@ -152,9 +152,9 @@
                     <span class="editor-anchor">
                         <button type="button" class="editor-tool" title="Clear" aria-haspopup="menu" aria-expanded="@(menu == clearMenu ? "true" : "false")"
                                 disabled="@(!Editable)" @onmousedown:preventDefault @onclick="() => ToggleMenu(clearMenu)">
-                            <Iconify Value="Lucide.RemoveFormatting" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.RemoveFormatting)
                             Clear
-                            <Iconify Value="Lucide.ChevronDown" class="editor-caret" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.ChevronDown, "editor-caret")
                         </button>
                         @if (menu == clearMenu)
                         {
@@ -185,13 +185,13 @@
             <input class="sheet-find" aria-label="Find" placeholder="Find in this sheet" value="@findText" spellcheck="false"
                    @oninput="_ => findText = _.Value?.ToString() ?? string.Empty" />
             <button type="button" class="viewer-button" title="Previous (Shift+Enter)" aria-label="Previous" @onclick="() => FindNext(false)">
-                <Iconify Value="Lucide.ChevronUp" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ChevronUp)
             </button>
             <button type="button" class="viewer-button" title="Next (Enter)" aria-label="Next" @onclick="() => FindNext(true)">
-                <Iconify Value="Lucide.ChevronDown" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ChevronDown)
             </button>
             <button type="button" class="viewer-button" title="Close" aria-label="Close find" @onclick="() => { findOpen = false; return FocusAsync(); }">
-                <Iconify Value="Lucide.X" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.X)
             </button>
         </div>
     }
@@ -313,7 +313,7 @@
             }
             <button type="button" class="viewer-button sheet-tab-add" title="New sheet (Shift+F11)" aria-label="New sheet" disabled="@(!CanChangeSheets)"
                     @onmousedown:preventDefault @onclick="() => AddSheetAsync(sheetIndex + 1)">
-                <Iconify Value="Lucide.Plus" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.Plus)
             </button>
         }
     </div>
@@ -352,11 +352,11 @@
         }
         <span class="editor-status-zoom">
             <button type="button" class="viewer-button" title="Zoom out" aria-label="Zoom out" @onmousedown:preventDefault @onclick="() => ZoomAsync(-0.1)">
-                <Iconify Value="Lucide.ZoomOut" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ZoomOut)
             </button>
             <span class="editor-zoom-value">@($"{Math.Round(zoom * 100)}%")</span>
             <button type="button" class="viewer-button" title="Zoom in" aria-label="Zoom in" @onmousedown:preventDefault @onclick="() => ZoomAsync(0.1)">
-                <Iconify Value="Lucide.ZoomIn" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ZoomIn)
             </button>
         </span>
     </div>
@@ -367,13 +367,13 @@
     RenderFragment Button(string title, Icon icon, Func<Task> run, bool off) =>
         @<button type="button" class="viewer-button" title="@title" aria-label="@title" disabled="@off"
                  @onmousedown:preventDefault @onclick="run">
-            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(icon)
         </button>;
 
     RenderFragment Toggle(string title, Icon icon, bool on, Func<Task> run) =>
         @<button type="button" class="viewer-button" title="@title" aria-label="@title" aria-pressed="@(on ? "true" : "false")"
                  disabled="@(!Editable)" @onmousedown:preventDefault @onclick="run">
-            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(icon)
         </button>;
 
     RenderFragment TextButton(string title, string label, Func<Task> run) =>
@@ -384,7 +384,7 @@
         @<button type="button" class="viewer-button editor-dropdown-button" title="@title" aria-label="@title" aria-haspopup="menu"
                  aria-expanded="@(menu == name ? "true" : "false")" disabled="@(!Editable)"
                  @onmousedown:preventDefault @onclick="() => ToggleMenu(name)">
-            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(icon)
         </button>;
 
     RenderFragment MenuItem(string label, Func<Task> run, bool off = false) =>
@@ -394,9 +394,9 @@
     RenderFragment DropButton(string title, string label, Icon icon, string name) =>
         @<button type="button" class="editor-tool" title="@title" aria-haspopup="menu" aria-expanded="@(menu == name ? "true" : "false")"
                  disabled="@(!Editable)" @onmousedown:preventDefault @onclick="() => ToggleMenu(name)">
-            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(icon)
             @label
-            <Iconify Value="Lucide.ChevronDown" class="editor-caret" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(Lucide.ChevronDown, "editor-caret")
         </button>;
 
     RenderFragment Palette(string label, Func<string, Task> pick, string none) =>

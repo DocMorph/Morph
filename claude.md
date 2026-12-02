@@ -291,9 +291,14 @@ ribbon of tabs over the pages, a status bar under them. It **inherits** `MorphVi
 draws the viewer's own fragments (`FindBar`, `Body`, `PageNavigation`, …, defined in `MorphViewer.razor`)
 under its ribbon; the members its markup binds to are `internal` for that. **Text editing exists only in
 the editor**: the viewer's `Editing` is false and MorphEditor's true, and the viewer has no edit toggle or
-editing bar. Every icon in the package and the app is Lucide's through IconifyBundle (`<Iconify
-Value="Lucide.X" />`); the pack's generator runs per project and sees `.razor` markup, compiling in only
-the icons named.
+editing bar. Every icon in the package and the app is Lucide's through IconifyBundle; the pack's
+generator runs per project and sees `.razor` markup, compiling in only the icons named. `Morph.Blazor`
+references IconifyBundle **build-time only** (`PrivateAssets="all" IncludeAssets="build;buildtransitive"`),
+so the generator embeds `Icon` and the used Lucide icons into Morph.Blazor.dll as internal types and the
+package depends on no IconifyBundle assembly. Its markup therefore draws icons with
+`@IconMarkup.Decorative(Lucide.X)` (Razor binds no internal component, so there is no `<Iconify>` there),
+and no IconifyBundle type may appear in its public API (`InputFormatInfo.Icon` is internal). The app
+(`Morph.Web`) references the packages normally and uses `<Iconify Value="Lucide.X" />`.
 
 The editor **edits** a Word document's text, on the same footing and with the same split:
 

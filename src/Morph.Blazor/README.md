@@ -12,7 +12,9 @@ components from this package.
 
 Every icon the components draw is [Lucide](https://lucide.dev/)'s, through
 [IconifyBundle](https://github.com/Papyrine/IconifyBundle): only the icons named are compiled in, each
-rendered as an inline `<svg>` in the text colour, so the package fetches no icon font or sprite.
+rendered as an inline `<svg>` in the text colour, so the package fetches no icon font or sprite. IconifyBundle
+is used at build time only: the icons are embedded into this assembly, so the package brings no IconifyBundle
+dependency into an app.
 
 ## Install
 

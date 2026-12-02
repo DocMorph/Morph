@@ -45,14 +45,14 @@
                 {
                     <button type="button" class="viewer-button" title="Save (Ctrl+S)" aria-label="Save" aria-keyshortcuts="Control+S"
                             disabled="@(!HasDocument || saving)" @onmousedown:preventDefault @onclick="SaveAsync">
-                        <Iconify Value="Lucide.Save" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.Save)
                     </button>
                 }
                 else if (ShowDownload)
                 {
                     <button type="button" class="viewer-button" title="Save a copy (Ctrl+S)" aria-label="Save a copy" aria-keyshortcuts="Control+S"
                             disabled="@(!HasDocument)" @onmousedown:preventDefault @onclick="DownloadAsync">
-                        <Iconify Value="Lucide.Save" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.Save)
                     </button>
                 }
             </div>
@@ -147,11 +147,11 @@
             <span class="editor-status-note" role="status" aria-live="polite">@editNote</span>
             <span class="editor-status-zoom">
                 <button type="button" class="viewer-button" title="Zoom out" aria-label="Zoom out" @onmousedown:preventDefault @onclick="() => ZoomByAsync(-1)">
-                    <Iconify Value="Lucide.ZoomOut" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.ZoomOut)
                 </button>
                 <span class="editor-zoom-value">@($"{Math.Round(scale * 100)}%")</span>
                 <button type="button" class="viewer-button" title="Zoom in" aria-label="Zoom in" @onmousedown:preventDefault @onclick="() => ZoomByAsync(1)">
-                    <Iconify Value="Lucide.ZoomIn" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.ZoomIn)
                 </button>
             </span>
         </div>
@@ -175,18 +175,18 @@
             @if (ShowNew)
             {
                 <button type="button" role="menuitem" class="editor-menu-item" @onmousedown:preventDefault @onclick="NewAsync">
-                    <Iconify Value="Lucide.FilePlus2" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.FilePlus2)
                     New blank document
                 </button>
                 <button type="button" role="menuitem" class="editor-menu-item" @onmousedown:preventDefault @onclick="NewBookAsync">
-                    <Iconify Value="Lucide.FileSpreadsheet" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.FileSpreadsheet)
                     New blank workbook
                 </button>
             }
             @if (ShowOpenFile)
             {
                 <label role="menuitem" class="editor-menu-item">
-                    <Iconify Value="Lucide.FolderOpen" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.FolderOpen)
                     Open…
                     <InputFile OnChange="OpenFromMenuAsync" class="file-input" accept="@ConversionService.ReadableAccept" aria-label="Open" />
                 </label>
@@ -196,14 +196,14 @@
                 @if (SavesInPlace)
                 {
                     <button type="button" role="menuitem" class="editor-menu-item" disabled="@saving" @onmousedown:preventDefault @onclick="SaveInPlaceFromMenuAsync">
-                        <Iconify Value="Lucide.Save" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.Save)
                         Save
                     </button>
                 }
                 @if (ShowDownload)
                 {
                     <button type="button" role="menuitem" class="editor-menu-item" @onmousedown:preventDefault @onclick="SaveFromMenuAsync">
-                        <Iconify Value="Lucide.Save" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.Save)
                         Save a copy (@(sourceInfo?.Extension))
                     </button>
                 }
@@ -212,7 +212,7 @@
                 {
                     var chosen = format;
                     <button type="button" role="menuitem" class="editor-menu-item" @onmousedown:preventDefault @onclick="() => ExportFromMenuAsync(chosen.Format)">
-                        <Iconify Value="Lucide.FileOutput" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.FileOutput)
                         @chosen.DisplayName (@chosen.Extension)
                     </button>
                 }
@@ -220,7 +220,7 @@
                 {
                     <div class="editor-menu-separator" role="separator"></div>
                     <button type="button" role="menuitem" class="editor-menu-item" @onmousedown:preventDefault @onclick="PrintFromMenuAsync">
-                        <Iconify Value="Lucide.Printer" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.Printer)
                         Print…
                     </button>
                 }
@@ -604,7 +604,7 @@
                  @onmousedown:preventDefault="@(command.Handler == CommandHandler.Component)" @onclick="ClickOf(command)">
             @if (command.Icon is { } icon)
             {
-                <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(icon)
             }
             @if (look is ToolLook.Large or ToolLook.Small)
             {
@@ -613,7 +613,7 @@
             @badge
             @if (look == ToolLook.Large && command.Menu is not null)
             {
-                <Iconify Value="Lucide.ChevronDown" class="editor-caret" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ChevronDown, "editor-caret")
             }
         </button>;
 
@@ -623,9 +623,9 @@
     // data-squeeze that it can first get smaller — so .NET draws both forms and the stylesheet shows one.
     RenderFragment Fold(string label, Icon icon) =>
         @<button type="button" class="editor-fold" aria-haspopup="true" aria-expanded="false" @onmousedown:preventDefault>
-            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(icon)
             @label
-            <Iconify Value="Lucide.ChevronDown" class="editor-caret" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(Lucide.ChevronDown, "editor-caret")
         </button>;
 
     // A menu, drawn from its lines (MenuLine, made in MorphEditor.Menus): every dropdown of the ribbon
@@ -716,7 +716,7 @@
                                        data-edit-show="font" data-value="@CurrentFont" value="@CurrentFont" disabled="@Off(Commands.Font)" @onchange="OnFontTypedAsync" />
                                 <button type="button" class="editor-dropdown editor-font-button" title="Fonts" aria-label="Fonts" aria-haspopup="@Commands.Font.Opens"
                                         aria-expanded="@Expanded(fontMenu)" disabled="@Off(Commands.Font)" @onmousedown:preventDefault @onclick="() => RunCommandAsync(Commands.Font)">
-                                    <Iconify Value="Lucide.ChevronDown" aria-hidden="true" focusable="false" />
+                                    @IconMarkup.Decorative(Lucide.ChevronDown)
                                 </button>
                                 @if (menu == fontMenu)
                                 {
@@ -745,7 +745,7 @@
                                        data-edit-show="size" data-value="@SizeLabel(CurrentSize)" value="@SizeLabel(CurrentSize)" disabled="@Off(Commands.FontSize)" @onchange="OnSizeTypedAsync" />
                                 <button type="button" class="editor-dropdown editor-size-button" title="Font sizes" aria-label="Font sizes" aria-haspopup="@Commands.FontSize.Opens"
                                         aria-expanded="@Expanded(sizeMenu)" disabled="@Off(Commands.FontSize)" @onmousedown:preventDefault @onclick="() => RunCommandAsync(Commands.FontSize)">
-                                    <Iconify Value="Lucide.ChevronDown" aria-hidden="true" focusable="false" />
+                                    @IconMarkup.Decorative(Lucide.ChevronDown)
                                 </button>
                                 @if (menu == sizeMenu)
                                 {
@@ -905,11 +905,11 @@
                     <span class="editor-anchor editor-gallery-arrows">
                         <button type="button" class="viewer-button" title="Previous styles" aria-label="Previous styles"
                                 disabled="@(Off(Commands.Styles) || !CanPageGallery(-1))" @onmousedown:preventDefault @onclick="() => PageGallery(-1)">
-                            <Iconify Value="Lucide.ChevronUp" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.ChevronUp)
                         </button>
                         <button type="button" class="viewer-button" title="More styles" aria-label="More styles"
                                 disabled="@(Off(Commands.Styles) || !CanPageGallery(1))" @onmousedown:preventDefault @onclick="() => PageGallery(1)">
-                            <Iconify Value="Lucide.ChevronDown" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.ChevronDown)
                         </button>
                         @Tool(Commands.Styles, ToolLook.Icon, label: $"Paragraph style: {CurrentStyleName}", classes: "editor-style-button")
                         @if (menu == stylesMenu)
@@ -961,7 +961,7 @@
     // A box of Layout › Paragraph, its command's: the caret's paragraph's value, in the unit it is typed in.
     RenderFragment ParagraphBox(EditorCommand box, string label, string unit, Icon icon, string step, string? least) =>
         @<label class="editor-size-field editor-paragraph-box" title="@($"{box.Label} ({unit})")">
-            <Iconify Value="@icon" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(icon)
             <span class="editor-paragraph-label" aria-hidden="true">@label</span>
             <input type="number" class="editor-input editor-paragraph-input" step="@step" min="@least" aria-label="@($"{box.Label} in {(unit == "cm" ? "centimetres" : "points")}")"
                    value="@ParagraphValue(box)" disabled="@Off(box)" @onchange="_ => OnParagraphBoxAsync(box, _)" />
@@ -1075,7 +1075,7 @@
                     @* The picker opens from the click itself, which a browser asks of a file input; where the
                        picture is to go is taken on the way. *@
                     <label class="editor-tool editor-large @(Off(Commands.Picture) ? "editor-tool-disabled" : "")" @onmousedown:preventDefault @onclick="() => RunCommandAsync(Commands.Picture)">
-                        <Iconify Value="Lucide.ImagePlus" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.ImagePlus)
                         @Commands.Picture.Label
                         <InputFile OnChange="InsertPictureAsync" class="file-input" accept=".png,.jpg,.jpeg,.gif,.bmp" aria-label="@Commands.Picture.Label" disabled="@Off(Commands.Picture)" />
                     </label>
@@ -1193,7 +1193,7 @@
                 <div class="editor-group-body">
                     <div class="editor-stack editor-stack-three">
                         <label class="editor-size-field" title="Column width, in centimetres">
-                            <Iconify Value="Lucide.MoveHorizontal" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.MoveHorizontal)
                             <input type="number" class="editor-input editor-width-input" min="@Number(leastColumn)" max="@Number(widestColumn)" step="0.1" placeholder="cm"
                                    aria-label="Column width in centimetres" disabled="@(!Commands.InATable(state))"
                                    value="@ColumnWidthShown" @onchange="OnColumnWidthAsync" />
@@ -1360,7 +1360,7 @@
             @if (recovery is { } found)
             {
                 <div class="editor-recover" role="group" aria-label="Unsaved document">
-                    <Iconify Value="Lucide.FileClock" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.FileClock)
                     <span class="editor-recover-text"><strong>@found.Name</strong> was edited on @recoveryTime and not saved.</span>
                     <button type="button" class="editor-button editor-button-primary" @onclick="RecoverAsync">Recover</button>
                     <button type="button" class="editor-button" @onclick="DiscardRecoveryAsync">Discard</button>
@@ -1376,11 +1376,11 @@
                     @if (ShowNew)
                     {
                         <button type="button" class="editor-start-new" @onclick="NewAsync">
-                            <Iconify Value="Lucide.FilePlus2" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.FilePlus2)
                             Blank document
                         </button>
                         <button type="button" class="editor-start-new" @onclick="NewBookAsync">
-                            <Iconify Value="Lucide.FileSpreadsheet" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.FileSpreadsheet)
                             Blank workbook
                         </button>
                     }
@@ -1398,11 +1398,11 @@
             {
                 <div class="sample-row">
                     <button type="button" class="sample-btn" @onclick="() => LoadSampleAsync(ConversionService.Find(InputFormat.Docx))">
-                        <Iconify Value="Lucide.FileText" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.FileText)
                         Sample Word document
                     </button>
                     <button type="button" class="sample-btn" @onclick="() => LoadSampleAsync(ConversionService.Find(InputFormat.Xlsx))">
-                        <Iconify Value="Lucide.FileSpreadsheet" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.FileSpreadsheet)
                         Sample Excel workbook
                     </button>
                 </div>
