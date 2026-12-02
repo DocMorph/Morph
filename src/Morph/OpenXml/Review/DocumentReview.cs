@@ -344,7 +344,9 @@ sealed class DocumentReview
     sealed class Reader(int partIndex, ReviewPart part, OpenXmlElement root, FormatWords words)
     {
         readonly Dictionary<OpenXmlElement, int> ordinals = [with(ReferenceEqualityComparer.Instance)];
-        readonly Dictionary<OoxmlRun, int> runOrdinals = SourceRuns.Index(root);
+
+        // Numbered by Read, when there is anything to read.
+        Dictionary<OoxmlRun, int> runOrdinals = [];
         readonly Dictionary<OpenXmlElement, Builder> builderOf = [with(ReferenceEqualityComparer.Instance)];
         readonly Dictionary<string, Builder> moves = [with(StringComparer.Ordinal)];
         readonly List<Builder> builders = [];
@@ -365,11 +367,27 @@ sealed class DocumentReview
 
         public void Read()
         {
-            foreach (var element in RevisionElements.Enumerate(root))
+            // Most documents have no revision and no comment, which one look at every element settles.
+            var commented = false;
+            foreach (var element in root.Descendants())
             {
-                ordinals[element] = ordinals.Count;
+                if (RevisionElements.IsRevision(element))
+                {
+                    ordinals[element] = ordinals.Count;
+                }
+                else if (element is CommentRangeStart or CommentRangeEnd or CommentReference)
+                {
+                    commented = true;
+                }
             }
 
+            if (ordinals.Count == 0 &&
+                !(commented && Tracked))
+            {
+                return;
+            }
+
+            runOrdinals = SourceRuns.Index(root);
             flows.Push(new());
             Visit(root);
         }

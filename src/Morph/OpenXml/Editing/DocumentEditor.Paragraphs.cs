@@ -117,7 +117,26 @@ static partial class DocumentEditor
     public static Func<Paragraph, bool> Unindents(WordprocessingDocument document)
     {
         var editing = new Editing(document, new("", DateTimeOffset.MinValue, false));
-        return editing.Unindents;
+
+        // With no list and no indent of its own, what the paragraph's style says: asked once a style.
+        var byStyle = new Dictionary<string, bool>(StringComparer.Ordinal);
+        return paragraph =>
+        {
+            var properties = paragraph.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.ParagraphProperties>();
+            if (properties?.GetFirstChild<NumberingProperties>() != null ||
+                properties?.GetFirstChild<Indentation>() != null)
+            {
+                return editing.Unindents(paragraph);
+            }
+
+            var style = properties?.GetFirstChild<ParagraphStyleId>()?.Val?.Value ?? "";
+            if (!byStyle.TryGetValue(style, out var unindents))
+            {
+                byStyle[style] = unindents = editing.Unindents(paragraph);
+            }
+
+            return unindents;
+        };
     }
 
     /// <summary>

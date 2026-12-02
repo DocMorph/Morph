@@ -321,12 +321,11 @@ static partial class DocumentEditor
         List<Unit> Units(Paragraph paragraph)
         {
             var root = paragraph.Ancestors<OpenXmlPartRootElement>().FirstOrDefault() ?? (OpenXmlElement) main.Document!;
-            foreach (var (candidate, units) in ParagraphContent.ReadAll(root))
+            var read = ParagraphContent.ReadAll(root, paragraph);
+            if (read.Count > 0 &&
+                ReferenceEquals(read[^1].Paragraph, paragraph))
             {
-                if (ReferenceEquals(candidate, paragraph))
-                {
-                    return units;
-                }
+                return read[^1].Units;
             }
 
             throw new InvalidOperationException("The paragraph is not part of the document.");

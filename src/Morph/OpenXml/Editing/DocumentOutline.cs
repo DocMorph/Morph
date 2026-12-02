@@ -94,7 +94,13 @@ sealed class DocumentOutline
         }
 
         var stories = RevisionElements.Roots(document);
-        var runs = SourceRuns.IndexAll(stories.Select(_ => _.Root));
+        var walk = new Walk();
+        for (var index = 0; index < stories.Count; index++)
+        {
+            walk.Story(index, stories[index].Part, stories[index].Root);
+        }
+
+        var runs = walk.Runs;
         var styles = new Dictionary<string, Style>(StringComparer.Ordinal);
         foreach (var style in document.MainDocumentPart.StyleDefinitionsPart?.Styles?.Elements<Style>() ?? [])
         {
@@ -113,50 +119,79 @@ sealed class DocumentOutline
         var bookmarks = new List<BookmarkPlace>();
         var contents = false;
         var tables = new Dictionary<Table, int>();
-        var rows = new Dictionary<OpenXmlElement, int>(ReferenceEqualityComparer.Instance);
+        var cells = new Dictionary<OpenXmlElement, int>(ReferenceEqualityComparer.Instance);
+        var lists = new Dictionary<string, int?>(StringComparer.Ordinal);
+        var fields = new Dictionary<OpenXmlElement, Stack<bool>>(ReferenceEqualityComparer.Instance);
+        var found = walk.Paragraphs;
+
+        // Which paragraph is before and after each in its story; the story is what the caret walks, its
+        // text box's, its note's or comment's, or the part's.
+        var previous = new int?[found.Count];
+        var next = new int?[found.Count];
         var lastInStory = new Dictionary<OpenXmlElement, int>(ReferenceEqualityComparer.Instance);
-        var read = stories.SelectMany((story, index) => ParagraphContent.ReadAll(story.Root).Select(_ => (story.Part, story.Root, Index: index, _.Paragraph, _.Units)));
-        foreach (var (part, root, rootIndex, paragraph, units) in read)
+        for (var ordinal = 0; ordinal < found.Count; ordinal++)
         {
+            if (lastInStory.TryGetValue(found[ordinal].Story, out var before))
+            {
+                previous[ordinal] = before;
+                next[before] = ordinal;
+            }
+
+            lastInStory[found[ordinal].Story] = ordinal;
+        }
+
+        // The paragraphs that are the block after a paragraph. The SDK finds the sibling before an element by
+        // walking its parent from the start, which over a long document is the square of its length.
+        var following = new HashSet<OpenXmlElement>(ReferenceEqualityComparer.Instance);
+        for (var ordinal = 0; ordinal < found.Count; ordinal++)
+        {
+            var at = found[ordinal];
+            var paragraph = at.Paragraph;
+            if (!fields.TryGetValue(at.Flow, out var open))
+            {
+                fields[at.Flow] = open = new();
+            }
+
+            var own = ParagraphContent.Runs(paragraph).ToList();
+            var units = ParagraphContent.Read(own, open, cells: false);
+
             // Only a paragraph a field is in is looked into for one.
             contents = contents ||
-                       (part == ReviewPart.Body &&
+                       (at.Part == ReviewPart.Body &&
                         units.Any(_ => _.Kind == EditUnitKind.Field) &&
                         DocumentEditor.HasContents(paragraph));
-            var ordinal = paragraphs.Count;
-            foreach (var (run, _, _) in ParagraphContent.Runs(paragraph))
+            foreach (var (run, _, _) in own)
             {
                 paragraphOfRun[runs[run]] = ordinal;
             }
 
-            var story = StoryOf(paragraph, root);
-            int? previous = lastInStory.TryGetValue(story, out var before) ? before : null;
-            lastInStory[story] = ordinal;
-            if (previous is { } earlier)
+            var nextBlock = DocumentEditor.NextBlock(paragraph) as Paragraph;
+            if (nextBlock != null)
             {
-                paragraphs[earlier] = paragraphs[earlier] with
-                {
-                    NextInStory = ordinal
-                };
+                following.Add(nextBlock);
             }
 
-            var edited = new EditParagraph(ordinal, [.. units.Select(_ => Unit(_, runs))])
+            var edited = new EditParagraph(ordinal, Units(units, walk))
                 {
                     Id = paragraph.ParagraphId?.Value,
-                    Part = part,
-                    Root = rootIndex,
-                    HasNext = DocumentEditor.NextBlock(paragraph) is Paragraph,
-                    HasPrevious = DocumentEditor.PreviousBlock(paragraph) is Paragraph,
-                    PreviousInStory = previous,
-                    InTable = paragraph.Ancestors<DocumentFormat.OpenXml.Wordprocessing.TableCell>().Any(),
-                    Fallback = paragraph.Ancestors<AlternateContentFallback>().Any(),
-                    Cell = CellOf(paragraph, tables, rows),
-                    ListLevel = ListLevel(paragraph, styles, defaultStyle),
+                    Part = at.Part,
+                    Root = at.Root,
+                    HasNext = nextBlock != null,
+                    HasPrevious = following.Contains(paragraph),
+                    PreviousInStory = previous[ordinal],
+                    NextInStory = next[ordinal],
+                    InTable = at.InTable,
+                    Fallback = at.Fallback,
+                    Cell = CellOf(paragraph, tables, cells),
+                    ListLevel = ListLevel(paragraph, styles, defaultStyle, lists),
                     Indented = unindents(paragraph),
                     NextStyle = NextStyle(paragraph, styles)
                 };
             paragraphs.Add(edited);
-            bookmarks.AddRange(BookmarksIn(paragraph, edited, runs));
+            if (at.Bookmarks)
+            {
+                bookmarks.AddRange(BookmarksIn(paragraph, edited, runs));
+            }
         }
 
         var (allows, forces) = Permissions(document);
@@ -183,12 +218,141 @@ sealed class DocumentOutline
         };
     }
 
-    // The story a paragraph is in, as the caret walks it: its text box's, its note's or comment's, or the part's.
-    static OpenXmlElement StoryOf(Paragraph paragraph, OpenXmlElement root) =>
-        paragraph.Ancestors().FirstOrDefault(_ => _ is TextBoxContent or
-            DocumentFormat.OpenXml.Wordprocessing.Footnote or
-            DocumentFormat.OpenXml.Wordprocessing.Endnote or
-            DocumentFormat.OpenXml.Wordprocessing.Comment) ?? root;
+    // A paragraph, with what the elements it is in say of it.
+    sealed class Place
+    {
+        public required Paragraph Paragraph { get; init; }
+        public required ReviewPart Part { get; init; }
+        public required int Root { get; init; }
+
+        // The story the caret walks, and the one a field runs through (ParagraphContent.ReadAll).
+        public required OpenXmlElement Story { get; init; }
+        public required OpenXmlElement Flow { get; init; }
+        public required bool InTable { get; init; }
+        public required bool Fallback { get; init; }
+
+        // Whether a bookmark starts in it, or in a text box anchored in it.
+        public bool Bookmarks { get; set; }
+    }
+
+    // One walk of every part, in document order, for all that would otherwise each be a walk of its own:
+    // the runs' ordinals, the paragraphs, and what each is in. The SDK's elements are read by the
+    // interpreter in the deployed app, where a walk of a long document's takes tens of milliseconds.
+    sealed class Walk
+    {
+        readonly List<Place> open = [];
+        ReviewPart part;
+        int root;
+        OpenXmlElement story = null!;
+        OpenXmlElement flow = null!;
+        int cells;
+        int fallbacks;
+        int links;
+
+        public Dictionary<DocumentFormat.OpenXml.Wordprocessing.Run, int> Runs { get; } = [with(ReferenceEqualityComparer.Instance)];
+        public HashSet<OpenXmlElement> Linked { get; } = [with(ReferenceEqualityComparer.Instance)];
+        public List<Place> Paragraphs { get; } = [];
+
+        public void Story(int index, ReviewPart of, OpenXmlElement element)
+        {
+            root = index;
+            part = of;
+            story = element;
+            flow = element;
+            Children(element);
+        }
+
+        void Children(OpenXmlElement element)
+        {
+            for (var child = element.FirstChild; child != null; child = child.NextSibling())
+            {
+                Visit(child);
+            }
+        }
+
+        void Visit(OpenXmlElement element)
+        {
+            switch (element)
+            {
+                case DocumentFormat.OpenXml.Wordprocessing.Run run:
+                    Runs[run] = Runs.Count;
+                    if (links > 0)
+                    {
+                        Linked.Add(run);
+                    }
+
+                    Children(run);
+                    return;
+
+                case Paragraph paragraph:
+                    var place = new Place
+                    {
+                        Paragraph = paragraph,
+                        Part = part,
+                        Root = root,
+                        Story = story,
+                        Flow = flow,
+                        InTable = cells > 0,
+                        Fallback = fallbacks > 0
+                    };
+                    Paragraphs.Add(place);
+                    open.Add(place);
+                    Children(paragraph);
+                    open.RemoveAt(open.Count - 1);
+                    return;
+
+                case Text or OpenXmlLeafElement and not BookmarkStart:
+                    return;
+
+                case BookmarkStart:
+                    foreach (var around in open)
+                    {
+                        around.Bookmarks = true;
+                    }
+
+                    return;
+
+                case DocumentFormat.OpenXml.Wordprocessing.TableCell:
+                    cells++;
+                    Children(element);
+                    cells--;
+                    return;
+
+                case AlternateContentFallback:
+                    fallbacks++;
+                    Children(element);
+                    fallbacks--;
+                    return;
+
+                case Hyperlink:
+                    links++;
+                    Children(element);
+                    links--;
+                    return;
+
+                case TextBoxContent:
+                    var (outerStory, outerFlow) = (story, flow);
+                    story = element;
+                    flow = element;
+                    Children(element);
+                    (story, flow) = (outerStory, outerFlow);
+                    return;
+
+                case DocumentFormat.OpenXml.Wordprocessing.Footnote or
+                    DocumentFormat.OpenXml.Wordprocessing.Endnote or
+                    DocumentFormat.OpenXml.Wordprocessing.Comment:
+                    var outer = story;
+                    story = element;
+                    Children(element);
+                    story = outer;
+                    return;
+
+                default:
+                    Children(element);
+                    return;
+            }
+        }
+    }
 
     // Where each bookmark of a paragraph starts: at the next run's first place, or at the paragraph's end.
     static IEnumerable<BookmarkPlace> BookmarksIn(Paragraph paragraph, EditParagraph read, Dictionary<DocumentFormat.OpenXml.Wordprocessing.Run, int> runs)
@@ -226,6 +390,24 @@ sealed class DocumentOutline
 
     // The level of the list a paragraph is in: its own numbering's, or else its style's. A list id
     // of 0 says the paragraph is in none, whatever its style says.
+    static int? ListLevel(Paragraph paragraph, Dictionary<string, Style> styles, string defaultStyle, Dictionary<string, int?> byStyle)
+    {
+        var properties = paragraph.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.ParagraphProperties>();
+        if (properties?.GetFirstChild<NumberingProperties>() != null)
+        {
+            return ListLevel(paragraph, styles, defaultStyle);
+        }
+
+        // With no numbering of its own, its style's: asked once a style.
+        var style = properties?.GetFirstChild<ParagraphStyleId>()?.Val?.Value ?? defaultStyle;
+        if (!byStyle.TryGetValue(style, out var level))
+        {
+            byStyle[style] = level = ListLevel(paragraph, styles, defaultStyle);
+        }
+
+        return level;
+    }
+
     static int? ListLevel(Paragraph paragraph, Dictionary<string, Style> styles, string defaultStyle)
     {
         var own = paragraph.ParagraphProperties?.NumberingProperties;
@@ -259,7 +441,7 @@ sealed class DocumentOutline
     // own, not inherited through w:basedOn, and a paragraph that names no style follows itself.
     static string? NextStyle(Paragraph paragraph, Dictionary<string, Style> styles)
     {
-        if (paragraph.ParagraphProperties?.ParagraphStyleId?.Val?.Value is not { } styleId ||
+        if (paragraph.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.ParagraphProperties>()?.GetFirstChild<ParagraphStyleId>()?.Val?.Value is not { } styleId ||
             !styles.TryGetValue(styleId, out var style) ||
             style.NextParagraphStyle?.Val?.Value is not { } next ||
             next == styleId)
@@ -270,14 +452,28 @@ sealed class DocumentOutline
         return next;
     }
 
-    static EditUnit Unit(ParagraphContent.Unit unit, Dictionary<DocumentFormat.OpenXml.Wordprocessing.Run, int> runs) =>
-        new(unit.Kind, runs[unit.Run], unit.Start, unit.Text.ToString())
+    static EditUnit[] Units(List<ParagraphContent.Unit> units, Walk walk)
+    {
+        if (units.Count == 0)
         {
-            WidthPoints = unit.WidthPoints,
-            HeightPoints = unit.HeightPoints,
-            Linked = unit.Run.Ancestors<Hyperlink>().Any(),
-            InsertedBy = InsertionAuthor(unit.Run)
-        };
+            return [];
+        }
+
+        var read = new EditUnit[units.Count];
+        for (var index = 0; index < read.Length; index++)
+        {
+            var unit = units[index];
+            read[index] = new(unit.Kind, walk.Runs[unit.Run], unit.Start, unit.Text)
+            {
+                WidthPoints = unit.WidthPoints,
+                HeightPoints = unit.HeightPoints,
+                Linked = walk.Linked.Contains(unit.Run),
+                InsertedBy = InsertionAuthor(unit.Run)
+            };
+        }
+
+        return read;
+    }
 
     // The author of the insertion nearest a run, within its paragraph, as DocumentEditor finds the
     // insertion it decides by.
@@ -315,9 +511,9 @@ sealed class DocumentOutline
     }
 
     // The innermost cell a paragraph is in, its table numbered the first time one of its paragraphs is read,
-    // and the table's rows with it: counted afresh for each cell, they made a long table's reading grow with
-    // the square of its length.
-    static EditCell? CellOf(Paragraph paragraph, Dictionary<Table, int> tables, Dictionary<OpenXmlElement, int> rows)
+    // and the table's rows and cells with it: counted afresh for each cell, they made a long table's reading
+    // grow with the square of its length.
+    static EditCell? CellOf(Paragraph paragraph, Dictionary<Table, int> tables, Dictionary<OpenXmlElement, int> places)
     {
         if (paragraph.Parent is not DocumentFormat.OpenXml.Wordprocessing.TableCell
             {
@@ -333,13 +529,26 @@ sealed class DocumentOutline
         if (!tables.TryGetValue(table, out var number))
         {
             tables[table] = number = tables.Count;
-            var index = 0;
-            foreach (var each in table.Elements<DocumentFormat.OpenXml.Wordprocessing.TableRow>())
+            var down = 0;
+            for (var each = table.FirstChild; each != null; each = each.NextSibling())
             {
-                rows[each] = index++;
+                if (each is not DocumentFormat.OpenXml.Wordprocessing.TableRow)
+                {
+                    continue;
+                }
+
+                places[each] = down++;
+                var across = 0;
+                for (var within = each.FirstChild; within != null; within = within.NextSibling())
+                {
+                    if (within is DocumentFormat.OpenXml.Wordprocessing.TableCell)
+                    {
+                        places[within] = across++;
+                    }
+                }
             }
         }
 
-        return new(number, rows[row], row.Elements<DocumentFormat.OpenXml.Wordprocessing.TableCell>().ToList().IndexOf(cell));
+        return new(number, places[row], places[cell]);
     }
 }

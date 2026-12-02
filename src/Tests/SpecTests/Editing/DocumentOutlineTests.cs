@@ -188,4 +188,60 @@ public class DocumentOutlineTests
         await Assert.That(outline.Paragraphs[1].InTable).IsFalse();
         await Assert.That(outline.Paragraphs[1].Units.Select(_ => _.Linked)).IsEquivalentTo([true, false]);
     }
+
+    // What a paragraph is in, when that is several things at once: a link's text box with a list of its
+    // own story, in a cell, its bookmark in the box.
+    [Test]
+    public async Task WhatAParagraphIsIn_IsReadThroughEverythingAroundIt()
+    {
+        const string box =
+            "<w:r><w:pict><v:shape xmlns:v=\"urn:schemas-microsoft-com:vml\"><v:textbox><w:txbxContent>" +
+            "<w:p><w:bookmarkStart w:id=\"1\" w:name=\"inside\"/><w:r><w:t>boxed</w:t></w:r><w:bookmarkEnd w:id=\"1\"/></w:p>" +
+            "<w:p><w:r><w:t>below</w:t></w:r></w:p>" +
+            "</w:txbxContent></v:textbox></v:shape></w:pict></w:r>";
+        var docx = Build(
+            P(R("first")) +
+            "<w:tbl><w:tblPr/><w:tblGrid/><w:tr><w:tc><w:p/></w:tc><w:tc>" +
+            "<w:p><w:hyperlink w:anchor=\"inside\">" + box + R("link") + "</w:hyperlink>" + R("after") + "</w:p>" +
+            "</w:tc></w:tr></w:tbl>" +
+            P(R("last")));
+
+        var outline = DocumentOutline.Read(docx);
+
+        // first, the empty cell's, the link's, the box's two, last
+        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => _.InTable))).IsEqualTo("False True True True True False");
+        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.PreviousInStory}<{_.NextInStory}"))).IsEqualTo("<1 0<2 1<5 <4 3< 2<");
+        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.HasPrevious}/{_.HasNext}"))).IsEqualTo("False/False False/False False/False False/True True/False False/False");
+        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => _.Cell is { } cell ? $"{cell.Table}.{cell.Row}.{cell.Column}" : "-"))).IsEqualTo("- 0.0.0 0.0.1 - - -");
+        await Assert.That(string.Join(" ", outline.Paragraphs.SelectMany(_ => _.Units).Select(_ => $"{_.Text}:{_.Linked}"))).IsEqualTo("first:False :True link:True after:False boxed:True below:True last:False");
+        await Assert.That(outline.Bookmarks.Select(_ => _.Paragraph)).Contains(3);
+    }
+
+    // Range marks between two paragraphs do not part them, and a table does.
+    [Test]
+    public async Task AParagraph_FollowsTheOneBefore_PastTheMarksBetween()
+    {
+        const string mark = "<w:bookmarkStart w:id=\"1\" w:name=\"m\"/><w:bookmarkEnd w:id=\"1\"/>";
+        var docx = Build(P(R("a")) + mark + P(R("b")) + "<w:tbl><w:tblPr/><w:tblGrid/><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>" + P(R("c")));
+
+        var outline = DocumentOutline.Read(docx);
+
+        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.HasPrevious}/{_.HasNext}"))).IsEqualTo("False/True True/False False/False False/False");
+    }
+
+    // A style's list and indent are asked once, and a paragraph's own say over them.
+    [Test]
+    public async Task AParagraphsOwnIndent_IsNotAnothersOfItsStyle()
+    {
+        var docx = Build(
+            P(R("plain")) +
+            "<w:p><w:pPr><w:ind w:left=\"720\"/></w:pPr><w:r><w:t>in</w:t></w:r></w:p>" +
+            P(R("plain")) +
+            "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"1\"/><w:numId w:val=\"1\"/></w:numPr></w:pPr><w:r><w:t>list</w:t></w:r></w:p>" +
+            P(R("plain")));
+
+        var outline = DocumentOutline.Read(docx);
+
+        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.Indented}{_.ListLevel}"))).IsEqualTo("False True False True1 False");
+    }
 }

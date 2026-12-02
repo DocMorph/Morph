@@ -47,9 +47,32 @@ static class ParagraphContent
         /// <summary>The position in <see cref="Run"/> it begins at.</summary>
         public int Start { get; } = start;
 
-        public StringBuilder Text { get; } = new();
+        // A unit is nearly always one piece of text, which then needs no builder.
+        string text = "";
+        StringBuilder? pieces;
 
-        /// <summary>The characters of a text unit; empty for any other kind.</summary>
+        public string Text => pieces?.ToString() ?? text;
+
+        public void Append(string piece)
+        {
+            if (pieces != null)
+            {
+                pieces.Append(piece);
+            }
+            else if (text.Length == 0)
+            {
+                text = piece;
+            }
+            else
+            {
+                pieces = new StringBuilder(text).Append(piece);
+            }
+        }
+
+        /// <summary>
+        /// The characters of a text unit; empty for any other kind, and where the paragraph was read
+        /// without them.
+        /// </summary>
         public List<Cell> Cells { get; } = [];
 
         /// <summary>The node the unit begins with: a run's child, or what wraps the run.</summary>
@@ -66,7 +89,15 @@ static class ParagraphContent
     }
 
     /// <summary>Every paragraph of the part in document order, with its units.</summary>
-    public static List<(Paragraph Paragraph, List<Unit> Units)> ReadAll(OpenXmlElement root)
+    public static List<(Paragraph Paragraph, List<Unit> Units)> ReadAll(OpenXmlElement root) =>
+        ReadAll(root, null);
+
+    /// <summary>
+    /// The paragraphs of the part in document order, with their units, up to and including
+    /// <paramref name="only"/>, when there is one: what is before it is read for the fields it can be in,
+    /// and without its characters (<see cref="Unit.Cells"/>), an object each.
+    /// </summary>
+    public static List<(Paragraph Paragraph, List<Unit> Units)> ReadAll(OpenXmlElement root, Paragraph? only)
     {
         // A field can begin in one paragraph and end in a later one — a table of contents does — so
         // how deep in fields the text is carries over from paragraph to paragraph. It carries within
@@ -81,12 +112,29 @@ static class ParagraphContent
                 fields[story] = open = new();
             }
 
-            var reader = new Reader(open);
-            reader.Read(paragraph);
-            paragraphs.Add((paragraph, reader.Units));
+            var asked = only == null ||
+                        ReferenceEquals(paragraph, only);
+            paragraphs.Add((paragraph, Read(Runs(paragraph), open, asked)));
+            if (only != null &&
+                asked)
+            {
+                break;
+            }
         }
 
         return paragraphs;
+    }
+
+    /// <summary>
+    /// The units of a paragraph, from its runs (<see cref="Runs(Paragraph)"/>) and the fields open where it
+    /// begins, which become those open where it ends. Without <paramref name="cells"/>, the units have no
+    /// <see cref="Unit.Cells"/>, which only an edit needs.
+    /// </summary>
+    public static List<Unit> Read(IEnumerable<(OoxmlRun Run, OpenXmlElement? Deletion, SimpleField? Field)> runs, Stack<bool> fields, bool cells)
+    {
+        var reader = new Reader(fields, cells);
+        reader.Read(runs);
+        return reader.Units;
     }
 
     static OpenXmlElement Story(OpenXmlElement paragraph, OpenXmlElement root)
@@ -146,7 +194,7 @@ static class ParagraphContent
         }
     }
 
-    sealed class Reader(Stack<bool> fields)
+    sealed class Reader(Stack<bool> fields, bool cells)
     {
         // The field that is open, and the text being gathered, if any.
         Unit? field;
@@ -154,9 +202,9 @@ static class ParagraphContent
 
         public List<Unit> Units { get; } = [];
 
-        public void Read(Paragraph paragraph)
+        public void Read(IEnumerable<(OoxmlRun Run, OpenXmlElement? Deletion, SimpleField? Field)> runs)
         {
-            foreach (var (run, deletion, simple) in Runs(paragraph))
+            foreach (var (run, deletion, simple) in runs)
             {
                 text = null;
                 if (fields.Count > 0)
@@ -188,7 +236,7 @@ static class ParagraphContent
                 last.Kind == kind &&
                 ReferenceEquals(last.First, wrapper))
             {
-                last.Text.Append(SourceRuns.Text(run));
+                last.Append(SourceRuns.Text(run));
                 return;
             }
 
@@ -197,7 +245,7 @@ static class ParagraphContent
                 First = wrapper,
                 Last = wrapper
             };
-            unit.Text.Append(SourceRuns.Text(run));
+            unit.Append(SourceRuns.Text(run));
             Units.Add(unit);
         }
 
@@ -310,7 +358,7 @@ static class ParagraphContent
                 WidthPoints = width,
                 HeightPoints = height
             };
-            unit.Text.Append(shown);
+            unit.Append(shown);
             Units.Add(unit);
         }
 
@@ -324,7 +372,7 @@ static class ParagraphContent
                 // A field shows its result, which follows its code.
                 if (fields.Peek())
                 {
-                    field!.Text.Append(value);
+                    field!.Append(value);
                 }
 
                 return;
@@ -341,7 +389,12 @@ static class ParagraphContent
             }
 
             text.Last = child;
-            text.Text.Append(value);
+            text.Append(value);
+            if (!cells)
+            {
+                return;
+            }
+
             for (var index = 0; index < value.Length; index++)
             {
                 text.Cells.Add(new(run, child, index, position + index));
