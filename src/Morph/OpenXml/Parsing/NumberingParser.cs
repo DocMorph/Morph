@@ -100,11 +100,29 @@ static class NumberingParser
             abstractNums[abstractNumId] = levels;
         }
 
+        var numInstanceAbstracts = new Dictionary<int, int>();
+        foreach (var numInstance in numbering.Elements<NumberingInstance>())
+        {
+            if (numInstance.NumberID?.Value is { } id)
+            {
+                numInstanceAbstracts[id] = numInstance.AbstractNumId?.Val?.Value ?? 0;
+            }
+        }
+
+        var numStyleLinks = NumStyleLinkTargets(mainPart, numbering, numInstanceAbstracts);
+
         // Now map numId to abstractNumId, applying any level overrides
         foreach (var numInstance in numbering.Elements<NumberingInstance>())
         {
             var numId = numInstance.NumberID?.Value ?? 0;
             var abstractNumIdRef = numInstance.AbstractNumId?.Val?.Value ?? 0;
+
+            // A definition that only carries w:numStyleLink takes its levels (and its counter)
+            // from the abstractNum the numbering style points at.
+            if (numStyleLinks.TryGetValue(abstractNumIdRef, out var linkedAbstractId))
+            {
+                abstractNumIdRef = linkedAbstractId;
+            }
 
             if (!abstractNums.TryGetValue(abstractNumIdRef, out var abstractLevels))
             {
@@ -158,6 +176,78 @@ static class NumberingParser
     // The five counter styles CSS list-style-type can name directly; everything else (ordinal,
     // cardinal text, hex, decimal-enclosed variants) has no faithful CSS equivalent and falls
     // through to Decimal, which is also the browser default.
+    /// <summary>
+    /// Resolves each abstractNum that has no levels of its own but a w:numStyleLink: the named
+    /// numbering style (w:style w:type="numbering") carries a w:numPr/w:numId, whose abstractNum
+    /// holds the real w:lvl definitions (usually marked with w:styleLink). Word and LibreOffice
+    /// number such lists from those levels; without this the list draws no markers at all.
+    /// </summary>
+    static Dictionary<int, int> NumStyleLinkTargets(MainDocumentPart mainPart, Numbering numbering, Dictionary<int, int> numInstanceAbstracts)
+    {
+        var targets = new Dictionary<int, int>();
+        var styles = mainPart.StyleDefinitionsPart?.Styles;
+        if (styles == null)
+        {
+            return targets;
+        }
+
+        var abstracts = numbering.Elements<AbstractNum>()
+            .Where(_ => _.AbstractNumberId?.Value != null)
+            .GroupBy(_ => _.AbstractNumberId!.Value)
+            .ToDictionary(_ => _.Key, _ => _.First());
+
+        int? StyleAbstract(string styleId)
+        {
+            var style = styles.Elements<Style>()
+                .FirstOrDefault(_ => _.Type?.Value == StyleValues.Numbering && _.StyleId?.Value == styleId);
+            var numId = style?.StyleParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value;
+            if (numId is { } id && numInstanceAbstracts.TryGetValue(id, out var abstractId))
+            {
+                return abstractId;
+            }
+
+            return null;
+        }
+
+        foreach (var (abstractId, definition) in abstracts)
+        {
+            if (definition.Elements<Level>().Any())
+            {
+                continue;
+            }
+
+            // Follow the chain (a style may point at another link-only definition), bounded
+            // against cycles.
+            var current = definition;
+            int? resolved = null;
+            for (var hop = 0; hop < 8; hop++)
+            {
+                var link = current.GetFirstChild<NumberingStyleLink>()?.Val?.Value;
+                if (link == null ||
+                    StyleAbstract(link) is not { } next ||
+                    !abstracts.TryGetValue(next, out var nextDefinition))
+                {
+                    break;
+                }
+
+                if (nextDefinition.Elements<Level>().Any())
+                {
+                    resolved = next;
+                    break;
+                }
+
+                current = nextDefinition;
+            }
+
+            if (resolved is { } target && target != abstractId)
+            {
+                targets[abstractId] = target;
+            }
+        }
+
+        return targets;
+    }
+
     public static ListNumberFormat MapNumberFormat(NumberFormatValues format)
     {
         if (format == NumberFormatValues.UpperRoman)
