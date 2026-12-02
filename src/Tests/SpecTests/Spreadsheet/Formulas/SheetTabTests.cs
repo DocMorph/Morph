@@ -219,7 +219,7 @@ public class SheetTabTests
     [Test]
     public async Task ASheetsTables_GoWithIt()
     {
-        var original = File.ReadAllBytes(Corpus("back-to-school-planner"));
+        var original = await File.ReadAllBytesAsync(Corpus("back-to-school-planner"));
 
         var xlsx = WorkbookEditor.DeleteSheet(original, 0, now);
 
@@ -286,7 +286,7 @@ public class SheetTabTests
     [MethodDataSource(nameof(Workbooks))]
     public async Task EachStepUndone_PutsEverythingBack(string name)
     {
-        var original = WorkbookEditor.Recalculate(File.ReadAllBytes(Corpus(name)), now);
+        var original = WorkbookEditor.Recalculate(await File.ReadAllBytesAsync(Corpus(name)), now);
         var errors = Errors(original);
         var expected = Cells(original);
         var names = Names(original);

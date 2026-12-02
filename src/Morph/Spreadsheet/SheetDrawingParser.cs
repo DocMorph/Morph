@@ -111,15 +111,15 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
                     {
                         // A blurred shadow stands under its picture: inventory-list-accessibility-guide's
                         // screenshots each cast one in Excel's print. A turned picture's is left out.
-                        if (image is FloatingImageElement { RotationDegrees: 0 } upright)
+                        if (image is { RotationDegrees: 0 })
                         {
                             elements.AddRange(SoftShadow.Layers(
                                 picture.ShapeProperties?.GetFirstChild<A.EffectList>()?.GetFirstChild<A.OuterShadow>(),
                                 themeColors,
-                                (upright.HorizontalPositionPoints, upright.VerticalPositionPoints, upright.WidthPoints, upright.HeightPoints),
+                                (image.HorizontalPositionPoints, image.VerticalPositionPoints, image.WidthPoints, image.HeightPoints),
                                 sheetScale,
-                                upright.HorizontalAnchor,
-                                upright.VerticalAnchor,
+                                image.HorizontalAnchor,
+                                image.VerticalAnchor,
                                 ordinal,
                                 notPrinted));
                         }
@@ -160,7 +160,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
         }
     }
 
-    DocumentElement? ParsePicture(
+    FloatingImageElement? ParsePicture(
         XDR.Picture picture,
         DrawingBox box,
         SlideTransform transform,
@@ -207,7 +207,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
 
     // A graphic frame holding a chart (a:graphicData/c:chart): the chart part read into a model, drawn at
     // layout in the frame's box.
-    DocumentElement? ParseChart(
+    FloatingChartElement? ParseChart(
         XDR.GraphicFrame frame,
         DrawingBox box,
         SlideTransform transform,

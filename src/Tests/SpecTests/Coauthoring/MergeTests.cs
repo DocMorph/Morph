@@ -247,7 +247,7 @@ public class MergeTests
         var merged = await Merged(DocumentMerge.Merge(original, mine, theirs));
 
         var comments = DocumentReview.Read(merged).Comments;
-        await Assert.That(comments.Select(_ => _.Text)).IsEquivalentTo(["mine", "theirs"], CollectionOrdering.Any);
+        await Assert.That(comments.Select(_ => _.Text)).IsEquivalentTo(["mine", "theirs"]);
         await Assert.That(comments.Select(_ => _.Id).Distinct().Count()).IsEqualTo(2);
     }
 
@@ -271,7 +271,7 @@ public class MergeTests
                 return data.Length;
             })
             .ToList();
-        await Assert.That(embedded).IsEquivalentTo([5L, 6L], CollectionOrdering.Any);
+        await Assert.That(embedded).IsEquivalentTo([5L, 6L]);
         var drawings = main.Document.Descendants<DocumentFormat.OpenXml.Drawing.Wordprocessing.DocProperties>().Select(_ => _.Id!.Value).ToList();
         await Assert.That(drawings.Distinct().Count()).IsEqualTo(2);
     }

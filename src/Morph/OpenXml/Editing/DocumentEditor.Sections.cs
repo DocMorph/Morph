@@ -364,17 +364,14 @@ static partial class DocumentEditor
             }
 
             // How the section after the break starts is said in its own w:sectPr.
+            section.RemoveAllChildren<SectionType>();
             if (continuous)
             {
-                section.RemoveAllChildren<SectionType>();
-                section.PrependChild(new SectionType
-                {
-                    Val = SectionMarkValues.Continuous
-                });
-            }
-            else
-            {
-                section.RemoveAllChildren<SectionType>();
+                section.PrependChild(
+                    new SectionType
+                    {
+                        Val = SectionMarkValues.Continuous
+                    });
             }
 
             return (after, 0);

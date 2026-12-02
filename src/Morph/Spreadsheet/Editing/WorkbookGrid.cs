@@ -347,8 +347,8 @@ sealed class WorkbookGrid
 
     static string NumberInput(double number, string? code)
     {
-        if (code is { } format &&
-            IsDate(format))
+        if (code != null &&
+            IsDate(code))
         {
             var date = FormulaCoercion.FromSerial(number);
             var day = date.ToString("M/d/yyyy", CultureInfo.InvariantCulture);
@@ -366,9 +366,9 @@ sealed class WorkbookGrid
             return day;
         }
 
-        if (code is { } percent &&
-            percent.Contains('%') &&
-            !percent.Contains('"'))
+        if (code != null &&
+            code.Contains('%') &&
+            !code.Contains('"'))
         {
             return FormulaCoercion.NumberText(number * 100) + "%";
         }

@@ -244,15 +244,13 @@
                 <div class="sheet-column-heads" aria-hidden="true">
                     @for (var column = firstColumn; column <= lastColumn; column++)
                     {
-                        var index = column;
-                        <div @key="index" class="@HeadClass(true, index)" style="@ColumnHeadStyle(index)">@Letters(index)</div>
+                        <div @key="column" class="@HeadClass(true, column)" style="@ColumnHeadStyle(column)">@Letters(column)</div>
                     }
                 </div>
                 <div class="sheet-row-heads" aria-hidden="true">
                     @for (var row = firstRow; row <= lastRow; row++)
                     {
-                        var index = row;
-                        <div @key="index" class="@HeadClass(false, index)" style="@RowHeadStyle(index)">@index</div>
+                        <div @key="row" class="@HeadClass(false, row)" style="@RowHeadStyle(row)">@row</div>
                     }
                 </div>
                 <div class="sheet-cells">

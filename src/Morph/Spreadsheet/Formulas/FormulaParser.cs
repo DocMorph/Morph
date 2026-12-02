@@ -164,14 +164,14 @@ sealed class FormulaParser
         return token.Text[(bang + 1)..];
     }
 
-    static FormulaNode Structured(FormulaToken token)
+    static StructuredNode Structured(FormulaToken token)
     {
         var table = token.Sheet ?? string.Empty;
         var brackets = token.Text[table.Length..];
         return new StructuredNode(table, StructuredSpecifier.Parse(brackets));
     }
 
-    FormulaNode Call(FormulaToken token)
+    CallNode Call(FormulaToken token)
     {
         Expect(FormulaTokenKind.Open, "An opening bracket is missing.");
         var arguments = new List<FormulaNode>();
@@ -220,7 +220,7 @@ sealed class FormulaParser
         return upper;
     }
 
-    FormulaNode Array()
+    ArrayNode Array()
     {
         var rows = new List<List<FormulaValue>>();
         var row = new List<FormulaValue>();

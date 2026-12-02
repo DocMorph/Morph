@@ -195,7 +195,7 @@ public class MorphEditorTests : BunitTestContext
 
         await Assert.That(Title("Undo")).IsEqualTo("Undo (Ctrl+Z)");
 
-        await cut.InvokeAsync(() => cut.Instance.OnEditHistory(true, false, "Typing", null));
+        await cut.InvokeAsync(() => cut.Instance.OnEditHistory(true, false, "Typing"));
         await Assert.That(Title("Undo")).IsEqualTo("Undo Typing (Ctrl+Z)");
 
         await cut.InvokeAsync(() => cut.Instance.OnEditCommit(id, """[{"a":null,"i":[[0,"First new paragraph here.",0]]}]""", 0, "Typing \"new \""));

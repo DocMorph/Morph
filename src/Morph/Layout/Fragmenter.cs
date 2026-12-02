@@ -2605,7 +2605,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // A text box whose text runs in columns (a:bodyPr/@numCol): laid out at one column's width, then
         // poured from the top of each column to the text rect's foot and on into the next, the last
         // column taking whatever is left. fashion-infographics-poster's footer sets its disclaimer in two.
-        IReadOnlyList<PlacedItem> LayoutTextBoxColumns(FloatingTextBoxElement textBox, float textX, float textY)
+        List<PlacedItem> LayoutTextBoxColumns(FloatingTextBoxElement textBox, float textX, float textY)
         {
             var insets = textBox.Insets;
             var count = textBox.Columns;
@@ -4741,7 +4741,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // construction photo); the paragraph-anchor walk that would position non-cell-top floats is not
         // modelled. With behindText false the same resolver returns the IN-FRONT shapes, which the caller
         // paints after the cell's text (brochures/06's hot-air balloons).
-        static IReadOnlyList<PlacedItem> ResolveCellFloatShapes(TableCell cell, float cellX, float cellY, bool behindText = true)
+        static List<PlacedItem> ResolveCellFloatShapes(TableCell cell, float cellX, float cellY, bool behindText = true)
         {
             if (cell.Floats.Count == 0)
             {
@@ -5467,7 +5467,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // paragraph adds only its invisible mark line.
         // Each paragraph's pre-spacing top goes into paragraphTops, under the paragraph as parsed, for the band
         // floats anchored to it (ResolveBandImages).
-        IReadOnlyList<PlacedItem> LayoutBand(IReadOnlyList<DocumentElement> elements, float left, float top, float width, Dictionary<ParagraphElement, float>? paragraphTops = null)
+        List<PlacedItem> LayoutBand(IReadOnlyList<DocumentElement> elements, float left, float top, float width, Dictionary<ParagraphElement, float>? paragraphTops = null)
         {
             var result = new List<PlacedItem>();
             var bandY = top;
@@ -5893,7 +5893,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // HeaderReservedTop — and where the bottom one starts, and the footer's top (MarginStrip).
         readonly record struct BandFrame(Dictionary<ParagraphElement, float> ParagraphTops, float TopStripBottom, float BottomStripTop, float FooterTop);
 
-        IReadOnlyList<PlacedItem> ResolveBandImages(HeaderFooterContent? band, PageSettings settings, bool isFooter, BandFrame frame)
+        List<PlacedItem> ResolveBandImages(HeaderFooterContent? band, PageSettings settings, bool isFooter, BandFrame frame)
         {
             if (band == null)
             {
@@ -6601,7 +6601,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
         // The runs to paint for a line: its text run segments, plus — on the first line of a list
         // paragraph — the list marker positioned in the hanging-indent gutter to the left of the text.
-        IReadOnlyList<PlacedRun> LineRuns(ParagraphElement paragraph, LaidOutLine line, int lineIndex, float lineLeft)
+        PlacedRun[] LineRuns(ParagraphElement paragraph, LaidOutLine line, int lineIndex, float lineLeft)
         {
             if (lineIndex == 0 &&
                 paragraph.Properties.Numbering is { Text.Length: > 0 } numbering)
@@ -6691,7 +6691,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
         // A built-up fraction drawn into its box: each level a line of its own, centred over the other on
         // its baseline (MathFractionLayout), and the bar between them as a rule the box's width.
-        IReadOnlyList<PlacedItem> ComposeFraction(LaidOutFraction fraction, float left, float baseline, float width)
+        List<PlacedItem> ComposeFraction(LaidOutFraction fraction, float left, float baseline, float width)
         {
             var items = new List<PlacedItem>();
             PlaceLevel(fraction.Source.Numerator, fraction.NumeratorWidth, baseline - MathFractionLayout.NumeratorBaseline);
@@ -6747,7 +6747,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // left edge plus each box's offset, with its bottom sitting on the text baseline. A shape-group box
         // carries its group through and leaves Data null; a chart's box is composed here, where the box
         // finally has a place on the page and the chart's labels can be laid out (PlaceChart).
-        IReadOnlyList<PlacedImage> MapImages(LaidOutLine line, float lineLeft, float baseline)
+        PlacedImage[] MapImages(LaidOutLine line, float lineLeft, float baseline)
         {
             if (line.Images.Count == 0)
             {

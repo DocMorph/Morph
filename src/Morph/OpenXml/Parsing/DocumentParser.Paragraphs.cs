@@ -1223,11 +1223,11 @@ sealed partial class DocumentParser
                                 if (!walkOwnsChildren &&
                                     shape is FloatingShapeElement fse &&
                                     shapeElements.Any(existing =>
-                                        existing is FloatingShapeElement e &&
-                                        Math.Abs(e.HorizontalPositionPoints - fse.HorizontalPositionPoints) < 0.5 &&
-                                        Math.Abs(e.VerticalPositionPoints - fse.VerticalPositionPoints) < 0.5 &&
-                                        Math.Abs(e.WidthPoints - fse.WidthPoints) < 0.5 &&
-                                        Math.Abs(e.HeightPoints - fse.HeightPoints) < 0.5))
+                                        existing != null &&
+                                        Math.Abs(existing.HorizontalPositionPoints - fse.HorizontalPositionPoints) < 0.5 &&
+                                        Math.Abs(existing.VerticalPositionPoints - fse.VerticalPositionPoints) < 0.5 &&
+                                        Math.Abs(existing.WidthPoints - fse.WidthPoints) < 0.5 &&
+                                        Math.Abs(existing.HeightPoints - fse.HeightPoints) < 0.5))
                                 {
                                     continue;
                                 }

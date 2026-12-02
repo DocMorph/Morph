@@ -521,7 +521,7 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
     string? SolidColor(OpenXmlElement? properties) =>
         Child(properties, "solidFill") is { } solid ? ShapeParser.ExtractSolidFillColor(solid, themeColors) : null;
 
-    static IReadOnlyList<double?> Numbers(OpenXmlElement? values)
+    static double?[] Numbers(OpenXmlElement? values)
     {
         var cache = values?.Descendants().FirstOrDefault(_ => _.LocalName is "numCache" or "numLit");
         if (cache == null)
@@ -551,7 +551,7 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
     }
 
     // A category axis's labels: cached strings, or cached numbers in their own format.
-    IReadOnlyList<string> Categories(OpenXmlElement? categories)
+    List<string> Categories(OpenXmlElement? categories)
     {
         if (categories == null)
         {
@@ -632,7 +632,7 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
     /// position that names no count takes the last two, as PowerPoint's chart-pie-of-pie fixture
     /// does. Probed against PowerPoint for position only.
     /// </summary>
-    static OfPieSplit OfPie(OpenXmlElement plot, IReadOnlyList<ChartSeries> series)
+    static OfPieSplit OfPie(OpenXmlElement plot, List<ChartSeries> series)
     {
         var values = series.Count > 0 ? series[0].Values : [];
         var splitType = Attribute(Child(plot, "splitType"), "val") ?? "auto";

@@ -211,7 +211,7 @@ public class WorkbookEditorTests
     [Test]
     public async Task ATableFormula_FollowsWhatItsRowHolds()
     {
-        var xlsx = File.ReadAllBytes(Corpus("back-to-school-planner"));
+        var xlsx = await File.ReadAllBytesAsync(Corpus("back-to-school-planner"));
         var book = Read(xlsx);
         var table = book.Tables.First(_ => _.Name == "Checklist");
         var sheet = table.Sheet;
@@ -234,7 +234,7 @@ public class WorkbookEditorTests
     [Test]
     public async Task AHeader_RenamesItsColumn_AndTheFormulasNamingIt()
     {
-        var xlsx = File.ReadAllBytes(Corpus("back-to-school-planner"));
+        var xlsx = await File.ReadAllBytesAsync(Corpus("back-to-school-planner"));
         var table = Read(xlsx).Tables.First(_ => _.Name == "Checklist");
         var qty = table.Range.FirstColumn + table.ColumnIndex("Qty");
 
@@ -258,7 +258,7 @@ public class WorkbookEditorTests
     [MethodDataSource(nameof(Workbooks))]
     public async Task AnEditedWorkbook_IsNoLessValid(string name)
     {
-        var xlsx = File.ReadAllBytes(Corpus(name));
+        var xlsx = await File.ReadAllBytesAsync(Corpus(name));
         var book = Read(xlsx);
         var sheet = book.Sheets.FirstOrDefault(_ => _.MaxRow > 0);
         if (sheet == null)

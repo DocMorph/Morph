@@ -81,7 +81,7 @@ public class SymbolCharTests
     [Test]
     public async Task The_metrics_reader_reads_a_symbol_cmap()
     {
-        var wingdings = FontMetricsReader.Read(Path.Combine(wingdingsDirectory, "Wingdings_400.ttf"), 0)!;
+        var wingdings = FontMetricsReader.Read(Path.Combine(wingdingsDirectory, "Wingdings_400.ttf"))!;
 
         await Assert.That(wingdings.GlyphId(0xF0FE)).IsNotEqualTo((ushort) 0);
         await Assert.That(wingdings.GlyphId(0xF06F)).IsNotEqualTo((ushort) 0);

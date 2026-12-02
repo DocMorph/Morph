@@ -98,7 +98,7 @@ sealed partial class DocumentParser
     // w:w as a percent, within the 1-600 the schema allows; null when absent or unreadable.
     static double? CharacterScaleOf(CharacterScale? scale)
     {
-        if (scale?.Val?.Value is not { } percent || percent <= 0)
+        if (scale?.Val?.Value is not ({ } percent and > 0))
         {
             return null;
         }

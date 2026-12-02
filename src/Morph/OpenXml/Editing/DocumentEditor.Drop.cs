@@ -974,7 +974,7 @@ static partial class DocumentEditor
                     foreach (var run in runs)
                     {
                         var copy = (OoxmlRun) run.CloneNode(true);
-                        foreach (var made in Tracked(copy, false))
+                        foreach (var made in Tracked(copy))
                         {
                             runs[0].InsertBeforeSelf(made);
                         }

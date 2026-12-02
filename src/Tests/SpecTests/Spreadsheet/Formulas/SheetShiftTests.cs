@@ -342,7 +342,7 @@ public class SheetShiftTests
     [Test]
     public async Task RowsInsertedAtTheFirstDataRow_TakeTheCalculatedFormulaAsItWas()
     {
-        var original = File.ReadAllBytes(Corpus("check-register"));
+        var original = await File.ReadAllBytesAsync(Corpus("check-register"));
         var calculated = Look(original, _ => Table(_, "CheckRegister").TableColumns!.Elements<S.TableColumn>().Select(column => column.CalculatedColumnFormula?.Text).Last(text => text != null));
 
         var xlsx = WorkbookEditor.InsertRows(original, 0, 3, 2, now);
@@ -364,7 +364,7 @@ public class SheetShiftTests
     [Test]
     public async Task ARangeOverATablesData_GrowsWithIt()
     {
-        var original = Type(File.ReadAllBytes(Corpus("simple-black-purple-commercial-invoice")), 0, ("H5", "=SUM(E20:E22)"));
+        var original = Type(await File.ReadAllBytesAsync(Corpus("simple-black-purple-commercial-invoice")), 0, ("H5", "=SUM(E20:E22)"));
 
         var xlsx = WorkbookEditor.InsertRows(original, 0, 20, 2, now);
 
@@ -384,7 +384,7 @@ public class SheetShiftTests
     [Test]
     public async Task TablesSideBySide_AreNotResizedTogether()
     {
-        var xlsx = File.ReadAllBytes(Corpus("wedding-budget-template"));
+        var xlsx = await File.ReadAllBytesAsync(Corpus("wedding-budget-template"));
 
         await Assert.That(() => WorkbookEditor.InsertRows(xlsx, 0, 34, 2, now)).Throws<InvalidOperationException>();
         await Assert.That(() => WorkbookEditor.DeleteRows(xlsx, 0, 23, 2, now)).Throws<InvalidOperationException>();
@@ -592,7 +592,7 @@ public class SheetShiftTests
     [MethodDataSource(nameof(Workbooks))]
     public async Task InsertedThenDeleted_PutsEverythingBack(string name)
     {
-        var original = WorkbookEditor.Recalculate(File.ReadAllBytes(Corpus(name)), now);
+        var original = WorkbookEditor.Recalculate(await File.ReadAllBytesAsync(Corpus(name)), now);
         var errors = Errors(original);
         var expected = Cells(original);
         var book = Read(original);

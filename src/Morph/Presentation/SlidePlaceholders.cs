@@ -243,7 +243,7 @@ sealed class SlidePlaceholders
     public OpenXmlElement? ResolveEffectSource(P.Shape shape) =>
         ResolveShapeProperties(shape, _ => _.GetFirstChild<A.EffectList>() != null);
 
-    OpenXmlElement? ResolveShapeProperties(P.Shape shape, Func<OpenXmlElement, bool> declares)
+    P.ShapeProperties? ResolveShapeProperties(P.Shape shape, Func<OpenXmlElement, bool> declares)
     {
         if (shape.ShapeProperties is { } own &&
             declares(own))

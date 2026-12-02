@@ -57,7 +57,7 @@ public class PdfEmailConverterTests
             });
 
         await Assert.That(Encoding.ASCII.GetString(pdf, 0, 5)).IsEqualTo("%PDF-");
-        using var document = PdfiumDocument.Load(pdf, null);
+        using var document = PdfiumDocument.Load(pdf);
         await Assert.That(document.PageCount).IsEqualTo(1);
         using var page = document.LoadPage(0);
         var text = page.GetText()!;

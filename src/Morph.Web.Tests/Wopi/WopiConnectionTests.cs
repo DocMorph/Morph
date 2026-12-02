@@ -85,9 +85,9 @@ public class WopiConnectionTests : BunitTestContext
         public Task<WopiFileInfo> CheckFileInfoAsync(Cancel cancel = default)
         {
             Asked.Add("CheckFileInfo");
-            if (Failure is { } failure)
+            if (Failure != null)
             {
-                throw failure;
+                throw Failure;
             }
 
             return Task.FromResult(Info);

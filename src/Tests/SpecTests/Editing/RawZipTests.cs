@@ -1,5 +1,3 @@
-using System.IO.Compression;
-
 // What differs between two versions of a package is read off their zip directories (RawZip).
 public class RawZipTests
 {

@@ -1766,10 +1766,10 @@ sealed class HtmlParser
                 // third column 146px; taken as the whole cell it ran 156px.
                 if (cellWidthPoints is { } contentWidth)
                 {
-                    cellWidthPoints = contentWidth + (cellPadding is { } own
-                        ? own.Left + own.Right
-                        : defaultCellPadding is { } tableDefault && cellPaddingPixels == null
-                            ? tableDefault.Left + tableDefault.Right
+                    cellWidthPoints = contentWidth + (cellPadding != null
+                        ? cellPadding.Left + cellPadding.Right
+                        : defaultCellPadding != null && cellPaddingPixels == null
+                            ? defaultCellPadding.Left + defaultCellPadding.Right
                             : 2 * (fillContainer ? cellPaddingPixels ?? 1 : PaddingPoints()));
                 }
 

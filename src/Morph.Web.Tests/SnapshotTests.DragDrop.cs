@@ -385,7 +385,7 @@ public partial class SnapshotTests
     [Test]
     public async Task DragDrop_CellsOntoACell_ArePastedAsCells()
     {
-        var docx = File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "table-3x3.docx"));
+        var docx = await File.ReadAllBytesAsync(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "table-3x3.docx"));
         var page = await OpenEditAsync(docx);
         await SelectOnPagesAsync(page, "a1", "b1");
 

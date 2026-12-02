@@ -16,7 +16,7 @@ public class LineShapeTests
     [Test]
     public async Task A_line_with_both_extents_is_one_segment_corner_to_corner()
     {
-        var spine = Lines().Single(_ => _.HeightPoints > 900 && _.FillColorHex == null);
+        var spine = Lines().Single(_ => _ is {HeightPoints: > 900, FillColorHex: null});
 
         await Assert.That(spine.OpenOutline).IsTrue();
         var segment = spine.Subpaths!.Single();
@@ -28,7 +28,7 @@ public class LineShapeTests
     [Test]
     public async Task An_oval_end_is_a_disc_three_line_widths_across()
     {
-        var rule = Lines().First(_ => _.FillColorHex != null && _.WidthPoints > 200);
+        var rule = Lines().First(_ => _ is {FillColorHex: not null, WidthPoints: > 200});
 
         // The 2pt rule's box grows by the 6pt dot's reach on every side; the dot is filled in the
         // line's colour and its polygon, stroked at the line's width, comes out 6pt across.

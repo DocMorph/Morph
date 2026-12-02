@@ -97,7 +97,7 @@ public class SheetFidelityTests
     public async Task A_wrapped_auto_row_grows_to_its_lines_standard_heights(int sheetRow, int screenPixels)
     {
         using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "business-plan-checklist", "input.xlsx"));
-        var document = ExcelConverter.Parse(stream, null, null, null, useLetterPageSize: false, onePagePerSheet: false);
+        var document = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false);
         var row = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings)
             .Pages[0].Items.OfType<PlacedTableRow>()

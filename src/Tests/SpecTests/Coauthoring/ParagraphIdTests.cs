@@ -28,7 +28,7 @@ public class ParagraphIdTests
     public static List<string> Texts(byte[] docx) =>
         [.. DocumentOutline.Read(docx).Paragraphs.Select(_ => string.Concat(_.Units.Select(unit => unit.Text)))];
 
-    static async Task AssertValid(IReadOnlyList<string?> ids)
+    static async Task AssertValid(List<string?> ids)
     {
         await Assert.That(ids.Distinct().Count()).IsEqualTo(ids.Count);
         foreach (var id in ids)

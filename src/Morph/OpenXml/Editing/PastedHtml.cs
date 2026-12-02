@@ -504,7 +504,7 @@ static partial class PastedHtml
             explicitly = false;
         }
 
-        public IReadOnlyList<PastedParagraph> Finish()
+        public List<PastedParagraph> Finish()
         {
             Flush();
             var start = 0;

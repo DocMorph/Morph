@@ -29,7 +29,7 @@ public class StyleVerticalAlignmentTests
     [Test]
     public async Task ANotesOwnNumber_IsRaised()
     {
-        var blank = File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Morph.Blazor", "wwwroot", "blank.docx"));
+        var blank = await File.ReadAllBytesAsync(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Morph.Blazor", "wwwroot", "blank.docx"));
         var typed = DocumentEditor.Rewrite(blank, 0, [new([new(-1, "Alpha one.")])], EditDocuments.Plain).Document;
         var noted = DocumentEditor.InsertFootnote(typed, 0, 10, EditDocuments.Plain).Document;
 

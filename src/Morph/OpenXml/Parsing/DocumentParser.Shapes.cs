@@ -329,7 +329,7 @@ sealed partial class DocumentParser
     GroupShadow? ReadOuterShadow(OpenXmlElement shapeProperties)
     {
         var shadow = shapeProperties.GetFirstChild<A.EffectList>()?.GetFirstChild<A.OuterShadow>();
-        if (shadow?.Distance?.Value is not { } distance || distance <= 0)
+        if (shadow?.Distance?.Value is not ({ } distance and > 0))
         {
             return null;
         }

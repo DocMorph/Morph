@@ -32,7 +32,7 @@ public class DiffBenchmarks
 
     static byte[] Typed(byte[] docx)
     {
-        var target = DocumentOutline.Read(docx).Paragraphs.First(_ => _.Part == ReviewPart.Body && _.Units.Any(unit => unit.Editable && unit.Text.Length > 0));
+        var target = DocumentOutline.Read(docx).Paragraphs.First(_ => _.Part == ReviewPart.Body && _.Units.Any(unit => unit is {Editable: true, Text.Length: > 0}));
         var items = target.Units.Select((unit, index) => new NewItem(index, unit.Editable ? unit.Text + "x" : null)).ToList();
         using var capture = DocumentReading.Capture();
         return DocumentEditor.Rewrite(docx, target.Ordinal, [new(items)], new("Ann", DateTimeOffset.UnixEpoch, Track: false)).Document;

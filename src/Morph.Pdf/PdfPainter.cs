@@ -490,7 +490,7 @@ static class PdfPainter
                 var own = metrics.AdvanceUnits(codepoint) * sizePoints / metrics.UnitsPerEm;
                 var last = character + length >= end;
                 var advance = last && end < text.Length ? positions[end] - pen : own;
-                glyphs.Add(new(metrics.GlyphId(codepoint), (float) (advance * pointsToUnits), character, length, 0));
+                glyphs.Add(new(metrics.GlyphId(codepoint), (float) (advance * pointsToUnits), character, length));
                 pen += advance;
                 character += length;
             }

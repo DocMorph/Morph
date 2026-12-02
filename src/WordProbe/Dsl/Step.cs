@@ -158,7 +158,7 @@ static class StepParser
         return ParseMouse(text, name, arguments);
     }
 
-    static Step ParseMouse(string text, string name, string arguments)
+    static MouseStep ParseMouse(string text, string name, string arguments)
     {
         var modifiers = Modifiers.None;
         var action = name;
