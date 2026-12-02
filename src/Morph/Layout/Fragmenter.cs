@@ -4806,8 +4806,10 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // A table's column widths and row heights at one measure. Both derive only from the table, that
         // width and the measurer, and every caller treats them as read-only, so they are computed once per
         // (table, width) and shared: a header or footer table is measured to reserve its band and laid out
-        // again (LayoutNestedTable) on every page, and a floating table is sized and then laid out.
-        readonly Dictionary<(TableElement Table, float Width), (float[] ColWidths, float[] RowHeights)> tableGeometryCache = [];
+        // again (LayoutNestedTable) on every page, and a floating table is sized and then laid out. A
+        // measurer that outlives the layout keeps them (MeasureMemory), for a page field's second pass and
+        // for the next edit.
+        readonly Dictionary<(TableElement Table, float Width), (float[] ColWidths, float[] RowHeights)> tableGeometryCache = measurer.TableGeometries ?? [];
 
         (float[] ColWidths, float[] RowHeights) TableGeometry(TableElement table, int colCount, float width)
         {

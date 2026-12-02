@@ -67,7 +67,7 @@ static class LayoutDump
         }
 
         File.WriteAllLines(output, lines);
-        Console.WriteLine($"{lines.Count} lines written to {output}, hashing {described:N0} characters of layout; {differing} documents differ when left at every step or when an edit is laid out from what was measured before it ({edited} edited, {kept:N0} of their {paragraphs:N0} paragraphs kept).");
+        Console.WriteLine($"{lines.Count} lines written to {output}, hashing {described:N0} characters of layout; {differing} documents differ when left at every step or when an edit is laid out from what was measured before it ({edited} edited, {kept:N0} of their {paragraphs:N0} paragraphs kept, and {keptTables:N0} of their {tables:N0} tables).");
         return differing;
     }
 
@@ -96,10 +96,12 @@ static class LayoutDump
         return pages;
     }
 
-    // How many documents an edit could be made to, and of their paragraphs how many the measurer kept.
+    // How many documents an edit could be made to, and of their paragraphs and tables how many the measurer kept.
     static int edited;
     static long paragraphs;
     static long kept;
+    static long tables;
+    static long keptTables;
 
     // A paragraph of the document is typed into, as the editor would, and the edited file laid out twice:
     // by a measurer that has laid the file out as it was and remembers (MeasureMemory), and by one that
@@ -147,6 +149,8 @@ static class LayoutDump
         edited++;
         paragraphs += memory.Last.Paragraphs;
         kept += memory.Last.Kept;
+        tables += memory.LastTables.Tables;
+        keptTables += memory.LastTables.Kept;
 
         using var resolver = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
         var cold = Parsed(after);

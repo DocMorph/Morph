@@ -108,13 +108,43 @@ public class MeasureMemoryTests
         await SamePages(remembered, cold);
     }
 
+    // Three tables, the middle one typed into: the other two keep their geometry, and the one typed into,
+    // whose row grows a line, is measured again.
+    [Test]
+    public async Task ATableTypedInto_IsMeasuredAgain_AndTheOthersKept()
+    {
+        static string Table(int number) =>
+            "<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"2000\"/><w:gridCol w:w=\"2000\"/></w:tblGrid>" +
+            string.Concat(
+                Enumerable.Range(0, 3)
+                    .Select(row => "<w:tr>" +
+                                   "<w:tc>" + EditFixtures.P("", EditFixtures.R($"Table {number}, row {row}")) + "</w:tc>" +
+                                   "<w:tc>" + EditFixtures.P("", EditFixtures.R("short")) + "</w:tc>" +
+                                   "</w:tr>")) +
+            "</w:tbl>";
+        var docx = EditFixtures.Build(
+            EditFixtures.P("", EditFixtures.R("Before.")) + Table(0) + EditFixtures.P("", EditFixtures.R("Between.")) + Table(1) +
+            EditFixtures.P("", EditFixtures.R("Between.")) + Table(2) + EditFixtures.P("", EditFixtures.R("After.")));
+        var memory = Memory();
+        using var first = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
+
+        // The second table's second row's last cell.
+        var cell = DocumentOutline.Read(docx).Paragraphs.First(_ => _.Cell is {Table: 1, Row: 1, Column: 1});
+        var edited = Typed(docx, cell.Ordinal, " and enough words more to run over the narrow cell's line and onto another");
+        using var remembered = await PagedDocument.OpenAsync(edited, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
+        using var cold = PagedDocument.Open(edited, InputFormat.Docx, Sample.FontDirectory, traceSources: true);
+
+        await Assert.That(memory.LastTables).IsEqualTo((3, 2));
+        await SamePages(remembered, cold);
+    }
+
     // Two paragraphs are measured alike when everything a measurer reads of them is the same, which is
     // said property by property. One added to a paragraph or a run has to be put among those compared
     // or those left out, or it would be passed over without a word.
     [Test]
     public async Task EveryProperty_IsComparedOrLeftOut()
     {
-        var named = new[] {typeof(ParagraphElement), typeof(Run)}
+        var named = new[] {typeof(ParagraphElement), typeof(Run), typeof(TableElement), typeof(TableRow), typeof(TableCell)}
             .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(_ => $"{type.Name}.{_.Name}"))
             .ToList();
 

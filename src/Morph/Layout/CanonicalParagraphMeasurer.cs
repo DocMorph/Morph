@@ -866,6 +866,13 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             this);
 
     /// <summary>
+    /// The tables' geometries a layout by this measurer works out (<c>Fragmenter.TableGeometry</c>), kept
+    /// for as long as the measurer where it outlives a layout (<see cref="MeasureMemory"/>); null where
+    /// each layout keeps its own. A geometry is the table's, the width's and the measurer's alone.
+    /// </summary>
+    internal Dictionary<(TableElement Table, float Width), (float[] ColWidths, float[] RowHeights)>? TableGeometries { get; set; }
+
+    /// <summary>
     /// Hands what was measured of each paragraph in <paramref name="kept"/> on to the paragraph it is
     /// paired with, and forgets everything else: for a measurer that outlives one parse of a document
     /// (<see cref="MeasureMemory"/>), each parse making its paragraphs afresh. The pairing is the

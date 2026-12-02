@@ -10,9 +10,14 @@
 /// Where a paragraph came from in the file (<c>Source</c>) is not compared: it says where the text is
 /// and nothing of how it is set, and every paragraph after one added or taken out has another.
 ///
-/// Every property of <see cref="ParagraphElement"/> and <see cref="Run"/> is named in
-/// <see cref="Compared"/> or <see cref="Ignored"/>, which a test holds to: a property added to either
-/// has to be put in one of them, and compared below if it is in the first.
+/// Two tables are alike when they and their rows and cells are, and so is all they hold (<see cref="Tables"/>):
+/// a table's geometry is worked out from nothing else, and what was worked out of the one stands for the
+/// other. A cell holding anything but paragraphs and tables, or anything floating, says they differ.
+///
+/// Every property of <see cref="ParagraphElement"/>, <see cref="Run"/>, <see cref="TableElement"/>,
+/// <see cref="TableRow"/> and <see cref="TableCell"/> is named in <see cref="Compared"/> or
+/// <see cref="Ignored"/>, which a test holds to: a property added to one has to be put in one of them,
+/// and compared below if it is in the first.
 /// </summary>
 static class MeasuredAlike
 {
@@ -44,7 +49,24 @@ static class MeasuredAlike
         "Run.InlineMetafile",
         "Run.PageField",
         "Run.PageFieldNumberFormat",
-        "Run.PageFieldBookmark"
+        "Run.PageFieldBookmark",
+        "TableElement.Rows",
+        "TableElement.Properties",
+        "TableRow.Cells",
+        "TableRow.GridBefore",
+        "TableRow.GridAfter",
+        "TableRow.HeightPoints",
+        "TableRow.IsExactHeight",
+        "TableRow.IsHeader",
+        "TableRow.CannotSplit",
+        "TableRow.OverrideBorders",
+        "TableRow.OverrideInsideHBorder",
+        "TableRow.OverrideInsideVBorder",
+        "TableRow.OverrideCellPadding",
+        "TableCell.Content",
+        "TableCell.Floats",
+        "TableCell.FloatAnchorParagraphOrdinals",
+        "TableCell.Properties"
     };
 
     /// <summary>
@@ -98,6 +120,113 @@ static class MeasuredAlike
         }
 
         return true;
+    }
+
+    public static bool Tables(TableElement before, TableElement now)
+    {
+        if (before.NotPrinted != now.NotPrinted ||
+            before.Rows.Count != now.Rows.Count ||
+            !Properties(before.Properties, now.Properties))
+        {
+            return false;
+        }
+
+        for (var index = 0; index < before.Rows.Count; index++)
+        {
+            if (!Rows(before.Rows[index], now.Rows[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static bool Rows(TableRow before, TableRow now)
+    {
+        if (before.Cells.Count != now.Cells.Count ||
+            before.GridBefore != now.GridBefore ||
+            before.GridAfter != now.GridAfter ||
+            before.HeightPoints != now.HeightPoints ||
+            before.IsExactHeight != now.IsExactHeight ||
+            before.IsHeader != now.IsHeader ||
+            before.CannotSplit != now.CannotSplit ||
+            !Equals(before.OverrideBorders, now.OverrideBorders) ||
+            !Equals(before.OverrideInsideHBorder, now.OverrideInsideHBorder) ||
+            !Equals(before.OverrideInsideVBorder, now.OverrideInsideVBorder) ||
+            !Equals(before.OverrideCellPadding, now.OverrideCellPadding))
+        {
+            return false;
+        }
+
+        for (var index = 0; index < before.Cells.Count; index++)
+        {
+            if (!Cells(before.Cells[index], now.Cells[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static bool Cells(TableCell before, TableCell now)
+    {
+        if (before.Floats.Count > 0 ||
+            now.Floats.Count > 0 ||
+            before.FloatAnchorParagraphOrdinals.Count > 0 ||
+            now.FloatAnchorParagraphOrdinals.Count > 0 ||
+            before.Content.Count != now.Content.Count ||
+            !before.Properties.Equals(now.Properties))
+        {
+            return false;
+        }
+
+        for (var index = 0; index < before.Content.Count; index++)
+        {
+            var alike = (before.Content[index], now.Content[index]) switch
+            {
+                (ParagraphElement first, ParagraphElement second) => Paragraphs(first, second),
+                (TableElement first, TableElement second) => Tables(first, second),
+                _ => false
+            };
+            if (!alike)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // A record compares its members, a list among them by which list it is: each parse makes a table's grid
+    // afresh, so it is compared column by column.
+    static bool Properties(TableProperties before, TableProperties now)
+    {
+        if (ReferenceEquals(before, now))
+        {
+            return true;
+        }
+
+        if (before.GridColumnWidths is { } first &&
+            now.GridColumnWidths is { } second)
+        {
+            if (!first.SequenceEqual(second))
+            {
+                return false;
+            }
+        }
+        else if (before.GridColumnWidths != null ||
+                 now.GridColumnWidths != null)
+        {
+            return false;
+        }
+
+        var aligned = before with
+        {
+            GridColumnWidths = now.GridColumnWidths
+        };
+        return aligned.Equals(now);
     }
 
     // A record compares its members, and a list among them by which list it is: each parse makes a
