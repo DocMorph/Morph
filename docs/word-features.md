@@ -259,13 +259,16 @@ Italic style applied to text runs.
 
 Underline decoration on text, in every `w:u/@w:val` style. `w:u/@w:color` paints the rule in its
 own colour (absent or `auto` means the run's text colour) — every backend, plus
-`text-decoration-color` / `text-decoration-style: double` in the HTML export.
+`text-decoration-color` / `text-decoration-style: double` in the HTML export. Word resolves
+`w:val` and `w:color` apart, each from the nearest of run, character style and paragraph style chain
+that declares it (probed over COM, 2026-12-02): a `w:u` with only a colour draws no line of its own but
+recolours one a style draws, and `w:val="none"` takes an inherited line off.
 
 - **OOXML**: `w:u` with `w:val` (single, words, double, thick, dotted, dash, dashLong, dotDash, dotDotDash, their heavy forms, wave, wavyHeavy, wavyDouble) and `w:color`
 - **Spec**: [Underline](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.underline)
 - **Model**: `RunProperties.Underline`, `RunProperties.UnderlineStyle`, `RunProperties.UnderlineColorHex`
 - **Render**: `TextDecorations.Collect`, stroked by each painter's `PaintDecorations`
-- **Test**: `underline_text/`, `underline_styles/`, `wordart/` (page 9: red single + blue double), `TextDecorationTests`
+- **Test**: `underline_text/`, `underline_styles/`, `wordart/` (page 9: red single + blue double), `TextDecorationTests`, `UnderlineWithoutValTests`
 
 > **Every style, Word-probed (2026-10-21, `underline_styles` at 48pt and again at 24pt, read from
 > the XPS).** Each style is placed against the single underline's band — offset `p` below the

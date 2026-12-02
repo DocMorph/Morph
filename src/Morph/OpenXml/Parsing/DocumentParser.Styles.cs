@@ -206,6 +206,7 @@ sealed partial class DocumentParser
                 var italic = baseProps?.Italic ?? false;
                 var underline = baseProps?.Underline ?? false;
                 var underlineStyle = baseProps?.UnderlineStyle ?? UnderlineStyle.Single;
+                var underlineColor = baseProps?.UnderlineColorHex;
                 var strikethrough = baseProps?.Strikethrough ?? false;
                 var doubleStrikethrough = baseProps?.DoubleStrikethrough ?? false;
                 var allCaps = baseProps?.AllCaps ?? false;
@@ -241,6 +242,7 @@ sealed partial class DocumentParser
                         Italic = italic,
                         Underline = underline,
                         UnderlineStyle = underlineStyle,
+                        UnderlineColorHex = underlineColor,
                         Strikethrough = strikethrough,
                         DoubleStrikethrough = doubleStrikethrough,
                         AllCaps = allCaps,
@@ -297,12 +299,16 @@ sealed partial class DocumentParser
                 }
 
                 var underlineElement = runProps.GetFirstChild<Underline>();
-                // Without w:val the style declares no underline (see the run-level read).
-                if (underlineElement is {Val.HasValue: true} &&
-                    underlineElement.Val!.Value != UnderlineValues.None)
+                // w:val and w:color come down the chain apart (see the run-level read).
+                if (underlineElement is {Val.HasValue: true})
                 {
-                    underline = true;
+                    underline = underlineElement.Val!.Value != UnderlineValues.None;
                     underlineStyle = UnderlineStyleOf(underlineElement);
+                }
+
+                if (TryUnderlineColor(underlineElement, out var declaredUnderlineColor))
+                {
+                    underlineColor = declaredUnderlineColor;
                 }
 
                 var strikeElement = runProps.GetFirstChild<Strike>();
@@ -406,6 +412,7 @@ sealed partial class DocumentParser
                     Italic = italic,
                     Underline = underline,
                     UnderlineStyle = underlineStyle,
+                    UnderlineColorHex = underlineColor,
                     Strikethrough = strikethrough,
                     DoubleStrikethrough = doubleStrikethrough,
                     AllCaps = allCaps,

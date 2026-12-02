@@ -119,6 +119,25 @@ sealed partial class DocumentParser
         return UnderlineStyle.Single;
     }
 
+    // w:u/@w:color, which Word resolves apart from w:val. False when the element declares no colour;
+    // true with a null for "auto", the text colour, which overrides a colour a style declared.
+    static bool TryUnderlineColor(Underline? underline, out string? hex)
+    {
+        hex = null;
+        var color = underline?.Color?.Value;
+        if (string.IsNullOrEmpty(color))
+        {
+            return false;
+        }
+
+        if (!color.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            hex = color;
+        }
+
+        return true;
+    }
+
     static readonly Dictionary<UnderlineValues, UnderlineStyle> underlineStyles = new()
     {
         [UnderlineValues.Words] = UnderlineStyle.Words,
@@ -1129,23 +1148,21 @@ sealed partial class DocumentParser
             italic = italicElement.IsOn();
         }
 
-        string? underlineColorHex = null;
-        // A w:u without w:val (only a colour, as in w:u w:color="000000") draws no line in Word
-        // or LibreOffice: it declares nothing about the underline itself.
-        if (underlineElement is {Val.HasValue: true} &&
-            underlineElement.Val!.Value != UnderlineValues.None)
+        // Word resolves w:u's w:val and w:color apart, each from the nearest rung that declares it.
+        // A w:u without w:val (only a colour, as in w:u w:color="000000") draws no line of its own,
+        // in Word or LibreOffice, but recolours a line a style draws; w:val="none" takes an inherited
+        // line off. Probed over COM (Word 16, 2026-12-02): an underlined paragraph style under a run's
+        // <w:u w:color="FF0000"/> reads Underline=single in red, and under <w:u w:val="none"/> none.
+        var underlineColorHex = styleDefaults?.UnderlineColorHex;
+        if (underlineElement is {Val.HasValue: true})
         {
-            underline = true;
+            underline = underlineElement.Val!.Value != UnderlineValues.None;
             underlineStyle = UnderlineStyleOf(underlineElement);
+        }
 
-            // w:u/@w:color — the rule's own colour. "auto" (and absence) means the text colour,
-            // which a null carries.
-            var underlineColor = underlineElement.Color?.Value;
-            if (!string.IsNullOrEmpty(underlineColor) &&
-                !underlineColor.Equals("auto", StringComparison.OrdinalIgnoreCase))
-            {
-                underlineColorHex = underlineColor;
-            }
+        if (TryUnderlineColor(underlineElement, out var directUnderlineColor))
+        {
+            underlineColorHex = directUnderlineColor;
         }
 
         if (strikeElement != null)
@@ -1319,11 +1336,22 @@ sealed partial class DocumentParser
                 italic = styleItalic.IsOn() ? !italic : false;
             }
 
-            if (underlineElement == null &&
-                originalRPr?.GetFirstChild<Underline>() != null)
+            // The character style's w:u applies by attribute, as the run's does: its w:val unless the
+            // run declares one, its w:color unless the run declares one. Probed: a colour-only run
+            // keeps the double line of its character style, and a colour-only character style keeps
+            // the paragraph style's single line and recolours it.
+            var styleUnderline = originalRPr?.GetFirstChild<Underline>();
+            if (underlineElement is not {Val.HasValue: true} &&
+                styleUnderline is {Val.HasValue: true})
             {
                 underline = runStyleProps.Underline;
                 underlineStyle = runStyleProps.UnderlineStyle;
+            }
+
+            if (!TryUnderlineColor(underlineElement, out _) &&
+                TryUnderlineColor(styleUnderline, out var styleUnderlineColor))
+            {
+                underlineColorHex = styleUnderlineColor;
             }
 
             if (strikeElement == null &&
@@ -1492,7 +1520,9 @@ sealed partial class DocumentParser
             Bold = bold,
             Italic = italic,
             Underline = underline,
-            UnderlineColorHex = underlineColorHex,
+            // A colour with no line to draw is carried nowhere, so runs that differ only in it
+            // still read as alike.
+            UnderlineColorHex = underline ? underlineColorHex : null,
             UnderlineStyle = underlineStyle,
             DoubleStrikethrough = doubleStrikethrough,
             DirectUnderline = underlineElement?.Val?.InnerText,
