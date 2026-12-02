@@ -3506,7 +3506,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                         var ordinal = lineNumbers.Start + lineNumberCount;
                         if (ordinal % Math.Max(1, lineNumbers.CountBy) == 0)
                         {
-                            var reference = lineRuns.Count > 0 ? lineRuns[0].Properties : new();
+                            var reference = lineRuns.Length > 0 ? lineRuns[0].Properties : new();
                             var digitProperties = new RunProperties
                             {
                                 FontFamily = reference.FontFamily,
