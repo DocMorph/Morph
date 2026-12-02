@@ -366,7 +366,7 @@ public partial class MorphEditor
             new("bold", "Bold", _ => _.FormatAsync(properties => properties.Bold, on => new(Bold: on)))
             {
                 UndoName = "Bold",
-                Icon = Lucide.Bold,
+                Icon = Lucide.LetterB,
                 Key = "Ctrl+B",
                 Place = "Home › Font",
                 Handler = CommandHandler.Script,

@@ -7,7 +7,7 @@
            morph.js), which highlights while one is held over it. The script finds the converter from
            the input: a component's @ref writes nothing into the markup, where an element's would. *@
         <label class="file-drop" for="source-file">
-            <span class="file-drop-icon"><Iconify Value="@(sourceInfo?.Icon ?? Lucide.FileUp)" aria-hidden="true" focusable="false" /></span>
+            <span class="file-drop-icon">@IconMarkup.Decorative(sourceInfo?.Icon ?? Lucide.FileUp)</span>
             <span class="file-drop-text">
                 @if (sourceName is null)
                 {
@@ -33,7 +33,7 @@
                 @foreach (var sample in ConversionService.ReadableFormats)
                 {
                     <button class="sample-btn" @onclick="() => LoadSample(sample)" disabled="@isBusy">
-                        <Iconify Value="sample.Icon" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(sample.Icon)
                         Sample @sample.ShortName
                     </button>
                 }

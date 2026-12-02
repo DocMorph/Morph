@@ -45,7 +45,7 @@
             @if (file.CloseUrl is not null)
             {
                 <button type="button" class="wopi-close" @onclick="CloseAsync">
-                    <Iconify Value="Lucide.X" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.X)
                     Close
                 </button>
             }

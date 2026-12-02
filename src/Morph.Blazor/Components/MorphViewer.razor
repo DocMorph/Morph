@@ -14,11 +14,11 @@
         <div class="viewer-group viewer-group-start">
             <button type="button" class="viewer-button" title="Toggle sidebar" aria-label="Toggle sidebar"
                     aria-pressed="@(sidebarOpen ? "true" : "false")" disabled="@(!HasDocument)" @onclick="ToggleSidebarAsync">
-                <Iconify Value="Lucide.PanelLeft" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.PanelLeft)
             </button>
             <button type="button" class="viewer-button" title="Find in document (Ctrl+F)" aria-label="Find in document"
                     aria-keyshortcuts="Control+F" aria-pressed="@(findOpen ? "true" : "false")" disabled="@(!HasDocument)" @onclick="ToggleFindAsync">
-                <Iconify Value="Lucide.Search" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.Search)
             </button>
             <span class="viewer-title" title="@fileName">@fileName</span>
         </div>
@@ -30,7 +30,7 @@
             <span class="viewer-divider" aria-hidden="true"></span>
             <button type="button" class="viewer-button" title="Rotate clockwise" aria-label="Rotate clockwise"
                     disabled="@(!HasDocument)" @onclick="RotateAsync">
-                <Iconify Value="Lucide.RotateCw" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.RotateCw)
             </button>
         </div>
 
@@ -39,7 +39,7 @@
             {
                 <button type="button" class="viewer-button viewer-review-toggle" title="Comments and changes" aria-label="Comments and changes"
                         aria-pressed="@(reviewOpen ? "true" : "false")" @onclick="ToggleReviewAsync">
-                    <Iconify Value="Lucide.MessageSquare" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.MessageSquare)
                     @if (OpenItems > 0)
                     {
                         <span class="viewer-badge" title="@($"{OpenItems} to review")">@OpenItemsLabel</span>
@@ -53,26 +53,26 @@
             @* Handled by the script, inside the click itself: fullscreen is only granted to a user gesture. *@
             <button type="button" class="viewer-button" data-viewer-action="presentation" title="Presentation mode"
                     aria-label="Presentation mode" aria-pressed="@(presenting ? "true" : "false")" disabled="@(!HasDocument)">
-                <Iconify Value="Lucide.Presentation" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.Presentation)
             </button>
             @if (ShowPrint)
             {
                 <button type="button" class="viewer-button" title="Print (Ctrl+P)" aria-label="Print" aria-keyshortcuts="Control+P"
                         disabled="@(!HasDocument || printing)" @onclick="PrintAsync">
-                    <Iconify Value="Lucide.Printer" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.Printer)
                 </button>
             }
             @if (SavesInPlace)
             {
                 <button type="button" class="viewer-button" title="Save (Ctrl+S)" aria-label="Save" aria-keyshortcuts="Control+S"
                         disabled="@(!HasDocument || saving)" @onclick="SaveAsync">
-                    <Iconify Value="Lucide.Save" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.Save)
                 </button>
                 @if (ShowDownload)
                 {
                     <button type="button" class="viewer-button" title="Save a copy" aria-label="Save a copy"
                             disabled="@(!HasDocument)" @onclick="DownloadAsync">
-                        <Iconify Value="Lucide.SaveAll" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.SaveAll)
                     </button>
                 }
             }
@@ -80,7 +80,7 @@
             {
                 <button type="button" class="viewer-button" title="Save a copy (Ctrl+S)" aria-label="Save a copy" aria-keyshortcuts="Control+S"
                         disabled="@(!HasDocument)" @onclick="DownloadAsync">
-                    <Iconify Value="Lucide.Save" aria-hidden="true" focusable="false" />
+                    @IconMarkup.Decorative(Lucide.Save)
                 </button>
             }
         </div>
@@ -104,14 +104,14 @@
         @<text>
             <button type="button" class="viewer-button" title="@($"Previous {PageNoun}")" aria-label="@($"Previous {PageNoun}")"
                     disabled="@(!HasDocument || currentPage <= 1)" @onclick="() => StepAsync(-1)">
-                <Iconify Value="Lucide.ChevronUp" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ChevronUp)
             </button>
             <input class="viewer-page-input" type="text" inputmode="numeric" aria-label="@($"{PageNounTitle} number")"
                    disabled="@(!HasDocument)" @bind="pageInput" @bind:after="OnPageInputAsync" />
             <span class="viewer-page-count">of @pageCount</span>
             <button type="button" class="viewer-button" title="@($"Next {PageNoun}")" aria-label="@($"Next {PageNoun}")"
                     disabled="@(!HasDocument || currentPage >= pageCount)" @onclick="() => StepAsync(1)">
-                <Iconify Value="Lucide.ChevronDown" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.ChevronDown)
             </button>
         </text>;
 
@@ -123,7 +123,7 @@
         @<text>
             <button type="button" class="viewer-button" title="Zoom out (Ctrl+-)" aria-label="Zoom out" aria-keyshortcuts="Control+-"
                     disabled="@(!HasDocument)" @onclick="() => ZoomByAsync(-1)">
-                <Iconify Value="Lucide.Minus" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.Minus)
             </button>
             <select class="viewer-zoom" aria-label="Zoom" disabled="@(!HasDocument)" value="@ZoomValue" @onchange="OnZoomSelectedAsync">
                 @if (ZoomValue == "custom")
@@ -141,7 +141,7 @@
             </select>
             <button type="button" class="viewer-button" title="@($"Zoom in ({ZoomInKey})")" aria-label="Zoom in" aria-keyshortcuts="@(Editing ? "Control+Add" : "Control++")"
                     disabled="@(!HasDocument)" @onclick="() => ZoomByAsync(1)">
-                <Iconify Value="Lucide.Plus" aria-hidden="true" focusable="false" />
+                @IconMarkup.Decorative(Lucide.Plus)
             </button>
         </text>;
 
@@ -149,7 +149,7 @@
     // collide with another component's. Ctrl+O and a dropped file go through the same input.
     internal RenderFragment OpenButton =>
         @<label class="viewer-button viewer-open" title="Open file (Ctrl+O)">
-            <Iconify Value="Lucide.FolderOpen" aria-hidden="true" focusable="false" />
+            @IconMarkup.Decorative(Lucide.FolderOpen)
             <span class="viewer-hidden-label">Open file</span>
             <InputFile OnChange="OnFileSelectedAsync" class="file-input" accept="@ConversionService.ReadableAccept" aria-label="Open file" />
         </label>;
@@ -163,11 +163,11 @@
                            value="@findQuery" @oninput="OnFindInput" @onkeydown="OnFindKeyDownAsync" />
                     <button type="button" class="viewer-button" title="Previous match (Shift+Enter)" aria-label="Previous match"
                             disabled="@(matches.Count == 0)" @onclick="() => StepMatchAsync(-1)">
-                        <Iconify Value="Lucide.ChevronUp" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.ChevronUp)
                     </button>
                     <button type="button" class="viewer-button" title="Next match (Enter)" aria-label="Next match"
                             disabled="@(matches.Count == 0)" @onclick="() => StepMatchAsync(1)">
-                        <Iconify Value="Lucide.ChevronDown" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.ChevronDown)
                     </button>
                     <label class="viewer-find-option">
                         <input type="checkbox" checked="@matchCase" @onchange="OnMatchCaseAsync" />
@@ -176,7 +176,7 @@
                     <span class="viewer-find-status" role="status" aria-live="polite">@FindStatus</span>
                     <button type="button" class="viewer-button viewer-find-close" title="Close find bar (Esc)" aria-label="Close find bar"
                             @onclick="CloseFindAsync">
-                        <Iconify Value="Lucide.X" aria-hidden="true" focusable="false" />
+                        @IconMarkup.Decorative(Lucide.X)
                     </button>
                     @if (ReplaceShown)
                     {
@@ -184,11 +184,11 @@
                             <input @ref="replaceInput" class="viewer-find-input" type="text" placeholder="Replace with" aria-label="Replace with"
                                    value="@replaceText" @oninput="OnReplaceInput" @onkeydown="OnReplaceKeyDownAsync" />
                             <button type="button" class="viewer-text-button" disabled="@(matches.Count == 0 || revising)" @onclick="ReplaceOneAsync">
-                                <Iconify Value="Lucide.Replace" aria-hidden="true" focusable="false" />
+                                @IconMarkup.Decorative(Lucide.Replace)
                                 Replace
                             </button>
                             <button type="button" class="viewer-text-button" disabled="@(matches.Count == 0 || revising)" @onclick="ReplaceAllAsync">
-                                <Iconify Value="Lucide.ReplaceAll" aria-hidden="true" focusable="false" />
+                                @IconMarkup.Decorative(Lucide.ReplaceAll)
                                 Replace all
                             </button>
                             @if (replaceNote is not null)
@@ -217,7 +217,7 @@
                     @foreach (var sample in ConversionService.ReadableFormats)
                     {
                         <button type="button" class="sample-btn" @onclick="() => LoadSampleAsync(sample)">
-                            <Iconify Value="sample.Icon" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(sample.Icon)
                             Sample @sample.ShortName
                         </button>
                     }
@@ -271,15 +271,15 @@
                         {
                             <button type="button" class="viewer-button" title="Undo" aria-label="Undo"
                                     disabled="@(undo.Count == 0 || revising)" @onclick="UndoAsync">
-                                <Iconify Value="Lucide.Undo2" aria-hidden="true" focusable="false" />
+                                @IconMarkup.Decorative(Lucide.Undo2)
                             </button>
                             <button type="button" class="viewer-button" title="Redo" aria-label="Redo"
                                     disabled="@(redo.Count == 0 || revising)" @onclick="RedoAsync">
-                                <Iconify Value="Lucide.Redo2" aria-hidden="true" focusable="false" />
+                                @IconMarkup.Decorative(Lucide.Redo2)
                             </button>
                         }
                         <button type="button" class="viewer-button review-close" title="Close" aria-label="Close review pane" @onclick="ToggleReviewAsync">
-                            <Iconify Value="Lucide.X" aria-hidden="true" focusable="false" />
+                            @IconMarkup.Decorative(Lucide.X)
                         </button>
                     </div>
 
@@ -373,12 +373,12 @@
                                         <div class="review-buttons" @onkeydown:stopPropagation>
                                             <button type="button" class="review-button" disabled="@revising"
                                                     @onclick:stopPropagation @onclick="() => ResolveAsync(item, true)">
-                                                <Iconify Value="Lucide.Check" aria-hidden="true" focusable="false" />
+                                                @IconMarkup.Decorative(Lucide.Check)
                                                 Accept
                                             </button>
                                             <button type="button" class="review-button" disabled="@revising"
                                                     @onclick:stopPropagation @onclick="() => ResolveAsync(item, false)">
-                                                <Iconify Value="Lucide.X" aria-hidden="true" focusable="false" />
+                                                @IconMarkup.Decorative(Lucide.X)
                                                 Reject
                                             </button>
                                         </div>
