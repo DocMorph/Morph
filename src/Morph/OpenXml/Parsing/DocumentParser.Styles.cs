@@ -297,8 +297,9 @@ sealed partial class DocumentParser
                 }
 
                 var underlineElement = runProps.GetFirstChild<Underline>();
-                if (underlineElement != null &&
-                    underlineElement.Val?.Value != UnderlineValues.None)
+                // Without w:val the style declares no underline (see the run-level read).
+                if (underlineElement is {Val.HasValue: true} &&
+                    underlineElement.Val!.Value != UnderlineValues.None)
                 {
                     underline = true;
                     underlineStyle = UnderlineStyleOf(underlineElement);

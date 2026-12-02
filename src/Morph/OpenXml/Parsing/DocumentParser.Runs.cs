@@ -1130,8 +1130,10 @@ sealed partial class DocumentParser
         }
 
         string? underlineColorHex = null;
-        if (underlineElement != null &&
-            underlineElement.Val?.Value != UnderlineValues.None)
+        // A w:u without w:val (only a colour, as in w:u w:color="000000") draws no line in Word
+        // or LibreOffice: it declares nothing about the underline itself.
+        if (underlineElement is {Val.HasValue: true} &&
+            underlineElement.Val!.Value != UnderlineValues.None)
         {
             underline = true;
             underlineStyle = UnderlineStyleOf(underlineElement);
