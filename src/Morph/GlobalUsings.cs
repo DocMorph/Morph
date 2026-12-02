@@ -1,3 +1,4 @@
+global using System.Buffers;
 global using System.Buffers.Binary;
 global using System.Collections.Concurrent;
 global using System.Diagnostics.CodeAnalysis;

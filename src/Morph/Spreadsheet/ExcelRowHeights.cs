@@ -289,7 +289,7 @@ static class ExcelStandardHeights
 
     static int[] Heights(string[] fields, int index)
     {
-        var heights = fields[index].Split(" ").Select(_ => int.Parse(_, CultureInfo.InvariantCulture)).ToArray();
+        var heights = fields[index].Split(' ').Select(_ => int.Parse(_, CultureInfo.InvariantCulture)).ToArray();
         if (heights.Length != count)
         {
             throw new InvalidOperationException($"{fields[0]} has {heights.Length} heights, not {count}.");
