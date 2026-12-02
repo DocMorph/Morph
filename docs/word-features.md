@@ -1317,6 +1317,25 @@ Restarting numbering or continuing from a previous list.
 > **Consumers**: Lists restart correctly when Word creates separate numbering instances. Custom start values (e.g., starting at 10) are supported.
 
 
+#### List Styles (`w:numStyleLink`) `DONE`
+
+A list that names a numbering style instead of declaring levels: its `w:abstractNum` holds only
+`w:numStyleLink`, and the levels are on the abstractNum the style points at.
+
+- **OOXML**: `w:abstractNum/w:numStyleLink`, `w:style w:type="numbering"` with `w:pPr/w:numPr/w:numId`, `w:abstractNum/w:styleLink`
+- **Parse**: `NumberingParser.NumStyleLinkTargets()`, applied in `ExtractNumberingDefinitions()`
+- **Test**: `NumberingStyleLinkTests`
+
+> **Word-probed over COM (2026-12-02, list labels read with `ListFormat.ListString`).** The style is
+> found by its id compared ordinally (a link differing only in case leaves the list unnumbered); its
+> `w:numPr` may come down `w:basedOn`; a style with no `w:numPr` is followed to the abstractNum whose
+> `w:styleLink` names it; a chain of link-only definitions is followed to the one with levels. The
+> levels are borrowed but the **counter is not**: two link-only abstractNums on one style each count
+> from A, as does the style's own list, while two `w:num` on one link-only abstractNum count on
+> together — so the counter stays keyed by the abstractNum the `w:num` names. Seen on a contract
+> whose imported list styles ("Geïmporteerde stijl") drew no labels and no hanging indent.
+
+
 ### 3.3 Multilevel Lists
 
 
@@ -3821,7 +3840,7 @@ Read-only mode, form protection, and editing restrictions.
 |----------|------|---------|------|---------|-------|
 | 1. Text Formatting | 28 | 0 | 3 | 0 | 31 |
 | 2. Paragraph Formatting | 25 | 1 | 0 | 0 | 26 |
-| 3. Lists & Numbering | 7 | 0 | 0 | 0 | 7 |
+| 3. Lists & Numbering | 8 | 0 | 0 | 0 | 8 |
 | 4. Tables | 28 | 1 | 0 | 0 | 29 |
 | 5. Page Layout & Sections | 20 | 0 | 0 | 0 | 20 |
 | 6. Graphics & Media | 22 | 3 | 1 | 1 | 27 |
@@ -3831,14 +3850,14 @@ Read-only mode, form protection, and editing restrictions.
 | 10. Document Infrastructure | 6 | 0 | 0 | 0 | 6 |
 | 11. Annotations & References | 8 | 0 | 0 | 0 | 8 |
 | 12. Advanced Content | 2 | 0 | 0 | 0 | 2 |
-| **Total** | **168** | **5** | **5** | **1** | **179** |
+| **Total** | **169** | **5** | **5** | **1** | **180** |
 
 
 ### Coverage
 
 ```mermaid
 pie title Feature Implementation Status
-    "Done" : 168
+    "Done" : 169
     "Partial" : 5
     "Todo" : 5
     "Wontfix" : 1

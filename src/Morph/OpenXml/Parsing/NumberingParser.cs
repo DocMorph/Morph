@@ -117,14 +117,17 @@ static class NumberingParser
             var numId = numInstance.NumberID?.Value ?? 0;
             var abstractNumIdRef = numInstance.AbstractNumId?.Val?.Value ?? 0;
 
-            // A definition that only carries w:numStyleLink takes its levels (and its counter)
-            // from the abstractNum the numbering style points at.
+            // A definition that only carries w:numStyleLink takes its levels from the abstractNum
+            // the numbering style points at, but keeps a counter of its own: probed over COM,
+            // two link-only definitions on one style each count from A, and so does the style's
+            // own list, while two w:num on one link-only definition count on together.
+            var levelsAbstractId = abstractNumIdRef;
             if (numStyleLinks.TryGetValue(abstractNumIdRef, out var linkedAbstractId))
             {
-                abstractNumIdRef = linkedAbstractId;
+                levelsAbstractId = linkedAbstractId;
             }
 
-            if (!abstractNums.TryGetValue(abstractNumIdRef, out var abstractLevels))
+            if (!abstractNums.TryGetValue(levelsAbstractId, out var abstractLevels))
             {
                 continue;
             }
@@ -173,9 +176,6 @@ static class NumberingParser
         return result;
     }
 
-    // The five counter styles CSS list-style-type can name directly; everything else (ordinal,
-    // cardinal text, hex, decimal-enclosed variants) has no faithful CSS equivalent and falls
-    // through to Decimal, which is also the browser default.
     /// <summary>
     /// Resolves each abstractNum that has no levels of its own but a w:numStyleLink: the named
     /// numbering style (w:style w:type="numbering") carries a w:numPr/w:numId, whose abstractNum
@@ -191,19 +191,76 @@ static class NumberingParser
             return targets;
         }
 
-        var abstracts = numbering.Elements<AbstractNum>()
-            .Where(_ => _.AbstractNumberId?.Value != null)
-            .GroupBy(_ => _.AbstractNumberId!.Value)
-            .ToDictionary(_ => _.Key, _ => _.First());
+        // The last definition of a repeated id wins, as it does for the levels read above.
+        var abstracts = new Dictionary<int, AbstractNum>();
+        foreach (var definition in numbering.Elements<AbstractNum>())
+        {
+            abstracts[definition.AbstractNumberId?.Value ?? 0] = definition;
+        }
+
+        // Word matches w:numStyleLink to the style id ordinally: probed over COM, a link that
+        // differs from the id only in case leaves the list unnumbered.
+        var numberingStyles = new Dictionary<string, Style>(StringComparer.Ordinal);
+        foreach (var style in styles.Elements<Style>())
+        {
+            if (style.Type?.Value == StyleValues.Numbering &&
+                style.StyleId?.Value is { } styleId)
+            {
+                numberingStyles.TryAdd(styleId, style);
+            }
+        }
+
+        // The abstractNum with levels that names a style as its own (w:styleLink).
+        var styleLinked = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (abstractId, definition) in abstracts)
+        {
+            if (definition.GetFirstChild<StyleLink>()?.Val?.Value is { } link &&
+                definition.Elements<Level>().Any())
+            {
+                styleLinked.TryAdd(link, abstractId);
+            }
+        }
 
         int? StyleAbstract(string styleId)
         {
-            var style = styles.Elements<Style>()
-                .FirstOrDefault(_ => _.Type?.Value == StyleValues.Numbering && _.StyleId?.Value == styleId);
-            var numId = style?.StyleParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value;
-            if (numId is { } id && numInstanceAbstracts.TryGetValue(id, out var abstractId))
+            if (!numberingStyles.ContainsKey(styleId))
             {
-                return abstractId;
+                return null;
+            }
+
+            // A numbering style can take its w:numPr from the style it is based on (probed over
+            // COM), so walk w:basedOn, bounded against cycles.
+            var current = styleId;
+            for (var hop = 0; hop < 8; hop++)
+            {
+                if (!numberingStyles.TryGetValue(current, out var style))
+                {
+                    break;
+                }
+
+                if (style.StyleParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value is { } numId)
+                {
+                    if (numInstanceAbstracts.TryGetValue(numId, out var abstractId))
+                    {
+                        return abstractId;
+                    }
+
+                    break;
+                }
+
+                if (style.BasedOn?.Val?.Value is not { } basedOn)
+                {
+                    break;
+                }
+
+                current = basedOn;
+            }
+
+            // With no w:numPr to follow, Word takes the abstractNum whose w:styleLink names the
+            // style (probed over COM).
+            if (styleLinked.TryGetValue(styleId, out var linked))
+            {
+                return linked;
             }
 
             return null;
@@ -248,6 +305,9 @@ static class NumberingParser
         return targets;
     }
 
+    // The five counter styles CSS list-style-type can name directly; everything else (ordinal,
+    // cardinal text, hex, decimal-enclosed variants) has no faithful CSS equivalent and falls
+    // through to Decimal, which is also the browser default.
     public static ListNumberFormat MapNumberFormat(NumberFormatValues format)
     {
         if (format == NumberFormatValues.UpperRoman)
