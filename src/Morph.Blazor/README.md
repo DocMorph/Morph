@@ -635,7 +635,7 @@ From a host that sends `.wasm` as it is, as IIS does unless `application/wasm` i
 types, the browser downloads all 41 MB on every visit, even though the runtime's fingerprinted URL hasn't
 changed. Compressed, the browser stores it as it arrives: 12.6 MB gzip, 8.1 MB brotli. The limit is a
 share of each browser's cache size, so it varies by machine. GitHub Pages serves gzip, so morph.papyrine.org
-isn't affected. Where the host can't compress, keep the runtime in Cache Storage yourself. Start Blazor
+isn't affected. Where the host can't compress, keep the runtime in Cache Storage instead. Start Blazor
 with `autostart="false"` and return the runtime from `loadBootResource` for `dotnetwasm`;
 [dotnet/runtime#138636](https://github.com/dotnet/runtime/issues/138636) has the script. (.NET 10 removed
 the cache the runtime used to keep there.)
