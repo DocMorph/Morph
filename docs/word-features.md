@@ -462,13 +462,13 @@ Combines specific character sequences (fi, fl, ff, etc.) into single glyphs.
 
 #### Hidden Text `DONE`
 
-Runs marked as hidden, structural-hidden (TOC markers), or web-only-hidden. Hidden runs are dropped at parse time so they don't enter measurement or rendering — `w:webHidden` is intentionally ignored because Morph renders for print/image where the runs should remain visible.
+Runs marked as hidden. Hidden runs are dropped at parse time so they don't enter measurement or rendering. `w:webHidden` is intentionally ignored because Morph renders for print/image where the runs should remain visible. `w:specVanish` does not hide a run either: ECMA-376 reserves it for the paragraph mark of a style separator, and Word and LibreOffice show text runs that carry it. The style separator itself (a paragraph mark with `w:vanish` and `w:specVanish`, which Word joins to the next paragraph on one line) is not implemented: the two paragraphs lay out separately.
 
 - **OOXML**: `w:vanish`, `w:specVanish`, `w:webHidden`
 - **Spec**: [Vanish](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.vanish)
 - **Model**: `RunProperties.Hidden`
-- **Parse**: `DocumentParser.ParseRunProperties` reads `w:vanish` (with `val` toggle) and `w:specVanish` (presence-only); `ParseRun` short-circuits and emits no `Run` records when `Hidden` is true. `w:webHidden` is parsed-and-discarded.
-- **Test**: `RunEffectsTests.Vanish_DropsRun_FromParsedParagraph`, `SpecVanish_DropsRun_LikeVanish`
+- **Parse**: `DocumentParser.ParseRunProperties` reads `w:vanish` (with `val` toggle); `ParseRun` short-circuits and emits no `Run` records when `Hidden` is true. `w:specVanish` and `w:webHidden` are parsed-and-discarded.
+- **Test**: `RunEffectsTests.Vanish_DropsRun_FromParsedParagraph`, `SpecVanish_WithoutVanish_KeepsRun`, `SpecVanish_WithVanish_DropsRun`
 
 
 #### Emboss `DONE`

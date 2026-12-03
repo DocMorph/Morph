@@ -6,7 +6,7 @@ using OoxmlRun = DocumentFormat.OpenXml.Wordprocessing.Run;
 using OoxmlOutline = DocumentFormat.OpenXml.Wordprocessing.Outline;
 
 /// <summary>
-/// Covers the run-formatting bundle: <c>w:vanish</c> / <c>w:specVanish</c>,
+/// Covers the run-formatting bundle: <c>w:vanish</c> (and <c>w:specVanish</c>, which hides nothing on a text run),
 /// <c>w:position</c>, <c>w:bdr</c>, <c>w:emboss</c>, <c>w:imprint</c>, <c>w:outline</c>.
 /// Each test builds a minimal in-memory DOCX so the parser path runs end-to-end.
 /// </summary>
