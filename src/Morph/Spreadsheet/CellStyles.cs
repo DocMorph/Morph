@@ -345,8 +345,9 @@ sealed record CellStyle
     public bool WrapText { get; init; }
 
     /// <summary>
-    /// Whether the cell's text shrinks to its width. Excel shrinks a number that does not fit rather
-    /// than filling the cell with <c>#</c>; the shrinking itself is not drawn.
+    /// Whether the cell's text shrinks to its width: text wider than the cell is set smaller until it
+    /// fits, rather than running on over its neighbours, and a number shrinks rather than filling the
+    /// cell with <c>#</c>.
     /// </summary>
     public bool ShrinkToFit { get; init; }
     public int IndentLevel { get; init; }

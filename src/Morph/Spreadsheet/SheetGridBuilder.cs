@@ -462,7 +462,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         }
 
         var style = styles.Resolve(cell.StyleIndex?.Value ?? 0);
-        if (style.WrapText || (style.HorizontalAlignment ?? DefaultAlignment(cell)) != TextAlignment.Left)
+        if (style.WrapText || style.ShrinkToFit || (style.HorizontalAlignment ?? DefaultAlignment(cell)) != TextAlignment.Left)
         {
             return merge.ColumnSpan;
         }
@@ -537,7 +537,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         }
 
         var style = styles.Resolve(cell.StyleIndex?.Value ?? 0);
-        if (style.WrapText || !Overflows(Value(cell, style).Text))
+        if (style.WrapText || style.ShrinkToFit || !Overflows(Value(cell, style).Text))
         {
             return (0, 0);
         }
@@ -704,6 +704,14 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         else
         {
             runs = [new() { Text = text, Properties = properties }];
+        }
+
+        // shrinkToFit: Excel sets text wider than the cell smaller until it fits, rather than running it
+        // on or filling it with #. Wrapping, where both are set, wins.
+        if (style.ShrinkToFit &&
+            !style.WrapText)
+        {
+            runs = Shrunk(runs, ownWidthPoints, scale);
         }
 
         // Excel's default is right for numbers and left for text; an explicit alignment wins. A fill
@@ -1138,6 +1146,42 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     {
         var (digits, digitPoints) = TextArea(widthPoints, scale);
         return new('#', HashCount(digits, digitPoints, TextPoints("#", properties, scale)));
+    }
+
+    /// <summary>
+    /// A shrink-to-fit cell's runs, set smaller by the share of the cell's text area
+    /// (<see cref="TextArea"/>) their width takes, when they are wider than it; else as they are.
+    ///
+    /// Read off Excel's PDF (2026-12-03, Calibri 11, seven texts at widths of 4 to 15 characters): the
+    /// size it prints is the cell font's scaled by area ÷ width, Calibri's 2.64, 2.76 and 5.52pt to the
+    /// printer pixel, and 2% under Excel's at most (9.72pt where it prints 9.96), which sizes from the
+    /// glyphs as its screen hints them.
+    /// </summary>
+    Run[] Shrunk(Run[] runs, double widthPoints, double scale)
+    {
+        var (digits, digitPoints) = TextArea(widthPoints, scale);
+        var room = digits * digitPoints;
+        var width = runs
+            .Where(_ => !_.IsTab)
+            .Sum(_ => TextPoints(_.Text, _.Properties, scale));
+        if (room <= 0 ||
+            width <= room)
+        {
+            return runs;
+        }
+
+        var factor = room / width;
+        return runs
+            .Select(_ => new Run
+            {
+                Text = _.Text,
+                IsTab = _.IsTab,
+                Properties = _.Properties with
+                {
+                    FontSizePoints = _.Properties.FontSizePoints * factor
+                }
+            })
+            .ToArray();
     }
 
     /// <summary>
