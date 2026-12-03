@@ -479,7 +479,7 @@ sealed class FormulaEvaluator(FormulaWorkbook book, int sheet, int row, int colu
             default:
                 return Map(Operand(value), _ =>
                 {
-                    var number = FormulaCoercion.ToNumber(_);
+                    var number = FormulaCoercion.ToNumber(_, Book.DateSystem);
                     if (number.IsError)
                     {
                         return number;
@@ -540,7 +540,7 @@ sealed class FormulaEvaluator(FormulaWorkbook book, int sheet, int row, int colu
             Math.Max(a.LastColumn, b.LastColumn)));
     }
 
-    static FormulaValue Scalar(string op, FormulaValue left, FormulaValue right)
+    FormulaValue Scalar(string op, FormulaValue left, FormulaValue right)
     {
         switch (op)
         {
@@ -584,15 +584,15 @@ sealed class FormulaEvaluator(FormulaWorkbook book, int sheet, int row, int colu
         }
     }
 
-    static FormulaValue Arithmetic(FormulaValue left, FormulaValue right, string op)
+    FormulaValue Arithmetic(FormulaValue left, FormulaValue right, string op)
     {
-        var a = FormulaCoercion.ToNumber(left);
+        var a = FormulaCoercion.ToNumber(left, Book.DateSystem);
         if (a.IsError)
         {
             return a;
         }
 
-        var b = FormulaCoercion.ToNumber(right);
+        var b = FormulaCoercion.ToNumber(right, Book.DateSystem);
         if (b.IsError)
         {
             return b;

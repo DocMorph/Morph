@@ -111,7 +111,7 @@ static partial class FormulaFunctions
 
             if (raw.IsNumber ||
                 raw.IsBoolean ||
-                (raw.IsText && FormulaCoercion.ParseNumber(raw.Text) != null))
+                (raw.IsText && FormulaCoercion.ParseNumber(raw.Text, args.DateSystem) != null))
             {
                 count++;
             }
@@ -183,7 +183,7 @@ static partial class FormulaFunctions
 
     static FormulaValue CountMatching(FunctionArguments args, FormulaValue criterion)
     {
-        var matches = FormulaCriteria.Parse(criterion);
+        var matches = FormulaCriteria.Parse(criterion, args.DateSystem);
         var raw = args.Raw(0);
         if (raw.IsArray)
         {
@@ -260,7 +260,7 @@ static partial class FormulaFunctions
 
             ranges.Add(range);
             var criterion = args.Scalar(index + 1);
-            tests.Add(FormulaCriteria.Parse(criterion));
+            tests.Add(FormulaCriteria.Parse(criterion, args.DateSystem));
         }
 
         FormulaValue? values = null;
@@ -396,7 +396,7 @@ static partial class FormulaFunctions
             return Error(FormulaError.Value);
         }
 
-        var matches = FormulaCriteria.Parse(args.Scalar(1));
+        var matches = FormulaCriteria.Parse(args.Scalar(1), args.DateSystem);
         var values = range;
         if (!args.IsMissing(2))
         {

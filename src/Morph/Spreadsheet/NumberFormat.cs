@@ -13,23 +13,17 @@
 static partial class NumberFormat
 {
     /// <summary>
-    /// Excel's day 0. Serial 1 is 1900-01-01, and the epoch sits at 1899-12-30 rather than 12-31
-    /// because Excel deliberately reproduces Lotus 1-2-3's belief that 1900 was a leap year: serial
-    /// 60 is a 29 February that never existed. Dates from 1900-03-01 on — every date the corpus
-    /// contains — land correctly by counting from two days early, which is why the bug is
-    /// reproduced rather than corrected.
-    /// </summary>
-    static readonly DateTime epoch = new(1899, 12, 30);
-
-    /// <summary>
     /// Where a <c>*x</c> fill stands in a <see cref="FormatWithFill"/> result: the gap that grows to
     /// fill the cell, which only the cell's width decides. A private-use character, so no font draws it.
     /// </summary>
     public const char FillMark = '\uE000';
 
-    /// <summary>Formats <paramref name="value"/>, or returns text unchanged when the cell holds a string.</summary>
-    public static FormattedValue Format(double value, string? formatCode) =>
-        FormatWithFill(value, formatCode) is var formatted && formatted.Text.Contains(FillMark)
+    /// <summary>
+    /// Formats <paramref name="value"/>, or returns text unchanged when the cell holds a string. A
+    /// date code reads the value as a serial of <paramref name="dateSystem"/>, the workbook's.
+    /// </summary>
+    public static FormattedValue Format(double value, string? formatCode, DateSystem dateSystem) =>
+        FormatWithFill(value, formatCode, dateSystem) is var formatted && formatted.Text.Contains(FillMark)
             ? formatted with { Text = formatted.Text.Replace(FillMark.ToString(), string.Empty, StringComparison.Ordinal) }
             : formatted;
 
@@ -38,8 +32,8 @@ static partial class NumberFormat
     /// fill the cell: the accounting formats' <c>_($* #,##0.00_)</c> set the dollar sign against the
     /// cell's left edge and the number against its right.
     /// </summary>
-    public static FormattedValue FormatWithFill(double value, string? formatCode) =>
-        FormatCore(value, string.IsNullOrEmpty(formatCode) ? "General" : formatCode);
+    public static FormattedValue FormatWithFill(double value, string? formatCode, DateSystem dateSystem) =>
+        FormatCore(value, string.IsNullOrEmpty(formatCode) ? "General" : formatCode, dateSystem);
 
     /// <summary>Formats a text cell: only the fourth section, if present, applies.</summary>
     public static FormattedValue FormatText(string text, string? formatCode)
@@ -59,7 +53,7 @@ static partial class NumberFormat
         return new(ApplyTextSection(section.Body, text), section.ColorHex);
     }
 
-    static FormattedValue FormatCore(double value, string formatCode)
+    static FormattedValue FormatCore(double value, string formatCode, DateSystem dateSystem)
     {
         var sections = Split(formatCode);
         var (section, negated) = Select(sections, value);
@@ -81,7 +75,7 @@ static partial class NumberFormat
         }
 
         var magnitude = negated ? Math.Abs(value) : value;
-        var text = IsDateTime(body) ? FormatDateTime(magnitude, body) : FormatNumber(magnitude, body);
+        var text = IsDateTime(body) ? FormatDateTime(magnitude, body, dateSystem) : FormatNumber(magnitude, body);
         return new(text, section.Value.ColorHex);
     }
 

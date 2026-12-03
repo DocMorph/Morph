@@ -24,7 +24,7 @@ sealed record CellEntry(CellEntryKind Kind, double Number = 0, string Text = "",
 
     static readonly Regex currency = new(@"^\(?-?\$\s?-?[\d,]*\.?\d*\)?$", RegexOptions.CultureInvariant);
 
-    public static CellEntry Read(string? typed, string? formatCode = null)
+    public static CellEntry Read(string? typed, DateSystem dateSystem, string? formatCode = null)
     {
         if (string.IsNullOrEmpty(typed))
         {
@@ -49,7 +49,7 @@ sealed record CellEntry(CellEntryKind Kind, double Number = 0, string Text = "",
             var formula = typed.AsSpan(1).Trim();
             // +5 typed is the number 5, as Excel reads it; +A1 is a formula.
             if (typed[0] == '+' &&
-                FormulaCoercion.ParseNumber(formula) is { } signed)
+                FormulaCoercion.ParseNumber(formula, dateSystem) is { } signed)
             {
                 return new(CellEntryKind.Number, signed);
             }
@@ -73,11 +73,11 @@ sealed record CellEntry(CellEntryKind Kind, double Number = 0, string Text = "",
             return new(CellEntryKind.Error, Error: error);
         }
 
-        if (FormulaCoercion.ParseNumber(trimmed) is { } number)
+        if (FormulaCoercion.ParseNumber(trimmed, dateSystem) is { } number)
         {
             return new(CellEntryKind.Number, number)
             {
-                ImpliedFormat = Implied(trimmed)
+                ImpliedFormat = Implied(trimmed, dateSystem)
             };
         }
 
@@ -85,7 +85,7 @@ sealed record CellEntry(CellEntryKind Kind, double Number = 0, string Text = "",
     }
 
     // The format the shape of a typed number asks for; null for a plain number, which General shows.
-    static string? Implied(string typed)
+    static string? Implied(string typed, DateSystem dateSystem)
     {
         if (typed.EndsWith('%'))
         {
@@ -107,7 +107,7 @@ sealed record CellEntry(CellEntryKind Kind, double Number = 0, string Text = "",
             return "\"$\"#,##0";
         }
 
-        if (FormulaCoercion.ParseDate(typed) is { } serial &&
+        if (FormulaCoercion.ParseDate(typed, dateSystem) is { } serial &&
             !double.TryParse(typed.Replace(",", string.Empty, StringComparison.Ordinal), NumberStyles.Float, CultureInfo.InvariantCulture, out _))
         {
             var hasTime = typed.Contains(':');

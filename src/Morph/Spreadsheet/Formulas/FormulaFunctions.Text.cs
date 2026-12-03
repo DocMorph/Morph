@@ -240,7 +240,7 @@ static partial class FormulaFunctions
         var code = format.Text;
         if (value.IsText)
         {
-            if (FormulaCoercion.ParseNumber(value.Text) is { } parsed)
+            if (FormulaCoercion.ParseNumber(value.Text, args.DateSystem) is { } parsed)
             {
                 value = Number(parsed);
             }
@@ -250,7 +250,7 @@ static partial class FormulaFunctions
             }
         }
 
-        var number = FormulaCoercion.ToNumber(value);
+        var number = FormulaCoercion.ToNumber(value, args.DateSystem);
         if (number.IsError)
         {
             return number;
@@ -262,7 +262,7 @@ static partial class FormulaFunctions
         }
 
         var culture = args.Evaluator.Book.Culture;
-        return FormulaValue.FromText(NumberFormat.Format(number.Number, NumberFormat.Localize(code, culture)).Text);
+        return FormulaValue.FromText(NumberFormat.Format(number.Number, NumberFormat.Localize(code, culture), args.DateSystem).Text);
     }
 
     static FormulaValue Value(FunctionArguments args)
@@ -280,7 +280,7 @@ static partial class FormulaFunctions
         }
 
         if (value.IsText &&
-            FormulaCoercion.ParseNumber(value.Text) is { } number)
+            FormulaCoercion.ParseNumber(value.Text, args.DateSystem) is { } number)
         {
             return Number(number);
         }
@@ -556,6 +556,6 @@ static partial class FormulaFunctions
         var digits = Math.Max(0, (int) Math.Truncate(decimals.Number));
         var places = digits > 0 ? "." + new string('0', digits) : string.Empty;
         var code = $"\"$\"#,##0{places};(\"$\"#,##0{places})";
-        return FormulaValue.FromText(NumberFormat.Format(Round(number.Number, digits, RoundingKind.Nearest), code).Text);
+        return FormulaValue.FromText(NumberFormat.Format(Round(number.Number, digits, RoundingKind.Nearest), code, args.DateSystem).Text);
     }
 }

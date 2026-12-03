@@ -102,7 +102,7 @@ sealed class SpreadsheetParser(
         // Row heights are the body font's too: Excel prints a row through the ratio of the body
         // font's standard heights on its printer and its screen (ExcelRowHeights)
         var rowHeights = new ExcelRowHeights(bodyFamily, bodySize, LayoutFonts.ToDelegate(fontResolver));
-        var builder = new SheetGridBuilder(styles, new(workbookPart), defaultFont, columnUnit, rowHeights, culture ?? CultureInfo.InvariantCulture, LayoutFonts.ToDelegate(fontResolver), themeFonts);
+        var builder = new SheetGridBuilder(styles, new(workbookPart), defaultFont, columnUnit, rowHeights, culture ?? CultureInfo.InvariantCulture, ExcelSerials.Read(workbookPart), LayoutFonts.ToDelegate(fontResolver), themeFonts);
         var drawings = new SheetDrawingParser(
             themeColors,
             themeFonts,
@@ -143,7 +143,7 @@ sealed class SpreadsheetParser(
             AssignImpliedReferences(worksheet);
 
             var name = sheet.Name?.Value ?? string.Empty;
-            var conditional = new ConditionalFormats(worksheet, workbookPart.WorkbookStylesPart?.Stylesheet, themeColors, () =>
+            var conditional = new ConditionalFormats(worksheet, workbookPart.WorkbookStylesPart?.Stylesheet, themeColors, ExcelSerials.Read(workbookPart), () =>
             {
                 formulaBook ??= FormulaWorkbook.Read(workbookPart, printTime ?? DateTime.Now, culture);
                 return formulaBook.SheetIndex(name) is >= 0 and var index ? (formulaBook, index) : null;

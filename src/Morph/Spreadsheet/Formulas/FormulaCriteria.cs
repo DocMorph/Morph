@@ -6,13 +6,13 @@
 /// </summary>
 static class FormulaCriteria
 {
-    public static Func<FormulaValue, bool> Parse(FormulaValue criterion)
+    public static Func<FormulaValue, bool> Parse(FormulaValue criterion, DateSystem dateSystem)
     {
         switch (criterion.Kind)
         {
             case FormulaValueKind.Number:
                 var number = criterion.Number;
-                return _ => Equal(_, number);
+                return _ => Equal(_, number, dateSystem);
             case FormulaValueKind.Boolean:
                 var boolean = criterion.Boolean;
                 return _ => _.IsBoolean && _.Boolean == boolean;
@@ -54,14 +54,14 @@ static class FormulaCriteria
             }
         }
 
-        if (FormulaCoercion.ParseNumber(text) is { } operand &&
+        if (FormulaCoercion.ParseNumber(text, dateSystem) is { } operand &&
             !text.Contains('*') &&
             !text.Contains('?'))
         {
             return op switch
             {
-                "=" => _ => Equal(_, operand),
-                "<>" => _ => !Equal(_, operand),
+                "=" => _ => Equal(_, operand, dateSystem),
+                "<>" => _ => !Equal(_, operand, dateSystem),
                 _ => _ => _.IsNumber && Holds(op, FormulaCoercion.CompareNumbers(_.Number, operand))
             };
         }
@@ -101,7 +101,7 @@ static class FormulaCriteria
         }
     }
 
-    static bool Equal(FormulaValue value, double number)
+    static bool Equal(FormulaValue value, double number, DateSystem dateSystem)
     {
         if (value.IsNumber)
         {
@@ -109,7 +109,7 @@ static class FormulaCriteria
         }
 
         return value.IsText &&
-               FormulaCoercion.ParseNumber(value.Text) is { } parsed &&
+               FormulaCoercion.ParseNumber(value.Text, dateSystem) is { } parsed &&
                FormulaCoercion.CompareNumbers(parsed, number) == 0;
     }
 

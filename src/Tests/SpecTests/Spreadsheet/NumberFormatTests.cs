@@ -68,7 +68,7 @@ public class NumberFormatTests
     [Test]
     [MethodDataSource(nameof(NumericCases))]
     public async Task Numeric(string code, double value, string expected) =>
-        await Assert.That(NumberFormat.Format(value, code).Text).IsEqualTo(expected);
+        await Assert.That(NumberFormat.Format(value, code, DateSystem.From1900).Text).IsEqualTo(expected);
 
     public static IEnumerable<(string Code, double Serial, string Expected)> DateCases() =>
     [
@@ -97,15 +97,15 @@ public class NumberFormatTests
     [Test]
     [MethodDataSource(nameof(DateCases))]
     public async Task Dates(string code, double serial, string expected) =>
-        await Assert.That(NumberFormat.Format(serial, code).Text).IsEqualTo(expected);
+        await Assert.That(NumberFormat.Format(serial, code, DateSystem.From1900).Text).IsEqualTo(expected);
 
     [Test]
     public async Task RedNegativeCarriesItsColour()
     {
-        var negative = NumberFormat.Format(-5, "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)");
+        var negative = NumberFormat.Format(-5, "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)", DateSystem.From1900);
         await Assert.That(negative.ColorHex).IsEqualTo("FF0000");
 
-        var positive = NumberFormat.Format(5, "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)");
+        var positive = NumberFormat.Format(5, "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)", DateSystem.From1900);
         await Assert.That(positive.ColorHex).IsNull();
     }
 
@@ -123,9 +123,9 @@ public class NumberFormatTests
     public async Task AccountingDashesZeroAndPadsWidth()
     {
         const string accounting = "_(\"$\"* #,##0.00_);_(\"$\"* (#,##0.00);_(\"$\"* \"-\"??_);_(@_)";
-        await Assert.That(NumberFormat.Format(0, accounting).Text).Contains("-");
-        await Assert.That(NumberFormat.Format(1234.5, accounting).Text).Contains("1,234.50");
-        await Assert.That(NumberFormat.Format(-1234.5, accounting).Text).Contains("(1,234.50)");
+        await Assert.That(NumberFormat.Format(0, accounting, DateSystem.From1900).Text).Contains("-");
+        await Assert.That(NumberFormat.Format(1234.5, accounting, DateSystem.From1900).Text).Contains("1,234.50");
+        await Assert.That(NumberFormat.Format(-1234.5, accounting, DateSystem.From1900).Text).Contains("(1,234.50)");
     }
 
     [Test]
@@ -177,6 +177,6 @@ public class NumberFormatTests
             culture.DateTimeFormat.DateSeparator = separator;
         }
 
-        await Assert.That(NumberFormat.Format(37377, NumberFormat.Localize(code, culture)).Text).IsEqualTo(expected);
+        await Assert.That(NumberFormat.Format(37377, NumberFormat.Localize(code, culture), DateSystem.From1900).Text).IsEqualTo(expected);
     }
 }

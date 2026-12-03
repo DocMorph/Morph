@@ -13,6 +13,12 @@ sealed record ChartModel
 
     public required ChartKind Kind { get; init; }
 
+    /// <summary>
+    /// <c>c:date1904</c>: the day the chart's cached date values count from, for labels formatted as
+    /// dates. A chart keeps its own, apart from its workbook's.
+    /// </summary>
+    public DateSystem DateSystem { get; init; }
+
     /// <summary><c>c:barDir="bar"</c>: bars run across from a vertical category axis.</summary>
     public bool Horizontal { get; init; }
 

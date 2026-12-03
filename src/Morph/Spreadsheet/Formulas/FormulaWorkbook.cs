@@ -35,6 +35,9 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
     /// <summary>What TODAY and NOW say.</summary>
     public DateTime Now { get; } = now;
 
+    /// <summary>The day the workbook counts its date serials from, which every date function reads them by.</summary>
+    public DateSystem DateSystem { get; init; }
+
     /// <summary>The culture TEXT's format codes are read in, as the grid shows them.</summary>
     public CultureInfo Culture { get; } = culture ?? CultureInfo.InvariantCulture;
 
@@ -499,7 +502,10 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
     /// </summary>
     public static FormulaWorkbook Read(WorkbookPart workbookPart, DateTime now, CultureInfo? culture = null)
     {
-        var book = new FormulaWorkbook(now, culture);
+        var book = new FormulaWorkbook(now, culture)
+        {
+            DateSystem = ExcelSerials.Read(workbookPart)
+        };
         var strings = new SharedStrings(workbookPart);
         var sheetElements = workbookPart.Workbook?.Sheets?.Elements<S.Sheet>().ToList() ?? [];
         foreach (var element in sheetElements)
@@ -514,7 +520,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
                 continue;
             }
 
-            ReadCells(sheet, worksheet, strings);
+            ReadCells(sheet, worksheet, strings, book.DateSystem);
             foreach (var tablePart in part.TableDefinitionParts)
             {
                 if (tablePart.Table is { } table &&
@@ -558,7 +564,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
         return book;
     }
 
-    static void ReadCells(FormulaSheet sheet, S.Worksheet worksheet, SharedStrings strings)
+    static void ReadCells(FormulaSheet sheet, S.Worksheet worksheet, SharedStrings strings, DateSystem dateSystem)
     {
         if (worksheet.GetFirstChild<S.SheetData>() is not { } data)
         {
@@ -581,7 +587,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
             {
                 var statedColumn = CellReference.ColumnOf(element.CellReference?.Value);
                 columnNumber = statedColumn == 0 ? columnNumber + 1 : statedColumn;
-                var value = CachedValue(element, strings);
+                var value = CachedValue(element, strings, dateSystem);
                 var formula = element.CellFormula;
                 if (value.IsBlank &&
                     formula == null)
@@ -656,7 +662,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
     }
 
     /// <summary>The value a cell element holds, as Excel cached it.</summary>
-    public static FormulaValue CachedValue(S.Cell element, SharedStrings strings)
+    public static FormulaValue CachedValue(S.Cell element, SharedStrings strings, DateSystem dateSystem)
     {
         var raw = element.CellValue?.Text;
         var type = element.DataType?.Value;
@@ -707,9 +713,9 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
 
         if (type == S.CellValues.Date)
         {
-            if (DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+            if (ExcelSerials.TryParseIso(raw, dateSystem, out var serial))
             {
-                return FormulaValue.FromNumber(FormulaCoercion.ToSerial(date));
+                return FormulaValue.FromNumber(serial);
             }
 
             return FormulaValue.FromText(raw);

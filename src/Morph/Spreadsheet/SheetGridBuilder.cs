@@ -9,7 +9,7 @@
 /// unit of length. And merges are declared once, in a separate list, for a region the grid must then
 /// be told about cell by cell.
 /// </summary>
-sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, string defaultFont, ColumnUnit columnUnit, ExcelRowHeights rowHeights, CultureInfo culture, Func<string, bool, bool, FontMetrics?>? resolveFont = null, ThemeFonts? themeFonts = null)
+sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, string defaultFont, ColumnUnit columnUnit, ExcelRowHeights rowHeights, CultureInfo culture, DateSystem dateSystem, Func<string, bool, bool, FontMetrics?>? resolveFont = null, ThemeFonts? themeFonts = null)
 {
     const double pointsPerPixel = 72.0 / 96.0;
 
@@ -800,11 +800,13 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             Bottom = own.Bottom.IsVisible ? own.Bottom : table.Bottom ?? own.Bottom
         };
 
-    /// <summary>The cell's numeric value, for the conditional rules that compare against one.</summary>
-    static double? Number(S.Cell? cell)
+    /// <summary>
+    /// The cell's numeric value, for the conditional rules that compare against one: its number, or
+    /// the serial of a <c>t="d"</c> cell's date, which Excel holds as one.
+    /// </summary>
+    double? Number(S.Cell? cell)
     {
-        if (cell?.DataType?.Value == null &&
-                double.TryParse(cell?.CellValue?.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var value))
+        if (ExcelSerials.TryRead(cell, dateSystem, out var value))
         {
             return value;
         }
@@ -854,12 +856,22 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             return (string.Empty, null);
         }
 
-        if (!double.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var number))
+        // A t="d" cell holds an ISO 8601 date rather than a serial. Excel reads it as the serial of
+        // that date and formats it like any other, so it is read the same way here.
+        double number;
+        if (type == S.CellValues.Date)
+        {
+            if (!ExcelSerials.TryParseIso(raw, dateSystem, out number))
+            {
+                return (raw, null);
+            }
+        }
+        else if (!double.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out number))
         {
             return (raw, null);
         }
 
-        var formatted = NumberFormat.FormatWithFill(number, NumberFormat.Localize(style.EffectiveFormatCode, culture));
+        var formatted = NumberFormat.FormatWithFill(number, NumberFormat.Localize(style.EffectiveFormatCode, culture), dateSystem);
         return (formatted.Text, formatted.ColorHex);
     }
 

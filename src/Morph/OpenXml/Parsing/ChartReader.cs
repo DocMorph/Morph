@@ -22,6 +22,9 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
     string? Localize(string? code) =>
         NumberFormat.Localize(code, culture ?? CultureInfo.InvariantCulture);
 
+    // c:date1904 of the chart being read, which its category labels and every plot's model take.
+    DateSystem dateSystem;
+
     // The Office theme's accents, for a package with no theme.
     static readonly string[] defaultPalette = ["4472C4", "ED7D31", "A5A5A5", "FFC000", "5B9BD5", "70AD47"];
 
@@ -53,6 +56,12 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
         if (chartSpace == null || plotArea == null)
         {
             return null;
+        }
+
+        dateSystem = DateSystem.From1900;
+        if (On(Child(chartSpace, "date1904")))
+        {
+            dateSystem = DateSystem.From1904;
         }
 
         var text = TextStyle(Child(chartSpace, "txPr"), new(themeFonts?.MinorFont ?? "Calibri", 10, defaultTextColor, false, false));
@@ -168,6 +177,7 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
         return new()
         {
             Kind = kind,
+            DateSystem = dateSystem,
             Horizontal = Attribute(Child(plot, "barDir"), "val") == "bar",
             Grouping = grouping,
             GapWidthPercent = Value(Child(plot, "gapWidth")) ?? 150,
@@ -566,7 +576,7 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
 
         var cache = categories.Descendants().FirstOrDefault(_ => _.LocalName is "numCache" or "numLit");
         var format = Localize(Child(cache, "formatCode")?.InnerText);
-        return [.. Numbers(categories).Select(_ => _ is { } number ? NumberFormat.Format(number, format).Text : "")];
+        return [.. Numbers(categories).Select(_ => _ is { } number ? NumberFormat.Format(number, format, dateSystem).Text : "")];
     }
 
     static List<string> CachedStrings(OpenXmlElement holder)

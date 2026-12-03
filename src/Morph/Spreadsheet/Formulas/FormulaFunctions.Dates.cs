@@ -2,19 +2,19 @@ static partial class FormulaFunctions
 {
     static void RegisterDates(Action<FormulaFunction> add)
     {
-        add(new("TODAY", 0, 0, _ => Number(Math.Floor(FormulaCoercion.ToSerial(_.Evaluator.Book.Now.Date))))
+        add(new("TODAY", 0, 0, _ => Number(Math.Floor(FormulaCoercion.ToSerial(_.Evaluator.Book.Now.Date, _.DateSystem))))
         {
             Volatile = true
         });
-        add(new("NOW", 0, 0, _ => Number(FormulaCoercion.ToSerial(_.Evaluator.Book.Now)))
+        add(new("NOW", 0, 0, _ => Number(FormulaCoercion.ToSerial(_.Evaluator.Book.Now, _.DateSystem)))
         {
             Volatile = true
         });
         add(new("DATE", 3, 3, Date));
         add(new("TIME", 3, 3, Time));
-        add(new("YEAR", 1, 1, _ => DatePart(_, Year, 1900)));
-        add(new("MONTH", 1, 1, _ => DatePart(_, Month, 1)));
-        add(new("DAY", 1, 1, _ => DatePart(_, Day, 0)));
+        add(new("YEAR", 1, 1, _ => DatePart(_, Year)));
+        add(new("MONTH", 1, 1, _ => DatePart(_, Month)));
+        add(new("DAY", 1, 1, _ => DatePart(_, Day)));
         add(new("HOUR", 1, 1, _ => TimePart(_, 3_600, 24)));
         add(new("MINUTE", 1, 1, _ => TimePart(_, 60, 60)));
         add(new("SECOND", 1, 1, _ => TimePart(_, 1, 60)));
@@ -41,12 +41,13 @@ static partial class FormulaFunctions
             return number;
         }
 
-        if (number.Number is < 0 or >= 2_958_466)
+        if (number.Number < 0 ||
+            number.Number >= ExcelSerials.MaxSerial(args.DateSystem) + 1)
         {
             return Error(FormulaError.Number);
         }
 
-        date = FormulaCoercion.FromSerial(number.Number);
+        date = FormulaCoercion.FromSerial(number.Number, args.DateSystem);
         return number;
     }
 
@@ -87,7 +88,7 @@ static partial class FormulaFunctions
             var date = new DateTime((int) y, 1, 1)
                 .AddMonths((int) month.Number - 1)
                 .AddDays(day.Number - 1);
-            var serial = FormulaCoercion.ToSerial(date);
+            var serial = FormulaCoercion.ToSerial(date, args.DateSystem);
             if (serial < 0)
             {
                 return Error(FormulaError.Number);
@@ -131,28 +132,24 @@ static partial class FormulaFunctions
         return Number(total % 86_400 / 86_400);
     }
 
-    static FormulaValue DatePart(FunctionArguments args, Func<DateTime, int> part, int zero)
+    // The day Excel shows for a serial argument, which in the 1900 system can be 1900-01-00
+    // (serial 0) or 1900-02-29 (serial 60), neither of them a DateTime.
+    static FormulaValue DatePart(FunctionArguments args, Func<ExcelDay, int> part)
     {
-        var serial = Serial(args, 0, out var date);
+        var serial = Serial(args, 0, out _);
         if (serial.IsError)
         {
             return serial;
         }
 
-        // Serial 0 is the 0th of January 1900, as Excel reads it.
-        if (serial.Number < 1)
-        {
-            return Number(zero);
-        }
-
-        return Number(part(date));
+        return Number(part(ExcelSerials.Day((long) Math.Floor(serial.Number), args.DateSystem)));
     }
 
-    static int Year(DateTime date) => date.Year;
+    static int Year(ExcelDay day) => day.Year;
 
-    static int Month(DateTime date) => date.Month;
+    static int Month(ExcelDay day) => day.Month;
 
-    static int Day(DateTime date) => date.Day;
+    static int Day(ExcelDay day) => day.Day;
 
     static FormulaValue TimePart(FunctionArguments args, int seconds, int modulus)
     {
@@ -173,7 +170,7 @@ static partial class FormulaFunctions
 
     static FormulaValue Weekday(FunctionArguments args)
     {
-        var serial = Serial(args, 0, out var date);
+        var serial = Serial(args, 0, out _);
         if (serial.IsError)
         {
             return serial;
@@ -185,8 +182,9 @@ static partial class FormulaFunctions
             return kind;
         }
 
-        // Sunday 0 to Saturday 6.
-        var day = (int) date.DayOfWeek;
+        // Sunday 0 to Saturday 6, as Excel counts it: from the serial, so before 1 March 1900 a day
+        // earlier than the calendar's (ExcelSerials.Day).
+        var day = (int) ExcelSerials.Day((long) Math.Floor(serial.Number), args.DateSystem).DayOfWeek;
         switch ((int) kind.Number)
         {
             case 1 or 17:
@@ -274,7 +272,7 @@ static partial class FormulaFunctions
                 moved = new(moved.Year, moved.Month, DateTime.DaysInMonth(moved.Year, moved.Month));
             }
 
-            return Number(FormulaCoercion.ToSerial(moved));
+            return Number(FormulaCoercion.ToSerial(moved, args.DateSystem));
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -361,7 +359,7 @@ static partial class FormulaFunctions
             return text;
         }
 
-        if (FormulaCoercion.ParseDate(text.Text) is { } serial and >= 1)
+        if (FormulaCoercion.ParseDate(text.Text, args.DateSystem) is { } serial and >= 1)
         {
             return Number(Math.Floor(serial));
         }
@@ -377,7 +375,7 @@ static partial class FormulaFunctions
             return text;
         }
 
-        if (FormulaCoercion.ParseDate(text.Text) is { } serial)
+        if (FormulaCoercion.ParseDate(text.Text, args.DateSystem) is { } serial)
         {
             return Number(serial - Math.Floor(serial));
         }
@@ -433,7 +431,7 @@ static partial class FormulaFunctions
         for (var day = start.Date; day <= end.Date; day = day.AddDays(1))
         {
             if (!Weekend(day) &&
-                !holidays.Contains(FormulaCoercion.ToSerial(day)))
+                !holidays.Contains(FormulaCoercion.ToSerial(day, args.DateSystem)))
             {
                 count++;
             }
@@ -464,12 +462,12 @@ static partial class FormulaFunctions
         {
             day = day.AddDays(step);
             if (!Weekend(day) &&
-                !holidays.Contains(FormulaCoercion.ToSerial(day)))
+                !holidays.Contains(FormulaCoercion.ToSerial(day, args.DateSystem)))
             {
                 remaining--;
             }
         }
 
-        return Number(FormulaCoercion.ToSerial(day));
+        return Number(FormulaCoercion.ToSerial(day, args.DateSystem));
     }
 }

@@ -59,7 +59,7 @@ static partial class FormulaFunctions
     static FormulaValue Unary(FunctionArguments args, Func<double, double> map) =>
         FormulaEvaluator.Map(args.Evaluator.Operand(args.Raw(0)), _ =>
         {
-            var number = FormulaCoercion.ToNumber(_);
+            var number = FormulaCoercion.ToNumber(_, args.DateSystem);
             if (number.IsError)
             {
                 return number;
