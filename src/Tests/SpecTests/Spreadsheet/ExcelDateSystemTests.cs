@@ -130,12 +130,17 @@ class ExcelDateSystemTests
         await Assert.That(FormulaErrors.Text(value.Error)).IsEqualTo(expected);
     }
 
+    // A column of 12 characters, wide enough for yyyy-mm-dd, which the default width is not: stored with
+    // Calibri 11's padding, 7 of its 9px screen digits.
+    const double wide = (12 * 9 + 7) / 9.0;
+
     // A 1904 workbook's serials are drawn as 1904 dates.
     [Test]
     public async Task Workbook1904_IsDrawnIn1904Dates()
     {
         using var stream = Workbook(
             true,
+            wide,
             DateCell("A1", "1", null),
             DateCell("A2", "44105", null));
 
@@ -148,10 +153,57 @@ class ExcelDateSystemTests
     {
         using var stream = Workbook(
             true,
+            wide,
             DateCell("A1", "2020-10-01T06:30:00", S.CellValues.Date),
             DateCell("A2", "2020-10-01", S.CellValues.Date));
 
         await Assert.That(string.Join("|", CellTexts(stream))).IsEqualTo("2020-10-01|2020-10-01");
+    }
+
+    // A date Excel cannot show fills its cell with as many # as the column holds: under a Calibri 11 body,
+    // a Calibri 11 cell holds as many as the column's width in characters, 8 at the default width.
+    [Test]
+    [Arguments(3, 3)]
+    [Arguments(20, 20)]
+    [Arguments(0, 8)]
+    public async Task UnshowableDates_FillTheColumnWithHashes(int characters, int hashes)
+    {
+        // A width of n characters is stored with Calibri 11's padding, 7 of its 9px screen digits
+        double? width = null;
+        if (characters > 0)
+        {
+            width = (characters * 9 + 7) / 9.0;
+        }
+
+        using var stream = Workbook(
+            false,
+            width,
+            DateCell("A1", "-1", null),
+            DateCell("A2", "2958466", null));
+
+        var expected = new string('#', hashes);
+        await Assert.That(string.Join("|", CellTexts(stream))).IsEqualTo($"{expected}|{expected}");
+    }
+
+    // Probed over COM under a Calibri 11 body: the # each width in characters holds, under a cell font
+    // whose # is wider (Calibri 20, Consolas 11) or a hair narrower (Arial 10) than the body's digit.
+    [Test]
+    [Arguments(1038, 20, 8.43, 4)]
+    [Arguments(1038, 20, 20, 11)]
+    [Arguments(1038, 20, 5, 2)]
+    [Arguments(1038, 20, 1, 0)]
+    [Arguments(1126, 11, 8.43, 7)]
+    [Arguments(1126, 11, 20, 18)]
+    [Arguments(1126, 11, 2.5, 2)]
+    [Arguments(1139, 10, 1, 1)]
+    [Arguments(1139, 10, 20, 20)]
+    [Arguments(1038, 11, 15, 15)]
+    public async Task HashCount_IsWhatExcelShows(int hashUnits, double size, double characters, int expected)
+    {
+        var digitPoints = 1038.0 / 2048 * 11;
+        var hashPoints = hashUnits / 2048.0 * size;
+
+        await Assert.That(SheetGridBuilder.HashCount(characters, digitPoints, hashPoints)).IsEqualTo(expected);
     }
 
     // The formula engine reads a t="d" cell holding only a time as a time, not today at that time.
@@ -182,7 +234,7 @@ class ExcelDateSystemTests
         return cell.Value;
     }
 
-    static S.Cell DateCell(string reference, string value, S.CellValues? type)
+    internal static S.Cell DateCell(string reference, string value, S.CellValues? type)
     {
         var cell = new S.Cell
         {
@@ -198,7 +250,7 @@ class ExcelDateSystemTests
         return cell;
     }
 
-    static List<string> CellTexts(Stream stream)
+    internal static List<string> CellTexts(Stream stream)
     {
         var document = ExcelConverter.Parse(stream, new ImageExportOptions());
         var table = document.Elements.OfType<TableElement>().Single();
@@ -211,8 +263,12 @@ class ExcelDateSystemTests
             .ToList();
     }
 
-    // One sheet with a cell per row in column A, styled yyyy-mm-dd, in a workbook of either date system.
-    static MemoryStream Workbook(bool date1904, params S.Cell[] cells)
+    static MemoryStream Workbook(bool date1904, double? columnWidth, params S.Cell[] cells) =>
+        Workbook(date1904, columnWidth, "yyyy-mm-dd", cells);
+
+    // One sheet with a cell per row in column A, styled with formatCode in Calibri 11, in a workbook of
+    // either date system; column A is the default width unless given one.
+    internal static MemoryStream Workbook(bool date1904, double? columnWidth, string formatCode, params S.Cell[] cells)
     {
         var stream = new MemoryStream();
         using (var document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
@@ -224,12 +280,21 @@ class ExcelDateSystemTests
                     new S.NumberingFormat
                     {
                         NumberFormatId = 164,
-                        FormatCode = "yyyy-mm-dd"
+                        FormatCode = formatCode
                     })
                 {
                     Count = 1
                 },
-                new S.Fonts(new S.Font())
+                new S.Fonts(
+                    new S.Font(
+                        new S.FontSize
+                        {
+                            Val = 11
+                        },
+                        new S.FontName
+                        {
+                            Val = "Calibri"
+                        }))
                 {
                     Count = 1
                 },
@@ -257,7 +322,21 @@ class ExcelDateSystemTests
             {
                 RowIndex = (uint) index + 1
             });
-            worksheetPart.Worksheet = new(new S.SheetData(rows));
+            worksheetPart.Worksheet = new();
+            if (columnWidth is { } width)
+            {
+                worksheetPart.Worksheet.Append(
+                    new S.Columns(
+                        new S.Column
+                        {
+                            Min = 1,
+                            Max = 1,
+                            Width = width,
+                            CustomWidth = true
+                        }));
+            }
+
+            worksheetPart.Worksheet.Append(new S.SheetData(rows));
             workbookPart.Workbook = new(
                 new S.WorkbookProperties
                 {

@@ -228,13 +228,19 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             var merge = merges.At(rowIndex, column);
             var overflow = OverflowSpan(found, merge, cellsByColumn, merges, rowIndex, column, range, tableStyles);
 
+            // The box's width, over any empty columns left-aligned text runs on into, and the cell's own
             var width = 0d;
+            var ownWidth = 0d;
             for (var span = 0; span < Math.Max(merge.ColumnSpan, overflow); span++)
             {
                 var index = column - range.FirstColumn + span;
                 if (index < widths.Length)
                 {
                     width += widths[index];
+                    if (span < merge.ColumnSpan)
+                    {
+                        ownWidth += widths[index];
+                    }
                 }
             }
 
@@ -242,6 +248,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                 found,
                 overflow > merge.ColumnSpan ? merge with { ColumnSpan = overflow } : merge,
                 width,
+                ownWidth,
                 Spill(found, merge, overflow, cellsByColumn, merges, widths, rowIndex, column, range, width),
                 scale,
                 conditional,
@@ -460,7 +467,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             return merge.ColumnSpan;
         }
 
-        if (Value(cell, style).Text.Length == 0)
+        if (!Overflows(Value(cell, style).Text))
         {
             return merge.ColumnSpan;
         }
@@ -530,7 +537,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         }
 
         var style = styles.Resolve(cell.StyleIndex?.Value ?? 0);
-        if (style.WrapText || Value(cell, style).Text.Length == 0)
+        if (style.WrapText || !Overflows(Value(cell, style).Text))
         {
             return (0, 0);
         }
@@ -604,6 +611,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         S.Cell? cell,
         MergeInfo merge,
         double widthPoints,
+        double ownWidthPoints,
         (double Left, double Right) spill,
         double scale,
         ConditionalFormats conditional,
@@ -649,6 +657,22 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             Strikethrough = overlay?.Strikethrough ?? style.Strikethrough,
             ColorHex = overlay?.ColorHex ?? colorOverride ?? tableColor ?? style.ColorHex
         };
+
+        // A number wider than the cell is shortened to fit, if General, or the cell filled with #
+        if (!style.ShrinkToFit &&
+            text.Length > 0 &&
+            text != NumberFormat.HashFill &&
+            ExcelSerials.TryRead(cell, dateSystem, out var number))
+        {
+            text = Fitted(number, text, style, properties, ownWidthPoints, scale);
+        }
+
+        // A date Excel cannot show, or a number that cannot fit, fills the cell with as many # as its
+        // width holds
+        if (text == NumberFormat.HashFill)
+        {
+            text = Hashes(properties, ownWidthPoints, scale);
+        }
 
         // A *x fill: the text before it set against the cell's left edge and the rest against its right,
         // by a right tab at the far side of the cell (FillLayout)
@@ -1094,6 +1118,120 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         }
 
         return total;
+    }
+
+    // Text that runs on over empty neighbours. A cell filled with # (NumberFormat.HashFill) fills its
+    // own width and no more, so it never does. A number that runs past its own width is shortened or
+    // filled with # against that width (Fitted), so the box it is given beyond it holds nothing more.
+    static bool Overflows(string text) =>
+        text.Length > 0 &&
+        text != NumberFormat.HashFill;
+
+    // Calibri's # advance in ems, the same as its digits', for a face that will not resolve.
+    const double calibriHashEms = 1038.0 / 2048;
+
+    /// <summary>
+    /// The run of <c>#</c> Excel fills a cell with for a number it cannot show (NumberFormat.HashFill):
+    /// as many as the cell's text area holds (<see cref="TextArea"/>, <see cref="HashCount"/>).
+    /// </summary>
+    string Hashes(RunProperties properties, double widthPoints, double scale)
+    {
+        var (digits, digitPoints) = TextArea(widthPoints, scale);
+        return new('#', HashCount(digits, digitPoints, TextPoints("#", properties, scale)));
+    }
+
+    /// <summary>
+    /// A number as its cell shows it: its text when that fits the cell's text area (<see cref="TextArea"/>),
+    /// else, under General, the first of its shorter forms that does
+    /// (<see cref="NumberFormat.GeneralShortenings"/>), else <see cref="NumberFormat.HashFill"/>. Probed
+    /// 2026-12-03 over COM (<c>Range.Text</c>, a Calibri 11 body, nine widths): a number fits when its
+    /// advances in the cell's font come to no more than the area's digits of the body font — 1234567
+    /// fits 7 characters and 12345678 does not, 1,234,567 fits 8.43 and 2023-03-15 does not.
+    /// </summary>
+    string Fitted(double number, string text, CellStyle style, RunProperties properties, double widthPoints, double scale)
+    {
+        var (digits, digitPoints) = TextArea(widthPoints, scale);
+        var room = digits * digitPoints + 1e-6;
+        var shown = text.Replace(NumberFormat.FillMark.ToString(), string.Empty, StringComparison.Ordinal);
+        if (TextPoints(shown, properties, scale) <= room)
+        {
+            return text;
+        }
+
+        var code = NumberFormat.Localize(style.EffectiveFormatCode, culture);
+        if (string.IsNullOrEmpty(code) ||
+            code.Equals("General", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var shorter in NumberFormat.GeneralShortenings(number))
+            {
+                if (TextPoints(shorter, properties, scale) <= room)
+                {
+                    return shorter;
+                }
+            }
+        }
+
+        return NumberFormat.HashFill;
+    }
+
+    /// <summary>
+    /// A cell's text area as Excel measures it, in digits of the body font, with that digit's width in
+    /// points: the cell's width less Excel's padding, two sides of <c>ceil(digit / 4)</c> screen pixels
+    /// and one for the gridline, as <see cref="ColumnUnit.DefaultCharacters"/> has it.
+    /// </summary>
+    (double Digits, double DigitPoints) TextArea(double widthPoints, double scale)
+    {
+        var (bodyFamily, bodySize) = styles.DefaultFont;
+        var digitPoints = MaxDigitWidth(Fonts, bodyFamily ?? defaultFont, bodySize) * pointsPerPixel;
+
+        // The width back in screen pixels: Excel prints a column's screen pixels at its printer's digit
+        var screenPixels = widthPoints / scale * 600 / 72 / columnUnit.PrinterPixels * columnUnit.ScreenPixels;
+        var padding = 2 * Math.Ceiling(columnUnit.ScreenPixels / 4.0) + 1;
+        return ((screenPixels - padding) / columnUnit.ScreenPixels, digitPoints);
+    }
+
+    /// <summary>
+    /// The width of <paramref name="text"/> in the cell's font, in points at 100%: the sum of its
+    /// advances, each taken as Calibri's digit for a face that will not resolve.
+    /// </summary>
+    double TextPoints(string text, RunProperties properties, double scale)
+    {
+        var size = properties.FontSizePoints / scale;
+        if (Fonts(properties.FontFamily, properties.Bold, properties.Italic) is not { UnitsPerEm: > 0 } metrics)
+        {
+            return text.Length * calibriHashEms * size;
+        }
+
+        var units = 0L;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            units += metrics.AdvanceUnits(rune.Value);
+        }
+
+        return (double) units / metrics.UnitsPerEm * size;
+    }
+
+    FontMetrics? Fonts(string family, bool bold, bool italic) =>
+        resolveFont?.Invoke(family, bold, italic);
+
+    /// <summary>
+    /// How many <c>#</c> a text area of <paramref name="digits"/> body-font digits holds, each digit
+    /// <paramref name="digitPoints"/> wide and each <c>#</c> <paramref name="hashPoints"/> in the
+    /// cell's own font. Probed 2026-12-03 over COM (<c>Range.Text</c>, a Calibri 11 body): seven widths
+    /// from 1 to 20 characters under Calibri 11 and 20, Arial 10, Consolas 11 and Georgia 11, plain and
+    /// bold, are this in all 70 cases. A Calibri 11 cell holds as many as the column's width in
+    /// characters, its # as wide as its digits; a Calibri 20 cell at the default 8.43 holds 4, Consolas 7.
+    /// </summary>
+    public static int HashCount(double digits, double digitPoints, double hashPoints)
+    {
+        if (digits <= 0 ||
+            hashPoints <= 0)
+        {
+            return 0;
+        }
+
+        // a hair over, so a width of exactly n # holds n whatever the doubles make of it
+        return (int) Math.Floor(digits * digitPoints / hashPoints + 1e-9);
     }
 
     /// <summary>

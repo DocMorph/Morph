@@ -19,13 +19,36 @@ static partial class NumberFormat
     public const char FillMark = '\uE000';
 
     /// <summary>
+    /// The whole of a <see cref="FormatWithFill"/> result for a date Excel cannot show: the cell is
+    /// filled with <c>#</c>, as many as its width holds, so only the cell can say how many.
+    /// </summary>
+    public const string HashFill = "\uE001";
+
+    /// <summary>
+    /// The <c>#</c> run <see cref="Format"/> gives for <see cref="HashFill"/>, where there is no cell
+    /// to fill: the run a column of the default width holds.
+    /// </summary>
+    public const string DefaultHashes = "########";
+
+    /// <summary>
     /// Formats <paramref name="value"/>, or returns text unchanged when the cell holds a string. A
     /// date code reads the value as a serial of <paramref name="dateSystem"/>, the workbook's.
     /// </summary>
-    public static FormattedValue Format(double value, string? formatCode, DateSystem dateSystem) =>
-        FormatWithFill(value, formatCode, dateSystem) is var formatted && formatted.Text.Contains(FillMark)
-            ? formatted with { Text = formatted.Text.Replace(FillMark.ToString(), string.Empty, StringComparison.Ordinal) }
-            : formatted;
+    public static FormattedValue Format(double value, string? formatCode, DateSystem dateSystem)
+    {
+        var formatted = FormatWithFill(value, formatCode, dateSystem);
+        if (formatted.Text == HashFill)
+        {
+            return formatted with { Text = DefaultHashes };
+        }
+
+        if (formatted.Text.Contains(FillMark))
+        {
+            return formatted with { Text = formatted.Text.Replace(FillMark.ToString(), string.Empty, StringComparison.Ordinal) };
+        }
+
+        return formatted;
+    }
 
     /// <summary>
     /// As <see cref="Format"/>, keeping a <see cref="FillMark"/> where the code repeats a character to
@@ -249,6 +272,80 @@ static partial class NumberFormat
         }
 
         return text;
+    }
+
+    /// <summary>
+    /// The shorter forms Excel tries, in order, for a General number too wide for its cell, before it
+    /// fills the cell with <c>#</c>. Probed 2026-12-03 over COM (<c>Range.Text</c>, nine widths): it
+    /// drops decimals first (1234.56789 is 1234.568, 1234.6, then 1235), then turns to scientific
+    /// notation with fewer digits (12345678 is 1.2E+07, then 1E+07). A number already scientific drops
+    /// its mantissa's decimals, and a small one ends as 0 (0.000012345 is 1.2E-05, 1E-05, then 0)
+    /// where a large one ends as <c>#</c>.
+    /// </summary>
+    public static IEnumerable<string> GeneralShortenings(double value)
+    {
+        var general = General(value);
+        var exponent = general.IndexOf('E');
+        if (exponent < 0)
+        {
+            for (var places = Decimals(general) - 1; places >= 0; places--)
+            {
+                yield return Rounded(value, places);
+            }
+
+            for (var places = 5; places >= 0; places--)
+            {
+                yield return Scientific(value, places);
+            }
+
+            yield break;
+        }
+
+        for (var places = Decimals(general[..exponent]) - 1; places >= 0; places--)
+        {
+            yield return Scientific(value, places);
+        }
+
+        if (general[exponent + 1] == '-')
+        {
+            yield return "0";
+        }
+    }
+
+    static int Decimals(string text)
+    {
+        var point = text.IndexOf('.');
+        if (point < 0)
+        {
+            return 0;
+        }
+
+        return text.Length - point - 1;
+    }
+
+    // General rounded to so many decimals, the trailing zeros trimmed: 99999.9999 to 3 is 100000.
+    static string Rounded(double value, int places)
+    {
+        var rounded = Math.Round(value, places, MidpointRounding.AwayFromZero);
+        if (rounded == 0)
+        {
+            return "0";
+        }
+
+        var text = rounded.ToString("F" + places, CultureInfo.InvariantCulture);
+        if (text.Contains('.'))
+        {
+            text = text.TrimEnd('0').TrimEnd('.');
+        }
+
+        return text;
+    }
+
+    // Scientific with at most so many decimals in the mantissa, the trailing zeros trimmed: 1.2E+07.
+    static string Scientific(double value, int places)
+    {
+        var code = places == 0 ? "0E+00" : "0." + new string('#', places) + "E+00";
+        return value.ToString(code, CultureInfo.InvariantCulture);
     }
 
     static string ApplyTextSection(string body, string text)
