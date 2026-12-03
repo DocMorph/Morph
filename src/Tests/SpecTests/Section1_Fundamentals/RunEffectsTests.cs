@@ -25,11 +25,28 @@ public class RunEffectsTests
         await Assert.That(para.Runs.Count).IsEqualTo(0);
     }
 
+    // ECMA-376 (specVanish): it is for the paragraph mark of a style separator;
+    // "If this element is applied to any other run, it may be ignored". Word and
+    // LibreOffice show such a run, so a text run carrying only specVanish stays.
     [Test]
-    public async Task SpecVanish_DropsRun_LikeVanish()
+    public async Task SpecVanish_WithoutVanish_KeepsRun()
     {
         var doc = ParseSingleParagraph(rPr =>
         {
+            rPr.AppendChild(new SpecVanish());
+        }, "structural");
+
+        var para = doc.Elements.FirstParagraph();
+        await Assert.That(para.Runs.Count).IsEqualTo(1);
+        await Assert.That(para.Runs[0].Text).IsEqualTo("structural");
+    }
+
+    [Test]
+    public async Task SpecVanish_WithVanish_DropsRun()
+    {
+        var doc = ParseSingleParagraph(rPr =>
+        {
+            rPr.AppendChild(new Vanish());
             rPr.AppendChild(new SpecVanish());
         }, "structural");
 

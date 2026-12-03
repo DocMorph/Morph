@@ -141,7 +141,7 @@ sealed record RunProperties
     public bool HasReflection { get; init; }
 
     /// <summary>
-    /// <c>w:vanish</c> / <c>w:specVanish</c> — when true, the run is hidden text and is
+    /// <c>w:vanish</c> — when true, the run is hidden text and is
     /// skipped during layout and rendering. Word's <c>w:showHiddenText</c> setting could
     /// override this; Morph always honours hidden as the user-visible default.
     /// </summary>
