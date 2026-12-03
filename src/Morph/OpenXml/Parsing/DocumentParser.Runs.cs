@@ -645,7 +645,7 @@ sealed partial class DocumentParser
                     run),
                 run);
 
-        // w:vanish / w:specVanish — drop hidden runs at parse time so they don't enter
+        // w:vanish — drop hidden runs at parse time so they don't enter
         // measurement or rendering. Cheaper than filtering at every render call site.
         if (GetProperties().Hidden)
         {
@@ -1009,7 +1009,6 @@ sealed partial class DocumentParser
         Highlight? highlightElement = null;
         RunStyle? runStyleElement = null;
         Vanish? vanishElement = null;
-        SpecVanish? specVanishElement = null;
         Position? positionElement = null;
         Border? bdrElement = null;
         Emboss? embossElement = null;
@@ -1094,8 +1093,8 @@ sealed partial class DocumentParser
                 case Vanish element:
                     vanishElement ??= element;
                     break;
-                case SpecVanish element:
-                    specVanishElement ??= element;
+                case SpecVanish:
+                    // Only meaningful on a paragraph mark (style separator); see below.
                     break;
                 case Position element:
                     positionElement ??= element;
@@ -1420,18 +1419,16 @@ sealed partial class DocumentParser
             }
         }
 
-        // w:vanish / w:specVanish — hidden text. Either form skips the run during layout.
+        // w:vanish — hidden text, skipped during layout.
         // w:webHidden is intentionally not consumed: it hides only in web view, and Morph
         // renders for print/image so the runs stay visible (parsed-and-discarded).
+        // w:specVanish does not hide a run either: ECMA-376 (specVanish) reserves it for the
+        // paragraph mark of a style separator ("If this element is applied to any other run,
+        // it may be ignored"), and Word and LibreOffice show text runs that carry it.
         var hidden = styleDefaults?.Hidden ?? false;
         if (vanishElement != null)
         {
             hidden = vanishElement.IsOn();
-        }
-
-        if (specVanishElement != null)
-        {
-            hidden = true;
         }
 
         // w:position — baseline shift in half-points (positive = up, negative = down).
