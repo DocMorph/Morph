@@ -173,7 +173,7 @@ sealed class ExcelRowHeights
     /// </summary>
     (int Screen, int Printer) Measured(string family, double sizePoints, bool bold)
     {
-        if (resolveFont(family, bold, false) is not { UnitsPerEm: > 0 } metrics)
+        if (resolveFont(family, bold, false) is not {UnitsPerEm: > 0} metrics)
         {
             return ExcelStandardHeights.Fallback(sizePoints);
         }

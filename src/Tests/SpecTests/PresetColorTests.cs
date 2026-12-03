@@ -1,5 +1,6 @@
 // DrawingML's preset colour names (a:prstClr, ECMA-376 §20.1.10.47): CSS's, with dark, light and medium
 // shortened and grey spelt either way.
+
 public class PresetColorTests
 {
     [Test]

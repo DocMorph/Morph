@@ -1,6 +1,7 @@
 // SendInput returns before Word has processed anything. A step is settled when two COM reads 30 ms apart
 // agree on the selection and the document length, after a minimum that gives AutoFormat and AutoCorrect
 // (which run after the triggering character) their chance.
+
 enum SettleProfile
 {
     Key,

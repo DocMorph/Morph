@@ -97,7 +97,7 @@ static class PdfPainter
 
             // Decorative page borders (w:pgBorders) frame every page, over the content (Word's
             // default zOrder is front). Geometry is shared via PageBorders.EdgeRect.
-            if (settings.PageBorders is { HasAnyBorder: true } pageBorders)
+            if (settings.PageBorders is {HasAnyBorder: true} pageBorders)
             {
                 var (borderX, borderY, borderWidth, borderHeight) = pageBorders.EdgeRect(settings);
                 PaintBorder(context, surface, new((float) borderX, (float) borderY, (float) borderWidth, (float) borderHeight, pageBorders.Edges), BorderStroke.Scope.Page);
@@ -296,7 +296,7 @@ static class PdfPainter
             }
 
             // w:bdr — see SkiaPainter.PaintLine.
-            if (properties.Border is {} runBorder &&
+            if (properties.Border is { } runBorder &&
                 BorderStroke.Draws(runBorder))
             {
                 var (boxX, boxY, boxWidth, boxHeight) = BorderStroke.RunBorderBox(runBorder, run.X, run.Width, line.Y, line.Height, BorderStroke.LinePad(line.Runs), !run.BorderInside);
@@ -366,7 +366,9 @@ static class PdfPainter
             var codepoint = char.ConvertToUtf32(text, i);
             units += metrics.AdvanceUnits(codepoint);
             i += char.IsHighSurrogate(text[i]) &&
-                 i + 1 < text.Length ? 2 : 1;
+                 i + 1 < text.Length
+                ? 2
+                : 1;
         }
 
         return units / metrics.UnitsPerEm * sizePoints;
@@ -455,7 +457,9 @@ static class PdfPainter
         while (i < text.Length)
         {
             var length = char.IsHighSurrogate(text[i]) &&
-                         i + 1 < text.Length ? 2 : 1;
+                         i + 1 < text.Length
+                ? 2
+                : 1;
             var codepoint = char.ConvertToUtf32(text, i);
             var advance = metrics.AdvanceUnits(codepoint) * unitsPerEm / metrics.UnitsPerEm + trackingPoints * pointsToUnits;
             var offset = kernShifts == null ? 0 : kernShifts[i] * pointsToUnits;
@@ -485,7 +489,9 @@ static class PdfPainter
             while (character < end)
             {
                 var length = char.IsHighSurrogate(text[character]) &&
-                             character + 1 < end ? 2 : 1;
+                             character + 1 < end
+                    ? 2
+                    : 1;
                 var codepoint = char.ConvertToUtf32(text, character);
                 var own = metrics.AdvanceUnits(codepoint) * sizePoints / metrics.UnitsPerEm;
                 var last = character + length >= end;
@@ -561,9 +567,9 @@ static class PdfPainter
         // (PlacedImage.Vector), so it stays vector in the PDF and its raster fallback is not embedded
         // (see SkiaPainter.PaintImage). A translucent one keeps to its fallback when it has one: a
         // bitmap fades as a whole but a graphic only path by path.
-        var vector = image.Opacity >= 1 || image.Data is not { Length: > 0 } ? image.Vector : null;
+        var vector = image.Opacity >= 1 || image.Data is not {Length: > 0} ? image.Vector : null;
         if (vector == null &&
-            image.Data is not { Length: > 0 })
+            image.Data is not {Length: > 0})
         {
             return;
         }
@@ -693,7 +699,7 @@ static class PdfPainter
             }
         }
 
-        if (image.Crop is { IsCropped: true } crop)
+        if (image.Crop is {IsCropped: true} crop)
         {
             var (dx, dy, dw, dh) = crop.Expand(image.X, image.Y, image.Width, image.Height);
             using var clipped = PdfShapeDrawing.ClipRectangle(surface, image.X, image.Y, image.Width, image.Height);
@@ -830,7 +836,7 @@ static class PdfPainter
     static void PaintShape(PdfRenderContext context, Surface surface, PlacedShape placed)
     {
         var shape = placed.Shape;
-        if (shape.ImageData is { Length: > 0 })
+        if (shape.ImageData is {Length: > 0})
         {
             return;
         }
@@ -866,7 +872,7 @@ static class PdfPainter
             return;
         }
 
-        if (shape.Subpaths is { Count: > 0 })
+        if (shape.Subpaths is {Count: > 0})
         {
             Draw(PdfShapeDrawing.BuildShapePath(shape, placed.X, placed.Y, placed.Width, placed.Height));
             gradientPaint?.Dispose();

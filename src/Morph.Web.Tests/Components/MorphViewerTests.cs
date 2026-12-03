@@ -1,8 +1,7 @@
-
-
 // The document viewer. The page column and the zoom are the script's (morph-viewer.js); these tests pin the
 // half .NET owns — opening a file, the toolbar, find, printing and download — through the calls it makes
 // on the script's controller.
+
 public class MorphViewerTests : BunitTestContext
 {
     readonly BunitJSModuleInterop controller;
@@ -15,7 +14,9 @@ public class MorphViewerTests : BunitTestContext
 
     async Task<IRenderedComponent<MorphViewer>> OpenSample(Action<ComponentParameterCollectionBuilder<MorphViewer>>? parameters = null)
     {
-        var cut = Render(parameters ?? (_ => { }));
+        var cut = Render(parameters ?? (_ =>
+        {
+        }));
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(Sample.DocxBytes, "minutes.docx", Sample.FontDirectory));
         return cut;
     }
@@ -143,8 +144,14 @@ public class MorphViewerTests : BunitTestContext
         await cut.Find("button[aria-label='Zoom in']").ClickAsync(new());
         await cut.Find("button[aria-label='Rotate clockwise']").ClickAsync(new());
         await cut.Find("button[aria-label='Toggle sidebar']").ClickAsync(new());
-        await cut.Find(".viewer-zoom").ChangeAsync(new() { Value = "page-fit" });
-        await cut.Find(".viewer-zoom").ChangeAsync(new() { Value = "2" });
+        await cut.Find(".viewer-zoom").ChangeAsync(new()
+        {
+            Value = "page-fit"
+        });
+        await cut.Find(".viewer-zoom").ChangeAsync(new()
+        {
+            Value = "2"
+        });
 
         await Assert.That(controller.Invocations["stepPage"].Single().Arguments[0]).IsEqualTo(1);
         await Assert.That(controller.Invocations["zoomBy"].Single().Arguments[0]).IsEqualTo(1);
@@ -160,10 +167,16 @@ public class MorphViewerTests : BunitTestContext
     {
         var cut = await OpenSample();
 
-        await cut.Find(".viewer-page-input").ChangeAsync(new() { Value = "2" });
+        await cut.Find(".viewer-page-input").ChangeAsync(new()
+        {
+            Value = "2"
+        });
         await Assert.That(controller.Invocations["goToPage"].Single().Arguments[0]).IsEqualTo(1);
 
-        await cut.Find(".viewer-page-input").ChangeAsync(new() { Value = "99" });
+        await cut.Find(".viewer-page-input").ChangeAsync(new()
+        {
+            Value = "99"
+        });
         await Assert.That(controller.Invocations["goToPage"].Count).IsEqualTo(1);
         await Assert.That(cut.Find(".viewer-page-input").GetAttribute("value")).IsEqualTo("1");
     }
@@ -175,7 +188,10 @@ public class MorphViewerTests : BunitTestContext
         var cut = await OpenSample();
 
         await cut.Find("button[aria-label='Find in document']").ClickAsync(new());
-        await cut.Find(".viewer-find-input").InputAsync(new() { Value = "the new Secretary" });
+        await cut.Find(".viewer-find-input").InputAsync(new()
+        {
+            Value = "the new Secretary"
+        });
 
         await cut.WaitForAssertionAsync(() => cut.Find(".viewer-find-status").TextContent.MarkupMatches("1 of 2"), TimeSpan.FromSeconds(10));
         var sent = controller.Invocations["setFindResults"][^1];
@@ -183,11 +199,17 @@ public class MorphViewerTests : BunitTestContext
         await Assert.That(triples.Length).IsEqualTo(6);
         await Assert.That(sent.Arguments[2]).IsEqualTo(0);
 
-        await cut.Find(".viewer-find-input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await cut.Find(".viewer-find-input").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter"
+        });
         await Assert.That(controller.Invocations["setFindResults"][^1].Arguments[2]).IsEqualTo(1);
         await Assert.That(cut.Find(".viewer-find-status").TextContent).IsEqualTo("2 of 2");
 
-        await cut.Find(".viewer-find-input").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+        await cut.Find(".viewer-find-input").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Escape"
+        });
         await Assert.That(cut.FindAll(".viewer-findbar")).IsEmpty();
         controller.VerifyInvoke("clearFind");
     }
@@ -198,7 +220,10 @@ public class MorphViewerTests : BunitTestContext
         var cut = await OpenSample();
 
         await cut.InvokeAsync(() => cut.Instance.OnFindRequested());
-        await cut.Find(".viewer-find-input").InputAsync(new() { Value = "zebra crossing" });
+        await cut.Find(".viewer-find-input").InputAsync(new()
+        {
+            Value = "zebra crossing"
+        });
 
         await cut.WaitForAssertionAsync(() => cut.Find(".viewer-find-status").TextContent.MarkupMatches("No results"), TimeSpan.FromSeconds(10));
     }

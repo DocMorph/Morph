@@ -6,7 +6,11 @@ public class CommentsTests
     [Test]
     public async Task Comment_RequiredFields()
     {
-        var comment = new Comment { Id = "1", Text = "hi" };
+        var comment = new Comment
+        {
+            Id = "1",
+            Text = "hi"
+        };
         await Assert.That(comment.Id).IsEqualTo("1");
         await Assert.That(comment.Text).IsEqualTo("hi");
         await Assert.That(comment.Author).IsNull();

@@ -1,5 +1,6 @@
 // The user's clipboard text is kept across the run and put back at the end; a case that needs the
 // clipboard sets it explicitly.
+
 static class ClipboardText
 {
     public static string? Read()

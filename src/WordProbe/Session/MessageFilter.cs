@@ -2,6 +2,7 @@
 // mid-command. A registered message filter is what turns that into a retry with a deadline: the STA
 // thread retries for a while, asks the dialog watchdog to dismiss whatever is up, then gives up and the
 // caller sees a COMException.
+
 [ComImport]
 [Guid("00000016-0000-0000-C000-000000000046")]
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -17,7 +18,8 @@ interface IMessageFilter
     int MessagePending(IntPtr taskCallee, int tickCount, int pendingType);
 }
 
-sealed class MessageFilter : IMessageFilter, IDisposable
+sealed class MessageFilter : IMessageFilter,
+    IDisposable
 {
     const int serverCallIsHandled = 0;
     const int serverCallRetryLater = 2;

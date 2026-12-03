@@ -1,4 +1,5 @@
 // What changed between two texts, as the editor works it out from a paragraph before and after.
+
 public class TextDiffTests
 {
     // Each hunk as "old text → new text" at its place in the old text.

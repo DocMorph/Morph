@@ -49,6 +49,7 @@ sealed record RunProperties
     /// to it.
     /// </summary>
     public string? CommentId { get; init; }
+
     public bool Strikethrough { get; init; }
 
     /// <summary>
@@ -56,8 +57,11 @@ sealed record RunProperties
     /// double alone when both are on.
     /// </summary>
     public bool DoubleStrikethrough { get; init; }
+
     public bool AllCaps { get; init; }
+
     public bool SmallCaps { get; init; }
+
     // null = black
     public string? ColorHex { get; init; }
 

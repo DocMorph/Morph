@@ -112,21 +112,19 @@ public class WopiHostTests
         var services = builder.Services;
         var storage = new FileSystemStorage(files);
         services.AddSingleton<IOfficeStorage>(storage);
-        services.AddOfficeHost(
-            options =>
-            {
-                options.SigningKey = "the signing key of WopiHostTests, at least 32 characters";
-                options.BaseUrl = "http://host";
-                options.DiscoveryUrls.Add("http://morph/hosting/discovery");
-                options.RequireProof = true;
-            });
-        services.AddMorphWopi(
-            options =>
-            {
-                options.BaseUrl = "http://morph";
-                options.TrustedHosts.Add("http://host");
-                options.Page = page;
-            });
+        services.AddOfficeHost(options =>
+        {
+            options.SigningKey = "the signing key of WopiHostTests, at least 32 characters";
+            options.BaseUrl = "http://host";
+            options.DiscoveryUrls.Add("http://morph/hosting/discovery");
+            options.RequireProof = true;
+        });
+        services.AddMorphWopi(options =>
+        {
+            options.BaseUrl = "http://morph";
+            options.TrustedHosts.Add("http://host");
+            options.Page = page;
+        });
         // Both sides' requests go to the test server: the host's for the discovery, Morph's to the host.
         services.AddHttpClient(OfficeHostOptions.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => server!.CreateHandler());
         services.AddHttpClient(WopiProxy.ClientName).ConfigurePrimaryHttpMessageHandler(() => server!.CreateHandler());
@@ -355,7 +353,10 @@ public class WopiHostTests
     public async Task TheDiscovery_PublishesTheProofKey()
     {
         using var key = RSA.Create(2048);
-        using var proofs = new WopiProofs(Options.Create(new MorphWopiOptions { ProofKey = key }));
+        using var proofs = new WopiProofs(Options.Create(new MorphWopiOptions
+        {
+            ProofKey = key
+        }));
 
         var element = WopiDiscoveryXml.Build("https://morph.example", proofs).Root!.Element("proof-key")!;
         using var blob = new RSACryptoServiceProvider();

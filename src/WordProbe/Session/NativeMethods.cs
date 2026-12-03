@@ -1,6 +1,7 @@
 // Every Win32 call the harness makes: real input (SendInput), the foreground and DPI checks, cursor
 // inspection for hot-spot calibration, and the clipboard. Kept in one place so the P/Invoke surface is
 // auditable.
+
 static class NativeMethods
 {
     public const uint InputMouse = 0;
@@ -36,6 +37,7 @@ static class NativeMethods
     public const uint SendMessageAbortIfHung = 0x0002;
 
     public delegate bool EnumWindowsProcedure(IntPtr window, IntPtr parameter);
+
     public const uint AbortIfHung = 0x0002;
 
     public const uint ClipboardUnicodeText = 13;

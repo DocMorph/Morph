@@ -64,7 +64,13 @@ public class PercentageSizingTests
     {
         // leftMargin / rightMargin / insideMargin / outsideMargin all collapse to Margin
         // because Morph doesn't model mirror-margin layouts at the renderer level yet.
-        foreach (var variant in new[] { "leftMargin", "rightMargin", "insideMargin", "outsideMargin" })
+        foreach (var variant in new[]
+                 {
+                     "leftMargin",
+                     "rightMargin",
+                     "insideMargin",
+                     "outsideMargin"
+                 })
         {
             var anchor = BuildAnchor(
                 sizeRelH: BuildSizeRelH(variant, widthThousandths: 50_000));
@@ -127,7 +133,10 @@ public class PercentageSizingTests
                 _ => SizeRelativeHorizontallyValues.Margin
             }
         };
-        sizeRelH.AppendChild(new PercentageWidth { Text = widthThousandths.ToString() });
+        sizeRelH.AppendChild(new PercentageWidth
+        {
+            Text = widthThousandths.ToString()
+        });
         return sizeRelH;
     }
 
@@ -145,7 +154,10 @@ public class PercentageSizingTests
                 _ => SizeRelativeVerticallyValues.Margin
             }
         };
-        sizeRelV.AppendChild(new PercentageHeight { Text = heightThousandths.ToString() });
+        sizeRelV.AppendChild(new PercentageHeight
+        {
+            Text = heightThousandths.ToString()
+        });
         return sizeRelV;
     }
 }

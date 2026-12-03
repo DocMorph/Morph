@@ -36,7 +36,11 @@ public class TableStyleBorderInheritanceTests
         var houseOfReps = TableStyle("HouseOfRepsTable", "ChamberTable", borders: null);
 
         var (outer, insideH, insideV) = TableStyleParser.ResolveStyleBorders(houseOfReps,
-            new() {["ChamberTable"] = chamber, ["HouseOfRepsTable"] = houseOfReps}, null);
+            new()
+            {
+                ["ChamberTable"] = chamber,
+                ["HouseOfRepsTable"] = houseOfReps
+            }, null);
 
         await Assert.That(outer.Top.IsVisible).IsTrue();
         await Assert.That(outer.Bottom.IsVisible).IsTrue();
@@ -68,7 +72,11 @@ public class TableStyleBorderInheritanceTests
              """);
 
         var (outer, _, _) = TableStyleParser.ResolveStyleBorders(derived,
-            new() {["Base"] = basedOn, ["Derived"] = derived}, null);
+            new()
+            {
+                ["Base"] = basedOn,
+                ["Derived"] = derived
+            }, null);
 
         await Assert.That(outer.Top.ColorHex).IsEqualTo("0000FF");
         await Assert.That(outer.Top.WidthPoints).IsEqualTo(3);
@@ -91,7 +99,11 @@ public class TableStyleBorderInheritanceTests
             $"""<w:tblBorders {wNs}><w:top w:val="none"/></w:tblBorders>""");
 
         var (outer, _, _) = TableStyleParser.ResolveStyleBorders(derived,
-            new() {["Base"] = basedOn, ["Derived"] = derived}, null);
+            new()
+            {
+                ["Base"] = basedOn,
+                ["Derived"] = derived
+            }, null);
 
         await Assert.That(outer.Top.IsVisible).IsFalse();
         await Assert.That(outer.Bottom.IsVisible).IsTrue();
@@ -128,7 +140,11 @@ public class TableStyleBorderInheritanceTests
         var second = TableStyle("Second", "First", borders: null);
 
         var (outer, _, _) = TableStyleParser.ResolveStyleBorders(first,
-            new() {["First"] = first, ["Second"] = second}, null);
+            new()
+            {
+                ["First"] = first,
+                ["Second"] = second
+            }, null);
 
         await Assert.That(outer.Top.IsVisible).IsTrue();
         await Assert.That(outer.Bottom.IsVisible).IsFalse();

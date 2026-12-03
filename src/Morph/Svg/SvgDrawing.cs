@@ -109,7 +109,12 @@ sealed class SvgDrawing(double x, double y, double width, double height, IReadOn
             recolored[index] = path with
             {
                 FillColorHex = path.FillColorHex == null ? null : Map(path.FillColorHex),
-                Stroke = path.Stroke == null ? null : path.Stroke with {ColorHex = Map(path.Stroke.ColorHex)}
+                Stroke = path.Stroke == null
+                    ? null
+                    : path.Stroke with
+                    {
+                        ColorHex = Map(path.Stroke.ColorHex)
+                    }
             };
         }
 

@@ -1,5 +1,6 @@
 // The go/no-go gates before any long run: geometry, keys, double-click, AutoFormat, the undo list, a
 // dialog, hot-spot calibration, option restore, and a clean quit. Each gate names what it checked.
+
 static class SmokeTest
 {
     public static bool Run()

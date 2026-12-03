@@ -25,16 +25,15 @@ public class CoauthorHostTests
             {
                 services.AddSingleton<TimeProvider>(clock);
                 services.Configure<MorphWopiOptions>(_ => _.AutosaveDelay = TimeSpan.FromSeconds(autosave));
-                services.Configure<OfficeHostOptions>(
-                    _ => _.OnFileSaved = context =>
+                services.Configure<OfficeHostOptions>(_ => _.OnFileSaved = context =>
+                {
+                    lock (saves ?? [])
                     {
-                        lock (saves ?? [])
-                        {
-                            saves?.Add(context);
-                        }
+                        saves?.Add(context);
+                    }
 
-                        return Task.CompletedTask;
-                    });
+                    return Task.CompletedTask;
+                });
             });
 
     static async Task<Page> JoinAsync(Server server, string user, string action = "edit")
@@ -402,7 +401,10 @@ public class CoauthorHostTests
         var clock = Clock();
         await using var server = await StartAsync(clock);
         var (_, launch) = await PostAsync(server.Client(), await server.LaunchAsync());
-        var client = new CoauthorClient(server.Client(), launch! with {Token = "not a token"});
+        var client = new CoauthorClient(server.Client(), launch! with
+        {
+            Token = "not a token"
+        });
 
         await Assert.That(() => client.JoinAsync()).Throws<HttpRequestException>();
     }

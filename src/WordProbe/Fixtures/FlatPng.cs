@@ -1,4 +1,5 @@
 // A flat-colour PNG without an imaging library: the picture every image fixture embeds.
+
 using System.IO.Compression;
 
 static class FlatPng
@@ -62,7 +63,11 @@ static class FlatPng
     static uint Crc32(byte[] first, byte[] second)
     {
         var crc = 0xFFFFFFFFu;
-        foreach (var bytes in new[] {first, second})
+        foreach (var bytes in new[]
+                 {
+                     first,
+                     second
+                 })
         {
             foreach (var value in bytes)
             {

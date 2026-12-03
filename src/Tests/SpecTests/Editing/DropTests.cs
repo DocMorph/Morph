@@ -58,15 +58,13 @@ public class DropTests
             " | ",
             DocumentOutline.Read(docx).Paragraphs
                 .Where(_ => _.Part == ReviewPart.Body)
-                .Select(
-                    _ => string.Concat(
-                        _.Units.Select(
-                            unit => unit.Kind switch
-                            {
-                                EditUnitKind.Text => unit.Text,
-                                EditUnitKind.Drawing => "▣",
-                                _ => ""
-                            }))));
+                .Select(_ => string.Concat(
+                    _.Units.Select(unit => unit.Kind switch
+                    {
+                        EditUnitKind.Text => unit.Text,
+                        EditUnitKind.Drawing => "▣",
+                        _ => ""
+                    }))));
 
     static string Selected(DropResult result) =>
         $"{result.StartParagraph}:{result.StartOffset}-{result.EndParagraph}:{result.EndOffset}";

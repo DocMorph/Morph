@@ -13,8 +13,7 @@ static class LayoutFonts
     // The bundled faces' metrics, read once for the process: a face's metrics are what its bytes say and
     // nothing changes them, and reading one expands its whole character map, its kerning and its
     // ligatures, which every layout paid for five faces over before it measured a word.
-    static readonly Lazy<((string Name, int Weight, bool Italic) Key, FontMetrics Font)[]> bundled = new(
-        () => [.. FontResolver<FontMetrics>.BuildBundledSeed(bytes => FontMetricsReader.Read(new MemoryStream(bytes))!)]);
+    static readonly Lazy<((string Name, int Weight, bool Italic) Key, FontMetrics Font)[]> bundled = new(() => [.. FontResolver<FontMetrics>.BuildBundledSeed(bytes => FontMetricsReader.Read(new MemoryStream(bytes))!)]);
 
     public static FontResolver<FontMetrics> CreateResolver(string? fontDirectory, Func<string, string?>? fontFallback) =>
         new(

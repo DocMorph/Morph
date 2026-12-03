@@ -30,7 +30,11 @@ public class SvgDrawingTests
     {
         // A quarter off each side: the middle half of the frame fills the box, so the whole frame
         // is twice the box's width and starts half a box to its left.
-        var placement = drawing.Place(0, 0, 100, 50, new() {Left = 0.25, Right = 0.25});
+        var placement = drawing.Place(0, 0, 100, 50, new()
+        {
+            Left = 0.25,
+            Right = 0.25
+        });
 
         await Assert.That(placement.ScaleX).IsEqualTo(2d);
         await Assert.That(placement.ScaleY).IsEqualTo(1d);
@@ -42,7 +46,10 @@ public class SvgDrawingTests
     public async Task A_negative_crop_shrinks_the_frame_into_the_box()
     {
         // Padding of the picture's own height above it: the frame is the lower half of the box.
-        var placement = drawing.Place(0, 0, 100, 50, new() {Top = -1});
+        var placement = drawing.Place(0, 0, 100, 50, new()
+        {
+            Top = -1
+        });
 
         await Assert.That(placement.ScaleY).IsEqualTo(0.5);
         await Assert.That((placement.Left, placement.Top, placement.Right, placement.Bottom)).IsEqualTo((0d, 25d, 100d, 50d));

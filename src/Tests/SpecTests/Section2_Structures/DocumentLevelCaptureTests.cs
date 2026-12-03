@@ -10,7 +10,11 @@ public class DocumentLevelCaptureTests
     [Test]
     public async Task Footnote_RequiresIdAndText()
     {
-        var fn = new Footnote { Id = "1", Text = "x" };
+        var fn = new Footnote
+        {
+            Id = "1",
+            Text = "x"
+        };
         await Assert.That(fn.Id).IsEqualTo("1");
         await Assert.That(fn.Text).IsEqualTo("x");
     }
@@ -18,7 +22,11 @@ public class DocumentLevelCaptureTests
     [Test]
     public async Task Endnote_RequiresIdAndText()
     {
-        var en = new Endnote { Id = "1", Text = "y" };
+        var en = new Endnote
+        {
+            Id = "1",
+            Text = "y"
+        };
         await Assert.That(en.Id).IsEqualTo("1");
         await Assert.That(en.Text).IsEqualTo("y");
     }

@@ -1,6 +1,7 @@
 // Runs the catalogue: one Word session, every selected family in order, every case not yet recorded on
 // this build of Word, each result written as soon as it is in, the markdown re-rendered after each family.
 // A run that stops (a crash, someone at the keyboard, a time budget) is resumed by running it again.
+
 static class ScenarioRunner
 {
     const int casesPerSession = 150;
@@ -291,6 +292,7 @@ static class ScenarioRunner
         // Where the case's time went, phase by phase: what makes a run's time something to cut rather than wait out.
         var phases = new Dictionary<string, int>(StringComparer.Ordinal);
         var lapped = 0L;
+
         void Lap(string phase)
         {
             phases[phase] = (int) (watch.ElapsedMilliseconds - lapped);
@@ -328,6 +330,7 @@ static class ScenarioRunner
             {
                 phases[part] = milliseconds;
             }
+
             foreach (var (member, value) in probeCase.Options)
             {
                 ProbeOptions.Set(session.Application, member, value);
@@ -367,6 +370,7 @@ static class ScenarioRunner
             {
                 trace = executor.Traces;
             }
+
             observation = Observer.Read(probe, observe, executor.HotspotProbes, executor.Dialog, markupBefore, remarks);
             lines = StateNotation.Lines(observation);
             foreach (var line in lines)

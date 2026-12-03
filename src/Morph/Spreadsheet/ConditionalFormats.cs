@@ -592,7 +592,7 @@ sealed class ConditionalFormats
 
         static string? Blend(string? from, string? to, double fraction)
         {
-            if (from is not { Length: 6 } || to is not { Length: 6 })
+            if (from is not {Length: 6} || to is not {Length: 6})
             {
                 return from ?? to;
             }

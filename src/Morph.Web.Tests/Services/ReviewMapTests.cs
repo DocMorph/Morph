@@ -1,5 +1,6 @@
 // The review pane's two-way street between the document and the pages: the stretches of page text a
 // comment or a change covers, and the place in the document a selection's ends are.
+
 public class ReviewMapTests
 {
     // One page reading "1. Hello brave new world" then a header-ish tail nothing is traced to:

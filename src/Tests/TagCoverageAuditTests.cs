@@ -273,7 +273,9 @@ public partial class TagCoverageAuditTests
                 // that share the parent element's namespace). Map to the parent element's prefix.
                 var prefix = ns.Length == 0
                     ? relevantNamespaces.Contains(instance.NamespaceUri) ? NamespaceToPrefix(instance.NamespaceUri) : null
-                    : relevantNamespaces.Contains(ns) ? NamespaceToPrefix(ns) : null;
+                    : relevantNamespaces.Contains(ns)
+                        ? NamespaceToPrefix(ns)
+                        : null;
 
                 if (prefix != null)
                 {

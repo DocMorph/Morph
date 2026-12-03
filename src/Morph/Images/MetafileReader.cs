@@ -279,34 +279,64 @@ static class MetafileReader
                 switch (index & 0x7FFFFFFF)
                 {
                     case 0:
-                        state = state with {Brush = new("FFFFFF")};
+                        state = state with
+                        {
+                            Brush = new("FFFFFF")
+                        };
                         break;
                     case 1:
-                        state = state with {Brush = new("C0C0C0")};
+                        state = state with
+                        {
+                            Brush = new("C0C0C0")
+                        };
                         break;
                     case 2:
-                        state = state with {Brush = new("808080")};
+                        state = state with
+                        {
+                            Brush = new("808080")
+                        };
                         break;
                     case 3:
-                        state = state with {Brush = new("404040")};
+                        state = state with
+                        {
+                            Brush = new("404040")
+                        };
                         break;
                     case 4:
-                        state = state with {Brush = new("000000")};
+                        state = state with
+                        {
+                            Brush = new("000000")
+                        };
                         break;
                     case 5:
-                        state = state with {Brush = new(null)};
+                        state = state with
+                        {
+                            Brush = new(null)
+                        };
                         break;
                     case 6:
-                        state = state with {Pen = new("FFFFFF", 0)};
+                        state = state with
+                        {
+                            Pen = new("FFFFFF", 0)
+                        };
                         break;
                     case 7:
-                        state = state with {Pen = new("000000", 0)};
+                        state = state with
+                        {
+                            Pen = new("000000", 0)
+                        };
                         break;
                     case 8:
-                        state = state with {Pen = new(null, 0)};
+                        state = state with
+                        {
+                            Pen = new(null, 0)
+                        };
                         break;
                     case >= 10 and <= 17:
-                        state = state with {Font = new("Arial", 12, false, false, false, 0)};
+                        state = state with
+                        {
+                            Font = new("Arial", 12, false, false, false, 0)
+                        };
                         break;
                 }
 
@@ -316,13 +346,22 @@ static class MetafileReader
             switch (objects.GetValueOrDefault(index))
             {
                 case Pen pen:
-                    state = state with {Pen = pen};
+                    state = state with
+                    {
+                        Pen = pen
+                    };
                     break;
                 case Brush brush:
-                    state = state with {Brush = brush};
+                    state = state with
+                    {
+                        Brush = brush
+                    };
                     break;
                 case Font font:
-                    state = state with {Font = font};
+                    state = state with
+                    {
+                        Font = font
+                    };
                     break;
             }
         }
@@ -424,25 +463,46 @@ static class MetafileReader
             switch (type)
             {
                 case 9:
-                    state = state with {WindowExtent = (I32(8), I32(12))};
+                    state = state with
+                    {
+                        WindowExtent = (I32(8), I32(12))
+                    };
                     break;
                 case 10:
-                    state = state with {WindowOrigin = (I32(8), I32(12))};
+                    state = state with
+                    {
+                        WindowOrigin = (I32(8), I32(12))
+                    };
                     break;
                 case 11:
-                    state = state with {ViewportExtent = (I32(8), I32(12))};
+                    state = state with
+                    {
+                        ViewportExtent = (I32(8), I32(12))
+                    };
                     break;
                 case 12:
-                    state = state with {ViewportOrigin = (I32(8), I32(12))};
+                    state = state with
+                    {
+                        ViewportOrigin = (I32(8), I32(12))
+                    };
                     break;
                 case 17:
-                    state = state with {MapMode = (int) U32(8)};
+                    state = state with
+                    {
+                        MapMode = (int) U32(8)
+                    };
                     break;
                 case 22:
-                    state = state with {TextAlign = U32(8)};
+                    state = state with
+                    {
+                        TextAlign = U32(8)
+                    };
                     break;
                 case 24:
-                    state = state with {TextColor = Color(U32(8))};
+                    state = state with
+                    {
+                        TextColor = Color(U32(8))
+                    };
                     break;
                 case 33:
                     Save();
@@ -451,7 +511,10 @@ static class MetafileReader
                     Restore(I32(8));
                     break;
                 case 35:
-                    state = state with {World = new(F32(8), F32(12), F32(16), F32(20), F32(24), F32(28))};
+                    state = state with
+                    {
+                        World = new(F32(8), F32(12), F32(16), F32(20), F32(24), F32(28))
+                    };
                     break;
                 case 36:
                 {
@@ -493,7 +556,10 @@ static class MetafileReader
                     objects.Remove(U32(8));
                     break;
                 case 27:
-                    state = state with {Position = (I32(8), I32(12))};
+                    state = state with
+                    {
+                        Position = (I32(8), I32(12))
+                    };
                     path?.Add([Device(I32(8), I32(12))]);
                     break;
                 case 54:
@@ -513,7 +579,10 @@ static class MetafileReader
                         Draw([[Device(state.Position.X, state.Position.Y), Device(to.X, to.Y)]], false);
                     }
 
-                    state = state with {Position = to};
+                    state = state with
+                    {
+                        Position = to
+                    };
                     break;
                 }
                 case 3 or 4 or 86 or 87:
@@ -543,7 +612,10 @@ static class MetafileReader
                     var points = Points(28, (int) U32(24), type == 85);
                     if (points.Count >= 4)
                     {
-                        var figure = new List<(double X, double Y)> {points[0]};
+                        var figure = new List<(double X, double Y)>
+                        {
+                            points[0]
+                        };
                         for (var index = 1; index + 2 < points.Count; index += 3)
                         {
                             Bezier(figure, figure[^1], points[index], points[index + 1], points[index + 2]);
@@ -563,7 +635,10 @@ static class MetafileReader
                         break;
                     }
 
-                    var figure = new List<(double X, double Y)> {state.Position};
+                    var figure = new List<(double X, double Y)>
+                    {
+                        state.Position
+                    };
                     if (type is 6 or 89)
                     {
                         figure.AddRange(points);
@@ -576,7 +651,10 @@ static class MetafileReader
                         }
                     }
 
-                    state = state with {Position = points[^1]};
+                    state = state with
+                    {
+                        Position = points[^1]
+                    };
                     if (path != null)
                     {
                         if (path.Count == 0)
@@ -710,17 +788,29 @@ static class MetafileReader
             switch (function)
             {
                 case 0x020B:
-                    state = state with {WindowOrigin = (I16(2), I16(0))};
+                    state = state with
+                    {
+                        WindowOrigin = (I16(2), I16(0))
+                    };
                     break;
                 case 0x020C:
-                    state = state with {WindowExtent = (I16(2), I16(0))};
+                    state = state with
+                    {
+                        WindowExtent = (I16(2), I16(0))
+                    };
                     SetFrame(state.WindowOrigin.X, state.WindowOrigin.Y, I16(2), I16(0));
                     break;
                 case 0x012E:
-                    state = state with {TextAlign = U16(0)};
+                    state = state with
+                    {
+                        TextAlign = U16(0)
+                    };
                     break;
                 case 0x0209:
-                    state = state with {TextColor = Color(U32(0))};
+                    state = state with
+                    {
+                        TextColor = Color(U32(0))
+                    };
                     break;
                 case 0x001E:
                     Save();
@@ -751,13 +841,19 @@ static class MetafileReader
                     objects.Remove(U16(0));
                     break;
                 case 0x0214:
-                    state = state with {Position = (I16(2), I16(0))};
+                    state = state with
+                    {
+                        Position = (I16(2), I16(0))
+                    };
                     break;
                 case 0x0213:
                 {
                     var to = (X: (double) I16(2), Y: (double) I16(0));
                     Draw([[state.Position, to]], false);
-                    state = state with {Position = to};
+                    state = state with
+                    {
+                        Position = to
+                    };
                     break;
                 }
                 case 0x0324 or 0x0325:

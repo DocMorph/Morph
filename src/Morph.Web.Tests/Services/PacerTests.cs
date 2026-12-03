@@ -1,4 +1,5 @@
 // Long work leaves its thread to the browser between its turns, and only then.
+
 public class PacerTests
 {
     [Test]

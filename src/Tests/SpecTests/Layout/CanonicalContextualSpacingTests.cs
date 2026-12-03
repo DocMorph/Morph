@@ -28,7 +28,18 @@ public class CanonicalContextualSpacingTests
     static ParagraphElement Line(string text, bool contextual, string? styleId) =>
         new()
         {
-            Runs = [new() {Text = text, Properties = new() {FontFamily = "Arial", FontSizePoints = 11}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = 11
+                    }
+                }
+            ],
             Properties = new()
             {
                 StyleId = styleId,
@@ -101,7 +112,18 @@ public class CanonicalContextualSpacingTests
     static ParagraphElement Spaced(string styleId, double before, double after, bool contextual, bool pageBreakBefore = false) =>
         new()
         {
-            Runs = [new() {Text = "Line", Properties = new() {FontFamily = "Calibri", FontSizePoints = 12}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = "Line",
+                    Properties = new()
+                    {
+                        FontFamily = "Calibri",
+                        FontSizePoints = 12
+                    }
+                }
+            ],
             Properties = new()
             {
                 StyleId = styleId,

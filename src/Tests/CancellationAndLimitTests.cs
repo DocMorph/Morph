@@ -21,12 +21,19 @@ public class CancellationAndLimitTests
     [Arguments(1)]
     [Arguments(4)]
     public async Task A_cancelled_word_conversion_stops(int parallelism) =>
-        await Assert.That(() => new SkiaDocumentConverter().ConvertToImageData(Input("word", "business-plans/12"), new() { FontDirectory = fonts, MaxDegreeOfParallelism = parallelism }, Cancelled()))
+        await Assert.That(() => new SkiaDocumentConverter().ConvertToImageData(Input("word", "business-plans/12"), new()
+            {
+                FontDirectory = fonts,
+                MaxDegreeOfParallelism = parallelism
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
 
     [Test]
     public async Task A_cancelled_excel_conversion_stops() =>
-        await Assert.That(() => new ImageSharpExcelConverter().ConvertToImageData(Input("excel", "personal-budget"), new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(() => new ImageSharpExcelConverter().ConvertToImageData(Input("excel", "personal-budget"), new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
 
     [Test]
@@ -34,23 +41,35 @@ public class CancellationAndLimitTests
     {
         var deck = Directory.GetFiles(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint"), "input.pptx", SearchOption.AllDirectories).Order().First();
 
-        await Assert.That(() => new SkiaPowerPointConverter().ConvertToImageData(deck, new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(() => new SkiaPowerPointConverter().ConvertToImageData(deck, new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
     }
 
     [Test]
     public async Task A_cancelled_html_conversion_stops() =>
-        await Assert.That(async () => await new SkiaHtmlConverter().ConvertToImageData("<p>Hello</p>", new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(async () => await new SkiaHtmlConverter().ConvertToImageData("<p>Hello</p>", new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
 
     [Test]
     public async Task A_cancelled_word_pdf_conversion_stops() =>
-        await Assert.That(() => PdfDocumentConverter.ConvertToPdf(Input("word", "business-plans/12"), new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(() => PdfDocumentConverter.ConvertToPdf(Input("word", "business-plans/12"), new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
 
     [Test]
     public async Task A_cancelled_excel_pdf_conversion_stops() =>
-        await Assert.That(() => PdfExcelConverter.ConvertToPdf(Input("excel", "personal-budget"), new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(() => PdfExcelConverter.ConvertToPdf(Input("excel", "personal-budget"), new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
 
     [Test]
@@ -58,13 +77,19 @@ public class CancellationAndLimitTests
     {
         var deck = Directory.GetFiles(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint"), "input.pptx", SearchOption.AllDirectories).Order().First();
 
-        await Assert.That(() => PdfPowerPointConverter.ConvertToPdf(deck, new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(() => PdfPowerPointConverter.ConvertToPdf(deck, new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
     }
 
     [Test]
     public async Task A_cancelled_html_pdf_conversion_stops() =>
-        await Assert.That(async () => await PdfHtmlConverter.ConvertToPdf("<p>Hello</p>", new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(async () => await PdfHtmlConverter.ConvertToPdf("<p>Hello</p>", new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
 
     // A parsed document's export checks the token itself, since no parse stands before it.
@@ -73,25 +98,46 @@ public class CancellationAndLimitTests
     {
         var document = new WordDocument(Input("word", "complex_tables"));
 
-        await Assert.That(() => document.ExportToPdf(new() { FontDirectory = fonts }, Cancelled()))
+        await Assert.That(() => document.ExportToPdf(new()
+            {
+                FontDirectory = fonts
+            }, Cancelled()))
             .Throws<OperationCanceledException>();
     }
 
     [Test]
     public async Task An_ordinary_page_paints_at_the_resolution_asked_for()
     {
-        var a4 = new PageSettings { WidthPoints = 595, HeightPoints = 842 };
+        var a4 = new PageSettings
+        {
+            WidthPoints = 595,
+            HeightPoints = 842
+        };
 
-        await Assert.That(new ImageExportOptions { Dpi = 600 }.EffectiveDpi([a4])).IsEqualTo(600);
-        await Assert.That(new ImageExportOptions { Dpi = 1200, MaxPagePixels = 0 }.EffectiveDpi([a4])).IsEqualTo(1200);
+        await Assert.That(new ImageExportOptions
+        {
+            Dpi = 600
+        }.EffectiveDpi([a4])).IsEqualTo(600);
+        await Assert.That(new ImageExportOptions
+        {
+            Dpi = 1200,
+            MaxPagePixels = 0
+        }.EffectiveDpi([a4])).IsEqualTo(1200);
     }
 
     [Test]
     public async Task A_page_beyond_the_budget_paints_at_the_highest_resolution_that_fits()
     {
         // A 14400pt square page (the largest the parser keeps) at 150 DPI would be 30000 x 30000 pixels.
-        var huge = new PageSettings { WidthPoints = 14400, HeightPoints = 14400 };
-        var dpi = new ImageExportOptions { Dpi = 150 }.EffectiveDpi([huge]);
+        var huge = new PageSettings
+        {
+            WidthPoints = 14400,
+            HeightPoints = 14400
+        };
+        var dpi = new ImageExportOptions
+        {
+            Dpi = 150
+        }.EffectiveDpi([huge]);
         var side = 14400 * dpi / 72;
 
         await Assert.That((long) side * side).IsLessThanOrEqualTo(50_000_000);
@@ -123,7 +169,12 @@ public class CancellationAndLimitTests
             }
         }
 
-        var page = new SkiaDocumentConverter().ConvertToImageData(new MemoryStream(output.ToArray()), new() { FontDirectory = fonts, Dpi = 150, MaxPagePixels = 4_000_000 })[0];
+        var page = new SkiaDocumentConverter().ConvertToImageData(new MemoryStream(output.ToArray()), new()
+        {
+            FontDirectory = fonts,
+            Dpi = 150,
+            MaxPagePixels = 4_000_000
+        })[0];
         var width = (page[16] << 24) | (page[17] << 16) | (page[18] << 8) | page[19];
         var height = (page[20] << 24) | (page[21] << 16) | (page[22] << 8) | page[23];
 

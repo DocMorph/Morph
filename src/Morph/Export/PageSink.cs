@@ -30,14 +30,13 @@ static class PageSink
 
         var imagePaths = new List<string>();
         var pageIndex = 0;
-        var pageCount = renderPages(
-            writePng =>
-            {
-                var filePath = Path.Combine(outputDirectory, $"page_{++pageIndex:D4}.png");
-                imagePaths.Add(filePath);
-                using var fileStream = File.Create(filePath);
-                writePng(fileStream);
-            });
+        var pageCount = renderPages(writePng =>
+        {
+            var filePath = Path.Combine(outputDirectory, $"page_{++pageIndex:D4}.png");
+            imagePaths.Add(filePath);
+            using var fileStream = File.Create(filePath);
+            writePng(fileStream);
+        });
 
         return new(imagePaths, pageCount);
     }
@@ -48,13 +47,12 @@ static class PageSink
     public static IReadOnlyList<byte[]> ToMemory(Action<Action<Action<Stream>>> renderPages)
     {
         var imageData = new List<byte[]>();
-        renderPages(
-            writePng =>
-            {
-                using var stream = new MemoryStream();
-                writePng(stream);
-                imageData.Add(stream.ToArray());
-            });
+        renderPages(writePng =>
+        {
+            using var stream = new MemoryStream();
+            writePng(stream);
+            imageData.Add(stream.ToArray());
+        });
 
         return imageData;
     }

@@ -10,14 +10,38 @@ public class CellSplitAfterSpacingTests
     public async Task A_cell_line_moves_overleaf_when_its_after_spacing_would_not_fit()
     {
         const float after = 20f;
-        var page = new PageSettings { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+        var page = new PageSettings
+        {
+            WidthPoints = 300,
+            HeightPoints = 300,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
         var contentBottom = (float) (page.HeightPoints - page.MarginBottom);
 
         var paragraphs = Enumerable.Range(1, 40).Select(_ => Paragraph($"line {_}", after)).ToList<DocumentElement>();
         var table = new TableElement
         {
-            Rows = [new() { Cells = [new() { Properties = new(), Content = paragraphs }] }],
-            Properties = new() { GridColumnWidths = [260] }
+            Rows =
+            [
+                new()
+                {
+                    Cells =
+                    [
+                        new()
+                        {
+                            Properties = new(),
+                            Content = paragraphs
+                        }
+                    ]
+                }
+            ],
+            Properties = new()
+            {
+                GridColumnWidths = [260]
+            }
         };
 
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
@@ -45,7 +69,21 @@ public class CellSplitAfterSpacingTests
 
     static ParagraphElement Paragraph(string text, float after) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
-        Properties = new() { SpacingAfterPoints = after }
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
+        Properties = new()
+        {
+            SpacingAfterPoints = after
+        }
     };
 }

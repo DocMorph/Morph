@@ -102,7 +102,7 @@ static class IdRemap
         var dot = file.LastIndexOf('.');
         var extension = dot < 0 ? "" : file[dot..];
         var stem = file.AsSpan(0, dot < 0 ? file.Length : dot).TrimEnd("0123456789");
-        for (var number = 1; ; number++)
+        for (var number = 1;; number++)
         {
             var fresh = $"{folder}{stem}{number}{extension}";
             if (packages.All(_ => !_.Names.Any(existing => string.Equals(existing, fresh, StringComparison.OrdinalIgnoreCase))))
@@ -325,8 +325,18 @@ static class IdRemap
 
         var ours = mine.Root(name)!;
         var original = @base.Root(name);
-        var marks = new[] { "commentRangeStart", "commentRangeEnd", "commentReference" };
-        var used = new[] { @base, mine, theirs }
+        var marks = new[]
+        {
+            "commentRangeStart",
+            "commentRangeEnd",
+            "commentReference"
+        };
+        var used = new[]
+            {
+                @base,
+                mine,
+                theirs
+            }
             .SelectMany(_ => _.WithRoot(Stories).Select(_.Root))
             .OfType<XElement>()
             .SelectMany(_ => _.Descendants())
@@ -444,7 +454,10 @@ static class IdRemap
     static List<string> AllIds(PackageParts package, XName element, XName attribute)
     {
         var parts = package.WithRoot(Stories)
-            .Concat(package.WithRoot(new HashSet<XName> { W16Cid + "commentsIds" }));
+            .Concat(package.WithRoot(new HashSet<XName>
+            {
+                W16Cid + "commentsIds"
+            }));
         return
         [
             .. parts

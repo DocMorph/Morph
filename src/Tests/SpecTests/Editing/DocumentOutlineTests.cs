@@ -169,7 +169,13 @@ public class DocumentOutlineTests
         await Assert.That(paragraph.PositionAt(10, ending: true)?.Offset).IsEqualTo(4);
         await Assert.That(paragraph.PositionAt(10, ending: false)).IsNull();
 
-        foreach (var place in new[] {0, 2, 5, 8})
+        foreach (var place in new[]
+                 {
+                     0,
+                     2,
+                     5,
+                     8
+                 })
         {
             await Assert.That(paragraph.OffsetOf(paragraph.PositionAt(place, ending: false)!.Value)).IsEqualTo(place);
         }

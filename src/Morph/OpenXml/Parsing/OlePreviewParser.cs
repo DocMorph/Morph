@@ -34,7 +34,7 @@ static class OlePreviewParser
         foreach (var branch in element.Ancestors().TakeWhile(_ => _ is not OoxmlRun))
         {
             if (branch.LocalName is not ("Choice" or "Fallback") ||
-                branch.Parent is not { LocalName: "AlternateContent" } alternate)
+                branch.Parent is not {LocalName: "AlternateContent"} alternate)
             {
                 continue;
             }
@@ -113,6 +113,7 @@ static class OlePreviewParser
         {
             description = alt;
         }
+
         var floating = style.GetValueOrDefault("position") == "absolute"
             ? Float(shape, style, width.Value, height.Value, page)
             : null;

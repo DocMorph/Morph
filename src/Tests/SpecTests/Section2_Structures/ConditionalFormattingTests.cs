@@ -9,7 +9,10 @@ public class ConditionalFormattingTests
     [Test]
     public async Task ParseFlags_FirstRow()
     {
-        var cnf = new ConditionalFormatStyle { FirstRow = true };
+        var cnf = new ConditionalFormatStyle
+        {
+            FirstRow = true
+        };
 
         var flags = TableStyleParser.ParseConditionalFormatFlags(cnf);
 
@@ -19,7 +22,11 @@ public class ConditionalFormattingTests
     [Test]
     public async Task ParseFlags_OddHBandWithFirstColumn()
     {
-        var cnf = new ConditionalFormatStyle { FirstColumn = true, OddHorizontalBand = true };
+        var cnf = new ConditionalFormatStyle
+        {
+            FirstColumn = true,
+            OddHorizontalBand = true
+        };
 
         var flags = TableStyleParser.ParseConditionalFormatFlags(cnf);
 
@@ -159,7 +166,13 @@ public class ConditionalFormattingTests
     {
         // Word's default tblLook has every flag explicitly false; only those Word writers
         // bump up to "1" should be derivable from position.
-        var look = new TableLook { FirstRow = false, LastRow = false, FirstColumn = false, LastColumn = false };
+        var look = new TableLook
+        {
+            FirstRow = false,
+            LastRow = false,
+            FirstColumn = false,
+            LastColumn = false
+        };
 
         var mask = TableStyleParser.ParseTableLookMask(look);
 
@@ -172,7 +185,12 @@ public class ConditionalFormattingTests
     {
         // cards/09 ships w:tblLook w:noHBand="1" w:noVBand="1" — banding must be off,
         // even though firstRow / firstColumn are still derivable.
-        var look = new TableLook { FirstRow = true, NoHorizontalBand = true, NoVerticalBand = true };
+        var look = new TableLook
+        {
+            FirstRow = true,
+            NoHorizontalBand = true,
+            NoVerticalBand = true
+        };
 
         var mask = TableStyleParser.ParseTableLookMask(look);
 
@@ -189,7 +207,7 @@ public class ConditionalFormattingTests
         // No explicit cnfStyle, body row 1 with rowBandSize=1 would normally derive OddHBand,
         // but a tableLookMask without OddHBand should drop it entirely.
         var maskWithoutBanding = ConditionalFormatFlagsExtensions.AllConditions
-            & ~(ConditionalFormatFlags.OddHBand | ConditionalFormatFlags.EvenHBand);
+                                 & ~(ConditionalFormatFlags.OddHBand | ConditionalFormatFlags.EvenHBand);
 
         var conditions = TableStyleParser.ResolveActiveConditions(
             ConditionalFormatFlags.None,

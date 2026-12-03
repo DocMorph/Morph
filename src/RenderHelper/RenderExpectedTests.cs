@@ -176,8 +176,8 @@ public class RenderExpectedTests
 
                 // XPS page units are 1/96 inch, so this is device pixels per XPS unit.
                 var scale = renderDpi / 96.0;
-                var widthPixels = (int)(page.Width * scale);
-                var heightPixels = (int)(page.Height * scale);
+                var widthPixels = (int) (page.Width * scale);
+                var heightPixels = (int) (page.Height * scale);
 
                 // Measure and arrange - required for visuals not in visual tree
                 var pageSize = new System.Windows.Size(page.Width, page.Height);

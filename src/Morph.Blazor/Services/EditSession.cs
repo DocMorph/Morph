@@ -260,6 +260,7 @@ sealed class EditSession
             {
                 json.WriteBoolean("last", true);
             }
+
             if (Paragraph.ListLevel is { } level)
             {
                 json.WriteNumber("list", level);
@@ -292,6 +293,7 @@ sealed class EditSession
             {
                 json.WriteBoolean("indented", true);
             }
+
             json.WriteStartArray("u");
             for (var index = 0; index < Paragraph.Units.Count; index++)
             {
@@ -357,6 +359,7 @@ sealed class EditSession
             // the script holds count the same places. The box shows it as Word shows hidden text.
             json.WriteNumber("h", 1);
         }
+
         json.WriteString("t", Shown(unit, index));
         Number(json, "z", format?.FontSizePoints ?? Size());
         json.WriteString("n", format?.FontFamily ?? Font());

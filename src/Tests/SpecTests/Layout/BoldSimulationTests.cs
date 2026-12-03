@@ -9,8 +9,23 @@ public class BoldSimulationTests
 
     static ParagraphElement Paragraph(string text, string family, bool bold, TextAlignment alignment = TextAlignment.Left, double size = 12) => new()
     {
-        Runs = [new() {Text = text, Properties = new() {FontFamily = family, FontSizePoints = size, Bold = bold}}],
-        Properties = new() {Alignment = alignment}
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = family,
+                    FontSizePoints = size,
+                    Bold = bold
+                }
+            }
+        ],
+        Properties = new()
+        {
+            Alignment = alignment
+        }
     };
 
     static LaidOutLine Line(string family, bool bold, float measure = 400, string text = sample) =>
@@ -145,10 +160,21 @@ public class BoldSimulationTests
     [Test]
     public async Task A_bold_marker_in_a_face_with_no_bold_is_flagged_too()
     {
-        var marker = new RunProperties {FontFamily = "Franklin Gothic Book", FontSizePoints = 12, Bold = true};
+        var marker = new RunProperties
+        {
+            FontFamily = "Franklin Gothic Book",
+            FontSizePoints = 12,
+            Bold = true
+        };
 
         await Assert.That(LayoutTestFonts.Measurer.Drawn(marker).SyntheticBold).IsEqualTo(SyntheticBold.Simulated);
-        await Assert.That(LayoutTestFonts.Measurer.Drawn(marker with {Bold = false}).SyntheticBold).IsEqualTo(SyntheticBold.None);
-        await Assert.That(LayoutTestFonts.Measurer.Drawn(marker with {FontFamily = "Arial"}).SyntheticBold).IsEqualTo(SyntheticBold.None);
+        await Assert.That(LayoutTestFonts.Measurer.Drawn(marker with
+        {
+            Bold = false
+        }).SyntheticBold).IsEqualTo(SyntheticBold.None);
+        await Assert.That(LayoutTestFonts.Measurer.Drawn(marker with
+        {
+            FontFamily = "Arial"
+        }).SyntheticBold).IsEqualTo(SyntheticBold.None);
     }
 }

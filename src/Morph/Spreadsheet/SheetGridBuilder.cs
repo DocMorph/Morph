@@ -39,7 +39,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             const double dotsPerPoint = 600.0 / 72;
             var (family, size) = styles.DefaultFont;
             var metrics = resolveFont?.Invoke(family ?? defaultFont, false, false);
-            return (indentPoints = metrics is { UnitsPerEm: > 0 }
+            return (indentPoints = metrics is {UnitsPerEm: > 0}
                 ? 3 * Math.Round((double) metrics.AdvanceUnits(' ') / metrics.UnitsPerEm * size * dotsPerPoint, MidpointRounding.AwayFromZero) / dotsPerPoint
                 : 9).Value;
         }
@@ -204,13 +204,16 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         // customFormat, else its column's. address-and-phone-list fills every column cream through
         // col/@style and writes cells only where there is text, and its margins and the gaps of its
         // title row printed white.
-        var rowStyle = row is { CustomFormat.Value: true, StyleIndex.Value: var ownStyle } ? ownStyle : (uint?) null;
+        var rowStyle = row is {CustomFormat.Value: true, StyleIndex.Value: var ownStyle} ? ownStyle : (uint?) null;
         for (var column = range.FirstColumn; column <= range.LastColumn; column++)
         {
             if (!cellsByColumn.ContainsKey(column) &&
                 (rowStyle ?? columnStyles.GetValueOrDefault(column)) is var implied and not 0)
             {
-                cellsByColumn[column] = new() { StyleIndex = implied };
+                cellsByColumn[column] = new()
+                {
+                    StyleIndex = implied
+                };
             }
         }
 
@@ -246,7 +249,12 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
 
             cells.Add(BuildCell(
                 found,
-                overflow > merge.ColumnSpan ? merge with { ColumnSpan = overflow } : merge,
+                overflow > merge.ColumnSpan
+                    ? merge with
+                    {
+                        ColumnSpan = overflow
+                    }
+                    : merge,
                 width,
                 ownWidth,
                 Spill(found, merge, overflow, cellsByColumn, merges, widths, rowIndex, column, range, width),
@@ -307,10 +315,16 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                     Beneath(lower, below, column, span) is { } matches)
                 {
                     var edge = borders.Bottom;
-                    cells[position] = Retouched(cell, borders with { Bottom = BorderEdge.None });
+                    cells[position] = Retouched(cell, borders with
+                    {
+                        Bottom = BorderEdge.None
+                    });
                     foreach (var match in matches)
                     {
-                        lower[match] = Retouched(lower[match], (lower[match].Properties.Borders ?? new()) with { Top = edge });
+                        lower[match] = Retouched(lower[match], (lower[match].Properties.Borders ?? new()) with
+                        {
+                            Top = edge
+                        });
                     }
 
                     changed = true;
@@ -338,7 +352,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             {
                 if (!below.TryGetValue(at, out var match) ||
                     lower[match].Properties.VerticalMerge != VerticalMergeType.None ||
-                    lower[match].Properties.Borders is { Top.IsVisible: true })
+                    lower[match].Properties.Borders is {Top.IsVisible: true})
                 {
                     return null;
                 }
@@ -369,7 +383,10 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                 Content = cell.Content,
                 Floats = cell.Floats,
                 FloatAnchorParagraphOrdinals = cell.FloatAnchorParagraphOrdinals,
-                Properties = cell.Properties with { Borders = borders }
+                Properties = cell.Properties with
+                {
+                    Borders = borders
+                }
             };
 
         static TableRow Rebuilt(TableRow row, List<TableCell> cells) =>
@@ -641,8 +658,8 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         var dataBar = conditional.IsEmpty ? null : conditional.DataBarFor(rowIndex, column, Number(cell));
         // So does an icon set's "show icon only"; a place given no icon (NoIcons) still hides it
         var icon = conditional.IsEmpty ? null : conditional.IconFor(rowIndex, column, Number(cell));
-        if (dataBar is { ShowValue: false } ||
-            icon is { ShowValue: false })
+        if (dataBar is {ShowValue: false} ||
+            icon is {ShowValue: false})
         {
             text = string.Empty;
         }
@@ -687,9 +704,22 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             var after = text[(fill + 1)..].Replace(NumberFormat.FillMark.ToString(), string.Empty, StringComparison.Ordinal);
             runs = new[]
                 {
-                    new Run { Text = text[..fill], Properties = properties },
-                    new Run { Text = "\t", IsTab = true, Properties = properties },
-                    new Run { Text = after, Properties = properties }
+                    new Run
+                    {
+                        Text = text[..fill],
+                        Properties = properties
+                    },
+                    new Run
+                    {
+                        Text = "\t",
+                        IsTab = true,
+                        Properties = properties
+                    },
+                    new Run
+                    {
+                        Text = after,
+                        Properties = properties
+                    }
                 }
                 .Where(_ => _.Text.Length > 0)
                 .ToArray();
@@ -697,7 +727,11 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         else if (RichRuns(cell) is { } rich)
         {
             runs = rich
-                .Select(_ => new Run { Text = _.Text?.Text ?? string.Empty, Properties = RichProperties(_.RunProperties, properties, overlay?.ColorHex, scale) })
+                .Select(_ => new Run
+                {
+                    Text = _.Text?.Text ?? string.Empty,
+                    Properties = RichProperties(_.RunProperties, properties, overlay?.ColorHex, scale)
+                })
                 .Where(_ => _.Text.Length > 0)
                 .ToArray();
         }
@@ -735,7 +769,12 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         {
             properties = Pitched(properties, scale, style.VerticalAlignment);
             runs = runs
-                .Select(_ => new Run { Text = _.Text, IsTab = _.IsTab, Properties = Pitched(_.Properties, scale, style.VerticalAlignment) })
+                .Select(_ => new Run
+                {
+                    Text = _.Text,
+                    IsTab = _.IsTab,
+                    Properties = Pitched(_.Properties, scale, style.VerticalAlignment)
+                })
                 .ToArray();
         }
 
@@ -747,7 +786,14 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
             {
                 Alignment = alignment,
                 TabStops = fill >= 0
-                    ? [new() { PositionPoints = Math.Max(0, widthPoints - 4 * scale), Alignment = TabAlignment.Right }]
+                    ?
+                    [
+                        new()
+                        {
+                            PositionPoints = Math.Max(0, widthPoints - 4 * scale),
+                            Alignment = TabAlignment.Right
+                        }
+                    ]
                     : [],
                 // Excel indents from the side the text is set against: a right-aligned cell's indent
                 // stands it in from the right (modern-basic-black-yellow-standard's prices and totals)
@@ -797,7 +843,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
                 // Measured over the whole merge, as the text is: to-do-list's progress bar fills a
                 // third of I:L, though its page ends at K
                 DataBar = dataBar is { } bar ? new(bar.Fraction, bar.ColorHex, scale, CutWidth(merge.CutBefore, scale), CutWidth(merge.CutAfter, scale)) : null,
-                Icon = icon is { Id: >= 0 } shown
+                Icon = icon is {Id: >= 0} shown
                     // An icon alone follows an alignment the cell states (inventory-list-with-highlighting's
                     // centred flags); under General it stands at the left, as back-to-school-planner's
                     // checks do, where the number it replaces would have stood at the right
@@ -984,7 +1030,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     static TextAlignment DefaultAlignment(S.Cell? cell)
     {
         if (cell?.DataType?.Value is { } type &&
-                (type == S.CellValues.SharedString || type == S.CellValues.InlineString || type == S.CellValues.String))
+            (type == S.CellValues.SharedString || type == S.CellValues.InlineString || type == S.CellValues.String))
         {
             return TextAlignment.Left;
         }
@@ -1036,7 +1082,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         // sheet through AI at 27% where it holds nothing past X; cleared, Excel prints A to P at 50%,
         // probed over COM 2026-11-29)
         if (resolveFont == null ||
-            CellText(cell) is not { Length: > 0 } text)
+            CellText(cell) is not {Length: > 0} text)
         {
             return null;
         }
@@ -1051,7 +1097,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         var (bodyFamily, bodySize) = styles.DefaultFont;
         var family = style.FontFamily ?? bodyFamily;
         var size = style.FontSizePoints ?? bodySize;
-        if (resolveFont(family, style.Bold, style.Italic) is not { UnitsPerEm: > 0 } metrics)
+        if (resolveFont(family, style.Bold, style.Italic) is not {UnitsPerEm: > 0} metrics)
         {
             return null;
         }
@@ -1066,7 +1112,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     }
 
     /// <summary>Whether a cell holds text of spaces alone, which shows nothing but still overflows (<see cref="OverflowPoints"/>).</summary>
-    public bool HoldsBlankText(S.Cell cell) => CellText(cell) is { Length: > 0 } text && string.IsNullOrWhiteSpace(text);
+    public bool HoldsBlankText(S.Cell cell) => CellText(cell) is {Length: > 0} text && string.IsNullOrWhiteSpace(text);
 
     /// <summary>The text a cell holds as a string, or null when it holds a number, a boolean or nothing.</summary>
     string? CellText(S.Cell cell)
@@ -1251,7 +1297,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     double TextPoints(string text, RunProperties properties, double scale)
     {
         var size = properties.FontSizePoints / scale;
-        if (Fonts(properties.FontFamily, properties.Bold, properties.Italic) is not { UnitsPerEm: > 0 } metrics)
+        if (Fonts(properties.FontFamily, properties.Bold, properties.Italic) is not {UnitsPerEm: > 0} metrics)
         {
             return text.Length * calibriHashEms * size;
         }
@@ -1311,7 +1357,7 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
     {
         // Calibri 11's own value, for a face that will not resolve at all.
         const double calibriFallback = 7.434;
-        if (resolveFont(family, false, false) is not { UnitsPerEm: > 0 } metrics)
+        if (resolveFont(family, false, false) is not {UnitsPerEm: > 0} metrics)
         {
             return calibriFallback;
         }

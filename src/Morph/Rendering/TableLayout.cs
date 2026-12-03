@@ -174,7 +174,9 @@ static class TableLayout
         var right = CellInset(tableProps, frame?.Right) + (gridCol + span >= totalCols ? SpacingInset(tableProps, frame?.Right) : 0);
         var top = CellInset(tableProps, frame?.Top) + (rowIndex == 0 ? SpacingInset(tableProps, frame?.Top) : 0);
         var bottom = CellInset(tableProps, frame?.Bottom) + (rowIndex >= 0 &&
-                                                            rowIndex == totalRows - 1 ? SpacingInset(tableProps, frame?.Bottom) : 0);
+                                                             rowIndex == totalRows - 1
+            ? SpacingInset(tableProps, frame?.Bottom)
+            : 0);
         return new(top, right, bottom, left);
     }
 
@@ -185,7 +187,9 @@ static class TableLayout
     /// </summary>
     internal static double SpacingInset(TableProperties tableProps, BorderEdge? edge) =>
         tableProps.CellSpacingPoints + (edge != null &&
-                                        BorderStroke.Draws(edge) ? edge.WidthPoints : 0);
+                                        BorderStroke.Draws(edge)
+            ? edge.WidthPoints
+            : 0);
 
     /// <summary>
     /// The inset every cell takes on an edge, where it meets its neighbour: <see cref="SpacingInset"/>

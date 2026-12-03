@@ -91,21 +91,19 @@ public partial class MorphViewer : ICoauthorEditor
         OnRenderer(ReadyAsync);
 
     void ICoauthorEditor.Note(string message) =>
-        _ = InvokeAsync(
-            () =>
-            {
-                editNote = message;
-                StateHasChanged();
-            });
+        _ = InvokeAsync(() =>
+        {
+            editNote = message;
+            StateHasChanged();
+        });
 
     Task ICoauthorEditor.PresenceAsync(CoauthorState state, string connection) =>
-        InvokeAsync(
-            () =>
-            {
-                presence = state;
-                self = connection;
-                return PushPresenceAsync();
-            });
+        InvokeAsync(() =>
+        {
+            presence = state;
+            self = connection;
+            return PushPresenceAsync();
+        });
 
     async Task<T> OnRenderer<T>(Func<Task<T>> work)
     {

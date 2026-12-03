@@ -43,8 +43,10 @@ public class HtmlBenchmarks
             {
                 builder.Append($"""<td style="border: 0.75pt dashed rgb(200, 100, 50); padding: 4px;">Cell {row},{col}</td>""");
             }
+
             builder.Append("</tr>");
         }
+
         builder.Append("</table>");
         builder.Append("</body></html>");
         return builder.ToString();
@@ -61,13 +63,16 @@ public class HtmlBenchmarks
             {
                 builder.Append($"""<p style="color: #444444;">Paragraph {paragraph} of section {section} — lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>""");
             }
+
             builder.Append("<ul>");
             for (var item = 0; item < 4; item++)
             {
                 builder.Append($"<li>Item {item}</li>");
             }
+
             builder.Append("</ul>");
         }
+
         builder.Append("</body></html>");
         return builder.ToString();
     }

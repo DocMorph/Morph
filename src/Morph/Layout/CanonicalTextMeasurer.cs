@@ -366,7 +366,9 @@ sealed class CanonicalTextMeasurer
         while (end < text.Length)
         {
             var length = char.IsHighSurrogate(text[end]) &&
-                         end + 1 < text.Length ? 2 : 1;
+                         end + 1 < text.Length
+                ? 2
+                : 1;
             if (end > start &&
                 shifts[end] != shift)
             {

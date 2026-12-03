@@ -21,7 +21,11 @@ public class ContentControlRenderTests
             Elements = elements
         };
 
-        var options = new ImageExportOptions {Dpi = 96, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = 96,
+            FontDirectory = ProjectFonts.Directory
+        };
 
         byte[]? result = null;
         SkiaDocumentConverter.RenderPagesCounted(doc, options, writePng =>

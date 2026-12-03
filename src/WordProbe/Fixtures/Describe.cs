@@ -1,5 +1,6 @@
 // `describe [fixture ...]`: opens each fixture in Word and prints it in the notation, so a scenario's
 // positions can be checked against what the fixture holds.
+
 static class Describe
 {
     public static void Run(IReadOnlyList<string> names)

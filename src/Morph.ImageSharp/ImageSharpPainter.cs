@@ -49,7 +49,7 @@ static class ImageSharpPainter
 
             // Decorative page borders (w:pgBorders) frame every page, over the content (Word's
             // default zOrder is front). Geometry is shared via PageBorders.EdgeRect.
-            if (settings.PageBorders is { HasAnyBorder: true } pageBorders)
+            if (settings.PageBorders is {HasAnyBorder: true} pageBorders)
             {
                 var (borderX, borderY, borderWidth, borderHeight) = pageBorders.EdgeRect(settings);
                 PaintEdges(context, canvas, borderX, borderY, borderWidth, borderHeight, pageBorders.Edges, BorderStroke.Scope.Page);
@@ -60,7 +60,7 @@ static class ImageSharpPainter
         // for why both painters do it this way. It has to follow the canvas's disposal above,
         // since that is what flushes the deferred draw ops into the image.
         var rect = context.PageRect(settings, crop);
-        if (rect is not { X: 0, Y: 0 } || rect.Width != pageWidth || rect.Height != pageHeight)
+        if (rect is not {X: 0, Y: 0} || rect.Width != pageWidth || rect.Height != pageHeight)
         {
             image.Mutate(_ => _.Crop(new(rect.X, rect.Y, rect.Width, rect.Height)));
         }
@@ -116,8 +116,8 @@ static class ImageSharpPainter
     // box inside the group would lose the scale.
     static void PaintScaledGroup(ImageSharpRenderContext context, DrawingCanvas canvas, PlacedScaledGroup group)
     {
-        var width = (int)Math.Ceiling(P(context, group.Width / group.Scale));
-        var height = (int)Math.Ceiling(P(context, group.Height / group.Scale));
+        var width = (int) Math.Ceiling(P(context, group.Width / group.Scale));
+        var height = (int) Math.Ceiling(P(context, group.Height / group.Scale));
         using var full = new Image<Rgba32>(width, height);
         using (var inner = full.Frames.RootFrame.CreateCanvas(Configuration.Default, new()))
         {
@@ -216,7 +216,7 @@ static class ImageSharpPainter
             }
 
             // w:bdr — see SkiaPainter.PaintLine.
-            if (properties.Border is {} runBorder &&
+            if (properties.Border is { } runBorder &&
                 BorderStroke.Draws(runBorder))
             {
                 var (boxX, boxY, boxWidth, boxHeight) = BorderStroke.RunBorderBox(runBorder, run.X, run.Width, line.Y, line.Height, BorderStroke.LinePad(line.Runs), !run.BorderInside);
@@ -360,7 +360,9 @@ static class ImageSharpPainter
             for (var i = 0; i < text.Length; i++)
             {
                 var length = char.IsHighSurrogate(text[i]) &&
-                             i + 1 < text.Length ? 2 : 1;
+                             i + 1 < text.Length
+                    ? 2
+                    : 1;
                 var piece = text.AsSpan(i, length);
                 canvas.DrawText(Options(context, font, x, y, properties), piece, fill, stroke);
                 x += P(context, context.MeasureText(font, piece)) + trackingPixels;
@@ -449,7 +451,7 @@ static class ImageSharpPainter
         var pad = WordArtRasterPage.Padding(wordArt.Visual);
         var width = (int) Math.Round(P(context, wordArt.Width + 2 * pad));
         var height = (int) Math.Round(P(context, wordArt.Height + 2 * pad));
-        if (context.GetProcessedImage(png, width, height, null, recolor: null, 0) is not {} processed)
+        if (context.GetProcessedImage(png, width, height, null, recolor: null, 0) is not { } processed)
         {
             return;
         }
@@ -643,7 +645,10 @@ static class ImageSharpPainter
                           (shape.RoundCap
                               ? new(new PenOptions(strokeColor, strokeWidth)
                               {
-                                  StrokeOptions = new() {LineCap = LineCap.Round}
+                                  StrokeOptions = new()
+                                  {
+                                      LineCap = LineCap.Round
+                                  }
                               })
                               : context.GetPen(strokeColor, strokeWidth));
                 canvas.Draw(pen, strokePath);
@@ -663,7 +668,7 @@ static class ImageSharpPainter
     static void PaintShape(ImageSharpRenderContext context, DrawingCanvas canvas, PlacedShape placed)
     {
         var shape = placed.Shape;
-        if (shape.ImageData is { Length: > 0 })
+        if (shape.ImageData is {Length: > 0})
         {
             return;
         }
@@ -711,7 +716,7 @@ static class ImageSharpPainter
             return;
         }
 
-        if (shape.Subpaths is { Count: > 0 })
+        if (shape.Subpaths is {Count: > 0})
         {
             var path = ImageSharpShapeDrawing.BuildPath(shape, x, y, width, height);
             canvas.Save(ImageSharpShapeDrawing.NonzeroFill);

@@ -6,7 +6,15 @@
 /// </summary>
 public class ExactRowTests
 {
-    static readonly PageSettings page = new() { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 300,
+        HeightPoints = 300,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     [Test]
     public async Task The_rows_before_an_unfitting_exact_row_stay_and_the_exact_row_moves_whole()
@@ -16,7 +24,10 @@ public class ExactRowTests
         var table = new TableElement
         {
             Rows = [ExactRow(40, "first"), ExactRow(200, "second")],
-            Properties = new() { GridColumnWidths = [260] }
+            Properties = new()
+            {
+                GridColumnWidths = [260]
+            }
         };
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
             .Layout([.. fill, table], page);
@@ -33,11 +44,36 @@ public class ExactRowTests
     [Test]
     public async Task An_exact_row_clips_its_cells_and_an_at_least_row_does_not()
     {
-        var exact = new TableElement { Rows = [ExactRow(10, "tall content")], Properties = new() { GridColumnWidths = [260] } };
+        var exact = new TableElement
+        {
+            Rows = [ExactRow(10, "tall content")],
+            Properties = new()
+            {
+                GridColumnWidths = [260]
+            }
+        };
         var atLeast = new TableElement
         {
-            Rows = [new() { HeightPoints = 10, IsExactHeight = false, Cells = [new() { Properties = new(), Content = [Paragraph("tall content")] }] }],
-            Properties = new() { GridColumnWidths = [260] }
+            Rows =
+            [
+                new()
+                {
+                    HeightPoints = 10,
+                    IsExactHeight = false,
+                    Cells =
+                    [
+                        new()
+                        {
+                            Properties = new(),
+                            Content = [Paragraph("tall content")]
+                        }
+                    ]
+                }
+            ],
+            Properties = new()
+            {
+                GridColumnWidths = [260]
+            }
         };
 
         var exactCell = new Fragmenter(LayoutTestFonts.Measurer)
@@ -55,12 +91,34 @@ public class ExactRowTests
     {
         HeightPoints = height,
         IsExactHeight = true,
-        Cells = [new() { Properties = new(), Content = [Paragraph(text)] }]
+        Cells =
+        [
+            new()
+            {
+                Properties = new(),
+                Content = [Paragraph(text)]
+            }
+        ]
     };
 
     static ParagraphElement Paragraph(string text) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
-        Properties = new() { SpacingAfterPoints = 0, LineSpacingMultiplier = 1 }
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
+        Properties = new()
+        {
+            SpacingAfterPoints = 0,
+            LineSpacingMultiplier = 1
+        }
     };
 }

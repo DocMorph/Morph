@@ -1,5 +1,6 @@
 // The open fixture: positions resolved to Word ranges, ranges to screen rectangles, and the page geometry
 // the hot spots are computed from.
+
 sealed class ProbeDocument
 {
     readonly WordSession session;

@@ -52,5 +52,8 @@ public class WordSubstitutionAndSpacingTests
     // Without it the larger stands.
     [Test]
     public async Task Otherwise_before_and_after_collapse() =>
-        await Assert.That(ParagraphGap.Before(11.25f, "BodyText", true, new() { SpacingBeforePoints = 12 })).IsEqualTo(0.75f).Within(1e-5f);
+        await Assert.That(ParagraphGap.Before(11.25f, "BodyText", true, new()
+        {
+            SpacingBeforePoints = 12
+        })).IsEqualTo(0.75f).Within(1e-5f);
 }

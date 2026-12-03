@@ -27,7 +27,10 @@ sealed class HtmlParser
     /// cell is set on its font's own line (<see cref="defaultFontSizePoints"/> has the probe: list
     /// items 14.4pt apart at 12pt).
     /// </summary>
-    static ParagraphProperties BlockProperties { get; } = new() {LineSpacingMultiplier = 1.0};
+    static ParagraphProperties BlockProperties { get; } = new()
+    {
+        LineSpacingMultiplier = 1.0
+    };
 
     RunProperties DefaultRunProps() =>
         new()
@@ -600,7 +603,14 @@ sealed class HtmlParser
         {
             Runs = runs.Count > 0
                 ? runs
-                : [new() {Text = "", Properties = baseProps}],
+                :
+                [
+                    new()
+                    {
+                        Text = "",
+                        Properties = baseProps
+                    }
+                ],
             Properties = new()
             {
                 Alignment = style?.Alignment ?? TextAlignment.Left,
@@ -659,7 +669,7 @@ sealed class HtmlParser
     static void TrimEdgeWhitespace(List<Run> runs)
     {
         while (runs.Count > 0 &&
-               runs[0] is { InlineImageData: null, InlineShapeGroup: null, IsTab: false} first)
+               runs[0] is {InlineImageData: null, InlineShapeGroup: null, IsTab: false} first)
         {
             var trimmed = first.Text.TrimStart(' ', '\t', '\r', '\n');
             if (trimmed.Length == first.Text.Length)
@@ -678,7 +688,7 @@ sealed class HtmlParser
         }
 
         while (runs.Count > 0 &&
-               runs[^1] is { InlineImageData: null, InlineShapeGroup: null, IsTab: false} last)
+               runs[^1] is {InlineImageData: null, InlineShapeGroup: null, IsTab: false} last)
         {
             var trimmed = last.Text.TrimEnd(' ', '\t', '\r', '\n');
             if (trimmed.Length == last.Text.Length)
@@ -1237,7 +1247,7 @@ sealed class HtmlParser
     static void EndListBlock(List<DocumentElement> elements, int firstItemIndex)
     {
         if (elements.Count <= firstItemIndex ||
-            elements[^1] is not ParagraphElement { Properties.Numbering: not null } lastItem)
+            elements[^1] is not ParagraphElement {Properties.Numbering: not null} lastItem)
         {
             return;
         }
@@ -1546,7 +1556,9 @@ sealed class HtmlParser
             }
             : null;
         var insideRule = hasBorderAttribute &&
-                         cellSpacingPixels <= 0 ? cellRule : null;
+                         cellSpacingPixels <= 0
+            ? cellRule
+            : null;
 
         // A table framed by CSS keeps the room of that rule round each detached cell
         // (DetachedCellRule) but draws none: html_css_margin_padding's `border: 1px solid` table
@@ -1693,6 +1705,7 @@ sealed class HtmlParser
                     {
                         cellCssBorders = ParseCssBorderShorthand(cellBorder);
                     }
+
                     if (cellStyles.TryGetValue("background-color", out var bg))
                     {
                         cellBgColor = NormalizeColor(bg);
@@ -1814,7 +1827,7 @@ sealed class HtmlParser
                 // The cell's own font styling reaches its text: a <td style="font-size:36pt"> sets its
                 // text at 36pt in Word (_probe_cellsize). Its background and colour are the cell's own fill and text colour above, not run
                 // shading.
-                if (cell.GetAttribute("style") is { Length: > 0 } fontStyle)
+                if (cell.GetAttribute("style") is {Length: > 0} fontStyle)
                 {
                     var runStyles = ParseStyleAttribute(fontStyle)
                         .Where(_ => _.Key is not ("background" or "background-color" or "color"))
@@ -1849,7 +1862,10 @@ sealed class HtmlParser
                     }
 
                     var blockRunProperties = isBodyParagraph && cellRunProperties.FontFamily == containerFontFamily
-                        ? cellRunProperties with {FontFamily = defaultFontFamily}
+                        ? cellRunProperties with
+                        {
+                            FontFamily = defaultFontFamily
+                        }
                         : cellRunProperties;
 
                     // The cell's inline content keeps its own formatting (<b>, <i>, <span style>...)
@@ -1955,7 +1971,7 @@ sealed class HtmlParser
                 {
                     for (var index = 0; index < content.Count; index++)
                     {
-                        if (content[index] is ParagraphElement { Properties.SpacingAfterPoints: cellParagraphAfter } paragraph)
+                        if (content[index] is ParagraphElement {Properties.SpacingAfterPoints: cellParagraphAfter} paragraph)
                         {
                             content[index] = new ParagraphElement
                             {

@@ -32,7 +32,11 @@ public class SheetDrawingPaginationTests
         // Both pages of the sheet hold rows of the one grid, and drawings clipped to those rows.
         var table = Rows(first).First().Table;
         await Assert.That(Rows(second).All(_ => ReferenceEquals(_.Table, table))).IsTrue();
-        foreach (var page in new[] {first, second})
+        foreach (var page in new[]
+                 {
+                     first,
+                     second
+                 })
         {
             var rows = Rows(page).ToList();
             var top = rows.Min(_ => _.Y);

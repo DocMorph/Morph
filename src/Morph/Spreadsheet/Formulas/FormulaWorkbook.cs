@@ -119,7 +119,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
             return FormulaValue.Blank;
         }
 
-        if (cell is { HasFormula: true, Fixed: false, State: CellState.Pending } &&
+        if (cell is {HasFormula: true, Fixed: false, State: CellState.Pending} &&
             depth < onDemandDepth)
         {
             Compute(sheet, cell);
@@ -473,7 +473,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
     static bool CallsSubtotal(FormulaNode node) =>
         node switch
         {
-            CallNode { Name: "SUBTOTAL" or "AGGREGATE" } => true,
+            CallNode {Name: "SUBTOTAL" or "AGGREGATE"} => true,
             CallNode call => call.Arguments.Any(CallsSubtotal),
             UnaryNode unary => CallsSubtotal(unary.Operand),
             PercentNode percent => CallsSubtotal(percent.Operand),
@@ -536,8 +536,8 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
                             name,
                             sheet.Index,
                             range,
-                            (int)(table.HeaderRowCount?.Value ?? 1),
-                            (int)(table.TotalsRowCount?.Value ?? 0),
+                            (int) (table.HeaderRowCount?.Value ?? 1),
+                            (int) (table.TotalsRowCount?.Value ?? 0),
                             columns));
                     }
                 }
@@ -555,7 +555,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
             var scope = -1;
             if (name.LocalSheetId?.Value is { } local)
             {
-                scope = (int)local;
+                scope = (int) local;
             }
 
             book.AddName(scope, key, name.Text);
@@ -576,7 +576,7 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
         var rowNumber = 0;
         foreach (var row in data.Elements<S.Row>())
         {
-            rowNumber = row.RowIndex?.Value is { } stated ? (int)stated : rowNumber + 1;
+            rowNumber = row.RowIndex?.Value is { } stated ? (int) stated : rowNumber + 1;
             if (row.Hidden?.Value == true)
             {
                 sheet.HiddenRows.Add(rowNumber);
@@ -744,6 +744,6 @@ sealed class FormulaWorkbook(DateTime now, CultureInfo? culture = null)
             return name;
         }
 
-        return escape.Replace(name, _ => ((char)int.Parse(_.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToString());
+        return escape.Replace(name, _ => ((char) int.Parse(_.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToString());
     }
 }

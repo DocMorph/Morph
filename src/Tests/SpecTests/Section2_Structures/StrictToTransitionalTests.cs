@@ -93,20 +93,20 @@ public class StrictToTransitionalTests
                 """),
             ("_rels/.rels",
                 $"""
-                <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-                <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-                  <Relationship Id="rId1" Type="{relType}" Target="word/document.xml"/>
-                </Relationships>
-                """),
+                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+                   <Relationship Id="rId1" Type="{relType}" Target="word/document.xml"/>
+                 </Relationships>
+                 """),
             ("word/document.xml",
                 $"""
-                <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-                <w:document xmlns:w="{wordNs}">
-                  <w:body>
-                    <w:p><w:r><w:t>{text}</w:t></w:r></w:p>
-                  </w:body>
-                </w:document>
-                """));
+                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                 <w:document xmlns:w="{wordNs}">
+                   <w:body>
+                     <w:p><w:r><w:t>{text}</w:t></w:r></w:p>
+                   </w:body>
+                 </w:document>
+                 """));
 
     static byte[] BuildZip(params (string name, string content)[] entries)
     {

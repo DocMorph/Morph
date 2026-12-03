@@ -3,6 +3,7 @@
 // case (the file system ignores it), would share a file, each case overwriting the one before (A-11's
 // leaders "* ", "- " and "> " all came out as A-11_leader_), so those names take a short hash of the
 // whole id as well. A name no other case shares stays readable as it was.
+
 static class MarkupFiles
 {
     static readonly Lazy<HashSet<string>> shared = new(() =>

@@ -181,14 +181,16 @@ static class MathParser
 
     // A fraction is built up unless its m:fPr/m:type says it is set on the line (lin) or skewed (skw).
     static bool BuiltUp(DocumentFormat.OpenXml.Math.Fraction fraction) =>
-        fraction.FractionProperties?.FractionType?.Val?.Value is not {} type ||
+        fraction.FractionProperties?.FractionType?.Val?.Value is not { } type ||
         type == DocumentFormat.OpenXml.Math.FractionTypeValues.Bar ||
         type == DocumentFormat.OpenXml.Math.FractionTypeValues.NoBar;
 
     // A fraction's level in Cambria Math's script size, 73% of the math it stands in.
     static List<Run> ScriptLevel(List<Run> runs) =>
-        [.. runs.Select(_ => _.WithProperties(_.Properties with
+    [
+        .. runs.Select(_ => _.WithProperties(_.Properties with
         {
             FontSizePoints = _.Properties.FontSizePoints * 0.73
-        }))];
+        }))
+    ];
 }

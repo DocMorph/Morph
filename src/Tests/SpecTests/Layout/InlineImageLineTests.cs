@@ -12,7 +12,11 @@ public class InlineImageLineTests
     static Run Image(double points) => new()
     {
         Text = "",
-        Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 },
+        Properties = new()
+        {
+            FontFamily = "Aptos",
+            FontSizePoints = 12
+        },
         InlineImageData = pixel,
         InlineImageContentType = "image/png",
         InlineImageWidthPoints = points,
@@ -20,19 +24,34 @@ public class InlineImageLineTests
     };
 
     // The probes behind the first three tests were single-spaced; the multiple has its own below.
-    static ParagraphProperties Single => new() { LineSpacingMultiplier = 1 };
+    static ParagraphProperties Single => new()
+    {
+        LineSpacingMultiplier = 1
+    };
 
     static Run Text(string text) => new()
     {
         Text = text,
-        Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 }
+        Properties = new()
+        {
+            FontFamily = "Aptos",
+            FontSizePoints = 12
+        }
     };
 
     [Test]
     public async Task A_small_image_alone_sits_on_the_bottom_of_the_mark_line()
     {
-        var textOnly = new ParagraphElement { Runs = [Text("x")], Properties = Single };
-        var imageOnly = new ParagraphElement { Runs = [Image(4)], Properties = Single };
+        var textOnly = new ParagraphElement
+        {
+            Runs = [Text("x")],
+            Properties = Single
+        };
+        var imageOnly = new ParagraphElement
+        {
+            Runs = [Image(4)],
+            Properties = Single
+        };
 
         var textLine = LayoutTestFonts.Measurer.LayoutLineContents(textOnly, 500)[0];
         var imageLine = LayoutTestFonts.Measurer.LayoutLineContents(imageOnly, 500)[0];
@@ -45,7 +64,11 @@ public class InlineImageLineTests
     [Test]
     public async Task A_tall_image_alone_makes_a_line_of_its_own_height_with_no_descent()
     {
-        var imageOnly = new ParagraphElement { Runs = [Image(40)], Properties = Single };
+        var imageOnly = new ParagraphElement
+        {
+            Runs = [Image(40)],
+            Properties = Single
+        };
 
         var line = LayoutTestFonts.Measurer.LayoutLineContents(imageOnly, 500)[0];
 
@@ -68,11 +91,30 @@ public class InlineImageLineTests
         var picture = Image(72);
         var paragraph = new ParagraphElement
         {
-            Runs = [new() { Text = "", Properties = new() { FontFamily = "Arial", FontSizePoints = markPoints }, InlineImageData = picture.InlineImageData, InlineImageContentType = picture.InlineImageContentType, InlineImageWidthPoints = 72, InlineImageHeightPoints = 72 }],
+            Runs =
+            [
+                new()
+                {
+                    Text = "",
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = markPoints
+                    },
+                    InlineImageData = picture.InlineImageData,
+                    InlineImageContentType = picture.InlineImageContentType,
+                    InlineImageWidthPoints = 72,
+                    InlineImageHeightPoints = 72
+                }
+            ],
             Properties = new()
             {
                 LineSpacingMultiplier = multiple,
-                ParagraphMarkRunProperties = new() { FontFamily = "Arial", FontSizePoints = markPoints }
+                ParagraphMarkRunProperties = new()
+                {
+                    FontFamily = "Arial",
+                    FontSizePoints = markPoints
+                }
             }
         };
 
@@ -114,11 +156,20 @@ public class InlineImageLineTests
         {
             ParagraphMarkRunProperties = new()
             {
-                FontFamily = "Aptos", FontSizePoints = 12
+                FontFamily = "Aptos",
+                FontSizePoints = 12
             }
         };
-        var ruled = new ParagraphElement { Runs = [rule], Properties = mark };
-        var empty = new ParagraphElement { Runs = [], Properties = mark };
+        var ruled = new ParagraphElement
+        {
+            Runs = [rule],
+            Properties = mark
+        };
+        var empty = new ParagraphElement
+        {
+            Runs = [],
+            Properties = mark
+        };
 
         var line = LayoutTestFonts.Measurer.LayoutLineContents(ruled, 600)[0];
         var markLine = LayoutTestFonts.Measurer.LayoutLineContents(empty, 600)[0];
@@ -131,8 +182,16 @@ public class InlineImageLineTests
     [Test]
     public async Task An_image_on_a_text_line_keeps_the_text_descent_under_the_baseline()
     {
-        var textOnly = new ParagraphElement { Runs = [Text("x")], Properties = Single };
-        var mixed = new ParagraphElement { Runs = [Text("x "), Image(40)], Properties = Single };
+        var textOnly = new ParagraphElement
+        {
+            Runs = [Text("x")],
+            Properties = Single
+        };
+        var mixed = new ParagraphElement
+        {
+            Runs = [Text("x "), Image(40)],
+            Properties = Single
+        };
 
         var textLine = LayoutTestFonts.Measurer.LayoutLineContents(textOnly, 500)[0];
         var line = LayoutTestFonts.Measurer.LayoutLineContents(mixed, 500)[0];

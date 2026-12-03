@@ -13,6 +13,7 @@
 //             | 'word(' n ')' | 'wordend(' n ')'           Range.Words(n).Start / .End, Word's own word boundaries
 //             | 'find("text")' | 'find("text"):end'        IndexOf in the paragraph's text, field codes included
 //   range    := position ('-' position)?                   P1:2-7 is shorthand for P1:2-P1:7
+
 enum StoryKind
 {
     Main,
@@ -147,6 +148,7 @@ static class PositionParser
     static readonly Regex below = new(@"^below\s+P(?<n>\d+)$", RegexOptions.Compiled);
     static readonly Regex word = new(@"^word\((?<n>\d+)\)$", RegexOptions.Compiled);
     static readonly Regex wordEnd = new(@"^wordend\((?<n>\d+)\)$", RegexOptions.Compiled);
+
     static readonly Regex find = new(
         """^find\("(?<text>[^"]*)"\)(?<end>:end)?$""",
         RegexOptions.Compiled);

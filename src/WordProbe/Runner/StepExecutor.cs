@@ -1,5 +1,6 @@
 // Runs one case's steps against the open fixture: real keys and mouse through the session, COM for the
 // set-up steps, and a record of what lay under every mouse target.
+
 sealed class StepExecutor
 {
     readonly WordSession session;
@@ -166,6 +167,7 @@ sealed class StepExecutor
                 {
                     middleRange.SetRange(selected.Start + 1, selected.Start + 1);
                 }
+
                 from = probe.GlyphRectangle(middleRange).Centre;
             }
             else

@@ -276,7 +276,10 @@ public class ConversionServiceTests
         using var source = new CancelSource();
         await source.CancelAsync();
 
-        await Assert.That(() => ConversionService.BuildDownload(Sample.DocxBytes, InputFormat.Docx, format, new() { Dpi = 96 }, Sample.FontDirectory, source.Token))
+        await Assert.That(() => ConversionService.BuildDownload(Sample.DocxBytes, InputFormat.Docx, format, new()
+            {
+                Dpi = 96
+            }, Sample.FontDirectory, source.Token))
             .Throws<OperationCanceledException>();
     }
 

@@ -87,6 +87,7 @@ public class ParagraphFormatTests
     {
         static string Row(string text) =>
             "<w:tr><w:tc>" + P(R(text)) + "</w:tc></w:tr>";
+
         var docx = Build("<w:tbl>" + Row("one") + Row("two") + Row("three") + "</w:tbl>" + P(R("after")));
 
         var down = DocumentEditor.MoveParagraph(docx, 0, 1, up: false, Plain);

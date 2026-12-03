@@ -21,11 +21,28 @@ void Check(string name, int size)
     }
 }
 
-Check("skia png pages", new SkiaDocumentConverter().ConvertToImageData(input, new() { FontDirectory = fonts, Dpi = 48 }).Count);
-Check("imagesharp png pages", new ImageSharpDocumentConverter().ConvertToImageData(input, new() { FontDirectory = fonts, Dpi = 48 }).Count);
-Check("pdf bytes", PdfDocumentConverter.ConvertToPdf(input, new() { FontDirectory = fonts }).Length);
-Check("html chars", DocumentConverter.ConvertToHtml(input, new() { FontDirectory = fonts }).Length);
-Check("markdown chars", DocumentConverter.ConvertToMarkdown(input, new() { FontDirectory = fonts }).Length);
+Check("skia png pages", new SkiaDocumentConverter().ConvertToImageData(input, new()
+{
+    FontDirectory = fonts,
+    Dpi = 48
+}).Count);
+Check("imagesharp png pages", new ImageSharpDocumentConverter().ConvertToImageData(input, new()
+{
+    FontDirectory = fonts,
+    Dpi = 48
+}).Count);
+Check("pdf bytes", PdfDocumentConverter.ConvertToPdf(input, new()
+{
+    FontDirectory = fonts
+}).Length);
+Check("html chars", DocumentConverter.ConvertToHtml(input, new()
+{
+    FontDirectory = fonts
+}).Length);
+Check("markdown chars", DocumentConverter.ConvertToMarkdown(input, new()
+{
+    FontDirectory = fonts
+}).Length);
 
 if (failures > 0)
 {

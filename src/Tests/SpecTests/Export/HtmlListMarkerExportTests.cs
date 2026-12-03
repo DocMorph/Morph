@@ -6,7 +6,10 @@
 public class HtmlListMarkerExportTests
 {
     static string Export(params DocumentElement[] elements) =>
-        HtmlExporter.Export(Doc(elements), new() {EmitDocument = false});
+        HtmlExporter.Export(Doc(elements), new()
+        {
+            EmitDocument = false
+        });
 
     static ParagraphElement Item(string marker, NumberingInfo? numbering = null, params Run[] runs) =>
         new()
@@ -15,7 +18,10 @@ public class HtmlListMarkerExportTests
             Properties = new()
             {
                 LeftIndentPoints = 36,
-                Numbering = numbering ?? new() {Text = marker}
+                Numbering = numbering ?? new()
+                {
+                    Text = marker
+                }
             }
         };
 
@@ -71,7 +77,11 @@ public class HtmlListMarkerExportTests
     [Test]
     public async Task GlyphBullet_TakesNeitherWeightNorFamily()
     {
-        var numbering = new NumberingInfo {Text = "•", FontFamily = "Symbol"};
+        var numbering = new NumberingInfo
+        {
+            Text = "•",
+            FontFamily = "Symbol"
+        };
         var html = Export(Item("•", numbering, TextRun("Opportunity:", bold: true)));
 
         await Assert.That(html).Contains("<li><strong>Opportunity:</strong></li>");
@@ -104,5 +114,9 @@ public class HtmlListMarkerExportTests
     }
 
     static ParagraphElement LevelItem(int level, params Run[] runs) =>
-        Item("1.", new() {Text = "1.", Level = level}, runs);
+        Item("1.", new()
+        {
+            Text = "1.",
+            Level = level
+        }, runs);
 }

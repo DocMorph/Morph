@@ -10,7 +10,18 @@ public class CharacterSpacingTests
     static ParagraphElement Paragraph(string text, double characterSpacing = 0, double fontSize = 11) =>
         new()
         {
-            Runs = [new() {Text = text, Properties = new() {FontSizePoints = fontSize, CharacterSpacingPoints = characterSpacing}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontSizePoints = fontSize,
+                        CharacterSpacingPoints = characterSpacing
+                    }
+                }
+            ],
             Properties = new()
         };
 

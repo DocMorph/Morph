@@ -6,7 +6,10 @@
 public class HtmlTextBoxExportTests
 {
     static string Export(params DocumentElement[] elements) =>
-        HtmlExporter.Export(Doc(elements), new() {EmitDocument = false});
+        HtmlExporter.Export(Doc(elements), new()
+        {
+            EmitDocument = false
+        });
 
     static FloatingTextBoxElement TextBox(string text, WrapType wrap = WrapType.None, bool hidesOverflow = true, double rotation = 0, string? fill = null) =>
         new()

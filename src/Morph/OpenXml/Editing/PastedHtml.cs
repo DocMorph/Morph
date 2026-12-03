@@ -429,7 +429,7 @@ static partial class PastedHtml
                 Bold: current.Bold ? true : null,
                 Italic: current.Italic ? true : null,
                 // A link's own style underlines it.
-                Underline: current is { Underline: true, Link: null } ? true : null,
+                Underline: current is {Underline: true, Link: null} ? true : null,
                 Strike: current.Strike ? true : null,
                 Font: current.Font,
                 SizePoints: current.Size,

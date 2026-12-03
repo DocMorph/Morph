@@ -1,7 +1,8 @@
 /// <summary>
 /// Maintains rendering state during page layout and rendering.
 /// </summary>
-sealed class ImageSharpRenderContext : RenderContextBase, IDisposable
+sealed class ImageSharpRenderContext : RenderContextBase,
+    IDisposable
 {
     /// <summary>
     /// Per-instance collection that grows as faces are resolved. Each
@@ -368,6 +369,7 @@ sealed class ImageSharpRenderContext : RenderContextBase, IDisposable
         {
             return cached;
         }
+
         var brush = new SolidBrush(color);
         brushCache[color] = brush;
         return brush;
@@ -380,6 +382,7 @@ sealed class ImageSharpRenderContext : RenderContextBase, IDisposable
         {
             return cached;
         }
+
         var pen = new SolidPen(color, width);
         penCache[key] = pen;
         return pen;
@@ -710,26 +713,31 @@ sealed class ImageSharpRenderContext : RenderContextBase, IDisposable
         {
             image?.Dispose();
         }
+
         processedImageCache.Clear();
         foreach (var image in vectorImageCache.Values)
         {
             image?.Dispose();
         }
+
         vectorImageCache.Clear();
         foreach (var image in ellipseClippedCache.Values)
         {
             image?.Dispose();
         }
+
         ellipseClippedCache.Clear();
         foreach (var image in outlineClippedCache.Values)
         {
             image?.Dispose();
         }
+
         outlineClippedCache.Clear();
         foreach (var image in tiledImageCache.Values)
         {
             image?.Dispose();
         }
+
         tiledImageCache.Clear();
     }
 

@@ -24,7 +24,10 @@ public class HtmlPageExportTests
                 PageSettings = page,
                 Elements = elements
             },
-            new() {EmitDocument = false});
+            new()
+            {
+                EmitDocument = false
+            });
 
     static FloatingShapeElement Band(double top, double height, VerticalAnchor anchor = VerticalAnchor.Paragraph) =>
         new()
@@ -77,7 +80,10 @@ public class HtmlPageExportTests
         var html = Export(
             Band(-50, 36),
             Para(TextRun("page one")),
-            new SectionBreakElement {BreakType = SectionBreakType.NextPage},
+            new SectionBreakElement
+            {
+                BreakType = SectionBreakType.NextPage
+            },
             Band(-50, 36),
             Para(TextRun("page two")),
             new PageBreakElement(),
@@ -128,7 +134,10 @@ public class HtmlPageExportTests
         var continuous = Export(
             Band(0, 300),
             Para(TextRun("one")),
-            new SectionBreakElement {BreakType = SectionBreakType.Continuous},
+            new SectionBreakElement
+            {
+                BreakType = SectionBreakType.Continuous
+            },
             new ColumnBreakElement(),
             Band(0, 100),
             Para(TextRun("two")));
@@ -139,7 +148,11 @@ public class HtmlPageExportTests
             new ParagraphElement
             {
                 Runs = [TextRun("two")],
-                Properties = new() {PageBreakBefore = true, SpacingAfterPoints = 8}
+                Properties = new()
+                {
+                    PageBreakBefore = true,
+                    SpacingAfterPoints = 8
+                }
             });
 
         await Assert.That(CountOf(continuous, "min-height")).IsEqualTo(1);

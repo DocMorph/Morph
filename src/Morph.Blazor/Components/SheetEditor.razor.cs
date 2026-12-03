@@ -294,7 +294,10 @@ public partial class SheetEditor : IAsyncDisposable
     // is a canvas tens of millions of pixels tall, which a browser does not paint at all.
     internal static double[] Edges(int count, int most, Func<int, double> size, double reach)
     {
-        var edges = new List<double>(count + 1) { 0 };
+        var edges = new List<double>(count + 1)
+        {
+            0
+        };
         var index = 1;
         while (index <= most &&
                (index <= count || edges[^1] < reach * 1.5 + 200))
@@ -362,7 +365,7 @@ public partial class SheetEditor : IAsyncDisposable
     // A selection takes in the whole of every merged area it touches, as Excel's does.
     SheetRange Covering(SheetRange range)
     {
-        if (Sheet is not { Merges.Count: > 0 } sheet)
+        if (Sheet is not {Merges.Count: > 0} sheet)
         {
             return range;
         }
@@ -723,11 +726,20 @@ public partial class SheetEditor : IAsyncDisposable
             case "Redo":
                 return RedoAsync();
             case "Bold":
-                return ToggleAsync(_ => _.Bold, _ => new() { Bold = _ });
+                return ToggleAsync(_ => _.Bold, _ => new()
+                {
+                    Bold = _
+                });
             case "Italic":
-                return ToggleAsync(_ => _.Italic, _ => new() { Italic = _ });
+                return ToggleAsync(_ => _.Italic, _ => new()
+                {
+                    Italic = _
+                });
             case "Underline":
-                return ToggleAsync(_ => _.Underline, _ => new() { Underline = _ });
+                return ToggleAsync(_ => _.Underline, _ => new()
+                {
+                    Underline = _
+                });
             case "SelectAll":
                 Select(1, 1, CellReference.MaxRow, CellReference.MaxColumn);
                 reveal = null;
@@ -1187,7 +1199,10 @@ public partial class SheetEditor : IAsyncDisposable
 
     // The toolbar's lists, as the reader picks from them.
     internal Task OnFontChosen(ChangeEventArgs args) =>
-        FormatAsync(new() { FontFamily = args.Value?.ToString() });
+        FormatAsync(new()
+        {
+            FontFamily = args.Value?.ToString()
+        });
 
     internal Task OnSizeChosen(ChangeEventArgs args)
     {
@@ -1196,7 +1211,10 @@ public partial class SheetEditor : IAsyncDisposable
             return Task.CompletedTask;
         }
 
-        return FormatAsync(new() { FontSizePoints = size });
+        return FormatAsync(new()
+        {
+            FontSizePoints = size
+        });
     }
 
     internal Task OnFormatChosen(ChangeEventArgs args) =>
@@ -1485,7 +1503,7 @@ public partial class SheetEditor : IAsyncDisposable
             target = text[(bang + 1)..];
         }
 
-        if (FormulaReference.Parse(null, target.Replace(" ", string.Empty, StringComparison.Ordinal)) is { Shape: not ReferenceShape.Invalid } reference)
+        if (FormulaReference.Parse(null, target.Replace(" ", string.Empty, StringComparison.Ordinal)) is {Shape: not ReferenceShape.Invalid} reference)
         {
             var (firstRow, firstColumn, lastRow, lastColumn) = reference.Bounds;
             Select(firstRow, firstColumn, lastRow, lastColumn);
@@ -1696,14 +1714,23 @@ public partial class SheetEditor : IAsyncDisposable
             horizontal = "general";
         }
 
-        return FormatAsync(new() { Horizontal = horizontal });
+        return FormatAsync(new()
+        {
+            Horizontal = horizontal
+        });
     }
 
     internal Task VerticalAsync(string vertical) =>
-        FormatAsync(new() { Vertical = vertical });
+        FormatAsync(new()
+        {
+            Vertical = vertical
+        });
 
     internal Task NumberFormatAsync(string code) =>
-        FormatAsync(new() { NumberFormat = code });
+        FormatAsync(new()
+        {
+            NumberFormat = code
+        });
 
     // The active cell's format with a decimal more or one fewer, in every section of it.
     internal Task DecimalsAsync(int step)
@@ -1746,7 +1773,10 @@ public partial class SheetEditor : IAsyncDisposable
     }
 
     internal Task BordersAsync(string kind) =>
-        FormatAsync(new() { Borders = kind });
+        FormatAsync(new()
+        {
+            Borders = kind
+        });
 
     internal async Task ClearAsync(bool contents, bool formats)
     {
@@ -1779,10 +1809,16 @@ public partial class SheetEditor : IAsyncDisposable
         {
             if (range.RowCount < 2)
             {
-                range = range with { FirstRow = Math.Max(1, range.FirstRow - 1) };
+                range = range with
+                {
+                    FirstRow = Math.Max(1, range.FirstRow - 1)
+                };
             }
 
-            var source = range with { LastRow = range.FirstRow };
+            var source = range with
+            {
+                LastRow = range.FirstRow
+            };
             await ApplyAsync(_ =>
             {
                 var result = _;
@@ -1798,10 +1834,16 @@ public partial class SheetEditor : IAsyncDisposable
 
         if (range.ColumnCount < 2)
         {
-            range = range with { FirstColumn = Math.Max(1, range.FirstColumn - 1) };
+            range = range with
+            {
+                FirstColumn = Math.Max(1, range.FirstColumn - 1)
+            };
         }
 
-        var first = range with { LastColumn = range.FirstColumn };
+        var first = range with
+        {
+            LastColumn = range.FirstColumn
+        };
         await ApplyAsync(_ =>
         {
             var result = _;
@@ -1826,7 +1868,7 @@ public partial class SheetEditor : IAsyncDisposable
         }
 
         bool Number(int row, int column) =>
-            sheet.Cell(row, column) is { Number: not null };
+            sheet.Cell(row, column) is {Number: not null};
 
         var range = string.Empty;
         if (Number(activeRow - 1, activeColumn))
@@ -1902,10 +1944,9 @@ public partial class SheetEditor : IAsyncDisposable
         do
         {
             index += direction;
-        }
-        while (index >= 0 &&
-               index < grid.Sheets.Count &&
-               grid.Sheets[index].Hidden);
+        } while (index >= 0 &&
+                 index < grid.Sheets.Count &&
+                 grid.Sheets[index].Hidden);
 
         return SelectSheetAsync(index);
     }

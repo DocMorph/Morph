@@ -3,6 +3,7 @@
 // - the WOPI client, at http://localhost:5001: Morph's editor, which Morph.Wopi serves, and which the
 //   host opens its files in.
 // Deployed, they are two applications, usually on two sites; here one run starts both.
+
 var builder = WebApplication.CreateBuilder(args);
 var sample = builder.Configuration.GetSection("Sample");
 var hostUrl = sample["HostUrl"]!.TrimEnd('/');
@@ -16,24 +17,23 @@ var services = builder.Services;
 var storage = new FileSystemStorage(folder);
 services.AddSingleton(storage);
 services.AddSingleton<IOfficeStorage>(storage);
-services.AddOfficeHost(
-    options =>
+services.AddOfficeHost(options =>
+{
+    // SigningKey, BaseUrl, DiscoveryUrls (Morph's discovery) and RequireProof come from appsettings.json
+    builder.Configuration.GetSection("OfficeHost").Bind(options);
+    options.HostEditUrl = (file, _) => $"{hostUrl}/edit/{Uri.EscapeDataString(file.Id)}";
+    options.HostViewUrl = (file, _) => $"{hostUrl}/view/{Uri.EscapeDataString(file.Id)}";
+    options.OnCheckFileInfo = context =>
     {
-        // SigningKey, BaseUrl, DiscoveryUrls (Morph's discovery) and RequireProof come from appsettings.json
-        builder.Configuration.GetSection("OfficeHost").Bind(options);
-        options.HostEditUrl = (file, _) => $"{hostUrl}/edit/{Uri.EscapeDataString(file.Id)}";
-        options.HostViewUrl = (file, _) => $"{hostUrl}/view/{Uri.EscapeDataString(file.Id)}";
-        options.OnCheckFileInfo = context =>
-        {
-            // the breadcrumb over the editor, and where Close goes
-            context.Properties["BreadcrumbBrandName"] = "Morph WOPI sample";
-            context.Properties["BreadcrumbBrandUrl"] = hostUrl;
-            context.Properties["BreadcrumbFolderName"] = "Files";
-            context.Properties["BreadcrumbFolderUrl"] = hostUrl;
-            context.Properties["CloseUrl"] = hostUrl;
-            return Task.CompletedTask;
-        };
-    });
+        // the breadcrumb over the editor, and where Close goes
+        context.Properties["BreadcrumbBrandName"] = "Morph WOPI sample";
+        context.Properties["BreadcrumbBrandUrl"] = hostUrl;
+        context.Properties["BreadcrumbFolderName"] = "Files";
+        context.Properties["BreadcrumbFolderUrl"] = hostUrl;
+        context.Properties["CloseUrl"] = hostUrl;
+        return Task.CompletedTask;
+    };
+});
 // end-snippet
 
 // begin-snippet: WopiClient

@@ -14,7 +14,10 @@ public partial class SnapshotTests
 
         await page.Keyboard.PressAsync("Control+KeyF");
 
-        await page.WaitForSelectorAsync(".viewer-findbar", new() {Timeout = 10000});
+        await page.WaitForSelectorAsync(".viewer-findbar", new()
+        {
+            Timeout = 10000
+        });
     }
 
     // Drawn at the zoom it is used at: after a zoom the ruler's strip is the page's width again.
@@ -57,7 +60,10 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("x");
         await page.WaitForTimeoutAsync(500);
         await page.Keyboard.PressAsync("Escape");
-        await page.WaitForSelectorAsync(".editor-dialog", new() {State = WaitForSelectorState.Detached});
+        await page.WaitForSelectorAsync(".editor-dialog", new()
+        {
+            State = WaitForSelectorState.Detached
+        });
 
         var saved = Read(await SaveAsync(page));
         await Assert.That(saved[0]).IsEqualTo("[First paragraph here.]");
@@ -74,7 +80,10 @@ public partial class SnapshotTests
         await page.WaitForSelectorAsync(".viewer[data-edit=on]");
         await ClickInAsync(page, "paragraph here");
 
-        await page.WaitForSelectorAsync(".editor-ribbon [data-edit-command=paste][data-unselected]", new() {State = WaitForSelectorState.Attached});
+        await page.WaitForSelectorAsync(".editor-ribbon [data-edit-command=paste][data-unselected]", new()
+        {
+            State = WaitForSelectorState.Attached
+        });
         await Assert.That(await page.EvaluateAsync<bool>("() => document.querySelector('.editor-ribbon [data-edit-command=paste]').hidden")).IsFalse();
     }
 
@@ -125,7 +134,10 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "text => document.querySelector('.viewer-page[data-page-number=\"2\"] .edit-box[contenteditable=true]')?.innerText.startsWith(text)",
             $"Paragraph number {next}",
-            new() {Timeout = 30000});
+            new()
+            {
+                Timeout = 30000
+            });
     }
 
     // A floating picture selected, dragged by its body, moves by as much as it was dragged; a click on
@@ -157,7 +169,10 @@ public partial class SnapshotTests
 
         await page.Mouse.MoveAsync(x, y);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(x + (float) (40 * scale), y + (float) (20 * scale), new() {Steps = 6});
+        await page.Mouse.MoveAsync(x + (float) (40 * scale), y + (float) (20 * scale), new()
+        {
+            Steps = 6
+        });
         await page.Mouse.UpAsync();
 
         await WaitForBodyAsync(page, _ => Offsets(_) is var (right, down) &&

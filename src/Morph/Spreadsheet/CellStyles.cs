@@ -108,7 +108,7 @@ sealed class CellStyles
             return null;
         }
 
-        if (color.Rgb?.Value is { Length: >= 6 } argb)
+        if (color.Rgb?.Value is {Length: >= 6} argb)
         {
             // Stored ARGB; the model wants RGB.
             if (argb.Length == 8)
@@ -170,7 +170,7 @@ sealed class CellStyles
     /// </summary>
     static string? ApplyTint(string? hex, double tint)
     {
-        if (hex is not { Length: 6 })
+        if (hex is not {Length: 6})
         {
             return hex;
         }
@@ -350,6 +350,7 @@ sealed record CellStyle
     /// cell with <c>#</c>.
     /// </summary>
     public bool ShrinkToFit { get; init; }
+
     public int IndentLevel { get; init; }
 
     /// <summary>The effective format code: a custom one if present, else the builtin for the id.</summary>

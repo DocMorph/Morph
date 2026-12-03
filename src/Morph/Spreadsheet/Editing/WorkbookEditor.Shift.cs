@@ -736,7 +736,7 @@ static partial class WorkbookEditor
                     selection.ActiveCell = shift.Reference(active) ?? active;
                 }
 
-                if (selection.SequenceOfReferences?.InnerText is { Length: > 0 } sqref)
+                if (selection.SequenceOfReferences?.InnerText is {Length: > 0} sqref)
                 {
                     selection.SequenceOfReferences = new()
                     {
@@ -1343,7 +1343,7 @@ static partial class WorkbookEditor
                 return next;
             }
 
-            for (var suffix = 2; ; suffix++)
+            for (var suffix = 2;; suffix++)
             {
                 var candidate = left + suffix.ToString(CultureInfo.InvariantCulture);
                 if (!names.Contains(candidate))
@@ -1353,7 +1353,7 @@ static partial class WorkbookEditor
             }
         }
 
-        for (var suffix = 1; ; suffix++)
+        for (var suffix = 1;; suffix++)
         {
             var candidate = "Column" + suffix.ToString(CultureInfo.InvariantCulture);
             if (!names.Contains(candidate))

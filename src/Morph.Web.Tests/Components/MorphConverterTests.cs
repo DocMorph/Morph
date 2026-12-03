@@ -1,5 +1,6 @@
 // The converter widget the Morph.Blazor package ships. It owns the whole upload → preview → convert →
 // download flow, so these are the tests of what the app actually shows.
+
 public class MorphConverterTests : BunitTestContext
 {
     public MorphConverterTests() =>
@@ -24,9 +25,22 @@ public class MorphConverterTests : BunitTestContext
 
     // The upload box names the formats offered, so one that cannot be chosen is never promised.
     [Test]
-    [Arguments(new[] { OutputFormat.Png, OutputFormat.Html, OutputFormat.Markdown, OutputFormat.Text }, "PNG, HTML, Markdown or plain text")]
-    [Arguments(new[] { OutputFormat.Html, OutputFormat.Pdf }, "HTML or PDF")]
-    [Arguments(new[] { OutputFormat.Pdf }, "PDF")]
+    [Arguments(new[]
+    {
+        OutputFormat.Png,
+        OutputFormat.Html,
+        OutputFormat.Markdown,
+        OutputFormat.Text
+    }, "PNG, HTML, Markdown or plain text")]
+    [Arguments(new[]
+    {
+        OutputFormat.Html,
+        OutputFormat.Pdf
+    }, "HTML or PDF")]
+    [Arguments(new[]
+    {
+        OutputFormat.Pdf
+    }, "PDF")]
     public async Task InitialRender_NamesTheFormatsOffered(OutputFormat[] formats, string expected)
     {
         var cut = Render<MorphConverter>(_ => _.Add(_ => _.Formats, formats.Select(_ => ConversionService.Find(_)!).ToList()));

@@ -706,7 +706,11 @@ static class TableHeightCalculator
 
             if (properties != null)
             {
-                height += measurer.MeasureParagraphHeightWithWidth(new() { Runs = [], Properties = properties }, UnboundedWidth);
+                height += measurer.MeasureParagraphHeightWithWidth(new()
+                {
+                    Runs = [],
+                    Properties = properties
+                }, UnboundedWidth);
             }
         }
 

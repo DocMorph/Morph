@@ -92,7 +92,7 @@ static partial class WorkbookEditor
             {
                 foreach (var formula in part.Worksheet?.Descendants<S.CellFormula>() ?? [])
                 {
-                    if (formula.Text is { Length: > 0 } text &&
+                    if (formula.Text is {Length: > 0} text &&
                         Renamed(text, table, old, name) is { } renamed)
                     {
                         formula.Text = renamed;
@@ -104,7 +104,7 @@ static partial class WorkbookEditor
                     foreach (var element in tablePart.Table?.Descendants<OpenXmlLeafTextElement>() ?? [])
                     {
                         if (element is S.CalculatedColumnFormula or S.TotalsRowFormula &&
-                            element.Text is { Length: > 0 } text &&
+                            element.Text is {Length: > 0} text &&
                             Renamed(text, table, old, name) is { } renamed)
                         {
                             element.Text = renamed;
@@ -143,7 +143,7 @@ static partial class WorkbookEditor
             foreach (var token in tokens)
             {
                 if (token.Kind != FormulaTokenKind.Structured ||
-                    (token.Sheet is { Length: > 0 } owner && !string.Equals(owner, table, StringComparison.OrdinalIgnoreCase)))
+                    (token.Sheet is {Length: > 0} owner && !string.Equals(owner, table, StringComparison.OrdinalIgnoreCase)))
                 {
                     continue;
                 }

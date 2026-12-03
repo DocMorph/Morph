@@ -42,13 +42,20 @@ public class SvgLigatureTests
         var stream = new MemoryStream();
         using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
         {
-            var properties = new W.RunProperties(new W.RunFonts {Ascii = "Aptos", HighAnsi = "Aptos"});
+            var properties = new W.RunProperties(new W.RunFonts
+            {
+                Ascii = "Aptos",
+                HighAnsi = "Aptos"
+            });
             if (bold)
             {
                 properties.Append(new W.Bold());
             }
 
-            properties.Append(new W.FontSize {Val = "24"});
+            properties.Append(new W.FontSize
+            {
+                Val = "24"
+            });
             var main = document.AddMainDocumentPart();
             main.Document = new(new W.Body(new W.Paragraph(new W.Run(properties, new W.Text("first")))));
         }

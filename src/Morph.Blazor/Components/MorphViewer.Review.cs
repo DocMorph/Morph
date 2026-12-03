@@ -819,6 +819,7 @@ public partial class MorphViewer
             label = editLabel;
             editLabel = null;
         }
+
         if (sourceBytes is not { } bytes)
         {
             return false;

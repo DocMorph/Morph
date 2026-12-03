@@ -31,7 +31,12 @@ static class CaseExpander
                 {
                     var toggleSuffix = toggleValues.Count == 0 ? "" : $"{{{string.Join(",", toggleValues.Select(_ => $"{_.Key}={_.Value}"))}}}";
                     var options = toggleValues.ToDictionary(_ => _.Key, _ => _.Value, StringComparer.Ordinal);
-                    var trackedValues = scenario.AlsoTracked ? [false, true] : new[] {false};
+                    var trackedValues = scenario.AlsoTracked
+                        ? [false, true]
+                        : new[]
+                        {
+                            false
+                        };
                     foreach (var tracked in trackedValues)
                     {
                         var id = $"{scenario.Id}{axisSuffix}{path ?? ""}{toggleSuffix}{(tracked ? "~tracked" : "")}";

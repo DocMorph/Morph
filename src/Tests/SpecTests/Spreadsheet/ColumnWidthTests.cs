@@ -139,7 +139,13 @@ public class ColumnWidthTests
     [Arguments(6.5, 6)]
     public async Task Unit_OfASmallFontIsNotTheFonts(double sizePoints, int screenPixels)
     {
-        foreach (var family in new[] { "Calibri", "Arial Black", "Georgia", "Consolas" })
+        foreach (var family in new[]
+                 {
+                     "Calibri",
+                     "Arial Black",
+                     "Georgia",
+                     "Consolas"
+                 })
         {
             await Assert.That(Unit(family, sizePoints).ScreenPixels).IsEqualTo(screenPixels);
         }

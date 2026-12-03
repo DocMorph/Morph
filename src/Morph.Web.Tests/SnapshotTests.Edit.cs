@@ -391,7 +391,10 @@ public partial class SnapshotTests
         await Assert.That(await LayerTextAsync(page)).DoesNotContain("¶");
 
         await page.ClickAsync("[aria-label='Show/Hide formatting marks']");
-        await page.WaitForSelectorAsync(".text-mark", new() { State = WaitForSelectorState.Detached });
+        await page.WaitForSelectorAsync(".text-mark", new()
+        {
+            State = WaitForSelectorState.Detached
+        });
     }
 
     // The ribbon's Clipboard group, in a browser that lets the page at the clipboard: Copy takes what is
@@ -435,7 +438,10 @@ public partial class SnapshotTests
 
         await ClickInAsync(page, "and last");
         await page.ClickAsync("[aria-label=Numbering]");
-        await page.WaitForSelectorAsync("[aria-label=Numbering][aria-pressed=true]", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync("[aria-label=Numbering][aria-pressed=true]", new()
+        {
+            Timeout = 60000
+        });
         await ClickBeforeAsync(page, "Second");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Second bold one.'",
@@ -446,7 +452,10 @@ public partial class SnapshotTests
             });
         await ChooseTabAsync(page, "Insert");
         await page.ClickAsync(".editor-tool:has-text('Page break')");
-        await page.WaitForSelectorAsync(".viewer-page[data-page-number='2']", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".viewer-page[data-page-number='2']", new()
+        {
+            Timeout = 60000
+        });
 
         var saved = Read(await SaveAsync(page));
         await Assert.That(string.Join(" / ", saved))
@@ -463,8 +472,14 @@ public partial class SnapshotTests
         await ChooseTabAsync(page, "Insert");
         await page.ClickAsync(".editor-tool:has-text('Table')");
         await page.ClickAsync(".editor-grid-cell[aria-label='2 by 2']");
-        await page.WaitForSelectorAsync(".editor-tab:text-is('Table')", new() {Timeout = 60000});
-        await page.WaitForSelectorAsync(editor, new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".editor-tab:text-is('Table')", new()
+        {
+            Timeout = 60000
+        });
+        await page.WaitForSelectorAsync(editor, new()
+        {
+            Timeout = 60000
+        });
         await page.Keyboard.TypeAsync("Cell one");
         await HandInAsync(page);
 
@@ -477,13 +492,26 @@ public partial class SnapshotTests
     {
         var page = await OpenEditAsync(Paragraphs);
 
-        await page.Locator(".viewer-pages").ClickAsync(new() {Position = new() {X = 5, Y = 5}});
+        await page.Locator(".viewer-pages").ClickAsync(new()
+        {
+            Position = new()
+            {
+                X = 5,
+                Y = 5
+            }
+        });
         await page.Keyboard.PressAsync("Control+h");
         await page.FillAsync(".viewer-findbar input[type=search]", "and");
-        await page.WaitForSelectorAsync(".viewer-find-status:has-text('1 of 1')", new() {Timeout = 30000});
+        await page.WaitForSelectorAsync(".viewer-find-status:has-text('1 of 1')", new()
+        {
+            Timeout = 30000
+        });
         await page.FillAsync(".viewer-replace input", "or");
         await page.ClickAsync(".viewer-text-button:has-text('Replace all')");
-        await page.WaitForSelectorAsync(".viewer-replace:has-text('Replaced 1')", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync(".viewer-replace:has-text('Replaced 1')", new()
+        {
+            Timeout = 60000
+        });
 
         await Assert.That(Read(await SaveAsync(page))[2]).IsEqualTo("[Third or last.]");
     }
@@ -494,8 +522,14 @@ public partial class SnapshotTests
     {
         var page = await browser!.NewPageAsync();
         await page.GotoAsync($"http://localhost:{port}/edit");
-        await page.ClickAsync(".editor-start-new", new() {Timeout = 120000});
-        await page.WaitForSelectorAsync(editor, new() {Timeout = 120000});
+        await page.ClickAsync(".editor-start-new", new()
+        {
+            Timeout = 120000
+        });
+        await page.WaitForSelectorAsync(editor, new()
+        {
+            Timeout = 120000
+        });
         await page.Keyboard.TypeAsync("A fresh start");
         await HandInAsync(page);
 
@@ -515,7 +549,10 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.TypeAsync("A new one");
         await page.ClickAsync("[aria-label=Bullets]");
-        await page.WaitForSelectorAsync("[aria-label=Bullets][aria-pressed=true]", new() {Timeout = 60000});
+        await page.WaitForSelectorAsync("[aria-label=Bullets][aria-pressed=true]", new()
+        {
+            Timeout = 60000
+        });
         await page.Keyboard.TypeAsync(".");
         await HandInAsync(page);
 
@@ -605,7 +642,10 @@ public partial class SnapshotTests
         var handle = (await page.Locator(".edit-handle-se").BoundingBoxAsync())!;
         await page.Mouse.MoveAsync(handle.X + handle.Width / 2, handle.Y + handle.Height / 2);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(handle.X + handle.Width / 2 + 120, handle.Y + handle.Height / 2 + 10, new() {Steps = 6});
+        await page.Mouse.MoveAsync(handle.X + handle.Width / 2 + 120, handle.Y + handle.Height / 2 + 10, new()
+        {
+            Steps = 6
+        });
         await ReopenedAsync(page, () => page.Mouse.UpAsync());
         await HandInAsync(page);
 
@@ -657,7 +697,12 @@ public partial class SnapshotTests
 
         var saved = await SaveAsync(page);
         var paragraphs = DocumentOutline.Read(saved).Paragraphs;
-        await Assert.That(paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[] {0, 1, null});
+        await Assert.That(paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[]
+        {
+            0,
+            1,
+            null
+        });
         var read = Read(saved);
         await Assert.That(read[0]).IsEqualTo("[First paragraph here.] #ListParagraph •1.0");
         await Assert.That(read[1]).IsEqualTo("[Second ][b:bold][ one.] (center) #ListParagraph •1.1");

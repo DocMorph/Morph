@@ -5,7 +5,10 @@
 public class HtmlShapeExportTests
 {
     static string Export(params DocumentElement[] elements) =>
-        HtmlExporter.Export(Doc(elements), new() {EmitDocument = false});
+        HtmlExporter.Export(Doc(elements), new()
+        {
+            EmitDocument = false
+        });
 
     // Four bytes stand in for a picture: the exporter embeds what it is given without decoding it.
     static readonly byte[] picture = [0x89, 0x50, 0x4E, 0x47];
@@ -53,8 +56,19 @@ public class HtmlShapeExportTests
     [Test]
     public async Task LineShape_WithoutAStrokeOrALength_IsNotWritten()
     {
-        var unstroked = Export(new FloatingShapeElement {WidthPoints = 200, HeightPoints = 0, FillColorHex = "FF0000"});
-        var point = Export(new FloatingShapeElement {WidthPoints = 0, HeightPoints = 0, LineColorHex = "000000", LineWidthPoints = 2});
+        var unstroked = Export(new FloatingShapeElement
+        {
+            WidthPoints = 200,
+            HeightPoints = 0,
+            FillColorHex = "FF0000"
+        });
+        var point = Export(new FloatingShapeElement
+        {
+            WidthPoints = 0,
+            HeightPoints = 0,
+            LineColorHex = "000000",
+            LineWidthPoints = 2
+        });
 
         await Assert.That(unstroked).DoesNotContain("<svg");
         await Assert.That(point).DoesNotContain("<svg");
@@ -86,8 +100,19 @@ public class HtmlShapeExportTests
     [Test]
     public async Task Outline_WithNoWidthOrAZeroWidth_IsStillStroked()
     {
-        var defaulted = Export(new FloatingShapeElement {WidthPoints = 50, HeightPoints = 50, LineColorHex = "112233"});
-        var hairline = Export(new FloatingShapeElement {WidthPoints = 50, HeightPoints = 50, LineColorHex = "112233", LineWidthPoints = 0});
+        var defaulted = Export(new FloatingShapeElement
+        {
+            WidthPoints = 50,
+            HeightPoints = 50,
+            LineColorHex = "112233"
+        });
+        var hairline = Export(new FloatingShapeElement
+        {
+            WidthPoints = 50,
+            HeightPoints = 50,
+            LineColorHex = "112233",
+            LineWidthPoints = 0
+        });
 
         await Assert.That(defaulted).Contains("stroke=\"#112233\" stroke-width=\"0.75\"");
         await Assert.That(hairline).Contains("stroke=\"#112233\" stroke-width=\"0.5\"");
@@ -181,7 +206,10 @@ public class HtmlShapeExportTests
             HeightPoints = 50,
             ImageData = picture,
             ImageContentType = "image/png",
-            ImageCrop = new() {Left = 0.5}
+            ImageCrop = new()
+            {
+                Left = 0.5
+            }
         });
 
         await Assert.That(html).Contains("""<clipPath id="shape-clip-0"><rect x="0" y="0" width="100" height="50" /></clipPath>""");

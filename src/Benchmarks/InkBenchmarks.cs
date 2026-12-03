@@ -39,6 +39,7 @@ public class InkBenchmarks
 
             builder.Append($"{i * 7} {i * 11}");
         }
+
         return builder.ToString();
     }
 

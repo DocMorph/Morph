@@ -192,5 +192,4 @@ sealed class FloatingTextBoxElement : DocumentElement
             ColumnSpacingPoints = ColumnSpacingPoints,
             VerticalAlignment = VerticalAlignment,
         };
-
 }

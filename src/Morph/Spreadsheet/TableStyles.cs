@@ -80,7 +80,10 @@ sealed class TableStyles
                     index < formats.Count &&
                     formats[(int) index].Border is { } border)
                 {
-                    elements[type] = (new() {Border = (S.Border) border.CloneNode(true)}, 1);
+                    elements[type] = (new()
+                    {
+                        Border = (S.Border) border.CloneNode(true)
+                    }, 1);
                 }
             }
 
@@ -270,17 +273,35 @@ sealed class TableStyles
                 Stripe(table, row - firstData, "firstRowStripe", "secondRowStripe", type) is { } band
                     ? new(firstData + band.Start, range.FirstColumn, firstData + band.End, range.LastColumn)
                     : null,
-            "lastColumn" when table.LastColumn && isLast => range with {FirstColumn = column},
-            "firstColumn" when table.FirstColumn && isFirst => range with {LastColumn = column},
-            "headerRow" when inHeader => range with {LastRow = firstData - 1},
-            "totalRow" when inTotal => range with {FirstRow = lastData + 1},
+            "lastColumn" when table.LastColumn && isLast => range with
+            {
+                FirstColumn = column
+            },
+            "firstColumn" when table.FirstColumn && isFirst => range with
+            {
+                LastColumn = column
+            },
+            "headerRow" when inHeader => range with
+            {
+                LastRow = firstData - 1
+            },
+            "totalRow" when inTotal => range with
+            {
+                FirstRow = lastData + 1
+            },
             "firstHeaderCell" when inHeader && isFirst && table.FirstColumn => new(range.FirstRow, column, firstData - 1, column),
             "lastHeaderCell" when inHeader && isLast && table.LastColumn => new(range.FirstRow, column, firstData - 1, column),
             "firstTotalCell" when inTotal && isFirst && table.FirstColumn => new(lastData + 1, column, range.LastRow, column),
             "lastTotalCell" when inTotal && isLast && table.LastColumn => new(lastData + 1, column, range.LastRow, column),
             "tableBorder" => range,
-            "headerRowBorder" when inHeader => range with {LastRow = firstData - 1},
-            "totalsRowBorder" when inTotal => range with {FirstRow = lastData + 1},
+            "headerRowBorder" when inHeader => range with
+            {
+                LastRow = firstData - 1
+            },
+            "totalsRowBorder" when inTotal => range with
+            {
+                FirstRow = lastData + 1
+            },
             _ => null
         };
     }
@@ -310,8 +331,14 @@ sealed class TableStyles
         {
             // A dxf's solid fill states its colour in bgColor, as a conditional format's does
             overlay = fill.PatternType?.Value == S.PatternValues.None
-                ? overlay with {BackgroundColorHex = null}
-                : overlay with {BackgroundColorHex = styles.Resolve(fill.BackgroundColor) ?? styles.Resolve(fill.ForegroundColor) ?? overlay.BackgroundColorHex};
+                ? overlay with
+                {
+                    BackgroundColorHex = null
+                }
+                : overlay with
+                {
+                    BackgroundColorHex = styles.Resolve(fill.BackgroundColor) ?? styles.Resolve(fill.ForegroundColor) ?? overlay.BackgroundColorHex
+                };
         }
 
         if (format.Font is { } font)

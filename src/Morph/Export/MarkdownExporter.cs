@@ -58,11 +58,11 @@ static class MarkdownExporter
             {
                 var element = elements[index];
 
-                if (element is ParagraphElement { Properties.Numbering: not null })
+                if (element is ParagraphElement {Properties.Numbering: not null})
                 {
                     var items = new List<ParagraphElement>();
                     while (index < elements.Count &&
-                           elements[index] is ParagraphElement { Properties.Numbering: not null } listItem)
+                           elements[index] is ParagraphElement {Properties.Numbering: not null} listItem)
                     {
                         items.Add(listItem);
                         index++;
@@ -121,7 +121,7 @@ static class MarkdownExporter
                     WriteElements(frame.Content);
                     break;
                 case ContentControlElement contentControl:
-                    if (contentControl.Runs is { Count: > 0 } runs)
+                    if (contentControl.Runs is {Count: > 0} runs)
                     {
                         AppendInlineBlock(Inline(runs, inTable: false));
                     }
@@ -472,7 +472,7 @@ static class MarkdownExporter
                     open = comment;
                 }
 
-                if (run.HyperlinkUrl is { Length: > 0 } url)
+                if (run.HyperlinkUrl is {Length: > 0} url)
                 {
                     var linkText = new StringBuilder();
                     while (index < runs.Count &&

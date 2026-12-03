@@ -22,7 +22,11 @@ public class PngPdfAgreementTests
     {
         // 18 DPI keeps the raster cheap: a page is a quarter of a pixel per point, which is all a size check needs.
         const int dpi = 18;
-        var images = new SkiaDocumentConverter().ConvertToImageData(Input(scenario), new() {FontDirectory = fonts, Dpi = dpi});
+        var images = new SkiaDocumentConverter().ConvertToImageData(Input(scenario), new()
+        {
+            FontDirectory = fonts,
+            Dpi = dpi
+        });
         using var pdf = PdfiumDocument.Load(
             PdfDocumentConverter.ConvertToPdf(
                 Input(scenario),

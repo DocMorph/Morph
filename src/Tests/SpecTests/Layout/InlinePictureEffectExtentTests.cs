@@ -9,7 +9,15 @@ public class InlinePictureEffectExtentTests
     static readonly byte[] pixel = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
-    static readonly PageSettings page = new() { WidthPoints = 400, HeightPoints = 400, MarginTop = 20, MarginBottom = 20, MarginLeft = 30, MarginRight = 30 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 400,
+        HeightPoints = 400,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 30,
+        MarginRight = 30
+    };
 
     static ParagraphElement Picture(ImageEffectExtent? effectExtent) =>
         new()
@@ -19,7 +27,11 @@ public class InlinePictureEffectExtentTests
                 new()
                 {
                     Text = "",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 },
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 12
+                    },
                     InlineImageData = pixel,
                     InlineImageContentType = "image/png",
                     InlineImageWidthPoints = 100,
@@ -29,7 +41,10 @@ public class InlinePictureEffectExtentTests
             ],
             // Single-spaced, so the line is the box alone: a multiple adds its own leading under a
             // picture (InlineImageLineTests), which is not what these tests read.
-            Properties = new() { LineSpacingMultiplier = 1 }
+            Properties = new()
+            {
+                LineSpacingMultiplier = 1
+            }
         };
 
     [Test]
@@ -76,14 +91,28 @@ public class InlinePictureEffectExtentTests
                 new()
                 {
                     Text = "",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 },
-                    InlineShapeGroup = new() { ChildExtentX = 100, ChildExtentY = 100, Shapes = [], DrawOffsetXPoints = offsetX, DrawOffsetYPoints = offsetY },
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 12
+                    },
+                    InlineShapeGroup = new()
+                    {
+                        ChildExtentX = 100,
+                        ChildExtentY = 100,
+                        Shapes = [],
+                        DrawOffsetXPoints = offsetX,
+                        DrawOffsetYPoints = offsetY
+                    },
                     InlineImageWidthPoints = 100,
                     InlineImageHeightPoints = 60,
                     InlineImageEffectExtent = new(13.5, 12, 4, 6)
                 }
             ],
-            Properties = new() { LineSpacingMultiplier = 1 }
+            Properties = new()
+            {
+                LineSpacingMultiplier = 1
+            }
         };
 
         static PlacedLine Line(double offsetX, double offsetY) =>
@@ -102,7 +131,22 @@ public class InlinePictureEffectExtentTests
     [Test]
     public async Task A_following_paragraph_starts_below_the_whole_box()
     {
-        var caption = new ParagraphElement { Runs = [new() { Text = "cap", Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 } }], Properties = new() };
+        var caption = new ParagraphElement
+        {
+            Runs =
+            [
+                new()
+                {
+                    Text = "cap",
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 12
+                    }
+                }
+            ],
+            Properties = new()
+        };
         var bare = new Fragmenter(LayoutTestFonts.Measurer)
             .Layout([Picture(null), caption], page);
         var padded = new Fragmenter(LayoutTestFonts.Measurer)

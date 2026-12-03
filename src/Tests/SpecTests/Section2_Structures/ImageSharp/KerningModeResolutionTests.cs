@@ -1,5 +1,4 @@
 extern alias ImageSharp;
-
 using SixLabors.Fonts;
 
 public class KerningModeResolutionTests
@@ -7,7 +6,11 @@ public class KerningModeResolutionTests
     [Test]
     public async Task DefaultsToStandardWhenNoConstraints()
     {
-        var props = new RunProperties {FontSizePoints = 11, KerningMinFontSizePoints = 1};
+        var props = new RunProperties
+        {
+            FontSizePoints = 11,
+            KerningMinFontSizePoints = 1
+        };
 
         var mode = ImageSharp::TextShaping.ResolveKerningMode(props);
 

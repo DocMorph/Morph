@@ -1,5 +1,6 @@
 // Results/<family>.json: one record per case, keyed by case id, written atomically after every case.
 // `lines` is the notation (what a test compares against); `observation` is the raw record.
+
 record WordInfo(string Version, string Build, string Ui, int Dpi, string ClickToRun);
 
 record CaseResult(
@@ -122,7 +123,7 @@ static class ResultStore
     {
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, content + "\n", new UTF8Encoding(false));
-        for (var attempt = 1; ; attempt++)
+        for (var attempt = 1;; attempt++)
         {
             try
             {

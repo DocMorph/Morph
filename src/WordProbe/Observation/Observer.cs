@@ -1,5 +1,6 @@
 // Reads an Observation off the open document over COM. Everything here is a read; nothing moves the
 // selection or changes the document.
+
 static class Observer
 {
     const int undefined = 9999999;
@@ -47,6 +48,7 @@ static class Observer
         {
             story = ReadStory(document, selection, tables, lists, formatting, remarks);
         }
+
         string? markupDiff = null;
         if (markupBefore != null)
         {

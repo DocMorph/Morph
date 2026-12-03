@@ -177,7 +177,17 @@ static partial class DocumentEditor
             var name = frame.GetFirstChild<Wp.DocProperties>()?.CloneNode(true);
             var locks = frame.GetFirstChild<Wp.NonVisualGraphicFrameDrawingProperties>()?.CloneNode(true);
             var graphic = frame.GetFirstChild<A.Graphic>()?.CloneNode(true);
-            OpenXmlElement[] content = [.. new[] {extent, effect, name, locks, graphic}.OfType<OpenXmlElement>()];
+            OpenXmlElement[] content =
+            [
+                .. new[]
+                {
+                    extent,
+                    effect,
+                    name,
+                    locks,
+                    graphic
+                }.OfType<OpenXmlElement>()
+            ];
             if (wrap == PictureWrap.Inline)
             {
                 if (inline != null)
@@ -225,10 +235,27 @@ static partial class DocumentEditor
                 AllowOverlap = true
             };
             floating.Append(
-                new Wp.SimplePosition {X = 0, Y = 0},
-                new Wp.HorizontalPosition(new Wp.PositionOffset("0")) {RelativeFrom = Wp.HorizontalRelativePositionValues.Column},
-                new Wp.VerticalPosition(new Wp.PositionOffset("0")) {RelativeFrom = Wp.VerticalRelativePositionValues.Paragraph});
-            OpenXmlElement[] size = [.. new[] {extent, effect}.OfType<OpenXmlElement>()];
+                new Wp.SimplePosition
+                {
+                    X = 0,
+                    Y = 0
+                },
+                new Wp.HorizontalPosition(new Wp.PositionOffset("0"))
+                {
+                    RelativeFrom = Wp.HorizontalRelativePositionValues.Column
+                },
+                new Wp.VerticalPosition(new Wp.PositionOffset("0"))
+                {
+                    RelativeFrom = Wp.VerticalRelativePositionValues.Paragraph
+                });
+            OpenXmlElement[] size =
+            [
+                .. new[]
+                {
+                    extent,
+                    effect
+                }.OfType<OpenXmlElement>()
+            ];
             floating.Append(size);
             floating.AppendChild(WrapElement(wrap));
             floating.Append(content.Where(_ => _ is not (Wp.Extent or Wp.EffectExtent)));
@@ -239,14 +266,43 @@ static partial class DocumentEditor
         static OpenXmlElement WrapElement(PictureWrap wrap) =>
             wrap switch
             {
-                PictureWrap.Square => new Wp.WrapSquare {WrapText = Wp.WrapTextValues.BothSides},
+                PictureWrap.Square => new Wp.WrapSquare
+                {
+                    WrapText = Wp.WrapTextValues.BothSides
+                },
                 PictureWrap.Tight => new Wp.WrapTight(
                     new Wp.WrapPolygon(
-                        new Wp.StartPoint {X = 0, Y = 0},
-                        new Wp.LineTo {X = 0, Y = 21600},
-                        new Wp.LineTo {X = 21600, Y = 21600},
-                        new Wp.LineTo {X = 21600, Y = 0},
-                        new Wp.LineTo {X = 0, Y = 0}) {Edited = false}) {WrapText = Wp.WrapTextValues.BothSides},
+                        new Wp.StartPoint
+                        {
+                            X = 0,
+                            Y = 0
+                        },
+                        new Wp.LineTo
+                        {
+                            X = 0,
+                            Y = 21600
+                        },
+                        new Wp.LineTo
+                        {
+                            X = 21600,
+                            Y = 21600
+                        },
+                        new Wp.LineTo
+                        {
+                            X = 21600,
+                            Y = 0
+                        },
+                        new Wp.LineTo
+                        {
+                            X = 0,
+                            Y = 0
+                        })
+                    {
+                        Edited = false
+                    })
+                {
+                    WrapText = Wp.WrapTextValues.BothSides
+                },
                 PictureWrap.TopAndBottom => new Wp.WrapTopBottom(),
                 _ => new Wp.WrapNone()
             };

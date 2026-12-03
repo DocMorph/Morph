@@ -73,7 +73,11 @@ static class DropCapsExpander
         // Force a line break after the cap so the rest of the paragraph starts on a new line.
         // Without this the body text would sit beside the cap on the cap's giant line, with no
         // wrap-around — visually worse than letting the cap stand alone.
-        expanded.Add(new() {Text = "\n", Properties = firstRun.Properties});
+        expanded.Add(new()
+        {
+            Text = "\n",
+            Properties = firstRun.Properties
+        });
 
         // Remaining text of the first run (everything after the cap character).
         if (firstRun.Text.Length > 1)

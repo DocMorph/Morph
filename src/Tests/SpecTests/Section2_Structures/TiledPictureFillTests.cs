@@ -9,6 +9,7 @@ public class TiledPictureFillTests
     static byte[] Png(int width, int height, uint? pixelsPerMetre)
     {
         List<byte> data = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
         void Chunk(string type, byte[] payload)
         {
             var length = new byte[4];
@@ -90,7 +91,15 @@ public class TiledPictureFillTests
         await Assert.That(topLeft.Origin(250, 120)).IsEqualTo((0d, 0d));
         await Assert.That(topLeft.Corners(250, 120).ToList()).IsEquivalentTo(new List<(double X, double Y)>
         {
-            (0, 0), (100, 0), (200, 0), (0, 50), (100, 50), (200, 50), (0, 100), (100, 100), (200, 100)
+            (0, 0),
+            (100, 0),
+            (200, 0),
+            (0, 50),
+            (100, 50),
+            (200, 50),
+            (0, 100),
+            (100, 100),
+            (200, 100)
         });
 
         // Aligned to the bottom right, the pattern still fills the box up and to the left.

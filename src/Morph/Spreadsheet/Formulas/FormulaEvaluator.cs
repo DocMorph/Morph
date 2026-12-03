@@ -446,7 +446,12 @@ sealed class FormulaEvaluator(FormulaWorkbook book, int sheet, int row, int colu
             return value.Array;
         }
 
-        return new[,] { { value } };
+        return new[,]
+        {
+            {
+                value
+            }
+        };
     }
 
     /// <summary>The cells a range has, with what is in them, for the functions that skip blanks.</summary>
@@ -661,8 +666,22 @@ sealed class FormulaEvaluator(FormulaWorkbook book, int sheet, int row, int colu
     /// </summary>
     public static FormulaValue Pairwise(FormulaValue left, FormulaValue right, Func<FormulaValue, FormulaValue, FormulaValue> combine)
     {
-        var a = left.IsArray ? left.Array : new[,] { { left } };
-        var b = right.IsArray ? right.Array : new[,] { { right } };
+        var a = left.IsArray
+            ? left.Array
+            : new[,]
+            {
+                {
+                    left
+                }
+            };
+        var b = right.IsArray
+            ? right.Array
+            : new[,]
+            {
+                {
+                    right
+                }
+            };
         var rows = Math.Max(a.GetLength(0), b.GetLength(0));
         var columns = Math.Max(a.GetLength(1), b.GetLength(1));
         var result = new FormulaValue[rows, columns];

@@ -7,7 +7,10 @@ public class ST_SchemeColorValTests
     [Test]
     public async Task Bg1_ResolvesToLight1()
     {
-        var themeColors = new ThemeColors { Light1 = "FAFAFA" };
+        var themeColors = new ThemeColors
+        {
+            Light1 = "FAFAFA"
+        };
         var result = themeColors.ResolveColor("bg1");
         await Assert.That(result).IsEqualTo("FAFAFA");
     }
@@ -15,7 +18,10 @@ public class ST_SchemeColorValTests
     [Test]
     public async Task Bg2_ResolvesToLight2()
     {
-        var themeColors = new ThemeColors { Light2 = "E7E6E6" };
+        var themeColors = new ThemeColors
+        {
+            Light2 = "E7E6E6"
+        };
         var result = themeColors.ResolveColor("bg2");
         await Assert.That(result).IsEqualTo("E7E6E6");
     }
@@ -23,7 +29,10 @@ public class ST_SchemeColorValTests
     [Test]
     public async Task Tx1_ResolvesToDark1()
     {
-        var themeColors = new ThemeColors { Dark1 = "1F2937" };
+        var themeColors = new ThemeColors
+        {
+            Dark1 = "1F2937"
+        };
         var result = themeColors.ResolveColor("tx1");
         await Assert.That(result).IsEqualTo("1F2937");
     }
@@ -31,7 +40,10 @@ public class ST_SchemeColorValTests
     [Test]
     public async Task Tx2_ResolvesToDark2()
     {
-        var themeColors = new ThemeColors { Dark2 = "44546A" };
+        var themeColors = new ThemeColors
+        {
+            Dark2 = "44546A"
+        };
         var result = themeColors.ResolveColor("tx2");
         await Assert.That(result).IsEqualTo("44546A");
     }
@@ -53,7 +65,10 @@ public class ST_SchemeColorValTests
     [Test]
     public async Task Hlink_IsValid()
     {
-        var themeColors = new ThemeColors { Hyperlink = "0563C1" };
+        var themeColors = new ThemeColors
+        {
+            Hyperlink = "0563C1"
+        };
         var result = themeColors.ResolveColor("hlink");
         await Assert.That(result).IsNotNull();
     }
@@ -61,7 +76,10 @@ public class ST_SchemeColorValTests
     [Test]
     public async Task FolHlink_IsValid()
     {
-        var themeColors = new ThemeColors { FollowedHyperlink = "954F72" };
+        var themeColors = new ThemeColors
+        {
+            FollowedHyperlink = "954F72"
+        };
         var result = themeColors.ResolveColor("folhlink");
         await Assert.That(result).IsNotNull();
     }

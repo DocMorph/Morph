@@ -98,7 +98,7 @@ static class TextDiff
                     NewStart = hunk.NewStart + shift
                 };
             }
-            else if (hunk is { NewLength: 0, OldLength: > 0 })
+            else if (hunk is {NewLength: 0, OldLength: > 0})
             {
                 var floor = previous is { } earlier ? earlier.OldStart + earlier.OldLength : 0;
                 var ceiling = next?.OldStart ?? was.Length;

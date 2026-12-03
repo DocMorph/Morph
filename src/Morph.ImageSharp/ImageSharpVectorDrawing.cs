@@ -9,8 +9,15 @@
 /// </summary>
 static class ImageSharpVectorDrawing
 {
-    static readonly DrawingOptions nonzeroFill = new() {IntersectionRule = IntersectionRule.NonZero};
-    static readonly DrawingOptions evenOddFill = new() {IntersectionRule = IntersectionRule.EvenOdd};
+    static readonly DrawingOptions nonzeroFill = new()
+    {
+        IntersectionRule = IntersectionRule.NonZero
+    };
+
+    static readonly DrawingOptions evenOddFill = new()
+    {
+        IntersectionRule = IntersectionRule.EvenOdd
+    };
 
     public static Image<Rgba32> Rasterize(SvgDrawing drawing, int width, int height, ImageCrop? crop)
     {

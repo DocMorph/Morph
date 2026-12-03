@@ -19,5 +19,6 @@ sealed class TableCell
     /// against that paragraph's laid-out position; −1 falls back to the cell top.
     /// </summary>
     public IReadOnlyList<int> FloatAnchorParagraphOrdinals { get; init; } = [];
+
     public TableCellProperties Properties { get; init; } = new();
 }

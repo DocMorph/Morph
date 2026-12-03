@@ -14,8 +14,14 @@ public class ExportApiTests
         // Use a list — nested <li> are indented under <ul> in pretty mode.
         var document = Doc(ListItem("•", 18, "item1"), ListItem("•", 18, "item2"));
 
-        var pretty = HtmlExporter.Export(document, new() {PrettyFormat = true});
-        var compact = HtmlExporter.Export(document, new() {PrettyFormat = false});
+        var pretty = HtmlExporter.Export(document, new()
+        {
+            PrettyFormat = true
+        });
+        var compact = HtmlExporter.Export(document, new()
+        {
+            PrettyFormat = false
+        });
 
         await Assert.That(pretty).Contains("  <li>");
         await Assert.That(compact).DoesNotContain("  <li>");
@@ -34,7 +40,10 @@ public class ExportApiTests
         };
         var document = Doc(image);
 
-        var output = HtmlExporter.Export(document, new() {EmbedImagesAsBase64 = false});
+        var output = HtmlExporter.Export(document, new()
+        {
+            EmbedImagesAsBase64 = false
+        });
 
         await Assert.That(output).DoesNotContain("<img");
         await Assert.That(output).DoesNotContain("data:");

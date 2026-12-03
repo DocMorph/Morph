@@ -12,7 +12,10 @@ public class SlideFidelityTests
     {
         using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint", deck, "input.pptx"));
         var elements = PowerPointConverter.Parse(stream, null).Elements;
-        var slides = new List<List<DocumentElement>> { new() };
+        var slides = new List<List<DocumentElement>>
+        {
+            new()
+        };
         foreach (var element in elements)
         {
             if (element is PageBreakElement)
@@ -190,10 +193,31 @@ public class SlideFidelityTests
     {
         var fill = new A.GradientFill(
             new A.GradientStopList(
-                new A.GradientStop(new A.RgbColorModelHex { Val = "0000FF" }) { Position = 0 },
-                new A.GradientStop(new A.RgbColorModelHex { Val = "FF00FF" }) { Position = 50000 },
-                new A.GradientStop(new A.RgbColorModelHex { Val = "FF8000" }) { Position = 100000 }),
-            new A.LinearGradientFill { Angle = 0 });
+                new A.GradientStop(new A.RgbColorModelHex
+                {
+                    Val = "0000FF"
+                })
+                {
+                    Position = 0
+                },
+                new A.GradientStop(new A.RgbColorModelHex
+                {
+                    Val = "FF00FF"
+                })
+                {
+                    Position = 50000
+                },
+                new A.GradientStop(new A.RgbColorModelHex
+                {
+                    Val = "FF8000"
+                })
+                {
+                    Position = 100000
+                }),
+            new A.LinearGradientFill
+            {
+                Angle = 0
+            });
 
         var gradient = ShapeParser.ExtractGradientFill(fill, null)!;
 
@@ -211,7 +235,10 @@ public class SlideFidelityTests
     [Arguments("corner")]
     public async Task A_corpus_preset_has_an_outline(string preset)
     {
-        var geometry = new A.PresetGeometry(new A.AdjustValueList()) { Preset = new(new A.ShapeTypeValues(preset)) };
+        var geometry = new A.PresetGeometry(new A.AdjustValueList())
+        {
+            Preset = new(new A.ShapeTypeValues(preset))
+        };
 
         await Assert.That(PresetShapeGeometry.TryBuild(geometry, 100, 50)).IsNotNull();
     }
@@ -255,7 +282,7 @@ public class SlideFidelityTests
         await Assert.That(leaf.Text).IsEqualTo("·");
         await Assert.That(leaf.ColorHex).IsNotNull();
         await Assert.That(archive.Properties.Numbering!.FontSizePoints!.Value).IsEqualTo(archive.Runs[0].Properties.FontSizePoints * 0.8).Within(0.01);
-        await Assert.That(colorBlock is { DrawsInOwnFont: true, FontFamily: "Arial" }).IsTrue();
+        await Assert.That(colorBlock is {DrawsInOwnFont: true, FontFamily: "Arial"}).IsTrue();
     }
 
     // shoji's agenda leaves the master's 9.3pt before and the layout's 6pt after between its items,

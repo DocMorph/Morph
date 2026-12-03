@@ -22,8 +22,16 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 0 },
-                    new() { X = 200, Y = 100 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 0
+                    },
+                    new()
+                    {
+                        X = 200,
+                        Y = 100
+                    }
                 }
             }
         ];
@@ -48,8 +56,16 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 0 },
-                    new() { X = 100, Y = 100 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 0
+                    },
+                    new()
+                    {
+                        X = 100,
+                        Y = 100
+                    }
                 }
             }
         ];
@@ -73,8 +89,16 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 100, Y = 50 },
-                    new() { X = 200, Y = 150 }
+                    new()
+                    {
+                        X = 100,
+                        Y = 50
+                    },
+                    new()
+                    {
+                        X = 200,
+                        Y = 150
+                    }
                 }
             }
         ];
@@ -99,16 +123,32 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 0 },
-                    new() { X = 50, Y = 50 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 0
+                    },
+                    new()
+                    {
+                        X = 50,
+                        Y = 50
+                    }
                 }
             },
             new()
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 50, Y = 50 },
-                    new() { X = 100, Y = 100 }
+                    new()
+                    {
+                        X = 50,
+                        Y = 50
+                    },
+                    new()
+                    {
+                        X = 100,
+                        Y = 100
+                    }
                 }
             }
         ];
@@ -136,8 +176,16 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 0 },
-                    new() { X = 100, Y = 100 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 0
+                    },
+                    new()
+                    {
+                        X = 100,
+                        Y = 100
+                    }
                 },
                 ColorHex = "FF0000",
                 WidthPoints = 2.5,
@@ -151,7 +199,7 @@ public class InkParserScalingTests
 
         await Assert.That(strokes[0].ColorHex).IsEqualTo("FF0000");
         await Assert.That(strokes[0].WidthPoints).IsEqualTo(2.5);
-        await Assert.That(strokes[0].Transparency).IsEqualTo((byte)128);
+        await Assert.That(strokes[0].Transparency).IsEqualTo((byte) 128);
         await Assert.That(strokes[0].PenTip).IsEqualTo(InkPenTip.Rectangle);
         await Assert.That(strokes[0].IsHighlighter).IsTrue();
     }
@@ -165,8 +213,18 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 0, Pressure = 0.5 },
-                    new() { X = 100, Y = 100, Pressure = 1.0 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 0,
+                        Pressure = 0.5
+                    },
+                    new()
+                    {
+                        X = 100,
+                        Y = 100,
+                        Pressure = 1.0
+                    }
                 }
             }
         ];
@@ -187,8 +245,16 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 50, Y = 0 },
-                    new() { X = 50, Y = 100 }
+                    new()
+                    {
+                        X = 50,
+                        Y = 0
+                    },
+                    new()
+                    {
+                        X = 50,
+                        Y = 100
+                    }
                 }
             }
         ];
@@ -212,8 +278,16 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 50 },
-                    new() { X = 100, Y = 50 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 50
+                    },
+                    new()
+                    {
+                        X = 100,
+                        Y = 50
+                    }
                 }
             }
         ];
@@ -237,7 +311,11 @@ public class InkParserScalingTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 50, Y = 50 }
+                    new()
+                    {
+                        X = 50,
+                        Y = 50
+                    }
                 }
             }
         ];

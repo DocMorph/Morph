@@ -50,7 +50,12 @@ public class SyntheticBoldTests
                         new()
                         {
                             Text = "Company, location",
-                            Properties = new() {FontFamily = fontFamily, FontSizePoints = 24, Bold = bold}
+                            Properties = new()
+                            {
+                                FontFamily = fontFamily,
+                                FontSizePoints = 24,
+                                Bold = bold
+                            }
                         }
                     ]
                 }
@@ -60,7 +65,11 @@ public class SyntheticBoldTests
         byte[]? png = null;
         SkiaDocumentConverter.RenderPagesCounted(
             document,
-            new() {Dpi = 150, FontDirectory = ProjectFonts.Directory},
+            new()
+            {
+                Dpi = 150,
+                FontDirectory = ProjectFonts.Directory
+            },
             write =>
             {
                 using var memory = new MemoryStream();

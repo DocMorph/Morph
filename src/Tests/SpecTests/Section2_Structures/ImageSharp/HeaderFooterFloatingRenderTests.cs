@@ -10,7 +10,11 @@ public class ImageSharpHeaderFooterFloatingRenderTests
 
     static byte[] RenderDocument(ParsedDocument doc)
     {
-        var options = new ImageExportOptions {Dpi = 96, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = 96,
+            FontDirectory = ProjectFonts.Directory
+        };
 
         byte[]? result = null;
         ImageSharpDocumentConverter.RenderPagesCounted(doc, options, writePng =>
@@ -73,7 +77,10 @@ public class ImageSharpHeaderFooterFloatingRenderTests
             BehindText = true
         };
 
-        var doc = MakeDocument(header: new() { Elements = [image] });
+        var doc = MakeDocument(header: new()
+        {
+            Elements = [image]
+        });
         var pngBytes = RenderDocument(doc);
 
         var pixel = SamplePixel(pngBytes, 133, 133);
@@ -99,7 +106,10 @@ public class ImageSharpHeaderFooterFloatingRenderTests
             BehindText = true
         };
 
-        var doc = MakeDocument(footer: new() { Elements = [image] });
+        var doc = MakeDocument(footer: new()
+        {
+            Elements = [image]
+        });
         var pngBytes = RenderDocument(doc);
 
         var pixel = SamplePixel(pngBytes, 133, 400);
@@ -123,7 +133,10 @@ public class ImageSharpHeaderFooterFloatingRenderTests
             BehindText = true
         };
 
-        var doc = MakeDocument(footer: new() { Elements = [shape] });
+        var doc = MakeDocument(footer: new()
+        {
+            Elements = [shape]
+        });
         var pngBytes = RenderDocument(doc);
 
         var pixel = SamplePixel(pngBytes, 133, 400);

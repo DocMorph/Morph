@@ -1,5 +1,6 @@
 // Console plus a run log under Results/ (gitignored). Each step, settle result and COM retry goes here,
 // which is what makes a case's odd result explainable after the fact.
+
 static class Log
 {
     static StreamWriter? writer;

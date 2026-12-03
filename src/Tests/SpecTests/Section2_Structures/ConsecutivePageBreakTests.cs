@@ -46,14 +46,30 @@ public class ConsecutivePageBreakTests
             }
         };
 
-        var options = new ImageExportOptions {Dpi = 96, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = 96,
+            FontDirectory = ProjectFonts.Directory
+        };
 
-        await Assert.That(SkiaDocumentConverter.RenderPagesCounted(document, options, _ => { })).IsEqualTo(expectedPages);
+        await Assert.That(SkiaDocumentConverter.RenderPagesCounted(document, options, _ =>
+        {
+        })).IsEqualTo(expectedPages);
     }
 
     static ParagraphElement Paragraph(string text) =>
         new()
         {
-            Runs = [new() {Text = text, Properties = new() {FontSizePoints = 11}}]
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontSizePoints = 11
+                    }
+                }
+            ]
         };
 }

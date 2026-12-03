@@ -152,7 +152,11 @@ public class SymbolCharTests
     [Arguments("pdf", "fallback")]
     public async Task Each_backend_draws_the_boxes(string backend, string fonts)
     {
-        foreach (var box in new[] { checkedBox, uncheckedBox })
+        foreach (var box in new[]
+                 {
+                     checkedBox,
+                     uncheckedBox
+                 })
         {
             var (width, height) = InkSize(Render(backend, Document(box), FontsFor(fonts)));
 
@@ -175,13 +179,22 @@ public class SymbolCharTests
     {
         if (backend == "pdf")
         {
-            var pdf = PdfRenderer.Render(document, new() { FontDirectory = fontDirectory });
+            var pdf = PdfRenderer.Render(document, new()
+            {
+                FontDirectory = fontDirectory
+            });
             using var pages = PdfiumDocument.Load(pdf);
             return pages.RenderPage(0, dpi);
         }
 
-        var imageOptions = new ImageExportOptions { Dpi = dpi, FontDirectory = fontDirectory, DeterministicRendering = true };
+        var imageOptions = new ImageExportOptions
+        {
+            Dpi = dpi,
+            FontDirectory = fontDirectory,
+            DeterministicRendering = true
+        };
         byte[]? page = null;
+
         void Keep(Action<Stream> write)
         {
             using var stream = new MemoryStream();

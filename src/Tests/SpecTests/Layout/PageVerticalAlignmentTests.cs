@@ -76,7 +76,16 @@ public class PageVerticalAlignmentTests
     {
         // Word's page 2: B1's 36pt before and B3's 72pt after are both inside the centred extent.
         var document = fragmenter.Layout(
-            [P("a", new() { SpacingBeforePoints = 30 }), P("b", new() { SpacingAfterPoints = 60 })],
+            [
+                P("a", new()
+                {
+                    SpacingBeforePoints = 30
+                }),
+                P("b", new()
+                {
+                    SpacingAfterPoints = 60
+                })
+            ],
             Page(PageVerticalAlignment.Center));
 
         var lines = Lines(document, 0);
@@ -89,7 +98,12 @@ public class PageVerticalAlignmentTests
     public async Task Bottom_ends_the_last_space_after_on_the_margin()
     {
         var document = fragmenter.Layout(
-            [P("a"), P("b", new() { SpacingAfterPoints = 40 })],
+            [
+                P("a"), P("b", new()
+                {
+                    SpacingAfterPoints = 40
+                })
+            ],
             Page(PageVerticalAlignment.Bottom));
 
         await Assert.That(Bottom(Lines(document, 0)[^1]) + 40).IsEqualTo(bottom).Within(0.01f);
@@ -99,8 +113,19 @@ public class PageVerticalAlignmentTests
     public async Task Justified_shares_the_slack_equally_between_paragraphs_and_keeps_line_pitch()
     {
         var wrapped = string.Join(' ', Enumerable.Repeat("lorem", 30));
+
         List<DocumentElement> Content() =>
-            [P("a", new() { SpacingAfterPoints = 0 }), P("b", new() { SpacingAfterPoints = 12 }), P(wrapped), P("d")];
+        [
+            P("a", new()
+            {
+                SpacingAfterPoints = 0
+            }),
+            P("b", new()
+            {
+                SpacingAfterPoints = 12
+            }),
+            P(wrapped), P("d")
+        ];
 
         var document = fragmenter.Layout(Content(), Page(PageVerticalAlignment.Justified));
         var topAligned = fragmenter.Layout(Content(), Page(PageVerticalAlignment.Top));
@@ -136,11 +161,29 @@ public class PageVerticalAlignmentTests
     public async Task Justified_spreads_table_rows_apart_like_paragraphs()
     {
         // Word's _probe_valign3 Q1: a paragraph, three rows and two paragraphs came out as five equal gaps.
-        static TableRow Row(string text) => new() { Cells = [new() { Properties = new() { WidthPoints = 200 }, Content = [P(text)] }] };
+        static TableRow Row(string text) => new()
+        {
+            Cells =
+            [
+                new()
+                {
+                    Properties = new()
+                    {
+                        WidthPoints = 200
+                    },
+                    Content = [P(text)]
+                }
+            ]
+        };
+
         var table = new TableElement
         {
             Rows = [Row("r1"), Row("r2"), Row("r3")],
-            Properties = new() { GridColumnWidths = [200], PreferredWidthPoints = 200 }
+            Properties = new()
+            {
+                GridColumnWidths = [200],
+                PreferredWidthPoints = 200
+            }
         };
 
         var document = fragmenter.Layout([P("before"), table, P("after")], Page(PageVerticalAlignment.Justified));
@@ -169,7 +212,11 @@ public class PageVerticalAlignmentTests
     {
         // Exact 30pt lines: twelve fill the 360pt band, so page 1 has no slack and page 2's three lines
         // are centred — Word's pages 5 and 6.
-        var exact = new ParagraphProperties { LineSpacingRule = LineSpacingRule.Exactly, LineSpacingPoints = 30 };
+        var exact = new ParagraphProperties
+        {
+            LineSpacingRule = LineSpacingRule.Exactly,
+            LineSpacingPoints = 30
+        };
         var paragraphs = Enumerable.Range(1, 15).Select(_ => P($"line{_}", exact)).ToList<DocumentElement>();
 
         var document = fragmenter.Layout(paragraphs, Page(PageVerticalAlignment.Center));
@@ -187,7 +234,11 @@ public class PageVerticalAlignmentTests
         var document = fragmenter.Layout(
             [
                 P("first"),
-                new SectionBreakElement { BreakType = SectionBreakType.Continuous, NewSectionSettings = Page(PageVerticalAlignment.Center) },
+                new SectionBreakElement
+                {
+                    BreakType = SectionBreakType.Continuous,
+                    NewSectionSettings = Page(PageVerticalAlignment.Center)
+                },
                 P("second")
             ],
             Page(PageVerticalAlignment.Top));
@@ -201,7 +252,11 @@ public class PageVerticalAlignmentTests
         var document = fragmenter.Layout(
             [
                 P("first"),
-                new SectionBreakElement { BreakType = SectionBreakType.NextPage, NewSectionSettings = Page(PageVerticalAlignment.Bottom) },
+                new SectionBreakElement
+                {
+                    BreakType = SectionBreakType.NextPage,
+                    NewSectionSettings = Page(PageVerticalAlignment.Bottom)
+                },
                 P("second")
             ],
             Page(PageVerticalAlignment.Top));

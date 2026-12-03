@@ -5,6 +5,7 @@
 //
 // Marks are letters (b i u s, ^ superscript, v subscript, h hidden, k small caps, K all caps) followed,
 // when the run differs from its paragraph style, by the size in points and the font name: "b 14 Georgia".
+
 static class RunScanner
 {
     public static List<RunState> Runs(Word.Range paragraph, int start, int end, string text)

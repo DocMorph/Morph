@@ -5,6 +5,7 @@
 // Two fixtures, both one line on one page:
 //   tracked_changes   "Hello inserted world removed."   an insertion (run 1) and a deletion (run 3)
 //   comments          "Some text with a review note attached."   one comment on all of it
+
 public class MorphViewerReviewTests : BunitTestContext
 {
     readonly BunitJSModuleInterop controller;
@@ -21,7 +22,9 @@ public class MorphViewerReviewTests : BunitTestContext
 
     async Task<IRenderedComponent<MorphViewer>> Open(byte[] bytes, Action<ComponentParameterCollectionBuilder<MorphViewer>>? parameters = null, string name = "review.docx")
     {
-        var cut = Render(parameters ?? (_ => { }));
+        var cut = Render(parameters ?? (_ =>
+        {
+        }));
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(bytes, name, Sample.FontDirectory));
         return cut;
     }
@@ -166,12 +169,18 @@ public class MorphViewerReviewTests : BunitTestContext
         var cut = await OpenPane(bytes);
         await Assert.That(cut.FindAll(".review-card").Count).IsEqualTo(3);
 
-        await cut.Find(".review-filter").ChangeAsync(new() { Value = "Comments" });
+        await cut.Find(".review-filter").ChangeAsync(new()
+        {
+            Value = "Comments"
+        });
         await Assert.That(cut.FindAll(".review-card").Count).IsEqualTo(1);
         await Assert.That(cut.FindAll(".review-comment").Count).IsEqualTo(1);
         await Assert.That(Painted().Comments.SequenceEqual([0, 0, 5])).IsTrue();
 
-        await cut.Find(".review-filter").ChangeAsync(new() { Value = "Changes" });
+        await cut.Find(".review-filter").ChangeAsync(new()
+        {
+            Value = "Changes"
+        });
         await Assert.That(cut.FindAll(".review-change").Count).IsEqualTo(2);
         await Assert.That(cut.FindAll(".review-comment")).IsEmpty();
         await Assert.That(Painted().Comments).IsEmpty();
@@ -199,7 +208,10 @@ public class MorphViewerReviewTests : BunitTestContext
     {
         var cut = await OpenPane(Tracked);
 
-        await cut.FindAll(".review-card")[1].KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await cut.FindAll(".review-card")[1].KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter"
+        });
 
         await Assert.That(Painted().Current.SequenceEqual([0, 21, 8])).IsTrue();
     }
@@ -354,7 +366,10 @@ public class MorphViewerReviewTests : BunitTestContext
         await Assert.That(Painted().Current.SequenceEqual([0, 3, 6])).IsTrue();
         await Assert.That(cut.Find(".review-new .review-button-primary").HasAttribute("disabled")).IsTrue();
 
-        await cut.Find(".review-input").InputAsync(new() { Value = "Why the change?" });
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "Why the change?"
+        });
         await cut.Find(".review-new .review-button-primary").ClickAsync(new());
 
         var comment = DocumentReview.Read(reported!).Comments.Single();
@@ -384,16 +399,29 @@ public class MorphViewerReviewTests : BunitTestContext
 
         await cut.InvokeAsync(() => cut.Instance.OnReviewSelection([0, 0, 0, 5]));
         await cut.Find(".review-action-primary").ClickAsync(new());
-        await cut.Find(".review-input").InputAsync(new() { Value = "Never mind" });
-        await cut.Find(".review-input").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "Never mind"
+        });
+        await cut.Find(".review-input").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Escape"
+        });
 
         await Assert.That(cut.FindAll(".review-new")).IsEmpty();
         await Assert.That(reported).IsNull();
         await Assert.That(Painted().Current).IsEmpty();
 
         await cut.Find(".review-action-primary").ClickAsync(new());
-        await cut.Find(".review-input").InputAsync(new() { Value = "A greeting" });
-        await cut.Find(".review-input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter", CtrlKey = true });
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "A greeting"
+        });
+        await cut.Find(".review-input").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter",
+            CtrlKey = true
+        });
 
         await Assert.That(DocumentReview.Read(reported!).Comments.Single().Text).IsEqualTo("A greeting");
     }
@@ -411,7 +439,10 @@ public class MorphViewerReviewTests : BunitTestContext
 
         await cut.InvokeAsync(() => cut.Instance.OnReviewSelection([0, 0, 0, 5]));
         await cut.Find(".review-action-primary").ClickAsync(new());
-        await cut.Find(".review-input").InputAsync(new() { Value = "Hi" });
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "Hi"
+        });
         var posted = DateTime.UtcNow.AddMinutes(minutesEast);
         await cut.Find(".review-new .review-button-primary").ClickAsync(new());
 
@@ -430,8 +461,14 @@ public class MorphViewerReviewTests : BunitTestContext
         await cut.Find(".review-action-primary").ClickAsync(new());
         await Assert.That(cut.Find(".review-new .review-name").TextContent).IsEqualTo("Guest");
 
-        await cut.Find(".review-signature-input").InputAsync(new() { Value = "Ann Lee" });
-        await cut.Find(".review-input").InputAsync(new() { Value = "Hi" });
+        await cut.Find(".review-signature-input").InputAsync(new()
+        {
+            Value = "Ann Lee"
+        });
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "Hi"
+        });
         await cut.Find(".review-new .review-button-primary").ClickAsync(new());
 
         await Assert.That(DocumentReview.Read(reported!).Comments.Single().Author).IsEqualTo("Ann Lee");
@@ -470,7 +507,10 @@ public class MorphViewerReviewTests : BunitTestContext
                 .Add(_ => _.OnDocumentChanged, _ => reported = _));
 
         await cut.FindAll(".review-button").Single(_ => _.TextContent.Trim() == "Reply").ClickAsync(new());
-        await cut.Find(".review-reply .review-input").InputAsync(new() { Value = "Agreed" });
+        await cut.Find(".review-reply .review-input").InputAsync(new()
+        {
+            Value = "Agreed"
+        });
         await cut.Find(".review-reply .review-button-primary").ClickAsync(new());
 
         var thread = DocumentReview.Read(reported!).Comments.Single();
@@ -512,7 +552,10 @@ public class MorphViewerReviewTests : BunitTestContext
         await cut.Find("button[aria-label='Edit comment']").ClickAsync(new());
         await Assert.That(cut.Find(".review-input").GetAttribute("value")).IsEqualTo("Looks good to me.");
 
-        await cut.Find(".review-input").InputAsync(new() { Value = "Looks fine." });
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "Looks fine."
+        });
         await cut.FindAll(".review-button").Single(_ => _.TextContent.Trim() == "Save").ClickAsync(new());
 
         var comment = DocumentReview.Read(reported!).Comments.Single();

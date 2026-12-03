@@ -34,7 +34,11 @@ public class SvgPictureLayoutTests
                 new()
                 {
                     Text = "",
-                    Properties = new() {FontFamily = "Aptos", FontSizePoints = 11},
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 11
+                    },
                     InlineImageData = svg,
                     InlineImageContentType = "image/svg+xml",
                     InlineImageRasterFallbackData = raster,
@@ -179,7 +183,10 @@ public class SvgPictureLayoutTests
     public async Task An_Excel_picture_keeps_its_raster_as_the_fallback_beside_its_SVG()
     {
         await using var stream = File.OpenRead(Input("excel/wedding-budget-template"));
-        var document = ExcelConverter.Parse(stream, new ImageExportOptions {FontDirectory = ProjectFonts.Directory});
+        var document = ExcelConverter.Parse(stream, new ImageExportOptions
+        {
+            FontDirectory = ProjectFonts.Directory
+        });
 
         var bells = Images(fragmenter.Layout(document.Elements, document.PageSettings)).First(_ => _.Vector != null);
 
@@ -220,11 +227,11 @@ public class SvgPictureLayoutTests
         await Assert.That(read).IsGreaterThanOrEqualTo(110);
         await Assert.That(string.Join('\n', givenUp)).IsEqualTo(
             """
-            excel/inventory-list-with-highlighting: a gradient fill
-            word/cards/12: opacity on a group of shapes that overlap
-            word/labels/06: a mask
-            word/postcards/02: opacity on a group of shapes that overlap
-            word/wedding/10: a gradient fill
-            """.ReplaceLineEndings("\n"));
+                excel/inventory-list-with-highlighting: a gradient fill
+                word/cards/12: opacity on a group of shapes that overlap
+                word/labels/06: a mask
+                word/postcards/02: opacity on a group of shapes that overlap
+                word/wedding/10: a gradient fill
+                """.ReplaceLineEndings("\n"));
     }
 }

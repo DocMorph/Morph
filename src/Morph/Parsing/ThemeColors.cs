@@ -89,7 +89,8 @@ sealed class ThemeColors
             themeColorName,
             new()
             {
-                ThemeShade = shade, ThemeTint = tint
+                ThemeShade = shade,
+                ThemeTint = tint
             });
 
     /// <summary>

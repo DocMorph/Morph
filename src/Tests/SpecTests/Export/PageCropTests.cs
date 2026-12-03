@@ -258,6 +258,7 @@ public class PageCropTests
         }
 
         byte[]? result = null;
+
         void Sink(Action<Stream> writePng)
         {
             using var stream = new MemoryStream();

@@ -168,7 +168,12 @@ public class ImageCompressorTests
     [Test]
     public async Task LeavesFormatsItCannotRewriteExactlyAsTheyWere()
     {
-        var unsupported = new[] {"word/media/image2.svg", "word/media/hdphoto1.wdp", "word/media/image3.emf"};
+        var unsupported = new[]
+        {
+            "word/media/image2.svg",
+            "word/media/hdphoto1.wdp",
+            "word/media/image3.emf"
+        };
 
         var package = Package.With(Picture(TestImages.Photograph(600, 450), inches: 2))
             .WithPart("word/media/image2.svg", "image/svg+xml", TestImages.Svg)

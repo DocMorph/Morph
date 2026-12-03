@@ -1,8 +1,7 @@
-
-
 // End to end on the real WASM runtime: the selectable text layer over the converter's preview, and the
 // /view document viewer — its pages, toolbar, find, download and print. These run in a real browser
 // because that is where the text layer's geometry, copying and highlighting actually happen.
+
 public partial class SnapshotTests
 {
     // Selecting a whole page's layer and copying it yields exactly the text the builder produced — the same
@@ -180,7 +179,11 @@ public partial class SnapshotTests
         using var document = PagedDocument.Open(Sample.DocxBytes, InputFormat.Docx, Sample.FontDirectory);
         var expected = TopLevelLines(document.TextLayer(0).Json);
 
-        foreach (var zoom in new[] { 1d, 2d })
+        foreach (var zoom in new[]
+                 {
+                     1d,
+                     2d
+                 })
         {
             await page.SelectOptionAsync(".viewer-zoom", zoom.ToString(CultureInfo.InvariantCulture));
             await page.WaitForFunctionAsync("zoom => Math.abs(Number(document.querySelector('.viewer').dataset.scale) - zoom) < 0.001", zoom);

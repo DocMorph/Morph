@@ -66,8 +66,38 @@ public class CanonicalFragmenterTests
         // 260pt column of Page(): 20 + (260 − 300) / 2 = 0.
         var table = new TableElement
         {
-            Rows = [new() {Cells = [new() {Properties = new() {WidthPoints = 150}, Content = [P("a")]}, new() {Properties = new() {WidthPoints = 150}, Content = [P("b")]}]}],
-            Properties = new() {GridColumnWidths = [150, 150], PreferredWidthPoints = 300, IsAutoFit = true, Alignment = TextAlignment.Center}
+            Rows =
+            [
+                new()
+                {
+                    Cells =
+                    [
+                        new()
+                        {
+                            Properties = new()
+                            {
+                                WidthPoints = 150
+                            },
+                            Content = [P("a")]
+                        },
+                        new()
+                        {
+                            Properties = new()
+                            {
+                                WidthPoints = 150
+                            },
+                            Content = [P("b")]
+                        }
+                    ]
+                }
+            ],
+            Properties = new()
+            {
+                GridColumnWidths = [150, 150],
+                PreferredWidthPoints = 300,
+                IsAutoFit = true,
+                Alignment = TextAlignment.Center
+            }
         };
 
         var document = fragmenter.Layout([table], Page(200));
@@ -144,7 +174,10 @@ public class CanonicalFragmenterTests
     [Arguments(0.5)]
     public async Task An_auto_spaced_line_fits_its_natural_box_and_lets_added_leading_overhang(double multiplier)
     {
-        var properties = new ParagraphProperties {LineSpacingMultiplier = multiplier};
+        var properties = new ParagraphProperties
+        {
+            LineSpacingMultiplier = multiplier
+        };
         var paragraph = P(string.Join(' ', Enumerable.Repeat("lorem", 98)), properties);
         var lines = LayoutTestFonts.Measurer.LayoutLineContents(paragraph, (float) Page(400).ContentWidth);
         var line = lines[0];
@@ -262,12 +295,21 @@ public class CanonicalFragmenterTests
     public async Task A_row_floored_past_a_page_takes_a_fresh_page_whole()
     {
         var page = Page(200);
+
         static TableRow Row(string text, double? floor) =>
             new()
             {
                 HeightPoints = floor,
-                Cells = [new() {Content = [P(text)], Properties = new()}]
+                Cells =
+                [
+                    new()
+                    {
+                        Content = [P(text)],
+                        Properties = new()
+                    }
+                ]
             };
+
         var table = new TableElement
         {
             Properties = new(),
@@ -721,7 +763,12 @@ public class CanonicalFragmenterTests
     [Arguments(5, "1", "1122")]
     public async Task A_chain_of_kept_paragraphs_moves_as_one(int free, string chainPage, string nextPages)
     {
-        var chain = new[] {Lines("A", 1, Kept), Lines("B", 1, Kept), Lines("C", 1, Kept)};
+        var chain = new[]
+        {
+            Lines("A", 1, Kept),
+            Lines("B", 1, Kept),
+            Lines("C", 1, Kept)
+        };
         var next = Lines("D", 4);
 
         // Four free lines hold the chain and one line of D, which its orphan rule will not leave alone;
@@ -775,11 +822,25 @@ public class CanonicalFragmenterTests
             [
                 new()
                 {
-                    Cells = [new() {Content = [P("Header", Kept)], Properties = new()}]
+                    Cells =
+                    [
+                        new()
+                        {
+                            Content = [P("Header", Kept)],
+                            Properties = new()
+                        }
+                    ]
                 },
                 new()
                 {
-                    Cells = [new() {Content = [.. Enumerable.Range(0, 10).Select(index => P($"Row line {index}"))], Properties = new()}]
+                    Cells =
+                    [
+                        new()
+                        {
+                            Content = [.. Enumerable.Range(0, 10).Select(index => P($"Row line {index}"))],
+                            Properties = new()
+                        }
+                    ]
                 }
             ]
         };
@@ -1618,7 +1679,16 @@ public class CanonicalFragmenterTests
     [Test]
     public async Task A_page_field_in_the_body_reads_the_page_it_lands_on()
     {
-        var document = fragmenter.Layout([P("one"), new ParagraphElement {Runs = [TextRun("at "), PageField()]}, new PageBreakElement(), new ParagraphElement {Runs = [TextRun("at "), PageField()]}], Page(400));
+        var document = fragmenter.Layout([
+            P("one"), new ParagraphElement
+            {
+                Runs = [TextRun("at "), PageField()]
+            },
+            new PageBreakElement(), new ParagraphElement
+            {
+                Runs = [TextRun("at "), PageField()]
+            }
+        ], Page(400));
 
         await Assert.That(PageTexts(document.Pages[0])).Contains("at 1");
         await Assert.That(PageTexts(document.Pages[1])).Contains("at 2");
@@ -1634,7 +1704,13 @@ public class CanonicalFragmenterTests
     {
         var footer = new HeaderFooterContent
         {
-            Elements = [new ParagraphElement {Runs = [TextRun("foot "), PageField()]}]
+            Elements =
+            [
+                new ParagraphElement
+                {
+                    Runs = [TextRun("foot "), PageField()]
+                }
+            ]
         };
         var page = Page(400) with
         {
@@ -1644,12 +1720,21 @@ public class CanonicalFragmenterTests
         };
         var document = fragmenter.Layout(
             [
-                new ParagraphElement {Runs = [TextRun("before "), PageField()]},
+                new ParagraphElement
+                {
+                    Runs = [TextRun("before "), PageField()]
+                },
                 Chapter("1"),
                 new PageBreakElement(),
-                new ParagraphElement {Runs = [TextRun("before "), PageField()]},
+                new ParagraphElement
+                {
+                    Runs = [TextRun("before "), PageField()]
+                },
                 Chapter("2"),
-                new ParagraphElement {Runs = [TextRun("after "), PageField()]},
+                new ParagraphElement
+                {
+                    Runs = [TextRun("after "), PageField()]
+                },
                 new PageBreakElement(),
                 P("none")
             ],
@@ -1684,15 +1769,36 @@ public class CanonicalFragmenterTests
             [
                 new TableElement
                 {
-                    Properties = new() {GridColumnWidths = [100, 100]},
+                    Properties = new()
+                    {
+                        GridColumnWidths = [100, 100]
+                    },
                     Rows =
                     [
                         new()
                         {
                             Cells =
                             [
-                                new() {Content = [new ParagraphElement {Runs = [TextRun("left")]}]},
-                                new() {Content = [new ParagraphElement {Runs = [field]}]}
+                                new()
+                                {
+                                    Content =
+                                    [
+                                        new ParagraphElement
+                                        {
+                                            Runs = [TextRun("left")]
+                                        }
+                                    ]
+                                },
+                                new()
+                                {
+                                    Content =
+                                    [
+                                        new ParagraphElement
+                                        {
+                                            Runs = [field]
+                                        }
+                                    ]
+                                }
                             ]
                         }
                     ]
@@ -1811,7 +1917,11 @@ public class CanonicalFragmenterTests
         // cards/02's code box: a line that starts inside the box stays, even cut by its edge; a line
         // that starts past its bottom is not shown. A box that grows to its text shows everything.
         // Single-spaced 11pt lines about 13.4pt apart: "second" starts inside the 20pt box, "third" below it.
-        var single = new ParagraphProperties {SpacingAfterPoints = 0, LineSpacingMultiplier = 1};
+        var single = new ParagraphProperties
+        {
+            SpacingAfterPoints = 0,
+            LineSpacingMultiplier = 1
+        };
 
         FloatingTextBoxElement Box(bool hidesOverflow) => new()
         {
@@ -1899,7 +2009,13 @@ public class CanonicalFragmenterTests
 
         static (float WordArtTop, float BelowTop) Layout(WordArtElement wordArt)
         {
-            var items = fragmenter.Layout([P("above", new() {SpacingAfterPoints = 6}), wordArt, P("below")], Page(400)).Pages[0].Items;
+            var items = fragmenter.Layout([
+                P("above", new()
+                {
+                    SpacingAfterPoints = 6
+                }),
+                wordArt, P("below")
+            ], Page(400)).Pages[0].Items;
             return (items.OfType<PlacedWordArt>().Single().Y,
                 items.OfType<PlacedLine>().Single(_ => _.Runs.Any(_ => _.Text == "below")).Y);
         }
@@ -2419,13 +2535,39 @@ public class CanonicalFragmenterTests
                 Properties = new()
                 {
                     GridColumnWidths = [120],
-                    DefaultBorders = new() {Top = edge, Bottom = edge, Left = edge, Right = edge},
+                    DefaultBorders = new()
+                    {
+                        Top = edge,
+                        Bottom = edge,
+                        Left = edge,
+                        Right = edge
+                    },
                     InsideHorizontalBorder = edge
                 },
                 Rows =
                 [
-                    new() {Cells = [new() {Content = [P("row a")], Properties = new()}]},
-                    new() {Cells = [new() {Content = [P("row b")], Properties = new()}]}
+                    new()
+                    {
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = [P("row a")],
+                                Properties = new()
+                            }
+                        ]
+                    },
+                    new()
+                    {
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = [P("row b")],
+                                Properties = new()
+                            }
+                        ]
+                    }
                 ]
             };
 
@@ -2437,14 +2579,31 @@ public class CanonicalFragmenterTests
         }
 
         var plain = First(TwoRow(BorderEdge.None));
-        var single = First(TwoRow(new() {IsVisible = true, Style = BorderLineStyle.Single, WidthPoints = 6}));
-        var stacked = First(TwoRow(new() {IsVisible = true, Style = BorderLineStyle.Double, WidthPoints = 3}));
+        var single = First(TwoRow(new()
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.Single,
+            WidthPoints = 6
+        }));
+        var stacked = First(TwoRow(new()
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.Double,
+            WidthPoints = 3
+        }));
 
         await Assert.That(single.FirstLineY - plain.FirstLineY).IsEqualTo(6f).Within(0.01f);
         await Assert.That(stacked.FirstLineY - plain.FirstLineY).IsEqualTo(9f).Within(0.01f);
 
         // An interior row's bottom edge hangs below its face; the last row's sits inside its reserve.
-        var rows = fragmenter.Layout([TwoRow(new() {IsVisible = true, Style = BorderLineStyle.Single, WidthPoints = 6})], Page(400)).Pages[0].Items.OfType<PlacedTableRow>().ToList();
+        var rows = fragmenter.Layout([
+            TwoRow(new()
+            {
+                IsVisible = true,
+                Style = BorderLineStyle.Single,
+                WidthPoints = 6
+            })
+        ], Page(400)).Pages[0].Items.OfType<PlacedTableRow>().ToList();
         await Assert.That(rows[0].Cells[0].BottomEdgeInset).IsEqualTo(0f);
         await Assert.That(rows[1].Cells[0].BottomEdgeInset).IsEqualTo(6f).Within(0.01f);
     }
@@ -2458,11 +2617,46 @@ public class CanonicalFragmenterTests
         static TableElement TwoRow(BorderEdge upperBottom, BorderEdge lowerTop) =>
             new()
             {
-                Properties = new() {GridColumnWidths = [120]},
+                Properties = new()
+                {
+                    GridColumnWidths = [120]
+                },
                 Rows =
                 [
-                    new() {Cells = [new() {Content = [P("row a")], Properties = new() {Borders = new() {Bottom = upperBottom}}}]},
-                    new() {Cells = [new() {Content = [P("row b")], Properties = new() {Borders = new() {Top = lowerTop}}}]}
+                    new()
+                    {
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = [P("row a")],
+                                Properties = new()
+                                {
+                                    Borders = new()
+                                    {
+                                        Bottom = upperBottom
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    new()
+                    {
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = [P("row b")],
+                                Properties = new()
+                                {
+                                    Borders = new()
+                                    {
+                                        Top = lowerTop
+                                    }
+                                }
+                            }
+                        ]
+                    }
                 ]
             };
 
@@ -2472,7 +2666,12 @@ public class CanonicalFragmenterTests
             return rows[1].Cells[0].Content.OfType<PlacedLine>().First().Y;
         }
 
-        static BorderEdge Single(double width) => new() {IsVisible = true, Style = BorderLineStyle.Single, WidthPoints = width};
+        static BorderEdge Single(double width) => new()
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.Single,
+            WidthPoints = width
+        };
 
         var plain = SecondLineY(TwoRow(BorderEdge.None, BorderEdge.None));
         await Assert.That(SecondLineY(TwoRow(Single(6), BorderEdge.None)) - plain).IsEqualTo(6f).Within(0.01f);
@@ -2489,12 +2688,71 @@ public class CanonicalFragmenterTests
         static TableElement Merged(double? firstFloor, double? secondFloor) =>
             new()
             {
-                Properties = new() {GridColumnWidths = [120, 120]},
+                Properties = new()
+                {
+                    GridColumnWidths = [120, 120]
+                },
                 Rows =
                 [
-                    new() {HeightPoints = firstFloor, Cells = [new() {Content = Enumerable.Range(1, 14).Select(_ => P("L" + _)).ToList(), Properties = new() {VerticalMerge = VerticalMergeType.Restart}}, new() {Content = [P("r1")], Properties = new()}]},
-                    new() {HeightPoints = secondFloor, Cells = [new() {Content = [P("")], Properties = new() {VerticalMerge = VerticalMergeType.Continue}}, new() {Content = [P("r2")], Properties = new()}]},
-                    new() {Cells = [new() {Content = [P("")], Properties = new() {VerticalMerge = VerticalMergeType.Continue}}, new() {Content = [P("r3")], Properties = new()}]}
+                    new()
+                    {
+                        HeightPoints = firstFloor,
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = Enumerable.Range(1, 14).Select(_ => P("L" + _)).ToList(),
+                                Properties = new()
+                                {
+                                    VerticalMerge = VerticalMergeType.Restart
+                                }
+                            },
+                            new()
+                            {
+                                Content = [P("r1")],
+                                Properties = new()
+                            }
+                        ]
+                    },
+                    new()
+                    {
+                        HeightPoints = secondFloor,
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = [P("")],
+                                Properties = new()
+                                {
+                                    VerticalMerge = VerticalMergeType.Continue
+                                }
+                            },
+                            new()
+                            {
+                                Content = [P("r2")],
+                                Properties = new()
+                            }
+                        ]
+                    },
+                    new()
+                    {
+                        Cells =
+                        [
+                            new()
+                            {
+                                Content = [P("")],
+                                Properties = new()
+                                {
+                                    VerticalMerge = VerticalMergeType.Continue
+                                }
+                            },
+                            new()
+                            {
+                                Content = [P("r3")],
+                                Properties = new()
+                            }
+                        ]
+                    }
                 ]
             };
 
@@ -3494,11 +3752,27 @@ public class CanonicalFragmenterTests
     {
         // Exact 20pt lines: the 360pt band of Page(400) holds 18; the continued section's 200pt bottom
         // margin leaves a 180pt band, 9 lines.
-        var exact = new ParagraphProperties {LineSpacingRule = LineSpacingRule.Exactly, LineSpacingPoints = 20};
-        var second = Page(400) with {MarginBottom = 200, ColumnCount = columns, ColumnSpacing = 20};
+        var exact = new ParagraphProperties
+        {
+            LineSpacingRule = LineSpacingRule.Exactly,
+            LineSpacingPoints = 20
+        };
+        var second = Page(400) with
+        {
+            MarginBottom = 200,
+            ColumnCount = columns,
+            ColumnSpacing = 20
+        };
         var lines = Enumerable.Range(1, 60).Select(DocumentElement (_) => P($"line{_}", exact));
         var document = fragmenter.Layout(
-            [P("first", exact), new SectionBreakElement {BreakType = SectionBreakType.Continuous, NewSectionSettings = second}, .. lines],
+            [
+                P("first", exact), new SectionBreakElement
+                {
+                    BreakType = SectionBreakType.Continuous,
+                    NewSectionSettings = second
+                },
+                .. lines
+            ],
             Page(400));
 
         static float Lowest(LaidOutPage page) => page.Items.OfType<PlacedLine>().Max(_ => _.Y + _.Height);
@@ -3685,7 +3959,14 @@ public class CanonicalFragmenterTests
     {
         var items = Enumerable.Range(1, 6).Select(_ => P($"Item {_}")).ToArray();
         var document = fragmenter.Layout(
-            [.. items, new SectionBreakElement {BreakType = Enum.Parse<SectionBreakType>(type), NewSectionSettings = ThreeColumnSheet(1)}, P("footer")],
+            [
+                .. items, new SectionBreakElement
+                {
+                    BreakType = Enum.Parse<SectionBreakType>(type),
+                    NewSectionSettings = ThreeColumnSheet(1)
+                },
+                P("footer")
+            ],
             ThreeColumnSheet(3));
 
         var itemLines = document.Pages[0].Items.OfType<PlacedLine>().Where(_ => _.Runs.Any(_ => _.Text.StartsWith("Item"))).ToList();
@@ -3703,7 +3984,14 @@ public class CanonicalFragmenterTests
     {
         var items = Enumerable.Range(1, 6).Select(_ => P($"Item {_}")).ToArray();
         var document = fragmenter.Layout(
-            [.. items, new SectionBreakElement {BreakType = SectionBreakType.Continuous, NewSectionSettings = ThreeColumnSheet(3)}, P("tail")],
+            [
+                .. items, new SectionBreakElement
+                {
+                    BreakType = SectionBreakType.Continuous,
+                    NewSectionSettings = ThreeColumnSheet(3)
+                },
+                P("tail")
+            ],
             ThreeColumnSheet(3));
 
         var lines = document.Pages[0].Items.OfType<PlacedLine>().ToList();
@@ -3939,7 +4227,10 @@ public class CanonicalFragmenterTests
                         new()
                         {
                             Content = [P("Plain")],
-                            Properties = new() {WidthPoints = 40}
+                            Properties = new()
+                            {
+                                WidthPoints = 40
+                            }
                         }
                     ]
                 }

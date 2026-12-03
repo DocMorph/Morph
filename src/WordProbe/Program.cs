@@ -1,5 +1,6 @@
 // dotnet run --project src/WordProbe -- smoke | fixtures [--force] | run [family ...] [--scenario ID] [--force]
 //                                        [--max-minutes N] [--markup] | render | restore-options | list [family]
+
 static class Program
 {
     [STAThread]

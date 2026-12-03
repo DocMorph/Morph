@@ -39,12 +39,18 @@ static partial class NumberFormat
         var formatted = FormatWithFill(value, formatCode, dateSystem);
         if (formatted.Text == HashFill)
         {
-            return formatted with { Text = DefaultHashes };
+            return formatted with
+            {
+                Text = DefaultHashes
+            };
         }
 
         if (formatted.Text.Contains(FillMark))
         {
-            return formatted with { Text = formatted.Text.Replace(FillMark.ToString(), string.Empty, StringComparison.Ordinal) };
+            return formatted with
+            {
+                Text = formatted.Text.Replace(FillMark.ToString(), string.Empty, StringComparison.Ordinal)
+            };
         }
 
         return formatted;

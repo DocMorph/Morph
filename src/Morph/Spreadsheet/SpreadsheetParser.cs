@@ -302,12 +302,15 @@ sealed class SpreadsheetParser(
         {
             populated = TableRanges(worksheetPart).Aggregate(shownCells, (range, table) => range.Union(table));
         }
+
         var used = declaredRange is { } dr &&
                    populated is { } pr
-            ? dr.Intersect(pr) is { IsEmpty: false } both ? both : populated
+            ? dr.Intersect(pr) is {IsEmpty: false} both ? both : populated
             // A sheet carrying no cells at all leaves dimension as the ONLY statement of extent,
             // with nothing to clip it against — so it is capped instead.
-            : declaredRange is { } sole ? Bounded(sole) : populated;
+            : declaredRange is { } sole
+                ? Bounded(sole)
+                : populated;
         if (used is not { } bounds)
         {
             return null;
@@ -328,8 +331,8 @@ sealed class SpreadsheetParser(
             // task rows past the last task. Whole rows leave the columns to Excel the same way. An area
             // naming cells prints exactly those, blank or not: the invoices' $A$1:$G$37 keeps column G,
             // which holds nothing but a style.
-            var openRows = area is { FirstRow: 1, LastRow: CellReference.MaxRow };
-            var openColumns = area is { FirstColumn: 1, LastColumn: CellReference.MaxColumn };
+            var openRows = area is {FirstRow: 1, LastRow: CellReference.MaxRow};
+            var openColumns = area is {FirstColumn: 1, LastColumn: CellReference.MaxColumn};
             if ((openRows || openColumns) &&
                 ShownRange(worksheet, styles) is { } shown)
             {
@@ -445,7 +448,7 @@ sealed class SpreadsheetParser(
         }
 
         var used = ResolveRange(builder, worksheetPart, worksheet, null, null, fromFirstCell: false);
-        if (used is not { IsEmpty: false } bounds)
+        if (used is not {IsEmpty: false} bounds)
         {
             bounds = new(1, 1, 1, 1);
         }
@@ -582,6 +585,7 @@ sealed class SpreadsheetParser(
             .OfType<string>()
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var widths = new Dictionary<int, double>();
+
         double Width(int column)
         {
             if (!widths.TryGetValue(column, out var width))
@@ -747,7 +751,7 @@ sealed class SpreadsheetParser(
 
         foreach (var part in worksheetPart.TableDefinitionParts)
         {
-            if (CellReference.ParseRange(part.Table?.Reference?.Value) is { IsEmpty: false } range)
+            if (CellReference.ParseRange(part.Table?.Reference?.Value) is {IsEmpty: false} range)
             {
                 yield return range;
             }
@@ -910,7 +914,11 @@ sealed class SpreadsheetParser(
             var columns = builder.ColumnWidths(worksheet, range, 1).AsEnumerable();
             if (titleColumns is { } titles)
             {
-                columns = columns.Concat(builder.ColumnWidths(worksheet, range with { FirstColumn = titles.First, LastColumn = titles.Last }, 1));
+                columns = columns.Concat(builder.ColumnWidths(worksheet, range with
+                {
+                    FirstColumn = titles.First,
+                    LastColumn = titles.Last
+                }, 1));
             }
 
             // Excel takes the largest whole percent at which its columns, each printed in whole printer

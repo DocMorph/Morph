@@ -1,5 +1,6 @@
 // The viewer's find. Offsets index into each page's text-layer text — the characters the DOM holds — so
 // morph-text.js can turn a match straight into a highlight range.
+
 public class TextSearchTests
 {
     [Test]
@@ -9,7 +10,12 @@ public class TextSearchTests
 
         var matches = search.Find("budget", matchCase: false);
 
-        await Assert.That(matches).IsEquivalentTo(new TextMatch[] { new(0, 0, 6), new(2, 4, 6), new(2, 19, 6) });
+        await Assert.That(matches).IsEquivalentTo(new TextMatch[]
+        {
+            new(0, 0, 6),
+            new(2, 4, 6),
+            new(2, 19, 6)
+        });
     }
 
     [Test]
@@ -52,7 +58,11 @@ public class TextSearchTests
 
         var matches = search.Find("aa", matchCase: false);
 
-        await Assert.That(matches).IsEquivalentTo(new TextMatch[] { new(0, 0, 2), new(0, 2, 2) });
+        await Assert.That(matches).IsEquivalentTo(new TextMatch[]
+        {
+            new(0, 0, 2),
+            new(0, 2, 2)
+        });
     }
 
     [Test]

@@ -1,6 +1,7 @@
 // The undo list's entry names, most recent first. Word's legacy command bars still carry the Undo
 // dropdown (control id 128), whose list is the stack with Word's own names ("Typing", "Clear", "Bold").
 // If that control answers nothing in this Word, the depth is counted by undoing and redoing instead.
+
 static class UndoStack
 {
     static bool warned;
@@ -22,7 +23,9 @@ static class UndoStack
             var inner = exception is TargetInvocationException
             {
                 InnerException: { } wrapped
-            } ? wrapped : exception;
+            }
+                ? wrapped
+                : exception;
             Log.Detail($"Undo control unavailable this time: {inner.GetType().Name}: {inner.Message}");
         }
 
@@ -81,7 +84,9 @@ static class UndoStack
                 var inner = exception is TargetInvocationException
                 {
                     InnerException: { } wrapped
-                } ? wrapped : exception;
+                }
+                    ? wrapped
+                    : exception;
                 Log.Detail($"Undo control: {name} failed: {inner.GetType().Name}: {inner.Message}");
             }
         }

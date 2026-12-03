@@ -1,4 +1,5 @@
 // What differs between two versions of a package is read off their zip directories (RawZip).
+
 public class RawZipTests
 {
     static byte[] Zip(CompressionLevel level, params (string Name, byte[] Content)[] entries)
@@ -48,10 +49,31 @@ public class RawZipTests
     [Test]
     public async Task AnEntry_IsNotTheSame_ByItsCrcAlone()
     {
-        var first = new RawZip.Entry("a", 0, 7, 2, new byte[] {1, 2});
-        await Assert.That(RawZip.Same(first, first with {Data = new byte[] {1, 3}})).IsFalse();
-        await Assert.That(RawZip.Same(first, first with {Data = new byte[] {1, 2}})).IsTrue();
-        await Assert.That(RawZip.Same(first, first with {Crc = 8})).IsFalse();
+        var first = new RawZip.Entry("a", 0, 7, 2, new byte[]
+        {
+            1,
+            2
+        });
+        await Assert.That(RawZip.Same(first, first with
+        {
+            Data = new byte[]
+            {
+                1,
+                3
+            }
+        })).IsFalse();
+        await Assert.That(RawZip.Same(first, first with
+        {
+            Data = new byte[]
+            {
+                1,
+                2
+            }
+        })).IsTrue();
+        await Assert.That(RawZip.Same(first, first with
+        {
+            Crc = 8
+        })).IsFalse();
     }
 
     // Compressed otherwise, the same content is the same entry.

@@ -1,5 +1,6 @@
 // One visible Word: started by the harness (never the user's instance), placed at a known size, kept in
 // the foreground, its options snapshotted before anything is changed and restored before it quits.
+
 record SessionSettings(
     int WindowLeft = 40,
     int WindowTop = 20,
@@ -142,6 +143,7 @@ sealed class WordSession : IDisposable
         var watch = Stopwatch.StartNew();
         var lapped = 0L;
         OpenPhases.Clear();
+
         void Lap(string phase)
         {
             OpenPhases[phase] = (int) (watch.ElapsedMilliseconds - lapped);

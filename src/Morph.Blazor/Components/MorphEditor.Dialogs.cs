@@ -158,7 +158,9 @@ public partial class MorphEditor
 
         paragraphTarget = target;
         paragraphFields = FieldsOf(PropertiesOf(target.Paragraph));
-        paragraphStart = paragraphFields with { };
+        paragraphStart = paragraphFields with
+        {
+        };
         paragraphPage = "indents";
         dialog = paragraphDialog;
     }
@@ -219,6 +221,7 @@ public partial class MorphEditor
                         fields.Line = name;
                     }
                 }
+
                 fields.At = Number(multiple);
                 break;
         }
@@ -438,7 +441,9 @@ public partial class MorphEditor
 
         fontText = text;
         fontFields = FieldsOf(LookOf(text.Target.StartParagraph, text.From));
-        fontStart = fontFields with { };
+        fontStart = fontFields with
+        {
+        };
         dialog = fontDialog;
     }
 

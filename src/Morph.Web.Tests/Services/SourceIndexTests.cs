@@ -1,6 +1,7 @@
 // The layout engine keeps no link from the text it places back to the runs that text was parsed from; the
 // source index reads one back by following each paragraph's lines through its runs. Each rule of that is
 // pinned on the smallest synthesized page that shows it, and the whole on real documents.
+
 public class SourceIndexTests
 {
     static readonly PageSettings letter = new()
@@ -44,7 +45,13 @@ public class SourceIndexTests
     {
         var paragraph = new ParagraphElement
         {
-            Runs = [new() { Text = "plain" }]
+            Runs =
+            [
+                new()
+                {
+                    Text = "plain"
+                }
+            ]
         };
         var document = new LaidOutDocument([new(1, letter, [Line(paragraph, 0, Text(72, "plain"))])]);
 
@@ -95,7 +102,14 @@ public class SourceIndexTests
     {
         var paragraph = new ParagraphElement
         {
-            Runs = [new() { Text = "The quick fox", Source = new(4, 0) }],
+            Runs =
+            [
+                new()
+                {
+                    Text = "The quick fox",
+                    Source = new(4, 0)
+                }
+            ],
             Properties = new()
             {
                 Alignment = TextAlignment.Justify
@@ -116,9 +130,22 @@ public class SourceIndexTests
         {
             Runs =
             [
-                new() { Text = "ab", Source = new(0, 0) },
-                new() { Text = "\t", IsTab = true, Source = new(0, 2) },
-                new() { Text = "cd", Source = new(0, 3) }
+                new()
+                {
+                    Text = "ab",
+                    Source = new(0, 0)
+                },
+                new()
+                {
+                    Text = "\t",
+                    IsTab = true,
+                    Source = new(0, 2)
+                },
+                new()
+                {
+                    Text = "cd",
+                    Source = new(0, 3)
+                }
             ]
         };
 
@@ -173,9 +200,22 @@ public class SourceIndexTests
         {
             Runs =
             [
-                new() { Text = "See", Source = new(0, 0) },
-                new() { Text = "12", Source = new(0, 3, Atomic: true), FootnoteReferenceId = "5" },
-                new() { Text = " there", Source = new(0, 4) }
+                new()
+                {
+                    Text = "See",
+                    Source = new(0, 0)
+                },
+                new()
+                {
+                    Text = "12",
+                    Source = new(0, 3, Atomic: true),
+                    FootnoteReferenceId = "5"
+                },
+                new()
+                {
+                    Text = " there",
+                    Source = new(0, 4)
+                }
             ]
         };
 
@@ -193,9 +233,20 @@ public class SourceIndexTests
         {
             Runs =
             [
-                new() { Text = "Page ", Source = new(0, 0) },
-                new() { Text = "7" },
-                new() { Text = " of many", Source = new(3, 0) }
+                new()
+                {
+                    Text = "Page ",
+                    Source = new(0, 0)
+                },
+                new()
+                {
+                    Text = "7"
+                },
+                new()
+                {
+                    Text = " of many",
+                    Source = new(3, 0)
+                }
             ]
         };
 

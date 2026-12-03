@@ -10,12 +10,23 @@ public class LeadingSpaceTests
 {
     static readonly CanonicalParagraphMeasurer measurer = LayoutTestFonts.Measurer;
 
-    static readonly RunProperties properties = new() {FontFamily = "Arial", FontSizePoints = 24};
+    static readonly RunProperties properties = new()
+    {
+        FontFamily = "Arial",
+        FontSizePoints = 24
+    };
 
     static ParagraphElement Paragraph(string text) =>
         new()
         {
-            Runs = [new() {Text = text, Properties = properties}]
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = properties
+                }
+            ]
         };
 
     static float Width(string text) =>

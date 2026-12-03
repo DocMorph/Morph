@@ -258,9 +258,21 @@ public class FontHelperTests
     [Test]
     public async Task PickBestFace_PicksSemilightOverRegular_WhenRequestingSemilight()
     {
-        var regular = new FontFace { Path = "regular.ttf", Weight = 400 };
-        var semilight = new FontFace { Path = "semilight.ttf", Weight = 350 };
-        var bold = new FontFace { Path = "bold.ttf", Weight = 700 };
+        var regular = new FontFace
+        {
+            Path = "regular.ttf",
+            Weight = 400
+        };
+        var semilight = new FontFace
+        {
+            Path = "semilight.ttf",
+            Weight = 350
+        };
+        var bold = new FontFace
+        {
+            Path = "bold.ttf",
+            Weight = 700
+        };
 
         var picked = FontHelpers.PickBestFace([regular, semilight, bold], targetWeight: 350, targetItalic: false);
         await Assert.That(picked!.Path).IsEqualTo("semilight.ttf");
@@ -271,8 +283,16 @@ public class FontHelperTests
     {
         // Target = 350 (Semilight), but only Light (300) and Regular (400) exist.
         // Both are 50 away — first one wins (we don't break ties).
-        var light = new FontFace { Path = "light.ttf", Weight = 300 };
-        var regular = new FontFace { Path = "regular.ttf", Weight = 400 };
+        var light = new FontFace
+        {
+            Path = "light.ttf",
+            Weight = 300
+        };
+        var regular = new FontFace
+        {
+            Path = "regular.ttf",
+            Weight = 400
+        };
 
         var picked = FontHelpers.PickBestFace([light, regular], targetWeight: 350, targetItalic: false);
         await Assert.That(picked).IsNotNull();
@@ -283,8 +303,18 @@ public class FontHelperTests
     {
         // Italic mismatch is so heavily penalized that a wrong-weight upright beats a
         // perfect-weight italic when an upright was requested.
-        var perfectButItalic = new FontFace { Path = "italic.ttf", Weight = 350, Italic = true };
-        var wrongWeightUpright = new FontFace { Path = "regular.ttf", Weight = 700, Italic = false };
+        var perfectButItalic = new FontFace
+        {
+            Path = "italic.ttf",
+            Weight = 350,
+            Italic = true
+        };
+        var wrongWeightUpright = new FontFace
+        {
+            Path = "regular.ttf",
+            Weight = 700,
+            Italic = false
+        };
 
         var picked = FontHelpers.PickBestFace([perfectButItalic, wrongWeightUpright], targetWeight: 350, targetItalic: false);
         await Assert.That(picked!.Path).IsEqualTo("regular.ttf");
@@ -293,8 +323,18 @@ public class FontHelperTests
     [Test]
     public async Task PickBestFace_PrefersExactWidth()
     {
-        var normal = new FontFace { Path = "normal.ttf", Weight = 400, Width = 5 };
-        var condensed = new FontFace { Path = "cond.ttf", Weight = 400, Width = 3 };
+        var normal = new FontFace
+        {
+            Path = "normal.ttf",
+            Weight = 400,
+            Width = 5
+        };
+        var condensed = new FontFace
+        {
+            Path = "cond.ttf",
+            Weight = 400,
+            Width = 3
+        };
 
         var picked = FontHelpers.PickBestFace([normal, condensed], targetWeight: 400, targetItalic: false);
         await Assert.That(picked!.Path).IsEqualTo("normal.ttf");

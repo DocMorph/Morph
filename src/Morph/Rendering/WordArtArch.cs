@@ -48,7 +48,9 @@ static class WordArtArch
     /// </summary>
     public static float Scale(float textRectWidth, float inkHeight) =>
         textRectWidth > 0 &&
-        inkHeight > 0 ? textRectWidth / (textRectWidth + 2 * inkHeight) : 1;
+        inkHeight > 0
+            ? textRectWidth / (textRectWidth + 2 * inkHeight)
+            : 1;
 
     /// <summary>
     /// The side of the text rect <see cref="Scale"/> is taken on: the width for an arch, the longer
@@ -116,6 +118,7 @@ static class WordArtArch
         const int segments = 720;
         var angles = new double[segments + 1];
         var lengths = new double[segments + 1];
+
         (double X, double Y) Point(double angle) =>
             (centreX + semiWidth * Math.Cos(angle), centreY - semiHeight * Math.Sin(angle));
 

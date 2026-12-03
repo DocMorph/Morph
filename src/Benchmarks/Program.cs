@@ -26,16 +26,22 @@ public class ConversionBenchmarks
 
     // Small (~33KB) - simple resume
     static readonly string smallDoc = Path.Combine(inputsDir, "resumes", "01", "input.docx");
+
     // Medium (~92KB) - letter with images
     static readonly string mediumDoc = Path.Combine(inputsDir, "letters", "01", "input.docx");
+
     // Large (~5.5MB) - newsletter with many images
     static readonly string largeDoc = Path.Combine(inputsDir, "newsletters", "03", "input.docx");
+
     // Table-heavy: exercises bordered cells + ParseColor caching
     static readonly string complexTablesDoc = Path.Combine(inputsDir, "complex_tables", "input.docx");
+
     // Long table that paginates row-by-row
     static readonly string tableMultipageDoc = Path.Combine(inputsDir, "table_multipage", "input.docx");
+
     // Vertical-merge table (RenderTableWithColumnTracking path)
     static readonly string tableVmergeDoc = Path.Combine(inputsDir, "table_vmerge_basic", "input.docx");
+
     // VML watermark in headers (exercises ParseTextWatermark style splitting)
     static readonly string watermarkDoc = Path.Combine(inputsDir, "business-plans", "04", "input.docx");
 

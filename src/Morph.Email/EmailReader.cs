@@ -50,7 +50,7 @@ static class EmailReader
                 case Storage.Attachment file:
                     // A picture the body shows is hidden from the attachment list by Outlook, and is still
                     // the picture.
-                    if (file is {ContentId: { Length: > 0 } contentId, Data: not null})
+                    if (file is {ContentId: {Length: > 0} contentId, Data: not null})
                     {
                         pictures[contentId.Trim('<', '>')] = (file.MimeType ?? "application/octet-stream", file.Data);
                     }
@@ -97,7 +97,7 @@ static class EmailReader
         var files = new List<(string Name, string? ContentId)>();
         foreach (var part in message.Attachments ?? [])
         {
-            if (part.ContentId is { Length: > 0 } contentId)
+            if (part.ContentId is {Length: > 0} contentId)
             {
                 pictures[contentId.Trim('<', '>')] = (part.ContentType?.MediaType ?? "application/octet-stream", part.Body);
             }

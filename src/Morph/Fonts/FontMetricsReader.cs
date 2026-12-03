@@ -9,28 +9,39 @@ static class FontMetricsReader
 {
     // TrueType outlines
     const uint ttfMagic = 0x00010000;
+
     // 'OTTO' — CFF outlines
     const uint otfMagic = 0x4F54544F;
+
     // 'true' — older Apple TrueType
     const uint trueMagic = 0x74727565;
+
     // 'ttcf' — TrueType Collection
     const uint ttcMagic = 0x74746366;
 
     // 'head'
     const uint headTag = 0x68656164;
+
     // 'hhea'
     const uint hheaTag = 0x68686561;
+
     // 'hmtx'
     const uint hmtxTag = 0x686D7478;
+
     // 'cmap'
     const uint cmapTag = 0x636D6170;
+
     // 'OS/2'
     const uint os2Tag = 0x4F532F32;
+
     // 'GPOS'
     const uint gposTag = 0x47504F53;
+
     const uint gsubTag = 0x47535542;
+
     // 'fvar'
     const uint fvarTag = 0x66766172;
+
     // 'VDMX'
     const uint vdmxTag = 0x56444D58;
 
@@ -310,7 +321,9 @@ static class FontMetricsReader
         var fsSelection = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(62, 2));
         var version = BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(0, 2));
         var codePages = version >= 1 &&
-                        bytes.Length >= 82 ? BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(78, 4)) : 0u;
+                        bytes.Length >= 82
+            ? BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(78, 4))
+            : 0u;
         return (
             BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(74, 2)),
             BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(76, 2)),

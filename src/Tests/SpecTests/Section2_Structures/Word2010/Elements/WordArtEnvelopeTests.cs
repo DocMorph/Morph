@@ -105,6 +105,7 @@ internal class WordArtEnvelopeTests
     public async Task Each_preset_parses_to_its_own_warp_with_its_adjust_value()
     {
         const string wNs = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"";
+
         static string Shape(int id, string warp) =>
             $"""
              <w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="5486400" cy="1371600"/><wp:docPr id="{id}" name="w{id}"/>

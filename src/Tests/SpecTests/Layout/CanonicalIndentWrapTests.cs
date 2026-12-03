@@ -13,12 +13,27 @@ public class CanonicalIndentWrapTests
 
     static ParagraphElement Paragraph(double leftIndent, double rightIndent)
     {
-        var runProperties = new RunProperties {FontFamily = "Arial", FontSizePoints = 11};
+        var runProperties = new RunProperties
+        {
+            FontFamily = "Arial",
+            FontSizePoints = 11
+        };
         var body = string.Join(' ', Enumerable.Repeat("the quick brown fox jumps over the lazy dog", 8));
         return new()
         {
-            Properties = new() {LeftIndentPoints = leftIndent, RightIndentPoints = rightIndent},
-            Runs = [new() {Text = body, Properties = runProperties}]
+            Properties = new()
+            {
+                LeftIndentPoints = leftIndent,
+                RightIndentPoints = rightIndent
+            },
+            Runs =
+            [
+                new()
+                {
+                    Text = body,
+                    Properties = runProperties
+                }
+            ]
         };
     }
 
@@ -81,8 +96,22 @@ public class CanonicalIndentWrapTests
     static ParagraphElement FirstLineIndented(double firstLineIndent) =>
         new()
         {
-            Properties = new() {FirstLineIndentPoints = firstLineIndent},
-            Runs = [new() {Text = "The quick brown fox jumps over the lazy dog", Properties = new() {FontFamily = "Arial", FontSizePoints = 11}}]
+            Properties = new()
+            {
+                FirstLineIndentPoints = firstLineIndent
+            },
+            Runs =
+            [
+                new()
+                {
+                    Text = "The quick brown fox jumps over the lazy dog",
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = 11
+                    }
+                }
+            ]
         };
 
     /// <summary>
@@ -109,13 +138,20 @@ public class CanonicalIndentWrapTests
     static ParagraphElement HangingParagraph(double hangingIndent) =>
         new()
         {
-            Properties = new() {HangingIndentPoints = hangingIndent},
+            Properties = new()
+            {
+                HangingIndentPoints = hangingIndent
+            },
             Runs =
             [
                 new()
                 {
                     Text = string.Join(' ', Enumerable.Repeat("The quick brown fox jumps over the lazy dog", 3)),
-                    Properties = new() {FontFamily = "Arial", FontSizePoints = 11}
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = 11
+                    }
                 }
             ]
         };
@@ -151,7 +187,11 @@ public class CanonicalIndentWrapTests
         // Mirrors the issue document's clause paragraphs: w:ind w:left="425" w:hanging="255"
         // (twips → points), a literal "1." followed by a tab, then a long body run that wraps.
         const double leftIndentPoints = 425 / 20d;
-        var runProperties = new RunProperties {FontFamily = "Arial", FontSizePoints = 11};
+        var runProperties = new RunProperties
+        {
+            FontFamily = "Arial",
+            FontSizePoints = 11
+        };
         // Short words fill the first line at a fine granularity, so a right-margin licence for the
         // leading tab would pack words well past the content edge; wrapped at the content width it stops
         // within one short word of it.
@@ -165,9 +205,22 @@ public class CanonicalIndentWrapTests
             },
             Runs =
             [
-                new() {Text = "1.", Properties = runProperties},
-                new() {Text = "\t", IsTab = true, Properties = runProperties},
-                new() {Text = body, Properties = runProperties}
+                new()
+                {
+                    Text = "1.",
+                    Properties = runProperties
+                },
+                new()
+                {
+                    Text = "\t",
+                    IsTab = true,
+                    Properties = runProperties
+                },
+                new()
+                {
+                    Text = body,
+                    Properties = runProperties
+                }
             ]
         };
 

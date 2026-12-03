@@ -23,6 +23,7 @@ sealed class PresentationParser(string defaultFont, CultureInfo? culture = null)
 {
     /// <summary>Default 4:3 slide, used when a package declares no <c>p:sldSz</c>.</summary>
     const long defaultSlideWidthEmu = 9144000;
+
     const long defaultSlideHeightEmu = 6858000;
 
     readonly Dictionary<OpenXmlPart, byte[]> partBytes = [];
@@ -86,6 +87,7 @@ sealed class PresentationParser(string defaultFont, CultureInfo? culture = null)
         // One shape parser per colour map, since every colour a slide names is read through the map
         // in force on it (ColorMapFor). Most decks have the one.
         var shapeParsers = new Dictionary<string, SlideShapeParser>();
+
         SlideShapeParser ShapeParserFor(SlidePart slidePart)
         {
             var map = ColorMapFor(slidePart);

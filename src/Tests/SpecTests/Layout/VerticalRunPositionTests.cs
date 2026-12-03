@@ -8,21 +8,41 @@ public class VerticalRunPositionTests
     [Test]
     public async Task A_superscript_or_subscript_measures_at_sixty_five_percent()
     {
-        var plain = new RunProperties { FontFamily = "Aptos", FontSizePoints = 96 };
+        var plain = new RunProperties
+        {
+            FontFamily = "Aptos",
+            FontSizePoints = 96
+        };
         await Assert.That(VerticalRunPosition.RenderSizePoints(plain)).IsEqualTo(96d);
-        await Assert.That(VerticalRunPosition.RenderSizePoints(plain with { VerticalAlignment = VerticalRunAlignment.Superscript })).IsEqualTo(62.4).Within(0.001);
-        await Assert.That(VerticalRunPosition.RenderSizePoints(plain with { VerticalAlignment = VerticalRunAlignment.Subscript })).IsEqualTo(62.4).Within(0.001);
+        await Assert.That(VerticalRunPosition.RenderSizePoints(plain with
+        {
+            VerticalAlignment = VerticalRunAlignment.Superscript
+        })).IsEqualTo(62.4).Within(0.001);
+        await Assert.That(VerticalRunPosition.RenderSizePoints(plain with
+        {
+            VerticalAlignment = VerticalRunAlignment.Subscript
+        })).IsEqualTo(62.4).Within(0.001);
     }
 
     [Test]
     public async Task A_superscript_rises_a_third_and_a_subscript_drops_a_third_of_the_descent_it_gave_up()
     {
-        var plain = new RunProperties { FontFamily = "Aptos", FontSizePoints = 96 };
+        var plain = new RunProperties
+        {
+            FontFamily = "Aptos",
+            FontSizePoints = 96
+        };
 
         // Calibri's 0.269 descent at 96pt is 25.8pt; Word lowered the subscript 9.0 (_probe_subsup).
         await Assert.That(VerticalRunPosition.BaselineShiftPoints(plain, 25.8)).IsEqualTo(0f);
-        await Assert.That(VerticalRunPosition.BaselineShiftPoints(plain with { VerticalAlignment = VerticalRunAlignment.Superscript }, 25.8)).IsEqualTo(32f).Within(0.01f);
-        await Assert.That(VerticalRunPosition.BaselineShiftPoints(plain with { VerticalAlignment = VerticalRunAlignment.Subscript }, 25.8)).IsEqualTo(-9.03f).Within(0.01f);
+        await Assert.That(VerticalRunPosition.BaselineShiftPoints(plain with
+        {
+            VerticalAlignment = VerticalRunAlignment.Superscript
+        }, 25.8)).IsEqualTo(32f).Within(0.01f);
+        await Assert.That(VerticalRunPosition.BaselineShiftPoints(plain with
+        {
+            VerticalAlignment = VerticalRunAlignment.Subscript
+        }, 25.8)).IsEqualTo(-9.03f).Within(0.01f);
     }
 
     [Test]
@@ -35,12 +55,21 @@ public class VerticalRunPositionTests
                 new()
                 {
                     Text = "Hx",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 48 }
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 48
+                    }
                 },
                 new()
                 {
                     Text = "Hs",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 48, VerticalAlignment = alignment }
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 48,
+                        VerticalAlignment = alignment
+                    }
                 }
             ],
             Properties = new()

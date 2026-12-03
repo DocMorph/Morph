@@ -14,7 +14,7 @@ public class InlineStrokedFreeformTests
         var document = parser.Parse(stream);
 
         var chevrons = CollectShapeRuns(document.Elements)
-            .Where(_ => _.InlineShapeGroup!.Shapes is [{ FillColorHex: null, OpenOutline: true }])
+            .Where(_ => _.InlineShapeGroup!.Shapes is [{FillColorHex: null, OpenOutline: true}])
             .ToList();
 
         await Assert.That(chevrons.Count).IsEqualTo(5);

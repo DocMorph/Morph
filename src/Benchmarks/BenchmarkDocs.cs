@@ -38,6 +38,7 @@ static class BenchmarkDocs
     const string contentTypesPath = "[Content_Types].xml";
     const string relsNs = "http://schemas.openxmlformats.org/package/2006/relationships";
     const string imageRelType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
+
     const string documentNamespaces =
         "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" " +
         "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" " +

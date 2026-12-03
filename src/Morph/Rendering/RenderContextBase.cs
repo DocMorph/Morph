@@ -18,6 +18,7 @@ abstract class RenderContextBase
     /// Scale factor for font width measurements. Values > 1.0 make text wider (earlier line wrapping).
     /// </summary>
     public float FontWidthScale { get; }
+
     public Func<string, string?>? FontFallback { get; }
 
     /// <summary>

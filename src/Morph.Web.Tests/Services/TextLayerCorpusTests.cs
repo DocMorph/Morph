@@ -2,6 +2,7 @@
 // corpus fixtures that each exercise one thing the text layer has to get right — justified lines (spaces
 // removed from the layout), tab leaders, rotated table cells, header and footer bands, warped WordArt,
 // and a worksheet's cell grid.
+
 public class TextLayerCorpusTests
 {
     public static IEnumerable<string> CorpusFiles() =>

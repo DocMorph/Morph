@@ -1,5 +1,4 @@
 #if !DEBUG
-
 public class DocumentConverterConcurrencyTests
 {
     // A single DocumentConverter instance must produce byte-identical output for the same

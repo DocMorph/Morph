@@ -5,6 +5,7 @@
 // for a contextual tab (TabTableToolsLayout) it answered true wherever the caret was (2026-10-25), so it
 // says whether the tab is customised away, not whether it shows. Galleries (Bullets, Underline) and
 // split buttons do not answer GetPressedMso at all, so only true toggles can read as pressed.
+
 static class RibbonReader
 {
     /// <summary>idMso → the name of Morph's EditorCommand (MorphEditor.Commands.cs) it stands for.</summary>

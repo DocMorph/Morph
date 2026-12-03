@@ -949,17 +949,16 @@ public partial class MorphViewer
             return;
         }
 
-        await EditAtAsync(
-            (_, options) =>
+        await EditAtAsync((_, options) =>
+        {
+            var first = DocumentEditor.InsertPageBreak(_, target.Paragraph, target.Offset, options);
+            var second = DocumentEditor.InsertPageBreak(first.Document, first.Paragraph, first.Offset, options);
+            return second with
             {
-                var first = DocumentEditor.InsertPageBreak(_, target.Paragraph, target.Offset, options);
-                var second = DocumentEditor.InsertPageBreak(first.Document, first.Paragraph, first.Offset, options);
-                return second with
-                {
-                    Paragraph = first.Paragraph,
-                    Offset = first.Offset
-                };
-            });
+                Paragraph = first.Paragraph,
+                Offset = first.Offset
+            };
+        });
     }
 
     internal async Task InsertTableAsync(int rows, int columns)
@@ -969,8 +968,7 @@ public partial class MorphViewer
             return;
         }
 
-        await EditAtAsync(
-            (_, options) => DocumentEditor.InsertTable(_, target.Paragraph, target.Offset, rows, columns, options));
+        await EditAtAsync((_, options) => DocumentEditor.InsertTable(_, target.Paragraph, target.Offset, rows, columns, options));
     }
 
     internal async Task EditTableAsync(TableEdit change)
@@ -980,8 +978,7 @@ public partial class MorphViewer
             return;
         }
 
-        await EditAtAsync(
-            (_, options) => DocumentEditor.EditTable(_, target.Paragraph, change, options));
+        await EditAtAsync((_, options) => DocumentEditor.EditTable(_, target.Paragraph, change, options));
     }
 
     // Word's keys between a table's cells (WordProbe T-01, T-09, T-14): Tab and Shift+Tab to the next or
@@ -1112,8 +1109,7 @@ public partial class MorphViewer
             return;
         }
 
-        await EditAtAsync(
-            (_, options) => DocumentEditor.EditHeader(_, target.Paragraph, footer, options));
+        await EditAtAsync((_, options) => DocumentEditor.EditHeader(_, target.Paragraph, footer, options));
     }
 
     internal async Task InsertFootnoteAsync()
@@ -1123,8 +1119,7 @@ public partial class MorphViewer
             return;
         }
 
-        await EditAtAsync(
-            (_, options) => DocumentEditor.InsertFootnote(_, target.Paragraph, target.Offset, options));
+        await EditAtAsync((_, options) => DocumentEditor.InsertFootnote(_, target.Paragraph, target.Offset, options));
     }
 
     internal async Task InsertEndnoteAsync()
@@ -1134,8 +1129,7 @@ public partial class MorphViewer
             return;
         }
 
-        await EditAtAsync(
-            (_, options) => DocumentEditor.InsertEndnote(_, target.Paragraph, target.Offset, options));
+        await EditAtAsync((_, options) => DocumentEditor.InsertEndnote(_, target.Paragraph, target.Offset, options));
     }
 
     // Fields and the table of contents. A page number and a date go in at the caret; a table of
@@ -2980,18 +2974,16 @@ public partial class MorphViewer
 
     // As Word's buttons do: on, unless the text the caret is in is that already.
     internal Task ToggleSuperscriptAsync() =>
-        FormatLookAsync(
-            look => new(
-                Vertical: look?.VerticalAlignment == VerticalRunAlignment.Superscript
-                    ? VerticalPositionValues.Baseline
-                    : VerticalPositionValues.Superscript));
+        FormatLookAsync(look => new(
+            Vertical: look?.VerticalAlignment == VerticalRunAlignment.Superscript
+                ? VerticalPositionValues.Baseline
+                : VerticalPositionValues.Superscript));
 
     internal Task ToggleSubscriptAsync() =>
-        FormatLookAsync(
-            look => new(
-                Vertical: look?.VerticalAlignment == VerticalRunAlignment.Subscript
-                    ? VerticalPositionValues.Baseline
-                    : VerticalPositionValues.Subscript));
+        FormatLookAsync(look => new(
+            Vertical: look?.VerticalAlignment == VerticalRunAlignment.Subscript
+                ? VerticalPositionValues.Baseline
+                : VerticalPositionValues.Subscript));
 
     internal Task ClearFormattingAsync() =>
         FormatTextAsync((start, end, options) => _ => DocumentEditor.ClearFormatting(_, start, end, options));

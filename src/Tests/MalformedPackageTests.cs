@@ -19,7 +19,11 @@ public class MalformedPackageTests
 
     public static IEnumerable<(string Scenario, string Mutation)> Cases()
     {
-        foreach (var scenario in new[] { "complex_tables", "resumes/05" })
+        foreach (var scenario in new[]
+                 {
+                     "complex_tables",
+                     "resumes/05"
+                 })
         {
             foreach (var mutation in Mutations(Original(scenario)).Select(_ => _.Name))
             {
@@ -33,7 +37,11 @@ public class MalformedPackageTests
     public async Task A_damaged_package_renders_or_fails_cleanly(string scenario, string mutation)
     {
         var bytes = Mutations(Original(scenario)).Single(_ => _.Name == mutation).Bytes();
-        var render = Task.Run(() => new SkiaDocumentConverter().ConvertToImageData(new MemoryStream(bytes), new() { Dpi = 24, FontDirectory = fonts }));
+        var render = Task.Run(() => new SkiaDocumentConverter().ConvertToImageData(new MemoryStream(bytes), new()
+        {
+            Dpi = 24,
+            FontDirectory = fonts
+        }));
 
         Exception? failure = null;
         try
@@ -69,7 +77,11 @@ public class MalformedPackageTests
         var hostile = Regex.Replace(document, "(w:(?:w|h|left|right|top|bottom))=\"-?\\d+\"", "$1=\"999999999\"");
         var bytes = Write(parts.Select(_ => _.Key == "word/document.xml" ? new(_.Key, Encoding.UTF8.GetBytes(hostile)) : _));
 
-        var pages = await Task.Run(() => new SkiaDocumentConverter().ConvertToImageData(new MemoryStream(bytes), new() { Dpi = 12, FontDirectory = fonts }))
+        var pages = await Task.Run(() => new SkiaDocumentConverter().ConvertToImageData(new MemoryStream(bytes), new()
+            {
+                Dpi = 12,
+                FontDirectory = fonts
+            }))
             .WaitAsync(TimeSpan.FromSeconds(60));
 
         await Assert.That(pages.Count).IsGreaterThan(0);
@@ -79,7 +91,13 @@ public class MalformedPackageTests
     // case would otherwise build every other case's package.
     static IEnumerable<(string Name, Func<byte[]> Bytes)> Mutations(byte[] original)
     {
-        foreach (var fraction in new[] { 0.1, 0.5, 0.9, 0.99 })
+        foreach (var fraction in new[]
+                 {
+                     0.1,
+                     0.5,
+                     0.9,
+                     0.99
+                 })
         {
             yield return ($"truncated at {fraction}", () => original[..(int) (original.Length * fraction)]);
         }
@@ -91,7 +109,12 @@ public class MalformedPackageTests
         }
 
         var document = parts["word/document.xml"];
-        foreach (var fraction in new[] { 0.3, 0.6, 0.95 })
+        foreach (var fraction in new[]
+                 {
+                     0.3,
+                     0.6,
+                     0.95
+                 })
         {
             yield return ($"body cut at {fraction}", () => Write(parts.Select(_ => _.Key == "word/document.xml" ? new(_.Key, document[..(int) (document.Length * fraction)]) : _)));
         }
@@ -109,7 +132,12 @@ public class MalformedPackageTests
         }
 
         var text = Encoding.UTF8.GetString(document);
-        foreach (var hostile in new[] { "999999999", "-999999999", "0" })
+        foreach (var hostile in new[]
+                 {
+                     "999999999",
+                     "-999999999",
+                     "0"
+                 })
         {
             var mutated = Regex.Replace(text, "(w:(?:val|w|h|left|right|top|bottom|hanging|firstLine|before|after|line|gridSpan|sz))=\"-?\\d+\"", $"$1=\"{hostile}\"");
             yield return ($"numbers all {hostile}", () => Write(parts.Select(_ => _.Key == "word/document.xml" ? new(_.Key, Encoding.UTF8.GetBytes(mutated)) : _)));

@@ -175,6 +175,7 @@ static class ImageSharpShapeDrawing
                 var ry = lx * sin + ly * cos;
                 transformed[i] = new(x + halfW + rx, y + halfH + ry);
             }
+
             // Each contour is its own closed figure so disjoint pieces and holes stay separate
             // instead of being fused into one polygon by connector lines.
             builder.AddLines(transformed);
@@ -187,6 +188,7 @@ static class ImageSharpShapeDrawing
                 builder.StartFigure();
             }
         }
+
         return builder.Build();
     }
 }

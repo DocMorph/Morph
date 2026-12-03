@@ -27,11 +27,10 @@ public static class MorphWopiExtensions
 
         // A host answers WOPI itself: a redirect would take the token somewhere else.
         services.AddHttpClient(WopiProxy.ClientName)
-            .ConfigurePrimaryHttpMessageHandler(
-                () => new SocketsHttpHandler
-                {
-                    AllowAutoRedirect = false
-                });
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false
+            });
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<WopiProofs>();
         services.TryAddSingleton<WopiRequests>();

@@ -32,7 +32,10 @@ public class BlipColorEffectParseTests
     public async Task ReadsLumWashoutWhenBrightnessPositive()
     {
         var blip = new A.Blip();
-        blip.AppendChild(new A.LuminanceEffect {Brightness = 70000});
+        blip.AppendChild(new A.LuminanceEffect
+        {
+            Brightness = 70000
+        });
 
         var result = BlipReader.ReadBlipColorEffect(blip, null).Effect;
 
@@ -43,7 +46,10 @@ public class BlipColorEffectParseTests
     public async Task ReturnsNoneWhenLumBrightnessNonPositive()
     {
         var blip = new A.Blip();
-        blip.AppendChild(new A.LuminanceEffect {Brightness = -30000});
+        blip.AppendChild(new A.LuminanceEffect
+        {
+            Brightness = -30000
+        });
 
         var result = BlipReader.ReadBlipColorEffect(blip, null).Effect;
 
@@ -54,7 +60,10 @@ public class BlipColorEffectParseTests
     public async Task ReturnsNoneForUnmodelledEffects()
     {
         var blip = new A.Blip();
-        blip.AppendChild(new A.BiLevel {Threshold = 50000});
+        blip.AppendChild(new A.BiLevel
+        {
+            Threshold = 50000
+        });
 
         var result = BlipReader.ReadBlipColorEffect(blip, null).Effect;
 
@@ -83,7 +92,10 @@ public class BlipColorEffectParseTests
         // brochures/08's blips, the corpus's only alphaModFix: @amt is a percentage in thousandths,
         // so 50000 is half opacity.
         var blip = new A.Blip();
-        blip.AppendChild(new A.AlphaModulationFixed {Amount = 50000});
+        blip.AppendChild(new A.AlphaModulationFixed
+        {
+            Amount = 50000
+        });
 
         await Assert.That(BlipReader.ReadBlipOpacity(blip)).IsEqualTo(0.5).Within(0.0001);
     }
@@ -102,7 +114,10 @@ public class BlipColorEffectParseTests
         // colour transform it finds, so a picture carrying both must not lose either.
         var blip = new A.Blip();
         blip.AppendChild(new A.Grayscale());
-        blip.AppendChild(new A.AlphaModulationFixed {Amount = 30000});
+        blip.AppendChild(new A.AlphaModulationFixed
+        {
+            Amount = 30000
+        });
 
         await Assert.That(BlipReader.ReadBlipColorEffect(blip, null).Effect).IsEqualTo(BlipColorEffect.Grayscale);
         await Assert.That(BlipReader.ReadBlipOpacity(blip)).IsEqualTo(0.3).Within(0.0001);

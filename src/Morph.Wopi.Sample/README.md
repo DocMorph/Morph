@@ -38,26 +38,25 @@ second tab to see it open read only, locked by the first.
 var storage = new FileSystemStorage(folder);
 services.AddSingleton(storage);
 services.AddSingleton<IOfficeStorage>(storage);
-services.AddOfficeHost(
-    options =>
+services.AddOfficeHost(options =>
+{
+    // SigningKey, BaseUrl, DiscoveryUrls (Morph's discovery) and RequireProof come from appsettings.json
+    builder.Configuration.GetSection("OfficeHost").Bind(options);
+    options.HostEditUrl = (file, _) => $"{hostUrl}/edit/{Uri.EscapeDataString(file.Id)}";
+    options.HostViewUrl = (file, _) => $"{hostUrl}/view/{Uri.EscapeDataString(file.Id)}";
+    options.OnCheckFileInfo = context =>
     {
-        // SigningKey, BaseUrl, DiscoveryUrls (Morph's discovery) and RequireProof come from appsettings.json
-        builder.Configuration.GetSection("OfficeHost").Bind(options);
-        options.HostEditUrl = (file, _) => $"{hostUrl}/edit/{Uri.EscapeDataString(file.Id)}";
-        options.HostViewUrl = (file, _) => $"{hostUrl}/view/{Uri.EscapeDataString(file.Id)}";
-        options.OnCheckFileInfo = context =>
-        {
-            // the breadcrumb over the editor, and where Close goes
-            context.Properties["BreadcrumbBrandName"] = "Morph WOPI sample";
-            context.Properties["BreadcrumbBrandUrl"] = hostUrl;
-            context.Properties["BreadcrumbFolderName"] = "Files";
-            context.Properties["BreadcrumbFolderUrl"] = hostUrl;
-            context.Properties["CloseUrl"] = hostUrl;
-            return Task.CompletedTask;
-        };
-    });
+        // the breadcrumb over the editor, and where Close goes
+        context.Properties["BreadcrumbBrandName"] = "Morph WOPI sample";
+        context.Properties["BreadcrumbBrandUrl"] = hostUrl;
+        context.Properties["BreadcrumbFolderName"] = "Files";
+        context.Properties["BreadcrumbFolderUrl"] = hostUrl;
+        context.Properties["CloseUrl"] = hostUrl;
+        return Task.CompletedTask;
+    };
+});
 ```
-<sup><a href='/src/Morph.Wopi.Sample/Program.cs#L14-L37' title='Snippet source file'>snippet source</a> | <a href='#snippet-WopiHost' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Morph.Wopi.Sample/Program.cs#L15-L37' title='Snippet source file'>snippet source</a> | <a href='#snippet-WopiHost' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The page that opens a file asks OfficeHost's `OfficeLauncher` for Morph's action URL and a token, and posts the

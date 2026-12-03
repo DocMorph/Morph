@@ -28,36 +28,36 @@ static class HtmlExporter
     /// element — keeps the individual elements clean.
     /// </summary>
     const string defaultStylesheet = """
-        body { font-family: Calibri, sans-serif; font-size: 11pt; line-height: 1.08; margin: 0; color: #000; }
-        p { margin: 0 0 8pt; }
-        /* Sizes only. Word's BUILT-IN Heading 4/6 are italic, but the document's own style decides:
-           an italic one reaches us as italic runs, which emit <em>. Asserting it here instead
-           forced italic onto every h4/h6 whose style is upright — of the 12 corpus scenarios using
-           Heading 4, not one declares italic. Bold is different: it IS asserted here, and the run
-           writer suppresses <strong> in a heading to match (an explicitly non-bold run still emits
-           font-weight: normal). */
-        h1, h2, h3, h4, h5, h6 { margin: 12pt 0 0; font-weight: bold; clear: both; }
-        h1 { font-size: 16pt; }
-        h2 { font-size: 13pt; }
-        h3 { font-size: 12pt; }
-        h4 { font-size: 11pt; }
-        h5 { font-size: 11pt; }
-        h6 { font-size: 11pt; }
-        ul, ol { margin: 0 0 8pt; padding-left: 24pt; }
-        li { margin: 0; }
-        table { border-collapse: collapse; margin: 0 0 8pt; }
-        /* border-box because w:tcW is the whole cell, its side margins included. Read as the
-           content box, every column with a declared width came out wider than Word's by its
-           padding: html_table_styled's 75pt column measured 91pt. */
-        td, th { padding: 4pt 7pt; vertical-align: top; box-sizing: border-box; }
-        /* w:tblHeader marks a row for repetition, not styling — any real bold/centring arrives on
-           the runs and cells. Without this, the browser's th defaults bolded and centred header
-           cells Word renders regular and left-aligned. */
-        th { font-weight: inherit; text-align: inherit; }
-        hr { border: 0; border-top: 0.75pt solid #a0a0a0; margin: 6pt 0; }
-        header.doc-header { border-bottom: 0.75pt solid #a0a0a0; margin: 0 0 12pt; padding: 0 0 6pt; }
-        footer.doc-footer { border-top: 0.75pt solid #a0a0a0; margin: 12pt 0 0; padding: 6pt 0 0; }
-        """;
+                                     body { font-family: Calibri, sans-serif; font-size: 11pt; line-height: 1.08; margin: 0; color: #000; }
+                                     p { margin: 0 0 8pt; }
+                                     /* Sizes only. Word's BUILT-IN Heading 4/6 are italic, but the document's own style decides:
+                                        an italic one reaches us as italic runs, which emit <em>. Asserting it here instead
+                                        forced italic onto every h4/h6 whose style is upright — of the 12 corpus scenarios using
+                                        Heading 4, not one declares italic. Bold is different: it IS asserted here, and the run
+                                        writer suppresses <strong> in a heading to match (an explicitly non-bold run still emits
+                                        font-weight: normal). */
+                                     h1, h2, h3, h4, h5, h6 { margin: 12pt 0 0; font-weight: bold; clear: both; }
+                                     h1 { font-size: 16pt; }
+                                     h2 { font-size: 13pt; }
+                                     h3 { font-size: 12pt; }
+                                     h4 { font-size: 11pt; }
+                                     h5 { font-size: 11pt; }
+                                     h6 { font-size: 11pt; }
+                                     ul, ol { margin: 0 0 8pt; padding-left: 24pt; }
+                                     li { margin: 0; }
+                                     table { border-collapse: collapse; margin: 0 0 8pt; }
+                                     /* border-box because w:tcW is the whole cell, its side margins included. Read as the
+                                        content box, every column with a declared width came out wider than Word's by its
+                                        padding: html_table_styled's 75pt column measured 91pt. */
+                                     td, th { padding: 4pt 7pt; vertical-align: top; box-sizing: border-box; }
+                                     /* w:tblHeader marks a row for repetition, not styling — any real bold/centring arrives on
+                                        the runs and cells. Without this, the browser's th defaults bolded and centred header
+                                        cells Word renders regular and left-aligned. */
+                                     th { font-weight: inherit; text-align: inherit; }
+                                     hr { border: 0; border-top: 0.75pt solid #a0a0a0; margin: 6pt 0; }
+                                     header.doc-header { border-bottom: 0.75pt solid #a0a0a0; margin: 0 0 12pt; padding: 0 0 6pt; }
+                                     footer.doc-footer { border-top: 0.75pt solid #a0a0a0; margin: 12pt 0 0; padding: 6pt 0 0; }
+                                     """;
 
     public static string Export(ParsedDocument document, HtmlExportOptions? options = null)
     {
@@ -147,7 +147,7 @@ static class HtmlExporter
         // Decorative page borders (w:pgBorders) ride on the body box — the export has no pages,
         // so one frame around the whole flow stands in for Word's per-page frame. The space
         // offsets are not modelled here; the body edge is close enough for a reflowing export.
-        if (document.PageSettings.PageBorders is { HasAnyBorder: true } pageBorders)
+        if (document.PageSettings.PageBorders is {HasAnyBorder: true} pageBorders)
         {
             AddBodyBorder(bodyStyle, "border-top", pageBorders.Top);
             AddBodyBorder(bodyStyle, "border-right", pageBorders.Right);
@@ -472,7 +472,7 @@ static class HtmlExporter
         const double defaultHeadingSpacingAfterPoints = 0;
 
         // Mirrors the stylesheet's heading sizes (h1=16pt … h6=11pt); index = level - 1.
-        static  double[] headingFontSizePoints = [16, 13, 12, 11, 11, 11];
+        static double[] headingFontSizePoints = [16, 13, 12, 11, 11, 11];
 
         // What the element a run is written into already sets for its text, so that the run
         // carries only what differs: a heading is bold and has its own size, and a list item
@@ -525,6 +525,7 @@ static class HtmlExporter
         Dictionary<string, Comment> commentsById = options.ShowComments
             ? (comments ?? []).Where(_ => _.Number != null).GroupBy(_ => _.Id).ToDictionary(_ => _.Key, _ => _.First())
             : [];
+
         List<Comment> commentsWritten = [];
 
         // How far down the page the flow being written starts, where that is not the top margin:
@@ -1259,7 +1260,10 @@ static class HtmlExporter
                 return false;
             }
 
-            var segments = new List<List<Run>> {new()};
+            var segments = new List<List<Run>>
+            {
+                new()
+            };
             foreach (var run in paragraph.Runs)
             {
                 if (run.IsTab)
@@ -1443,7 +1447,10 @@ static class HtmlExporter
                 return null;
             }
 
-            var segments = new List<List<Run>> {new()};
+            var segments = new List<List<Run>>
+            {
+                new()
+            };
             foreach (var run in paragraph.Runs)
             {
                 if (run.IsTab)
@@ -2133,7 +2140,7 @@ static class HtmlExporter
             }
 
             // A heading's lifted uniform run size (see AppendHeading) rides on the same attribute.
-            if (fontSizePoints is {} fontSize)
+            if (fontSizePoints is { } fontSize)
             {
                 parts.Add($"font-size: {Length(fontSize)}");
             }
@@ -2612,7 +2619,7 @@ static class HtmlExporter
             // one is the declared height and the bottom margin (TableLayout.DeclaredRowHeight).
             // wedding/06's last card row declares 64.8pt under margins of 2.85 and 76.55 and stands
             // 146.8pt in Word; read as the whole row it stood 92pt, and the card 54pt short.
-            if (rows[rowIndex].HeightPoints is {} heightPoints and > 0)
+            if (rows[rowIndex].HeightPoints is { } heightPoints and > 0)
             {
                 var (rowTop, rowBottom) = TableLayout.RowVerticalPadding(rows[rowIndex], table.Properties);
                 var margins = rows[rowIndex].IsExactHeight ? rowBottom : rowTop + rowBottom;
@@ -2636,6 +2643,7 @@ static class HtmlExporter
 
                 builder.Append("></td>\n");
             }
+
             foreach (var cell in cells)
             {
                 var properties = cell.Properties;
@@ -3109,6 +3117,7 @@ static class HtmlExporter
                             {
                                 cellBlockParts.Add($"background-color: {cellShading}");
                             }
+
                             builder
                                 .Append("<p style=\"")
                                 .Append(string.Join("; ", cellBlockParts))
@@ -3310,6 +3319,7 @@ static class HtmlExporter
 
                     open = comment;
                 }
+
                 if (run.HyperlinkUrl is {Length: > 0} url)
                 {
                     // The link's LOOK comes from the document's own runs — a Hyperlink-styled run
@@ -3419,19 +3429,19 @@ static class HtmlExporter
 
         void AppendRun(Run run, TextContext context)
         {
-            if (run.InlineFraction is {} fraction)
+            if (run.InlineFraction is { } fraction)
             {
                 AppendFraction(fraction);
                 return;
             }
 
-            if (run.InlineShapeGroup is {} shapeGroup)
+            if (run.InlineShapeGroup is { } shapeGroup)
             {
                 AppendShapeGroup(shapeGroup, run.InlineImageWidthPoints, run.InlineImageHeightPoints);
                 return;
             }
 
-            if (run.InlineImageData is {} imageData)
+            if (run.InlineImageData is { } imageData)
             {
                 AppendImage(
                     imageData, run.InlineImageContentType, run.InlineImageWidthPoints, run.InlineImageHeightPoints, run.InlineImageDescription,
@@ -3441,13 +3451,13 @@ static class HtmlExporter
                 return;
             }
 
-            if (run.FootnoteReferenceId is {} footnoteId)
+            if (run.FootnoteReferenceId is { } footnoteId)
             {
                 builder.Append(NoteMarker(footnoteId, endnote: false));
                 return;
             }
 
-            if (run.EndnoteReferenceId is {} endnoteId)
+            if (run.EndnoteReferenceId is { } endnoteId)
             {
                 builder.Append(NoteMarker(endnoteId, endnote: true));
                 return;
@@ -3718,7 +3728,9 @@ static class HtmlExporter
             var namedWeight = NamedWeight(properties, context, bodyFontFamily);
             var weight = namedWeight is { } named
                 ? properties.Bold ? Math.Min(named + 100, 1000) : named
-                : properties.Bold ? FontHelpers.BoldWeight : 400;
+                : properties.Bold
+                    ? FontHelpers.BoldWeight
+                    : 400;
             var strong = properties.Bold &&
                          !context.Bold &&
                          namedWeight == null;
@@ -4221,7 +4233,7 @@ static class HtmlExporter
             else
             {
                 string fill;
-                if (shape.Gradient is {} gradient)
+                if (shape.Gradient is { } gradient)
                 {
                     builder.Append("<defs>");
                     AppendGradient(gradient, shapeId);
@@ -4562,20 +4574,20 @@ static class HtmlExporter
             var contentWidth = page.ContentWidth;
             var contentHeight = page.HeightPoints - page.MarginTop - page.MarginBottom;
 
-            var width = shape.WidthPercent is {} widthPercent
+            var width = shape.WidthPercent is { } widthPercent
                 ? widthPercent * (shape.WidthRelativeFrom == SizeRelativeFrom.Page ? page.WidthPoints : contentWidth)
                 : shape.WidthPoints;
-            var height = shape.HeightPercent is {} heightPercent
+            var height = shape.HeightPercent is { } heightPercent
                 ? heightPercent * (shape.HeightRelativeFrom == SizeRelativeFrom.Page ? page.HeightPoints : contentHeight)
                 : shape.HeightPoints;
 
             var baseX = shape.HorizontalAnchor == HorizontalAnchor.Page ? 0.0 : page.MarginLeft;
-            var pageX = shape.HorizontalPositionPercent is {} horizontalPercent
+            var pageX = shape.HorizontalPositionPercent is { } horizontalPercent
                 ? baseX + horizontalPercent * (shape.HorizontalAnchor == HorizontalAnchor.Page ? page.WidthPoints : contentWidth)
                 : baseX + shape.HorizontalPositionPoints;
 
             var baseY = shape.VerticalAnchor == VerticalAnchor.Page ? 0.0 : page.MarginTop;
-            var pageY = shape.VerticalPositionPercent is {} verticalPercent
+            var pageY = shape.VerticalPositionPercent is { } verticalPercent
                 ? baseY + verticalPercent * (shape.VerticalAnchor == VerticalAnchor.Page ? page.HeightPoints : contentHeight)
                 : baseY + shape.VerticalPositionPoints;
 
@@ -4648,7 +4660,7 @@ static class HtmlExporter
 
             // The shadow is an offset copy of the shape's geometry, emitted before the shape itself
             // so it paints behind it.
-            if (shape.Shadow is {} shadow)
+            if (shape.Shadow is { } shadow)
             {
                 AppendGroupGeometry(shape, isEllipse, shadow.OffsetX, shadow.OffsetY);
                 builder.Append(" fill=\"").Append(DocumentExportHelpers.NormalizeColor(shadow.ColorHex) ?? "#000000").Append('"');
@@ -4660,12 +4672,12 @@ static class HtmlExporter
                 builder.Append(" />");
             }
 
-            if (shape.ImageData is {} imageData)
+            if (shape.ImageData is { } imageData)
             {
                 // The handler sees the picture's own rendered size, not the group's.
                 var pictureWidth = shape.Width / group.ChildExtentX * widthPoints;
                 var pictureHeight = shape.Height / group.ChildExtentY * heightPoints;
-                if (ResolveImageSource(imageData, shape.ImageContentType, pictureWidth, pictureHeight) is {} source)
+                if (ResolveImageSource(imageData, shape.ImageContentType, pictureWidth, pictureHeight) is { } source)
                 {
                     // An a:srcRect crop is drawn by enlarging the picture so its visible
                     // sub-rectangle covers the shape's box; SVG's <image> has no source rectangle.

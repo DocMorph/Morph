@@ -7,7 +7,15 @@
 /// </summary>
 public class CellFloatingTableTests
 {
-    static readonly PageSettings page = new() {WidthPoints = 400, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20};
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 400,
+        HeightPoints = 600,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     [Test]
     public async Task With_no_room_beside_it_the_text_goes_under_the_table()
@@ -105,13 +113,20 @@ public class CellFloatingTableTests
                                 [
                                     new()
                                     {
-                                        Properties = new() {WidthPoints = 300},
+                                        Properties = new()
+                                        {
+                                            WidthPoints = 300
+                                        },
                                         Content = content
                                     }
                                 ]
                             }
                         ],
-                        Properties = new() {GridColumnWidths = [300], IsAutoFit = false}
+                        Properties = new()
+                        {
+                            GridColumnWidths = [300],
+                            IsAutoFit = false
+                        }
                     }
                 ],
                 page)
@@ -137,7 +152,10 @@ public class CellFloatingTableTests
                 [
                     new()
                     {
-                        Properties = new() {WidthPoints = width},
+                        Properties = new()
+                        {
+                            WidthPoints = width
+                        },
                         Content = [P("F", lineHeight: 72)]
                     }
                 ]

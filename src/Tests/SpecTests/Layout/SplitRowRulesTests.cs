@@ -5,18 +5,60 @@
 /// </summary>
 public class SplitRowRulesTests
 {
-    static readonly PageSettings page = new() {WidthPoints = 400, HeightPoints = 400, MarginTop = 40, MarginBottom = 40, MarginLeft = 40, MarginRight = 40};
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 400,
+        HeightPoints = 400,
+        MarginTop = 40,
+        MarginBottom = 40,
+        MarginLeft = 40,
+        MarginRight = 40
+    };
 
     static ParagraphElement Paragraph(string text, double before = 0, double after = 0) => new()
     {
-        Runs = [new() {Text = text, Properties = new() {FontFamily = "Arial", FontSizePoints = 10}}],
-        Properties = new() {SpacingBeforePoints = before, SpacingAfterPoints = after, LineSpacingRule = LineSpacingRule.Exactly, LineSpacingPoints = 20}
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Arial",
+                    FontSizePoints = 10
+                }
+            }
+        ],
+        Properties = new()
+        {
+            SpacingBeforePoints = before,
+            SpacingAfterPoints = after,
+            LineSpacingRule = LineSpacingRule.Exactly,
+            LineSpacingPoints = 20
+        }
     };
 
     static TableElement Table(IReadOnlyList<DocumentElement> content, double? floor = null) => new()
     {
-        Rows = [new() {Cells = [new() {Properties = new(), Content = [.. content]}], HeightPoints = floor}],
-        Properties = new() {GridColumnWidths = [320]}
+        Rows =
+        [
+            new()
+            {
+                Cells =
+                [
+                    new()
+                    {
+                        Properties = new(),
+                        Content = [.. content]
+                    }
+                ],
+                HeightPoints = floor
+            }
+        ],
+        Properties = new()
+        {
+            GridColumnWidths = [320]
+        }
     };
 
     static List<PlacedLine> CellLines(LaidOutPage laidOutPage) =>

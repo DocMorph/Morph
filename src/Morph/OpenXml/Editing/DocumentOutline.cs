@@ -172,21 +172,21 @@ sealed class DocumentOutline
             }
 
             var edited = new EditParagraph(ordinal, Units(units, walk))
-                {
-                    Id = paragraph.ParagraphId?.Value,
-                    Part = at.Part,
-                    Root = at.Root,
-                    HasNext = nextBlock != null,
-                    HasPrevious = following.Contains(paragraph),
-                    PreviousInStory = previous[ordinal],
-                    NextInStory = next[ordinal],
-                    InTable = at.InTable,
-                    Fallback = at.Fallback,
-                    Cell = CellOf(paragraph, tables, cells),
-                    ListLevel = ListLevel(paragraph, styles, defaultStyle, lists),
-                    Indented = unindents(paragraph),
-                    NextStyle = NextStyle(paragraph, styles)
-                };
+            {
+                Id = paragraph.ParagraphId?.Value,
+                Part = at.Part,
+                Root = at.Root,
+                HasNext = nextBlock != null,
+                HasPrevious = following.Contains(paragraph),
+                PreviousInStory = previous[ordinal],
+                NextInStory = next[ordinal],
+                InTable = at.InTable,
+                Fallback = at.Fallback,
+                Cell = CellOf(paragraph, tables, cells),
+                ListLevel = ListLevel(paragraph, styles, defaultStyle, lists),
+                Indented = unindents(paragraph),
+                NextStyle = NextStyle(paragraph, styles)
+            };
             paragraphs.Add(edited);
             if (at.Bookmarks)
             {
@@ -360,7 +360,7 @@ sealed class DocumentOutline
         var waiting = new List<string>();
         foreach (var element in paragraph.Descendants())
         {
-            if (element is BookmarkStart { Name.Value: { Length: > 0 } name })
+            if (element is BookmarkStart {Name.Value: {Length: > 0} name})
             {
                 waiting.Add(name);
                 continue;

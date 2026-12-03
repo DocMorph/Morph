@@ -39,7 +39,9 @@ static class ParagraphGap
         var sameStyle = previousIsParagraph &&
                         StyleKey(current) == previousStyleKey;
         var after = previousContextual &&
-                    sameStyle ? 0f : previousAfter;
+                    sameStyle
+            ? 0f
+            : previousAfter;
         return (after, Before(previousAfter, previousStyleKey, previousIsParagraph, current));
     }
 

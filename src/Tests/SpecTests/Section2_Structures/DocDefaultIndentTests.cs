@@ -80,14 +80,40 @@ public class DocDefaultIndentTests
 
         var noIndent = new ParagraphElement
         {
-            Runs = [new() { Text = text, Properties = new() { FontSizePoints = 11 } }],
-            Properties = new() { RightIndentPoints = 0 }
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontSizePoints = 11
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                RightIndentPoints = 0
+            }
         };
 
         var withRightIndent = new ParagraphElement
         {
-            Runs = [new() { Text = text, Properties = new() { FontSizePoints = 11 } }],
-            Properties = new() { RightIndentPoints = 50 }
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontSizePoints = 11
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                RightIndentPoints = 50
+            }
         };
 
         var heightNoIndent = LayoutTestFonts.Measurer.LayoutParagraphForMeasurement(noIndent, cellWidth).Sum();

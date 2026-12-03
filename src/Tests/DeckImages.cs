@@ -66,7 +66,7 @@ static class DeckImages
                 FloatingImageElement image => Measure(
                     image.ImageData, image.ContentType, image.Description,
                     image.WidthPoints, image.HeightPoints, image.Crop),
-                FloatingShapeElement { ImageData.Length: > 0 } shape => Measure(
+                FloatingShapeElement {ImageData.Length: > 0} shape => Measure(
                     shape.ImageData, shape.ImageContentType, null,
                     shape.WidthPoints, shape.HeightPoints, null),
                 _ => null

@@ -1,6 +1,7 @@
 // What is read off Word after a case's steps. Positions are story positions (Range.Start/End); the text of
 // every paragraph is read with field codes and hidden text included so that its length equals End - Start
 // and a position maps to a character index.
+
 record Observation(
     SelectionState Selection,
     List<ParagraphState> Paragraphs,

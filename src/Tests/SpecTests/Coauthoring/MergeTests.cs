@@ -156,7 +156,10 @@ public class MergeTests
     public async Task AnEditToAParagraphSomeoneElseHasOpen_IsRefused()
     {
         var original = Base();
-        var locked = new HashSet<string> { Id(original, 1) };
+        var locked = new HashSet<string>
+        {
+            Id(original, 1)
+        };
 
         var outcome = DocumentMerge.Merge(original, Typed(original, 1, "B mine"), original, locked);
 
@@ -169,7 +172,10 @@ public class MergeTests
     public async Task AnEditBesideAParagraphSomeoneElseHasOpen_IsKept()
     {
         var original = Base();
-        var locked = new HashSet<string> { Id(original, 1) };
+        var locked = new HashSet<string>
+        {
+            Id(original, 1)
+        };
 
         var outcome = DocumentMerge.Merge(original, Typed(original, 3, "D mine"), Typed(original, 2, "C theirs"), locked);
 

@@ -11,7 +11,12 @@ public class RunBorderGlyphInsetTests
     [Arguments(6.0, 0.0, 6.0)]
     public async Task The_inset_is_the_drawn_stack_plus_the_floored_space(double width, double space, double expected)
     {
-        var edge = new BorderEdge { IsVisible = true, WidthPoints = width, SpacePoints = space };
+        var edge = new BorderEdge
+        {
+            IsVisible = true,
+            WidthPoints = width,
+            SpacePoints = space
+        };
 
         await Assert.That(BorderStroke.RunBorderGlyphInset(edge)).IsEqualTo(expected).Within(0.001);
     }
@@ -27,14 +32,44 @@ public class RunBorderGlyphInsetTests
         {
             Runs =
             [
-                new() { Text = "before ", Properties = new() { FontFamily = "Aptos", FontSizePoints = 10 } },
-                new() { Text = boxed, Properties = new() { FontFamily = "Aptos", FontSizePoints = 10, Border = border } },
-                new() { Text = " after", Properties = new() { FontFamily = "Aptos", FontSizePoints = 10 } }
+                new()
+                {
+                    Text = "before ",
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 10
+                    }
+                },
+                new()
+                {
+                    Text = boxed,
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 10,
+                        Border = border
+                    }
+                },
+                new()
+                {
+                    Text = " after",
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 10
+                    }
+                }
             ],
             Properties = new()
         };
 
-        var border = new BorderEdge { IsVisible = true, WidthPoints = 2.25, SpacePoints = 1 };
+        var border = new BorderEdge
+        {
+            IsVisible = true,
+            WidthPoints = 2.25,
+            SpacePoints = 1
+        };
         var plain = LayoutTestFonts.Measurer.LayoutLineContents(Paragraph("boxed", null), 1000)[0];
         var reserving = LayoutTestFonts.Measurer.LayoutLineContents(Paragraph("boxed", border), 1000)[0];
         var inside = LayoutTestFonts.Measurer.LayoutLineContents(Paragraph(" boxed ", border), 1000)[0];
@@ -60,18 +95,32 @@ public class RunBorderGlyphInsetTests
                 new()
                 {
                     Text = "boxed",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 12, Border = border }
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 12,
+                        Border = border
+                    }
                 },
                 new()
                 {
                     Text = "after",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 }
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 12
+                    }
                 }
             ],
             Properties = new()
         };
 
-        var border = new BorderEdge { IsVisible = true, WidthPoints = 3, SpacePoints = 4 };
+        var border = new BorderEdge
+        {
+            IsVisible = true,
+            WidthPoints = 3,
+            SpacePoints = 4
+        };
         var plain = LayoutTestFonts.Measurer.LayoutLineContents(Paragraph(null), 1000)[0];
         var bordered = LayoutTestFonts.Measurer.LayoutLineContents(Paragraph(border), 1000)[0];
 

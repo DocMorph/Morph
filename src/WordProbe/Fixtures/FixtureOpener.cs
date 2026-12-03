@@ -1,6 +1,7 @@
 // A fixture is opened as an unsaved copy — "new from existing" — so there is nothing to close-save and
 // the user's Normal template is never the source. Documents.Add(Template) is tried first; when Word
 // refuses a .docx there, a temporary copy is opened read-write and closed without saving.
+
 static class FixtureOpener
 {
     public static bool UseCopyFallback { get; set; }

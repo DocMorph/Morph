@@ -118,25 +118,73 @@ static partial class WorkbookEditor
             var part = workbookPart.WorkbookStylesPart ?? workbookPart.AddNewPart<WorkbookStylesPart>();
             part.Stylesheet ??= Minimal();
             stylesheet = part.Stylesheet;
-            stylesheet.Fonts ??= new(new S.Font(new S.FontSize { Val = 11 }, new S.FontName { Val = "Calibri" }));
+            stylesheet.Fonts ??= new(new S.Font(new S.FontSize
+            {
+                Val = 11
+            }, new S.FontName
+            {
+                Val = "Calibri"
+            }));
             stylesheet.Fills ??= new(
-                new S.Fill(new S.PatternFill { PatternType = S.PatternValues.None }),
-                new S.Fill(new S.PatternFill { PatternType = S.PatternValues.Gray125 }));
+                new S.Fill(new S.PatternFill
+                {
+                    PatternType = S.PatternValues.None
+                }),
+                new S.Fill(new S.PatternFill
+                {
+                    PatternType = S.PatternValues.Gray125
+                }));
             stylesheet.Borders ??= new(new S.Border(new S.LeftBorder(), new S.RightBorder(), new S.TopBorder(), new S.BottomBorder(), new S.DiagonalBorder()));
-            stylesheet.CellFormats ??= new(new S.CellFormat { NumberFormatId = 0, FontId = 0, FillId = 0, BorderId = 0 });
+            stylesheet.CellFormats ??= new(new S.CellFormat
+            {
+                NumberFormatId = 0,
+                FontId = 0,
+                FillId = 0,
+                BorderId = 0
+            });
         }
 
         // The least stylesheet Excel opens: one font, the two fills it reserves, one border, one format.
         static S.Stylesheet Minimal() =>
             new(
-                new S.Fonts(new S.Font(new S.FontSize { Val = 11 }, new S.FontName { Val = "Calibri" })),
+                new S.Fonts(new S.Font(new S.FontSize
+                {
+                    Val = 11
+                }, new S.FontName
+                {
+                    Val = "Calibri"
+                })),
                 new S.Fills(
-                    new S.Fill(new S.PatternFill { PatternType = S.PatternValues.None }),
-                    new S.Fill(new S.PatternFill { PatternType = S.PatternValues.Gray125 })),
+                    new S.Fill(new S.PatternFill
+                    {
+                        PatternType = S.PatternValues.None
+                    }),
+                    new S.Fill(new S.PatternFill
+                    {
+                        PatternType = S.PatternValues.Gray125
+                    })),
                 new S.Borders(new S.Border(new S.LeftBorder(), new S.RightBorder(), new S.TopBorder(), new S.BottomBorder(), new S.DiagonalBorder())),
-                new S.CellStyleFormats(new S.CellFormat { NumberFormatId = 0, FontId = 0, FillId = 0, BorderId = 0 }),
-                new S.CellFormats(new S.CellFormat { NumberFormatId = 0, FontId = 0, FillId = 0, BorderId = 0, FormatId = 0 }),
-                new S.CellStyles(new S.CellStyle { Name = "Normal", FormatId = 0, BuiltinId = 0 }));
+                new S.CellStyleFormats(new S.CellFormat
+                {
+                    NumberFormatId = 0,
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 0
+                }),
+                new S.CellFormats(new S.CellFormat
+                {
+                    NumberFormatId = 0,
+                    FontId = 0,
+                    FillId = 0,
+                    BorderId = 0,
+                    FormatId = 0
+                }),
+                new S.CellStyles(new S.CellStyle
+                {
+                    Name = "Normal",
+                    FormatId = 0,
+                    BuiltinId = 0
+                }));
 
         /// <summary>The number format code a style shows its cells' values in.</summary>
         public string? FormatCode(uint style)
@@ -260,7 +308,10 @@ static partial class WorkbookEditor
             if (change.FontSizePoints is { } size)
             {
                 font.RemoveAllChildren<S.FontSize>();
-                font.AppendChild(new S.FontSize { Val = size });
+                font.AppendChild(new S.FontSize
+                {
+                    Val = size
+                });
             }
 
             if (change.ColorHex is { } color)
@@ -268,7 +319,10 @@ static partial class WorkbookEditor
                 font.RemoveAllChildren<S.Color>();
                 if (color.Length == 6)
                 {
-                    font.AppendChild(new S.Color { Rgb = "FF" + color.ToUpperInvariant() });
+                    font.AppendChild(new S.Color
+                    {
+                        Rgb = "FF" + color.ToUpperInvariant()
+                    });
                 }
             }
 
@@ -278,7 +332,10 @@ static partial class WorkbookEditor
                 // A theme's font (scheme minor or major) wins over the name, so it goes.
                 font.RemoveAllChildren<S.FontScheme>();
                 font.RemoveAllChildren<S.FontFamilyNumbering>();
-                font.AppendChild(new S.FontName { Val = family });
+                font.AppendChild(new S.FontName
+                {
+                    Val = family
+                });
             }
 
             Order(font);
@@ -336,8 +393,14 @@ static partial class WorkbookEditor
             }
 
             var fill = new S.Fill(new S.PatternFill(
-                new S.ForegroundColor { Rgb = "FF" + hex.ToUpperInvariant() },
-                new S.BackgroundColor { Indexed = 64 })
+                new S.ForegroundColor
+                {
+                    Rgb = "FF" + hex.ToUpperInvariant()
+                },
+                new S.BackgroundColor
+                {
+                    Indexed = 64
+                })
             {
                 PatternType = S.PatternValues.Solid
             });
@@ -420,7 +483,11 @@ static partial class WorkbookEditor
             }
 
             var next = Math.Max(163u, numbering.Elements<S.NumberingFormat>().Select(_ => _.NumberFormatId?.Value ?? 0).DefaultIfEmpty(0u).Max()) + 1;
-            numbering.AppendChild(new S.NumberingFormat { NumberFormatId = next, FormatCode = code });
+            numbering.AppendChild(new S.NumberingFormat
+            {
+                NumberFormatId = next,
+                FormatCode = code
+            });
             numbering.Count = (uint) numbering.Elements<S.NumberingFormat>().Count();
             return next;
         }

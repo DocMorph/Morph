@@ -133,8 +133,8 @@ static class DocumentMerge
             throw new MergeConflict($"One edit removed {name}, which the other changed.");
         }
 
-        if (mine.Xml(name) is not { Root: { } mineRoot } ||
-            theirs.Xml(name) is not { Root: { } theirsRoot } xml)
+        if (mine.Xml(name) is not {Root: { } mineRoot} ||
+            theirs.Xml(name) is not {Root: { } theirsRoot} xml)
         {
             throw new MergeConflict($"Both edits changed {name}.");
         }
@@ -159,7 +159,7 @@ static class DocumentMerge
     {
         const string name = "[Content_Types].xml";
         if (!entries.TryGetValue(name, out var bytes) ||
-            PackageParts.Parse(bytes) is not { Root: { } root } xml)
+            PackageParts.Parse(bytes) is not {Root: { } root} xml)
         {
             return;
         }

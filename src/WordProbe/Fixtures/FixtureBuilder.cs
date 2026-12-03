@@ -1,5 +1,6 @@
 // Builds one fixture document over COM from a copy of blank.docx. Every helper appends or decorates; the
 // result is saved, normalised and committed so the Blazor tests can later open the identical file.
+
 sealed class FixtureBuilder
 {
     readonly List<int> paragraphs = [];

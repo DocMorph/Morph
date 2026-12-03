@@ -180,22 +180,42 @@ public partial class SnapshotTests
                 });
             }
             """,
-            new object[] {root, path.Select(_ => start + _).ToArray(), end});
+            new object[]
+            {
+                root,
+                path.Select(_ => start + _).ToArray(),
+                end
+            });
         await page.Mouse.MoveAsync((float) points[0], (float) points[1]);
         for (var click = 1; click < clicks; click++)
         {
-            await page.Mouse.DownAsync(new() {ClickCount = click});
-            await page.Mouse.UpAsync(new() {ClickCount = click});
+            await page.Mouse.DownAsync(new()
+            {
+                ClickCount = click
+            });
+            await page.Mouse.UpAsync(new()
+            {
+                ClickCount = click
+            });
         }
 
-        await page.Mouse.DownAsync(new() {ClickCount = clicks});
+        await page.Mouse.DownAsync(new()
+        {
+            ClickCount = clicks
+        });
         for (var index = 2; index < points.Length; index += 2)
         {
             var leap = flick && index == points.Length - 2;
-            await page.Mouse.MoveAsync((float) points[index], (float) points[index + 1], new() {Steps = leap ? 1 : 20});
+            await page.Mouse.MoveAsync((float) points[index], (float) points[index + 1], new()
+            {
+                Steps = leap ? 1 : 20
+            });
         }
 
-        await page.Mouse.UpAsync(new() {ClickCount = clicks});
+        await page.Mouse.UpAsync(new()
+        {
+            ClickCount = clicks
+        });
     }
 
     // What is selected once the drag has settled: the editor opens on a drag let go on the pages.

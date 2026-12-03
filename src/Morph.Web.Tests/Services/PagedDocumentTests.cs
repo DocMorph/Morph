@@ -1,6 +1,7 @@
 // The viewer lays a document out once and paints pages one at a time, at whatever resolution the zoom asks
 // for. Every page must come out exactly as the one-shot converter paints it, whichever order and
 // resolutions the pages are asked for in.
+
 public class PagedDocumentTests
 {
     [Test]
@@ -104,7 +105,12 @@ public class PagedDocumentTests
     {
         using var reference = PagedDocument.Open(Sample.DocxBytes, InputFormat.Docx, Sample.FontDirectory);
         var fresh = new Dictionary<(int Page, int Dpi), byte[]>();
-        foreach (var dpi in new[] { 96, 150, 36 })
+        foreach (var dpi in new[]
+                 {
+                     96,
+                     150,
+                     36
+                 })
         {
             for (var page = 0; page < reference.PageCount; page++)
             {
@@ -114,7 +120,16 @@ public class PagedDocumentTests
         }
 
         using var document = PagedDocument.Open(Sample.DocxBytes, InputFormat.Docx, Sample.FontDirectory);
-        foreach (var (page, dpi) in new[] { (1, 150), (0, 36), (0, 96), (1, 36), (0, 150), (1, 96), (0, 96) })
+        foreach (var (page, dpi) in new[]
+                 {
+                     (1, 150),
+                     (0, 36),
+                     (0, 96),
+                     (1, 36),
+                     (0, 150),
+                     (1, 96),
+                     (0, 96)
+                 })
         {
             await Assert.That(document.RenderPage(page, dpi).AsSpan().SequenceEqual(fresh[(page, dpi)])).IsTrue();
         }
@@ -211,7 +226,9 @@ public class PagedDocumentTests
         var docx = EditFixtures.Build(EditFixtures.P("<w:keepNext/>", EditFixtures.R("Table 1")) + LongTable);
         using var expected = PagedDocument.Open(docx, InputFormat.Docx, Sample.FontDirectory);
 
-        using var document = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, false, Counting(() => { }));
+        using var document = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, false, Counting(() =>
+        {
+        }));
 
         await Assert.That(document.PageCount).IsEqualTo(expected.PageCount);
         for (var index = 0; index < document.PageCount; index++)
@@ -248,14 +265,13 @@ public class PagedDocumentTests
     public async Task APauseThatThrows_EndsTheOpening()
     {
         var pauses = 0;
-        var pacer = Counting(
-            () =>
+        var pacer = Counting(() =>
+        {
+            if (++pauses == 3)
             {
-                if (++pauses == 3)
-                {
-                    throw new OperationCanceledException();
-                }
-            });
+                throw new OperationCanceledException();
+            }
+        });
 
         await Assert.That(async () => await PagedDocument.OpenAsync(Sample.DocxBytes, InputFormat.Docx, Sample.FontDirectory, true, pacer))
             .Throws<OperationCanceledException>();

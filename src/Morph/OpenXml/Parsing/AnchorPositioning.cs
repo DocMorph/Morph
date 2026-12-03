@@ -22,6 +22,7 @@ internal readonly struct AnchorPositioning
     /// against the cell's frame, not the real page. False escapes the cell.
     /// </summary>
     public bool LayoutInCell { get; init; }
+
     public double? WidthPercent { get; init; }
     public SizeRelativeFrom WidthRelativeFrom { get; init; }
     public double? HeightPercent { get; init; }

@@ -31,7 +31,10 @@ public class GradientFillParseTests
     {
         var gradFill = BuildGradient(90, (0, "FF0000"), (100000, "0000FF"));
         var stops = gradFill.GetFirstChild<A.GradientStopList>()!.Elements<A.GradientStop>().ToList();
-        stops[0].RgbColorModelHex!.AppendChild(new A.Alpha { Val = 30000 });
+        stops[0].RgbColorModelHex!.AppendChild(new A.Alpha
+        {
+            Val = 30000
+        });
 
         var result = ShapeParser.ExtractGradientFill(gradFill, null);
 

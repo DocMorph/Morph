@@ -1124,15 +1124,14 @@ public partial class MorphViewer : IAsyncDisposable
     public async Task<int[]> OnEditProbe(int page, double x, double y)
     {
         int[] found = [];
-        await InvokeAsync(
-            () =>
+        await InvokeAsync(() =>
+        {
+            if (editOpen &&
+                Locate(page, x, y, -1, -1, blank: false) is var (paragraph, _, _, _))
             {
-                if (editOpen &&
-                    Locate(page, x, y, -1, -1, blank: false) is var (paragraph, _, _, _))
-                {
-                    found = [paragraph.Ordinal, (int) paragraph.Part];
-                }
-            });
+                found = [paragraph.Ordinal, (int) paragraph.Part];
+            }
+        });
         return found;
     }
 
@@ -1340,7 +1339,7 @@ public partial class MorphViewer : IAsyncDisposable
                 StateHasChanged();
                 await Task.Delay(1, cancel.Token);
                 if (VectorPages &&
-                    await Task.Run(() => current.RenderSvg(pageIndex, dpi), cancel.Token) is { Complete: true } svg)
+                    await Task.Run(() => current.RenderSvg(pageIndex, dpi), cancel.Token) is {Complete: true} svg)
                 {
                     var (pictures, lengths) = Pack(svg);
                     await viewer.AddPrintPageSvgAsync(pageIndex, svg.Markup, pictures, lengths);

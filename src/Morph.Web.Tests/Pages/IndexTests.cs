@@ -1,5 +1,6 @@
 // The home page is a thin host for the package's MorphConverter — see MorphConverterTests for the
 // converter's own behaviour.
+
 public class IndexTests : BunitTestContext
 {
     public IndexTests() =>

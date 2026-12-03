@@ -4,7 +4,8 @@
 /// an identity and every value the shared layout engine computes maps straight onto the Krilla
 /// <see cref="Krilla.Surface"/>, whose origin is the top-left corner with Y increasing downward.
 /// </summary>
-sealed class PdfRenderContext : RenderContextBase, IDisposable
+sealed class PdfRenderContext : RenderContextBase,
+    IDisposable
 {
     public KrillaDocument Document { get; } = new();
 
@@ -129,7 +130,7 @@ sealed class PdfRenderContext : RenderContextBase, IDisposable
             // apply either with, so they are baked in here by a raster backend if one is deployed —
             // the arrangement WordArt already uses. The result is always a PNG.
             var source = (recolor != null || opacity < 1) &&
-                         ImageEffectsFactory.TryGet()?.Bake(data, recolor, opacity) is { Length: > 0 } baked
+                         ImageEffectsFactory.TryGet()?.Bake(data, recolor, opacity) is {Length: > 0} baked
                 ? baked
                 : data;
 

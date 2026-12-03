@@ -14,7 +14,7 @@ public class ImageRotationTests
         var run = doc.Elements
             .Paragraphs()
             .Runs()
-            .Single(_ => _.InlineImageData is { Length: > 0 });
+            .Single(_ => _.InlineImageData is {Length: > 0});
 
         await Assert.That(run.InlineImageRotationDegrees).IsEqualTo(45);
     }
@@ -30,7 +30,7 @@ public class ImageRotationTests
         var run = doc.Elements
             .Paragraphs()
             .Runs()
-            .Single(_ => _.InlineImageData is { Length: > 0 });
+            .Single(_ => _.InlineImageData is {Length: > 0});
 
         await Assert.That(run.InlineImageRotationDegrees).IsEqualTo(0);
     }

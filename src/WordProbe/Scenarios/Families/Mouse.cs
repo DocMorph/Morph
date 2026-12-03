@@ -517,7 +517,7 @@ static class MouseFamily
             .Hypotheses("A double-click drag extends by words, crossing the mark; a triple-click drag by whole paragraphs with their marks, staying the paragraph while it stays inside it.")
             .Morph("TODO");
 
-        yield return Probe("M-35","A drag across a paragraph boundary and to a paragraph's end")
+        yield return Probe("M-35", "A drag across a paragraph boundary and to a paragraph's end")
             .In("three-paragraphs")
             .Steps("drag({path})")
             .Axis("path", "P1:3→P2:4", "P1:0→P1:end", "P2:4→P1:3", "P1:3→P3:end")

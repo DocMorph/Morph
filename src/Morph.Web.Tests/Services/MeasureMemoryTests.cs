@@ -1,5 +1,6 @@
 // An edit lays the whole document out again, and what was measured of the paragraphs it left alone is
 // kept from the layout before (MeasureMemory). The pages have to be those a layout from nothing makes.
+
 public class MeasureMemoryTests
 {
     static readonly EditOptions options = new("Ann", DateTimeOffset.UnixEpoch, Track: false);
@@ -73,7 +74,14 @@ public class MeasureMemoryTests
         var memory = Memory();
         var docx = Twenty;
         using var first = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
-        foreach (var paragraph in new[] {3, 15, 3, 19, 0})
+        foreach (var paragraph in new[]
+                 {
+                     3,
+                     15,
+                     3,
+                     19,
+                     0
+                 })
         {
             docx = Typed(docx, paragraph, " More.");
             using var remembered = await PagedDocument.OpenAsync(docx, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
@@ -94,12 +102,11 @@ public class MeasureMemoryTests
         var target = DocumentOutline.Read(Sample.DocxBytes)
             .Paragraphs
             .First(_ => _.Part == ReviewPart.Body &&
-                        _.Units.Any(
-                            _ => _ is
-                            {
-                                Editable: true,
-                                Text.Length: > 20
-                            }));
+                        _.Units.Any(_ => _ is
+                        {
+                            Editable: true,
+                            Text.Length: > 20
+                        }));
         var edited = Typed(Sample.DocxBytes, target.Ordinal, " Typed.");
         using var remembered = await PagedDocument.OpenAsync(edited, InputFormat.Docx, Sample.FontDirectory, true, Pacer.None, memory: memory);
         using var cold = PagedDocument.Open(edited, InputFormat.Docx, Sample.FontDirectory, traceSources: true);
@@ -122,6 +129,7 @@ public class MeasureMemoryTests
                                    "<w:tc>" + EditFixtures.P("", EditFixtures.R("short")) + "</w:tc>" +
                                    "</w:tr>")) +
             "</w:tbl>";
+
         var docx = EditFixtures.Build(
             EditFixtures.P("", EditFixtures.R("Before.")) + Table(0) + EditFixtures.P("", EditFixtures.R("Between.")) + Table(1) +
             EditFixtures.P("", EditFixtures.R("Between.")) + Table(2) + EditFixtures.P("", EditFixtures.R("After.")));
@@ -144,7 +152,14 @@ public class MeasureMemoryTests
     [Test]
     public async Task EveryProperty_IsComparedOrLeftOut()
     {
-        var named = new[] {typeof(ParagraphElement), typeof(Run), typeof(TableElement), typeof(TableRow), typeof(TableCell)}
+        var named = new[]
+            {
+                typeof(ParagraphElement),
+                typeof(Run),
+                typeof(TableElement),
+                typeof(TableRow),
+                typeof(TableCell)
+            }
             .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(_ => $"{type.Name}.{_.Name}"))
             .ToList();
 

@@ -151,11 +151,25 @@ public class RowHeightTests
         using (var document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
         {
             var workbook = document.AddWorkbookPart();
-            workbook.Workbook = new(new S.Sheets(new S.Sheet { Name = "Sheet1", SheetId = 1, Id = "rId1" }));
+            workbook.Workbook = new(new S.Sheets(new S.Sheet
+            {
+                Name = "Sheet1",
+                SheetId = 1,
+                Id = "rId1"
+            }));
             var styles = workbook.AddNewPart<WorkbookStylesPart>();
             styles.Stylesheet = new(
-                new S.Fonts(new S.Font(new S.FontSize { Val = 10 }, new S.FontName { Val = "Arial" })),
-                new S.Fills(new S.Fill(new S.PatternFill { PatternType = S.PatternValues.None })),
+                new S.Fonts(new S.Font(new S.FontSize
+                {
+                    Val = 10
+                }, new S.FontName
+                {
+                    Val = "Arial"
+                })),
+                new S.Fills(new S.Fill(new S.PatternFill
+                {
+                    PatternType = S.PatternValues.None
+                })),
                 new S.Borders(new S.Border()),
                 new S.CellFormats(new S.CellFormat()));
             var sheet = workbook.AddNewPart<WorksheetPart>("rId1");
@@ -169,7 +183,15 @@ public class RowHeightTests
 
     static S.Row Row(uint index, double? height = null, bool custom = false)
     {
-        var row = new S.Row(new S.Cell { CellReference = $"A{index}", DataType = S.CellValues.String, CellValue = new("x") }) { RowIndex = index };
+        var row = new S.Row(new S.Cell
+        {
+            CellReference = $"A{index}",
+            DataType = S.CellValues.String,
+            CellValue = new("x")
+        })
+        {
+            RowIndex = index
+        };
         if (height is { } declared)
         {
             row.Height = declared;
@@ -188,7 +210,10 @@ public class RowHeightTests
     [Test]
     public async Task A_height_without_customHeight_is_sized_again()
     {
-        var rows = Rows(new() { DefaultRowHeight = 13.2 }, Row(1, 40), Row(2, 40, custom: true));
+        var rows = Rows(new()
+        {
+            DefaultRowHeight = 13.2
+        }, Row(1, 40), Row(2, 40, custom: true));
 
         await Assert.That(Pixels(rows[0].HeightPoints!.Value)).IsEqualTo(103);
         await Assert.That(Pixels(rows[1].HeightPoints!.Value)).IsEqualTo(312);
@@ -199,8 +224,15 @@ public class RowHeightTests
     [Test]
     public async Task A_missing_row_is_the_sheets_default_only_when_that_is_custom()
     {
-        var plain = Rows(new() { DefaultRowHeight = 30 }, Row(1), Row(3));
-        var custom = Rows(new() { DefaultRowHeight = 30, CustomHeight = true }, Row(1), Row(3));
+        var plain = Rows(new()
+        {
+            DefaultRowHeight = 30
+        }, Row(1), Row(3));
+        var custom = Rows(new()
+        {
+            DefaultRowHeight = 30,
+            CustomHeight = true
+        }, Row(1), Row(3));
 
         await Assert.That(Pixels(plain[1].HeightPoints!.Value)).IsEqualTo(103);
         await Assert.That(Pixels(custom[1].HeightPoints!.Value)).IsEqualTo(234);

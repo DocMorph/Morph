@@ -154,7 +154,13 @@ public sealed class MorphInterop(IJSRuntime jsRuntime) : IAsyncDisposable
     /// <summary>Releases the imported JavaScript modules.</summary>
     public async ValueTask DisposeAsync()
     {
-        foreach (var pending in new[] { import, textImport, viewerImport, sheetImport })
+        foreach (var pending in new[]
+                 {
+                     import,
+                     textImport,
+                     viewerImport,
+                     sheetImport
+                 })
         {
             if (pending is null)
             {

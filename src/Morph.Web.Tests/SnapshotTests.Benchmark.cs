@@ -242,6 +242,7 @@ public partial class SnapshotTests
             {
                 throw new InvalidOperationException($"The editor could not show the document: {await error.InnerTextAsync()}");
             }
+
             await page.WaitForSelectorAsync(".viewer[data-edit=on]");
             var openIdle = Math.Max(0, await QuietAsync(page) - opening);
             var pages = await page.Locator(".viewer-page").CountAsync();
@@ -253,7 +254,10 @@ public partial class SnapshotTests
                 .ToList();
             var openBlocked = Blocked(openTasks, opening, shown);
             var openLong = openTasks
-                .Select(_ => _ with { Start = _.Start - opening })
+                .Select(_ => _ with
+                {
+                    Start = _.Start - opening
+                })
                 .ToList();
 
             var editing = await NowAsync(page);
@@ -355,7 +359,10 @@ public partial class SnapshotTests
         var tasks = await ReadAsync<List<LongTask>>(page, "morphBenchmark.tasks");
         var handInTasks = tasks
             .Where(_ => Overlaps(_, handingFrom, idleAt))
-            .Select(_ => _ with { Start = _.Start - handingFrom })
+            .Select(_ => _ with
+            {
+                Start = _.Start - handingFrom
+            })
             .ToList();
         return new(
             openParagraph,

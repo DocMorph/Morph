@@ -89,34 +89,33 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditHit(int page, double x, double y, int start, int end) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite ||
+                handle is not { } viewer)
             {
-                if (!editOpen ||
-                    !CanWrite ||
-                    handle is not { } viewer)
-                {
-                    return;
-                }
+                return;
+            }
 
-                // A click on pages about to be replaced is on text that may be about to move: said, not
-                // guessed at.
-                if (revising)
-                {
-                    Busy();
-                    return;
-                }
+            // A click on pages about to be replaced is on text that may be about to move: said, not
+            // guessed at.
+            if (revising)
+            {
+                Busy();
+                return;
+            }
 
-                editNote = null;
-                // The reader has gone on elsewhere: that is not where the last edit left them.
-                placingAfter = false;
-                if (Locate(page, x, y, start, end) is var (paragraph, block, from, to))
-                {
-                    await BeginAsync(viewer, paragraph, block, from, to);
-                }
+            editNote = null;
+            // The reader has gone on elsewhere: that is not where the last edit left them.
+            placingAfter = false;
+            if (Locate(page, x, y, start, end) is var (paragraph, block, from, to))
+            {
+                await BeginAsync(viewer, paragraph, block, from, to);
+            }
 
-                StateHasChanged();
-            });
+            StateHasChanged();
+        });
 
     // Which paragraph a click or a selection is in, and where in it. On blank paper a click finds the
     // nearest paragraph (blank); a probe (OnEditProbe) asks only what is at the point.
@@ -174,7 +173,9 @@ public partial class MorphViewer
             var paragraph = outline.Paragraphs[closest.Paragraph];
             var offset = near is var (inParagraph, at) && inParagraph.Ordinal == paragraph.Ordinal
                 ? at
-                : y < closest.Top + closest.Height / 2 ? 0 : paragraph.Length;
+                : y < closest.Top + closest.Height / 2
+                    ? 0
+                    : paragraph.Length;
             return (paragraph, closest, offset, offset);
         }
 
@@ -314,19 +315,18 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditCommit(int id, string payload, int then, string? name = null) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            try
             {
-                try
-                {
-                    await CommitEditAsync(id, payload, then, name);
-                }
-                finally
-                {
-                    // Coauthoring, a paragraph handed in and not opened again is free for the others.
-                    ExitIfClosed();
-                }
-            });
+                await CommitEditAsync(id, payload, then, name);
+            }
+            finally
+            {
+                // Coauthoring, a paragraph handed in and not opened again is free for the others.
+                ExitIfClosed();
+            }
+        });
 
     async Task CommitEditAsync(int id, string payload, int then, string? name = null)
     {
@@ -437,7 +437,7 @@ public partial class MorphViewer
     static bool Same(EditParagraph now, EditParagraph opened) =>
         now.Units.Count == opened.Units.Count &&
         now.Units.Zip(opened.Units).All(_ => _.First.Kind == _.Second.Kind &&
-                                              _.First.Text == _.Second.Text);
+                                             _.First.Text == _.Second.Text);
 
     // Where a place in the file as it was before the last hand-in is in the file that hand-in made: a
     // paragraph after it moved on by the paragraphs Enter made, and a place in it after what was typed
@@ -480,21 +480,20 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditKey(string name) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen)
             {
-                if (!editOpen)
-                {
-                    return;
-                }
+                return;
+            }
 
-                // A key pressed while the pages are laid out again waits for them, then acts where the
-                // reader is in them.
-                await SettledAsync();
-                editNote = null;
-                await CommandAsync(name);
-                StateHasChanged();
-            });
+            // A key pressed while the pages are laid out again waits for them, then acts where the
+            // reader is in them.
+            await SettledAsync();
+            editNote = null;
+            await CommandAsync(name);
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript for HTML pasted, or dropped, into the paragraph being typed: the clipboard's
@@ -502,21 +501,20 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditPaste(string html, string text) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite)
             {
-                if (!editOpen ||
-                    !CanWrite)
-                {
-                    return;
-                }
+                return;
+            }
 
-                // Waits for an edit under way: where it goes is asked of the script afterwards.
-                await SettledAsync();
-                editNote = null;
-                await PasteAsync(html, text);
-                StateHasChanged();
-            });
+            // Waits for an edit under way: where it goes is asked of the script afterwards.
+            await SettledAsync();
+            editNote = null;
+            await PasteAsync(html, text);
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript when text selected — in the paragraph being typed, or across the pages — is
@@ -529,64 +527,63 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditDrop(int page, double x, double y, int offset, int paragraph, int place, bool copy) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite ||
+                handle is null)
             {
-                if (!editOpen ||
-                    !CanWrite ||
-                    handle is null)
-                {
-                    return;
-                }
+                return;
+            }
 
-                // What is selected is asked of the script, which hands in what was typed first.
-                if (await RequireAsync() is not {HasSelection: true} target)
-                {
-                    return;
-                }
+            // What is selected is asked of the script, which hands in what was typed first.
+            if (await RequireAsync() is not {HasSelection: true} target)
+            {
+                return;
+            }
 
-                var source = PlaceOf(target);
-                if (DropPlace(page, x, y, offset, paragraph, place) is not var (destination, at) ||
-                    sourceBytes is not { } bytes)
-                {
-                    beforeEdit = null;
-                    return;
-                }
+            var source = PlaceOf(target);
+            if (DropPlace(page, x, y, offset, paragraph, place) is not var (destination, at) ||
+                sourceBytes is not { } bytes)
+            {
+                beforeEdit = null;
+                return;
+            }
 
-                var options = await EditOptionsAsync();
-                var dropped = DocumentEditor.Drop(bytes, source.StartParagraph, source.StartOffset, source.EndParagraph, source.EndOffset, destination.Ordinal, at, copy, options);
-                if (ReferenceEquals(dropped.Document, bytes))
-                {
-                    // Dropped on itself, or where nothing can go: the caret goes to the drop, as Word's does.
-                    beforeEdit = null;
-                    await ResumeAsync(dropped.StartParagraph, dropped.StartOffset);
-                    StateHasChanged();
-                    return;
-                }
-
-                beforeEdit = source;
-                editLabel = copy ? "Copy" : "Move";
-                var edited = await ReviseAsync(
-                    current =>
-                    {
-                        if (ReferenceEquals(current, bytes))
-                        {
-                            return dropped.Document;
-                        }
-
-                        // Something else was made of the file meanwhile: dropped on that instead.
-                        dropped = DocumentEditor.Drop(current, source.StartParagraph, source.StartOffset, source.EndParagraph, source.EndOffset, destination.Ordinal, at, copy, options);
-                        return dropped.Document;
-                    },
-                    relayout: true,
-                    () => activeKey);
-                if (edited)
-                {
-                    await SelectDroppedAsync(dropped);
-                }
-
+            var options = await EditOptionsAsync();
+            var dropped = DocumentEditor.Drop(bytes, source.StartParagraph, source.StartOffset, source.EndParagraph, source.EndOffset, destination.Ordinal, at, copy, options);
+            if (ReferenceEquals(dropped.Document, bytes))
+            {
+                // Dropped on itself, or where nothing can go: the caret goes to the drop, as Word's does.
+                beforeEdit = null;
+                await ResumeAsync(dropped.StartParagraph, dropped.StartOffset);
                 StateHasChanged();
-            });
+                return;
+            }
+
+            beforeEdit = source;
+            editLabel = copy ? "Copy" : "Move";
+            var edited = await ReviseAsync(
+                current =>
+                {
+                    if (ReferenceEquals(current, bytes))
+                    {
+                        return dropped.Document;
+                    }
+
+                    // Something else was made of the file meanwhile: dropped on that instead.
+                    dropped = DocumentEditor.Drop(current, source.StartParagraph, source.StartOffset, source.EndParagraph, source.EndOffset, destination.Ordinal, at, copy, options);
+                    return dropped.Document;
+                },
+                relayout: true,
+                () => activeKey);
+            if (edited)
+            {
+                await SelectDroppedAsync(dropped);
+            }
+
+            StateHasChanged();
+        });
 
     // Where something is dropped: a point of a page, found as a click there is (page 0 or more), or a
     // place in the paragraph being typed, by its ordinal — which the hand-in before keeps, since the
@@ -620,71 +617,70 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditDropText(int page, double x, double y, int offset, int paragraph, int place, string html, string text) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite ||
+                handle is null)
             {
-                if (!editOpen ||
-                    !CanWrite ||
-                    handle is null)
+                return;
+            }
+
+            // What was typed in the open paragraph is handed in first; where the reader was is
+            // where undoing puts them back.
+            await SettledAsync();
+            editNote = null;
+            await TargetAsync();
+            if (DropPlace(page, x, y, offset, paragraph, place) is not var (destination, at))
+            {
+                beforeEdit = null;
+                return;
+            }
+
+            var content = PastedHtml.Read(html);
+            if (content.Count == 0)
+            {
+                content = text
+                    .Replace("\r\n", "\n")
+                    .Split('\n')
+                    .Select(_ => new PastedParagraph([new(_)]))
+                    .ToList();
+            }
+
+            if (content.All(_ => _.Text.Length == 0))
+            {
+                beforeEdit = null;
+                return;
+            }
+
+            var options = await EditOptionsAsync();
+            EditResult? result = null;
+            var pasted = await ReviseAsync(
+                _ =>
                 {
-                    return;
+                    result = DocumentEditor.Paste(_, destination.Ordinal, at, content, options);
+                    return result.Document;
+                },
+                relayout: true,
+                () => activeKey);
+            if (pasted &&
+                result is { } end)
+            {
+                // A space smart paste put before it is not the dropped text's.
+                var start = at;
+                if (end.Paragraph == destination.Ordinal &&
+                    start < end.Offset &&
+                    CharacterAt(destination.Ordinal, start) == ' ' &&
+                    !content[0].Text.StartsWith(' '))
+                {
+                    start++;
                 }
 
-                // What was typed in the open paragraph is handed in first; where the reader was is
-                // where undoing puts them back.
-                await SettledAsync();
-                editNote = null;
-                await TargetAsync();
-                if (DropPlace(page, x, y, offset, paragraph, place) is not var (destination, at))
-                {
-                    beforeEdit = null;
-                    return;
-                }
+                await SelectDroppedAsync(new(sourceBytes ?? [], destination.Ordinal, start, end.Paragraph, end.Offset));
+            }
 
-                var content = PastedHtml.Read(html);
-                if (content.Count == 0)
-                {
-                    content = text
-                        .Replace("\r\n", "\n")
-                        .Split('\n')
-                        .Select(_ => new PastedParagraph([new(_)]))
-                        .ToList();
-                }
-
-                if (content.All(_ => _.Text.Length == 0))
-                {
-                    beforeEdit = null;
-                    return;
-                }
-
-                var options = await EditOptionsAsync();
-                EditResult? result = null;
-                var pasted = await ReviseAsync(
-                    _ =>
-                    {
-                        result = DocumentEditor.Paste(_, destination.Ordinal, at, content, options);
-                        return result.Document;
-                    },
-                    relayout: true,
-                    () => activeKey);
-                if (pasted &&
-                    result is { } end)
-                {
-                    // A space smart paste put before it is not the dropped text's.
-                    var start = at;
-                    if (end.Paragraph == destination.Ordinal &&
-                        start < end.Offset &&
-                        CharacterAt(destination.Ordinal, start) == ' ' &&
-                        !content[0].Text.StartsWith(' '))
-                    {
-                        start++;
-                    }
-
-                    await SelectDroppedAsync(new(sourceBytes ?? [], destination.Ordinal, start, end.Paragraph, end.Offset));
-                }
-
-                StateHasChanged();
-            });
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript when a picture's file is dropped on the pages, where
@@ -693,51 +689,50 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditDropPicture(int page, double x, double y, int offset, int paragraph, int place, string name, byte[] data) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite ||
+                handle is null)
             {
-                if (!editOpen ||
-                    !CanWrite ||
-                    handle is null)
-                {
-                    return;
-                }
+                return;
+            }
 
-                await SettledAsync();
-                editNote = null;
-                await TargetAsync();
-                if (Picture(data, name) is not { } picture)
-                {
-                    beforeEdit = null;
-                    editNote = $"'{name}' is not a picture this can put in a document: choose a PNG, JPEG, GIF or BMP.";
-                    StateHasChanged();
-                    return;
-                }
-
-                if (DropPlace(page, x, y, offset, paragraph, place) is not var (destination, at))
-                {
-                    beforeEdit = null;
-                    return;
-                }
-
-                var options = await EditOptionsAsync();
-                EditResult? result = null;
-                var inserted = await ReviseAsync(
-                    _ =>
-                    {
-                        result = DocumentEditor.InsertPicture(_, destination.Ordinal, at, picture, options);
-                        return result.Document;
-                    },
-                    relayout: true,
-                    () => activeKey);
-                if (inserted &&
-                    result is {Paragraph: >= 0} end)
-                {
-                    await ResumeAsync(end.Paragraph, Math.Max(0, end.Offset - 1), end.Offset);
-                }
-
+            await SettledAsync();
+            editNote = null;
+            await TargetAsync();
+            if (Picture(data, name) is not { } picture)
+            {
+                beforeEdit = null;
+                editNote = $"'{name}' is not a picture this can put in a document: choose a PNG, JPEG, GIF or BMP.";
                 StateHasChanged();
-            });
+                return;
+            }
+
+            if (DropPlace(page, x, y, offset, paragraph, place) is not var (destination, at))
+            {
+                beforeEdit = null;
+                return;
+            }
+
+            var options = await EditOptionsAsync();
+            EditResult? result = null;
+            var inserted = await ReviseAsync(
+                _ =>
+                {
+                    result = DocumentEditor.InsertPicture(_, destination.Ordinal, at, picture, options);
+                    return result.Document;
+                },
+                relayout: true,
+                () => activeKey);
+            if (inserted &&
+                result is {Paragraph: >= 0} end)
+            {
+                await ResumeAsync(end.Paragraph, Math.Max(0, end.Offset - 1), end.Offset);
+            }
+
+            StateHasChanged();
+        });
 
     // The character at a place of a paragraph as the outline now reads it; null at a thing that is not
     // text, or past the end.
@@ -787,21 +782,20 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditResize(double width, double height) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite)
             {
-                if (!editOpen ||
-                    !CanWrite)
-                {
-                    return;
-                }
+                return;
+            }
 
-                // Waits for an edit under way: where it goes is asked of the script afterwards.
-                await SettledAsync();
-                editNote = null;
-                await ResizePictureAsync(width, height);
-                StateHasChanged();
-            });
+            // Waits for an edit under way: where it goes is asked of the script afterwards.
+            await SettledAsync();
+            editNote = null;
+            await ResizePictureAsync(width, height);
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript for Left at the start (-1) or Right at the end (1) of a paragraph left as it
@@ -809,26 +803,25 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditStep(int paragraph, int direction) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen ||
+                !CanWrite)
             {
-                if (!editOpen ||
-                    !CanWrite)
-                {
-                    return;
-                }
+                return;
+            }
 
-                // The paragraph named is one of the file being replaced.
-                if (revising)
-                {
-                    Busy();
-                    return;
-                }
+            // The paragraph named is one of the file being replaced.
+            if (revising)
+            {
+                Busy();
+                return;
+            }
 
-                placingAfter = false;
-                await CrossAsync(paragraph, direction);
-                StateHasChanged();
-            });
+            placingAfter = false;
+            await CrossAsync(paragraph, direction);
+            StateHasChanged();
+        });
 
     // Left and Right cross a paragraph mark one place at a time, as Word's do (WordProbe R-N-1): to the end
     // of the paragraph before in the same story, or the start of the one after, across a table's cells too.
@@ -850,21 +843,20 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditCancel(int id) =>
-        InvokeAsync(
-            () =>
+        InvokeAsync(() =>
+        {
+            if (session?.Id == id)
             {
-                if (session?.Id == id)
-                {
-                    session = null;
-                }
+                session = null;
+            }
 
-                if (superseded?.Id == id)
-                {
-                    superseded = null;
-                }
+            if (superseded?.Id == id)
+            {
+                superseded = null;
+            }
 
-                ExitIfClosed();
-            });
+            ExitIfClosed();
+        });
 
     // Goes on editing where an edit left off: the caret at offset, or the text up to `to` selected — a
     // header's or a footer's on the page given, or else the page the reader was last at.
@@ -923,22 +915,20 @@ public partial class MorphViewer
     /// <summary>Called from JavaScript when the Insert key turns Overtype on or off.</summary>
     [JSInvokable]
     public Task OnOvertype(bool on) =>
-        InvokeAsync(
-            () =>
-            {
-                overtype = on;
-                StateHasChanged();
-            });
+        InvokeAsync(() =>
+        {
+            overtype = on;
+            StateHasChanged();
+        });
 
     /// <summary>Called from JavaScript with a note for the status bar, as when the clipboard could not be read.</summary>
     [JSInvokable]
     public Task OnEditNote(string note) =>
-        InvokeAsync(
-            () =>
-            {
-                editNote = note;
-                StateHasChanged();
-            });
+        InvokeAsync(() =>
+        {
+            editNote = note;
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript for a button the script handles itself (<c>data-edit-command</c>), or its
@@ -946,19 +936,18 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditCommand(string command) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen)
             {
-                if (!editOpen)
-                {
-                    return;
-                }
+                return;
+            }
 
-                await SettledAsync();
-                editNote = null;
-                await CommandAsync(command);
-                StateHasChanged();
-            });
+            await SettledAsync();
+            editNote = null;
+            await CommandAsync(command);
+            StateHasChanged();
+        });
 
     // One of the editor's commands, by the name the script gives it: MorphEditor's table, which says when
     // each can run. The viewer has none.
@@ -972,17 +961,16 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnContextMenu(double x, double y) =>
-        InvokeAsync(
-            () =>
+        InvokeAsync(() =>
+        {
+            if (!editOpen)
             {
-                if (!editOpen)
-                {
-                    return;
-                }
+                return;
+            }
 
-                OpenContextMenu(x, y);
-                StateHasChanged();
-            });
+            OpenContextMenu(x, y);
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript for Escape while a menu or a dialog is open: that closes, and the key goes no
@@ -990,20 +978,19 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnMenuEscape() =>
-        InvokeAsync(
-            () =>
+        InvokeAsync(() =>
+        {
+            // A menu leaves the paragraph open under it; a dialog took the reader away from it.
+            var dialog = EscapeCancelsDialog;
+            CloseMenus();
+            StateHasChanged();
+            if (dialog)
             {
-                // A menu leaves the paragraph open under it; a dialog took the reader away from it.
-                var dialog = EscapeCancelsDialog;
-                CloseMenus();
-                StateHasChanged();
-                if (dialog)
-                {
-                    return ReturnToDocumentAsync();
-                }
+                return ReturnToDocumentAsync();
+            }
 
-                return Task.CompletedTask;
-            });
+            return Task.CompletedTask;
+        });
 
     // MorphEditor's: whether Escape now closes a dialog rather than a menu. The viewer has neither.
     internal virtual bool EscapeCancelsDialog => false;
@@ -1017,15 +1004,14 @@ public partial class MorphViewer
     public async Task<string?> OnEditLinkAt(int page, int offset)
     {
         string? address = null;
-        await InvokeAsync(
-            () =>
+        await InvokeAsync(() =>
+        {
+            if (editOpen &&
+                reviewMap.RunAt(page, offset) is { } run)
             {
-                if (editOpen &&
-                    reviewMap.RunAt(page, offset) is { } run)
-                {
-                    address = editMap.Link(run);
-                }
-            });
+                address = editMap.Link(run);
+            }
+        });
         return address;
     }
 
@@ -1035,17 +1021,16 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnEditGoToBookmark(string name) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            if (!editOpen)
             {
-                if (!editOpen)
-                {
-                    return;
-                }
+                return;
+            }
 
-                await FollowLinkAsync($"#{name}");
-                StateHasChanged();
-            });
+            await FollowLinkAsync($"#{name}");
+            StateHasChanged();
+        });
 
     /// <summary>
     /// Called from JavaScript when Escape is pressed in the ribbon's Font or Size box, which has put
@@ -1055,13 +1040,12 @@ public partial class MorphViewer
     /// </summary>
     [JSInvokable]
     public Task OnRibbonEscape() =>
-        InvokeAsync(
-            () =>
-            {
-                CloseMenus();
-                StateHasChanged();
-                return ReturnToDocumentAsync();
-            });
+        InvokeAsync(() =>
+        {
+            CloseMenus();
+            StateHasChanged();
+            return ReturnToDocumentAsync();
+        });
 
     // Back where the reader left the document, once something that took them away from it is done
     // with — Escape in the ribbon's boxes, a dialog cancelled — as a command run from the ribbon
@@ -1247,49 +1231,48 @@ public partial class MorphViewer
     /// <summary>Called from JavaScript for a character typed with text selected on the pages: it replaces the text.</summary>
     [JSInvokable]
     public Task OnEditTypeOver(string text) =>
-        InvokeAsync(
-            async () =>
+        InvokeAsync(async () =>
+        {
+            // Typed over text on pages being replaced: said, since the text may be about to move.
+            if (revising)
             {
-                // Typed over text on pages being replaced: said, since the text may be about to move.
-                if (revising)
-                {
-                    Busy();
-                    return;
-                }
+                Busy();
+                return;
+            }
 
-                if (!editOpen ||
-                    !CanWrite ||
-                    Selected() is not var (start, end))
-                {
-                    StateHasChanged();
-                    return;
-                }
-
-                // Undone, what was typed over is selected again (WordProbe R-U-2).
-                if (FromSelection() is { } target)
-                {
-                    beforeEdit = PlaceOf(target);
-                }
-
-                editNote = null;
-                var options = await EditOptionsAsync();
-                EditResult? result = null;
-                var edited = await ReviseAsync(
-                    _ =>
-                    {
-                        result = DocumentEditor.TypeOver(_, start, end, text, options);
-                        return result.Document;
-                    },
-                    relayout: true,
-                    () => activeKey);
-                if (edited &&
-                    result is {Paragraph: >= 0} typed)
-                {
-                    await ResumeAsync(typed.Paragraph, typed.Offset);
-                }
-
+            if (!editOpen ||
+                !CanWrite ||
+                Selected() is not var (start, end))
+            {
                 StateHasChanged();
-            });
+                return;
+            }
+
+            // Undone, what was typed over is selected again (WordProbe R-U-2).
+            if (FromSelection() is { } target)
+            {
+                beforeEdit = PlaceOf(target);
+            }
+
+            editNote = null;
+            var options = await EditOptionsAsync();
+            EditResult? result = null;
+            var edited = await ReviseAsync(
+                _ =>
+                {
+                    result = DocumentEditor.TypeOver(_, start, end, text, options);
+                    return result.Document;
+                },
+                relayout: true,
+                () => activeKey);
+            if (edited &&
+                result is {Paragraph: >= 0} typed)
+            {
+                await ResumeAsync(typed.Paragraph, typed.Offset);
+            }
+
+            StateHasChanged();
+        });
 
     internal async Task DeleteAsync()
     {

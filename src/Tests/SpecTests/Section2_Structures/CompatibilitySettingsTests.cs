@@ -21,7 +21,10 @@ public class CompatibilitySettingsTests
     [Arguments(15)]
     public async Task CompatibilitySettings_CompatibilityMode_CanBeSet(int mode)
     {
-        var settings = new CompatibilitySettings { CompatibilityMode = mode };
+        var settings = new CompatibilitySettings
+        {
+            CompatibilityMode = mode
+        };
         await Assert.That(settings.CompatibilityMode).IsEqualTo(mode);
     }
 
@@ -33,7 +36,10 @@ public class CompatibilitySettingsTests
     [Arguments(16, false)]
     public async Task CompatibilitySettings_UseLegacyTableLineSpacing_BasedOnMode(int mode, bool expectedLegacy)
     {
-        var settings = new CompatibilitySettings { CompatibilityMode = mode };
+        var settings = new CompatibilitySettings
+        {
+            CompatibilityMode = mode
+        };
         await Assert.That(settings.UseLegacyTableLineSpacing).IsEqualTo(expectedLegacy);
     }
 
@@ -45,7 +51,10 @@ public class CompatibilitySettingsTests
     [Arguments(16, true)]
     public async Task CompatibilitySettings_AddLineSpacingToTableCells_BasedOnMode(int mode, bool expectedAdd)
     {
-        var settings = new CompatibilitySettings { CompatibilityMode = mode };
+        var settings = new CompatibilitySettings
+        {
+            CompatibilityMode = mode
+        };
         await Assert.That(settings.AddLineSpacingToTableCells).IsEqualTo(expectedAdd);
     }
 

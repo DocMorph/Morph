@@ -141,8 +141,8 @@ static class DocumentExportHelpers
     // when they differ; ties (and level-less items) fall through to the visual indent.
     static bool IsShallower(ListNode ancestor, ListNode node)
     {
-        if (ancestor.Level is {} ancestorLevel &&
-            node.Level is {} nodeLevel &&
+        if (ancestor.Level is { } ancestorLevel &&
+            node.Level is { } nodeLevel &&
             ancestorLevel != nodeLevel)
         {
             return ancestorLevel < nodeLevel;
@@ -194,7 +194,7 @@ static class DocumentExportHelpers
                 return false;
             }
 
-            if (run.InlineShapeGroup is {} shapeGroup &&
+            if (run.InlineShapeGroup is { } shapeGroup &&
                 (vectorShapesRender || shapeGroup.Shapes.Any(_ => _.ImageData != null)))
             {
                 return false;
@@ -401,7 +401,9 @@ static class DocumentExportHelpers
             }
 
             value += previous != 0 &&
-                     previous < digit ? digit - 2 * previous : digit;
+                     previous < digit
+                ? digit - 2 * previous
+                : digit;
             previous = digit;
             matched++;
         }

@@ -6,7 +6,11 @@ public class BookmarksTests
     [Test]
     public async Task Bookmark_RequiresIdAndName()
     {
-        var bookmark = new Bookmark { Id = "1", Name = "intro" };
+        var bookmark = new Bookmark
+        {
+            Id = "1",
+            Name = "intro"
+        };
         await Assert.That(bookmark.Id).IsEqualTo("1");
         await Assert.That(bookmark.Name).IsEqualTo("intro");
     }

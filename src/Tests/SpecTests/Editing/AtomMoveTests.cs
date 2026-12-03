@@ -141,13 +141,12 @@ public class AtomMoveTests
     // The paragraph's text, with a picture as ▣ and a field as {F}.
     static string Spelt(byte[] docx) =>
         string.Concat(
-            DocumentOutline.Read(docx).Paragraphs[0].Units.Select(
-                _ => _.Kind switch
-                {
-                    EditUnitKind.Drawing => "▣",
-                    EditUnitKind.Field => "{F}",
-                    _ => _.Text
-                }));
+            DocumentOutline.Read(docx).Paragraphs[0].Units.Select(_ => _.Kind switch
+            {
+                EditUnitKind.Drawing => "▣",
+                EditUnitKind.Field => "{F}",
+                _ => _.Text
+            }));
 
     static int Notes(byte[] docx) =>
         Read(docx, _ => _.MainDocumentPart!.FootnotesPart!.Footnotes!.Elements<OoxmlFootnote>().Count(note => note.Id?.Value > 0));

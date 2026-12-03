@@ -150,17 +150,24 @@ public class FootnoteLayoutTests
     {
         var table = new TableElement
         {
-            Rows = [
+            Rows =
+            [
                 new()
                 {
-                    Cells = [
+                    Cells =
+                    [
                         new()
                         {
                             Properties = new(),
                             Content = [Paragraph("cell", footnote: "2")]
-                        }]
-                }],
-            Properties = new() { GridColumnWidths = [260] }
+                        }
+                    ]
+                }
+            ],
+            Properties = new()
+            {
+                GridColumnWidths = [260]
+            }
         };
         List<DocumentElement> elements = [Paragraph("Body", footnote: "1"), table, Paragraph("Again", footnote: "1")];
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
@@ -182,7 +189,10 @@ public class FootnoteLayoutTests
     {
         var notes = Notes() with
         {
-            Endnotes = new Dictionary<string, IReadOnlyList<DocumentElement>> { ["1"] = [Paragraph("Endnote one.")] }
+            Endnotes = new Dictionary<string, IReadOnlyList<DocumentElement>>
+            {
+                ["1"] = [Paragraph("Endnote one.")]
+            }
         };
 
         // A short body: the rule follows it and the note follows the rule, on page 1.
@@ -212,16 +222,40 @@ public class FootnoteLayoutTests
         var table = new TableElement
         {
             Properties = new(),
-            Rows = [new() { Cells = [new() { Content = [Paragraph("in a cell")], Properties = new() }] }]
+            Rows =
+            [
+                new()
+                {
+                    Cells =
+                    [
+                        new()
+                        {
+                            Content = [Paragraph("in a cell")],
+                            Properties = new()
+                        }
+                    ]
+                }
+            ]
         };
         var notes = new DocumentNotes(
-            new Dictionary<string, IReadOnlyList<DocumentElement>> { ["1"] = [Paragraph("Note one."), table] },
+            new Dictionary<string, IReadOnlyList<DocumentElement>>
+            {
+                ["1"] = [Paragraph("Note one."), table]
+            },
             new Dictionary<string, IReadOnlyList<DocumentElement>>(),
             DocumentNotes.DefaultSeparator(),
             DocumentNotes.DefaultSeparator(),
             DocumentNotes.DefaultSeparator(),
             DocumentNotes.DefaultSeparator());
-        var page = new PageSettings { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+        var page = new PageSettings
+        {
+            WidthPoints = 300,
+            HeightPoints = 300,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
 
         var document = new Fragmenter(LayoutTestFonts.Measurer)
             .Layout([Paragraph("Body", footnote: "1")], page, notes: notes);
@@ -251,17 +285,56 @@ public class FootnoteLayoutTests
 
     static ParagraphElement Paragraph(string text, string? footnote = null, string? endnote = null)
     {
-        List<Run> runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }];
+        List<Run> runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ];
         if (footnote != null)
         {
-            runs.Add(new() { Text = "1", Properties = new() { FontFamily = "Aptos", FontSizePoints = 11, VerticalAlignment = VerticalRunAlignment.Superscript }, FootnoteReferenceId = footnote });
+            runs.Add(new()
+            {
+                Text = "1",
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11,
+                    VerticalAlignment = VerticalRunAlignment.Superscript
+                },
+                FootnoteReferenceId = footnote
+            });
         }
 
         if (endnote != null)
         {
-            runs.Add(new() { Text = "i", Properties = new() { FontFamily = "Aptos", FontSizePoints = 11, VerticalAlignment = VerticalRunAlignment.Superscript }, EndnoteReferenceId = endnote });
+            runs.Add(new()
+            {
+                Text = "i",
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11,
+                    VerticalAlignment = VerticalRunAlignment.Superscript
+                },
+                EndnoteReferenceId = endnote
+            });
         }
 
-        return new() { Runs = runs, Properties = new() { SpacingAfterPoints = 0, LineSpacingMultiplier = 1 } };
+        return new()
+        {
+            Runs = runs,
+            Properties = new()
+            {
+                SpacingAfterPoints = 0,
+                LineSpacingMultiplier = 1
+            }
+        };
     }
 }

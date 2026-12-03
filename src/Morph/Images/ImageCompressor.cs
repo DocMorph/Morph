@@ -88,8 +88,11 @@ public static class ImageCompressor
     public static IReadOnlyList<ImageReport> Inspect(Stream package, ImageCompressionOptions? options = null)
     {
         using var archive = new ZipArchive(package, ZipArchiveMode.Read, leaveOpen: true);
-        return [.. Plan(archive, options ?? new(), encode: false)
-            .Select(_ => _.Report)];
+        return
+        [
+            .. Plan(archive, options ?? new(), encode: false)
+                .Select(_ => _.Report)
+        ];
     }
 
     static List<PlannedImage> Plan(ZipArchive archive, ImageCompressionOptions options, bool encode)
@@ -156,7 +159,9 @@ public static class ImageCompressor
         // absent from widths means no drawing states a size for it, so there is nothing to say how
         // many pixels it needs and it must not be resampled
         var drawnInches = widths.TryGetValue(partName, out var inches) &&
-                          inches > 0 ? inches : (double?) null;
+                          inches > 0
+            ? inches
+            : (double?) null;
         var renderedDpi = drawnInches is null ? null : probe.Width / drawnInches;
 
         var targetWidth = TargetWidth(probe, options, drawnInches, renderedDpi);
@@ -227,9 +232,9 @@ public static class ImageCompressor
     /// </summary>
     static int TargetWidth(ImageProbe probe, ImageCompressionOptions options, double? drawnInches, double? renderedDpi)
     {
-        if (options.TargetDpi is not {} targetDpi ||
+        if (options.TargetDpi is not { } targetDpi ||
             targetDpi <= 0 ||
-            drawnInches is not {} inches ||
+            drawnInches is not { } inches ||
             renderedDpi <= targetDpi)
         {
             return probe.Width;
@@ -241,8 +246,8 @@ public static class ImageCompressor
     static string TargetContentType(string contentType, ImageProbe probe, ImageCompressionOptions options)
     {
         if (options.ConvertOpaquePngToJpeg &&
-                !probe.HasTranslucency &&
-                ImageMediaTypes.Matches(contentType, ImageMediaTypes.Png))
+            !probe.HasTranslucency &&
+            ImageMediaTypes.Matches(contentType, ImageMediaTypes.Png))
         {
             return ImageMediaTypes.Jpeg;
         }
@@ -298,7 +303,7 @@ public static class ImageCompressor
 
             using var destination = copy.Open();
 
-            if (replacement?.Replacement is {} bytes)
+            if (replacement?.Replacement is { } bytes)
             {
                 destination.Write(bytes);
                 continue;
@@ -390,7 +395,7 @@ public static class ImageCompressor
 
             partName.Value = $"/{renamed}";
 
-            if (replacements[declared].NewContentType is {} contentType)
+            if (replacements[declared].NewContentType is { } contentType)
             {
                 declaration.SetAttributeValue("ContentType", contentType);
             }

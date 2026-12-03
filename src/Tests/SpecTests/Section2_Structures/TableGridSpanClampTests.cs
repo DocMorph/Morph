@@ -59,7 +59,10 @@ public class TableGridSpanClampTests
         var table = new Table(
             new W.TableRow(
                 new W.TableCell(
-                    new W.TableCellProperties(new GridSpan { Val = gridSpan }),
+                    new W.TableCellProperties(new GridSpan
+                    {
+                        Val = gridSpan
+                    }),
                     new Paragraph(new W.Run(new Text("x"))))));
 
         var stream = new MemoryStream();

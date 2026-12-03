@@ -253,7 +253,7 @@ static class DrawingExtents
     static double? Emus(XElement element, string name)
     {
         if (double.TryParse(element.Attribute(name)?.Value, CultureInfo.InvariantCulture, out var value) &&
-                value > 0)
+            value > 0)
         {
             return value;
         }

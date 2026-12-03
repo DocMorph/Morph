@@ -1,6 +1,7 @@
 // The viewer's review pane end to end, on the real WASM runtime in a real browser: that is where the
 // comments' ranges are painted, a selection is read back as a place in the document, and an edited
 // document is laid out again and swapped in under the reader.
+
 public partial class SnapshotTests
 {
     static byte[] TrackedChanges { get; } = File.ReadAllBytes(ProjectFiles.corpus.tracked_changes_docx);
@@ -271,7 +272,11 @@ public partial class SnapshotTests
                 selection.addRange(range);
             }
             """,
-            new[] { start, end });
+            new[]
+            {
+                start,
+                end
+            });
 
     // Clicks the middle of one character of the first page's text.
     static async Task ClickTextAsync(IPage page, int offset, MouseButton button = MouseButton.Left)

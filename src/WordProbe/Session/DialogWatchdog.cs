@@ -1,6 +1,7 @@
 // Watches for a Word-owned window other than the document window taking the foreground: a dialog, or
 // a pane that took focus. Win32 only, no COM, so it can run on its own thread while the STA thread is
 // blocked inside a rejected call.
+
 record DialogInfo(string ClassName, string Title, DateTime SeenAt)
 {
     /// <summary>The text of the dialog's controls (its message, its radio buttons, its buttons), where Win32 can read them.</summary>

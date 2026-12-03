@@ -327,9 +327,21 @@ public class HtmlExporterTests
         var shaded = new ParagraphElement
         {
             Runs = [TextRun("quote")],
-            Properties = new() { BackgroundColorHex = "454C02" }
+            Properties = new()
+            {
+                BackgroundColorHex = "454C02"
+            }
         };
-        var html = HtmlExporter.Export(Doc(Table(new TableRow { Cells = [new() { Content = [shaded] }] })));
+        var html = HtmlExporter.Export(Doc(Table(new TableRow
+        {
+            Cells =
+            [
+                new()
+                {
+                    Content = [shaded]
+                }
+            ]
+        })));
 
         await Assert.That(html).Contains("background-color: #454c02");
     }

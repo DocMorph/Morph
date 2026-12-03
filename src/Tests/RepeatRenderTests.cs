@@ -22,40 +22,88 @@ public class RepeatRenderTests
     [Test]
     public async Task Word_png_is_byte_identical_on_a_second_render()
     {
-        await Same(() => new SkiaDocumentConverter().ConvertToImageData(word, new() { FontDirectory = fonts }));
-        await Same(() => new ImageSharpDocumentConverter().ConvertToImageData(word, new() { FontDirectory = fonts }));
+        await Same(() => new SkiaDocumentConverter().ConvertToImageData(word, new()
+        {
+            FontDirectory = fonts
+        }));
+        await Same(() => new ImageSharpDocumentConverter().ConvertToImageData(word, new()
+        {
+            FontDirectory = fonts
+        }));
     }
 
     [Test]
     public async Task Excel_png_is_byte_identical_on_a_second_render()
     {
-        await Same(() => new SkiaExcelConverter().ConvertToImageData(excel, new() { FontDirectory = fonts }));
-        await Same(() => new ImageSharpExcelConverter().ConvertToImageData(excel, new() { FontDirectory = fonts }));
+        await Same(() => new SkiaExcelConverter().ConvertToImageData(excel, new()
+        {
+            FontDirectory = fonts
+        }));
+        await Same(() => new ImageSharpExcelConverter().ConvertToImageData(excel, new()
+        {
+            FontDirectory = fonts
+        }));
     }
 
     [Test]
     public async Task PowerPoint_png_is_byte_identical_on_a_second_render()
     {
         var deck = Deck();
-        await Same(() => new SkiaPowerPointConverter().ConvertToImageData(deck, new() { FontDirectory = fonts }));
-        await Same(() => new ImageSharpPowerPointConverter().ConvertToImageData(deck, new() { FontDirectory = fonts }));
+        await Same(() => new SkiaPowerPointConverter().ConvertToImageData(deck, new()
+        {
+            FontDirectory = fonts
+        }));
+        await Same(() => new ImageSharpPowerPointConverter().ConvertToImageData(deck, new()
+        {
+            FontDirectory = fonts
+        }));
     }
 
     [Test]
     public async Task Html_png_is_byte_identical_on_a_second_render()
     {
-        await Same(() => new SkiaHtmlConverter().ConvertToImageData(html, new() { FontDirectory = fonts }).GetAwaiter().GetResult());
-        await Same(() => new ImageSharpHtmlConverter().ConvertToImageData(html, new() { FontDirectory = fonts }).GetAwaiter().GetResult());
+        await Same(() => new SkiaHtmlConverter().ConvertToImageData(html, new()
+        {
+            FontDirectory = fonts
+        }).GetAwaiter().GetResult());
+        await Same(() => new ImageSharpHtmlConverter().ConvertToImageData(html, new()
+        {
+            FontDirectory = fonts
+        }).GetAwaiter().GetResult());
     }
 
     [Test]
     public async Task Pdf_is_byte_identical_on_a_second_render()
     {
         var deck = Deck();
-        await Same(() => [PdfDocumentConverter.ConvertToPdf(word, new() { FontDirectory = fonts })]);
-        await Same(() => [PdfExcelConverter.ConvertToPdf(excel, new() { FontDirectory = fonts })]);
-        await Same(() => [PdfPowerPointConverter.ConvertToPdf(deck, new() { FontDirectory = fonts })]);
-        await Same(() => [PdfHtmlConverter.ConvertToPdf(html, new() { FontDirectory = fonts }).GetAwaiter().GetResult()]);
+        await Same(() =>
+        [
+            PdfDocumentConverter.ConvertToPdf(word, new()
+            {
+                FontDirectory = fonts
+            })
+        ]);
+        await Same(() =>
+        [
+            PdfExcelConverter.ConvertToPdf(excel, new()
+            {
+                FontDirectory = fonts
+            })
+        ]);
+        await Same(() =>
+        [
+            PdfPowerPointConverter.ConvertToPdf(deck, new()
+            {
+                FontDirectory = fonts
+            })
+        ]);
+        await Same(() =>
+        [
+            PdfHtmlConverter.ConvertToPdf(html, new()
+            {
+                FontDirectory = fonts
+            }).GetAwaiter().GetResult()
+        ]);
     }
 
     static async Task Same(Func<IReadOnlyList<byte[]>> render)

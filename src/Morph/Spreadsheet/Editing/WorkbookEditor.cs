@@ -209,7 +209,9 @@ static partial class WorkbookEditor
 
     /// <summary>Works a workbook's formulas out again and writes their values in.</summary>
     public static byte[] Recalculate(byte[] xlsx, DateTime now) =>
-        Edit(xlsx, now, _ => { });
+        Edit(xlsx, now, _ =>
+        {
+        });
 
     // Opens a copy of the workbook for writing, makes the edit, works the formulas out (unless now is
     // null, for an edit that changes no value) and returns the edited file.

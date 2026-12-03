@@ -202,6 +202,7 @@ public class NumberingTests
                 {
                     return paragraph;
                 }
+
                 if (element is TableElement table)
                 {
                     foreach (var row in table.Rows)
@@ -212,6 +213,7 @@ public class NumberingTests
                     }
                 }
             }
+
             return null;
         }
 
@@ -237,13 +239,19 @@ public class NumberingTests
         await Assert.That(texts).IsEquivalentTo(new List<string>
         {
             // Introductions
-            "I.",  "a.", "b.",
+            "I.",
+            "a.",
+            "b.",
             // New business
-            "II.", "a.", "b.",
+            "II.",
+            "a.",
+            "b.",
             // Old business
-            "III.","a.",
+            "III.",
+            "a.",
             // Conclusion
-            "IV.", "a."
+            "IV.",
+            "a."
         });
     }
 }

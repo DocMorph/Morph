@@ -7,6 +7,7 @@ sealed record ParagraphProperties
 
     /// <summary><c>w:textAlignment</c>: where the line's smaller runs sit against its largest.</summary>
     public FontAlignment FontAlignment { get; init; }
+
     public double SpacingBeforePoints { get; init; }
 
     /// <summary>
@@ -17,6 +18,7 @@ sealed record ParagraphProperties
     /// 11.25pt after and its own 12pt before puts it, and its second page starts a line further on.
     /// </summary>
     public bool AddsSpacingBefore { get; init; }
+
     // OpenXML default when not specified
     public double SpacingAfterPoints { get; init; }
 
@@ -284,6 +286,7 @@ sealed record ParagraphProperties
                 return true;
             }
         }
+
         return false;
     }
 

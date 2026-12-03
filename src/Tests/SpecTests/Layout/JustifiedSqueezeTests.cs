@@ -8,7 +8,11 @@
 /// </summary>
 public class JustifiedSqueezeTests
 {
-    static readonly CanonicalParagraphMeasurer squeezing = new(LayoutTestFonts.Resolve, compatibility: new() {CompatibilityMode = 15});
+    static readonly CanonicalParagraphMeasurer squeezing = new(LayoutTestFonts.Resolve, compatibility: new()
+    {
+        CompatibilityMode = 15
+    });
+
     static readonly CanonicalParagraphMeasurer plain = new(LayoutTestFonts.Resolve);
 
     // A line's last word is 14 letters where the kind is "longlast", so the line one word shorter is
@@ -26,8 +30,22 @@ public class JustifiedSqueezeTests
     static ParagraphElement Justified(string family, double size, string[] words) =>
         new()
         {
-            Properties = new() {Alignment = TextAlignment.Justify},
-            Runs = [new() {Text = string.Join(' ', words), Properties = new() {FontFamily = family, FontSizePoints = size}}]
+            Properties = new()
+            {
+                Alignment = TextAlignment.Justify
+            },
+            Runs =
+            [
+                new()
+                {
+                    Text = string.Join(' ', words),
+                    Properties = new()
+                    {
+                        FontFamily = family,
+                        FontSizePoints = size
+                    }
+                }
+            ]
         };
 
     static int FirstLineLetters(CanonicalParagraphMeasurer measurer, ParagraphElement paragraph, int measurePixels)
@@ -103,7 +121,18 @@ public class JustifiedSqueezeTests
         var paragraph = new ParagraphElement
         {
             Properties = new(),
-            Runs = [new() {Text = string.Join(' ', words), Properties = new() {FontFamily = "Calibri", FontSizePoints = 12}}]
+            Runs =
+            [
+                new()
+                {
+                    Text = string.Join(' ', words),
+                    Properties = new()
+                    {
+                        FontFamily = "Calibri",
+                        FontSizePoints = 12
+                    }
+                }
+            ]
         };
 
         await Assert.That(FirstLineLetters(squeezing, paragraph, 741)).IsEqualTo(16 * 4);

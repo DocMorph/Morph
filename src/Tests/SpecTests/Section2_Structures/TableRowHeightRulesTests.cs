@@ -223,7 +223,14 @@ public class TableRowHeightRulesTests
         static ParagraphElement Paragraph(double before, double after, bool contextual) =>
             new()
             {
-                Runs = [new() {Text = "a", Properties = new()}],
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "a",
+                        Properties = new()
+                    }
+                ],
                 Properties = new()
                 {
                     StyleId = "S",
@@ -379,21 +386,77 @@ public class TableRowHeightRulesTests
         static TableCell Plain(double bottom) =>
             new()
             {
-                Content = [new ParagraphElement { Runs = [new() { Text = "x", Properties = new() }], Properties = new() }],
-                Properties = new() { Padding = new(0, 0, bottom, 0) }
+                Content =
+                [
+                    new ParagraphElement
+                    {
+                        Runs =
+                        [
+                            new()
+                            {
+                                Text = "x",
+                                Properties = new()
+                            }
+                        ],
+                        Properties = new()
+                    }
+                ],
+                Properties = new()
+                {
+                    Padding = new(0, 0, bottom, 0)
+                }
             };
 
         var merged = new TableCell
         {
-            Content = [.. Enumerable.Range(0, 8).Select(_ => new ParagraphElement { Runs = [new() { Text = "line", Properties = new() }], Properties = new() })],
-            Properties = new() { VerticalMerge = VerticalMergeType.Restart }
+            Content =
+            [
+                .. Enumerable.Range(0, 8).Select(_ => new ParagraphElement
+                {
+                    Runs =
+                    [
+                        new()
+                        {
+                            Text = "line",
+                            Properties = new()
+                        }
+                    ],
+                    Properties = new()
+                })
+            ],
+            Properties = new()
+            {
+                VerticalMerge = VerticalMergeType.Restart
+            }
         };
         var table = new TableElement
         {
             Rows =
             [
-                new() { Cells = [Plain(onHead ? 40 : 0), merged] },
-                new() { Cells = [Plain(onHead ? 0 : 40), new() { Content = [new ParagraphElement { Runs = [] }], Properties = new() { VerticalMerge = VerticalMergeType.Continue } }] }
+                new()
+                {
+                    Cells = [Plain(onHead ? 40 : 0), merged]
+                },
+                new()
+                {
+                    Cells =
+                    [
+                        Plain(onHead ? 0 : 40), new()
+                        {
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs = []
+                                }
+                            ],
+                            Properties = new()
+                            {
+                                VerticalMerge = VerticalMergeType.Continue
+                            }
+                        }
+                    ]
+                }
             ]
         };
 
@@ -411,16 +474,47 @@ public class TableRowHeightRulesTests
         static ParagraphElement Title() =>
             new()
             {
-                Runs = [new() { Text = "Title", Properties = new() }],
-                Properties = new() { StyleId = "Title", ContextualSpacing = true, SpacingAfterPoints = 8 }
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "Title",
+                        Properties = new()
+                    }
+                ],
+                Properties = new()
+                {
+                    StyleId = "Title",
+                    ContextualSpacing = true,
+                    SpacingAfterPoints = 8
+                }
             };
 
         var cell = new TableCell
         {
-            Content = [Title(), new WordArtElement { Text = "&", WidthPoints = 50, HeightPoints = 50, SpacingAfterPoints = 8 }, Title()],
+            Content =
+            [
+                Title(), new WordArtElement
+                {
+                    Text = "&",
+                    WidthPoints = 50,
+                    HeightPoints = 50,
+                    SpacingAfterPoints = 8
+                },
+                Title()
+            ],
             Properties = new()
         };
-        var table = new TableElement { Rows = [new() { Cells = [cell] }] };
+        var table = new TableElement
+        {
+            Rows =
+            [
+                new()
+                {
+                    Cells = [cell]
+                }
+            ]
+        };
 
         var heights = TableHeightCalculator.CalculateRowHeights(table, [100f], new StubMeasurer());
 

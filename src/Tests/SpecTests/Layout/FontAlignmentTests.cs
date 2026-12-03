@@ -10,10 +10,30 @@ public class FontAlignmentTests
             {
                 Runs =
                 [
-                    new() { Text = "Hx", Properties = new() { FontFamily = "Arial", FontSizePoints = 6 } },
-                    new() { Text = "Hx", Properties = new() { FontFamily = "Arial", FontSizePoints = 24 } }
+                    new()
+                    {
+                        Text = "Hx",
+                        Properties = new()
+                        {
+                            FontFamily = "Arial",
+                            FontSizePoints = 6
+                        }
+                    },
+                    new()
+                    {
+                        Text = "Hx",
+                        Properties = new()
+                        {
+                            FontFamily = "Arial",
+                            FontSizePoints = 24
+                        }
+                    }
                 ],
-                Properties = new() { FontAlignment = alignment, LineSpacingMultiplier = 1 }
+                Properties = new()
+                {
+                    FontAlignment = alignment,
+                    LineSpacingMultiplier = 1
+                }
             },
             400)[0].Runs;
 

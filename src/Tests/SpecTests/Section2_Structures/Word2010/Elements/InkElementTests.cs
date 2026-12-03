@@ -27,8 +27,16 @@ public class InkElementTests
             {
                 Points = new List<InkPoint>
                 {
-                    new() { X = 0, Y = 0 },
-                    new() { X = 100, Y = 50 }
+                    new()
+                    {
+                        X = 0,
+                        Y = 0
+                    },
+                    new()
+                    {
+                        X = 100,
+                        Y = 50
+                    }
                 }
             }
         ];
@@ -49,12 +57,19 @@ public class InkElementTests
     {
         var stroke = new InkStroke
         {
-            Points = new List<InkPoint> { new() { X = 0, Y = 0 } }
+            Points = new List<InkPoint>
+            {
+                new()
+                {
+                    X = 0,
+                    Y = 0
+                }
+            }
         };
 
         await Assert.That(stroke.ColorHex).IsEqualTo("000000");
         await Assert.That(stroke.WidthPoints).IsEqualTo(1.5);
-        await Assert.That(stroke.Transparency).IsEqualTo((byte)0);
+        await Assert.That(stroke.Transparency).IsEqualTo((byte) 0);
         await Assert.That(stroke.PenTip).IsEqualTo(InkPenTip.Ellipse);
         await Assert.That(stroke.IsHighlighter).IsFalse();
     }
@@ -64,7 +79,14 @@ public class InkElementTests
     {
         var stroke = new InkStroke
         {
-            Points = new List<InkPoint> { new() { X = 0, Y = 0 } },
+            Points = new List<InkPoint>
+            {
+                new()
+                {
+                    X = 0,
+                    Y = 0
+                }
+            },
             ColorHex = "FF0000"
         };
 
@@ -81,7 +103,14 @@ public class InkElementTests
     {
         var stroke = new InkStroke
         {
-            Points = new List<InkPoint> { new() { X = 0, Y = 0 } },
+            Points = new List<InkPoint>
+            {
+                new()
+                {
+                    X = 0,
+                    Y = 0
+                }
+            },
             WidthPoints = width
         };
 
@@ -93,7 +122,14 @@ public class InkElementTests
     {
         var stroke = new InkStroke
         {
-            Points = new List<InkPoint> { new() { X = 0, Y = 0 } },
+            Points = new List<InkPoint>
+            {
+                new()
+                {
+                    X = 0,
+                    Y = 0
+                }
+            },
             PenTip = InkPenTip.Rectangle
         };
 
@@ -105,7 +141,14 @@ public class InkElementTests
     {
         var stroke = new InkStroke
         {
-            Points = new List<InkPoint> { new() { X = 0, Y = 0 } },
+            Points = new List<InkPoint>
+            {
+                new()
+                {
+                    X = 0,
+                    Y = 0
+                }
+            },
             IsHighlighter = true
         };
 
@@ -115,7 +158,11 @@ public class InkElementTests
     [Test]
     public async Task InkPoint_RequiredProperties_CanBeSet()
     {
-        var point = new InkPoint { X = 50.5, Y = 100.25 };
+        var point = new InkPoint
+        {
+            X = 50.5,
+            Y = 100.25
+        };
 
         await Assert.That(point.X).IsEqualTo(50.5);
         await Assert.That(point.Y).IsEqualTo(100.25);
@@ -124,14 +171,23 @@ public class InkElementTests
     [Test]
     public async Task InkPoint_Pressure_IsOptional()
     {
-        var point = new InkPoint { X = 0, Y = 0 };
+        var point = new InkPoint
+        {
+            X = 0,
+            Y = 0
+        };
         await Assert.That(point.Pressure).IsNull();
     }
 
     [Test]
     public async Task InkPoint_Pressure_CanBeSet()
     {
-        var point = new InkPoint { X = 0, Y = 0, Pressure = 0.75 };
+        var point = new InkPoint
+        {
+            X = 0,
+            Y = 0,
+            Pressure = 0.75
+        };
         await Assert.That(point.Pressure).IsEqualTo(0.75);
     }
 
@@ -148,8 +204,16 @@ public class InkElementTests
                 {
                     Points = new List<InkPoint>
                     {
-                        new() { X = 0, Y = 0 },
-                        new() { X = 100, Y = 100 }
+                        new()
+                        {
+                            X = 0,
+                            Y = 0
+                        },
+                        new()
+                        {
+                            X = 100,
+                            Y = 100
+                        }
                     },
                     ColorHex = "FF0000"
                 },
@@ -157,8 +221,16 @@ public class InkElementTests
                 {
                     Points = new List<InkPoint>
                     {
-                        new() { X = 0, Y = 100 },
-                        new() { X = 100, Y = 0 }
+                        new()
+                        {
+                            X = 0,
+                            Y = 100
+                        },
+                        new()
+                        {
+                            X = 100,
+                            Y = 0
+                        }
                     },
                     ColorHex = "0000FF"
                 }

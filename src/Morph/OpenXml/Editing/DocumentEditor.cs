@@ -396,7 +396,10 @@ static partial class DocumentEditor
                 marks[moving] = (char) (firstMark + marks.Count);
             }
 
-            var before = new List<List<Old>> {new()};
+            var before = new List<List<Old>>
+            {
+                new()
+            };
             var bounds = new List<Unit>();
             var dropped = new List<Unit>();
             for (var index = 0; index < units.Count; index++)
@@ -425,7 +428,10 @@ static partial class DocumentEditor
                 }
             }
 
-            var after = new List<List<Fresh>> {new()};
+            var after = new List<List<Fresh>>
+            {
+                new()
+            };
             for (var index = 0; index < content.Count; index++)
             {
                 if (index > 0)
@@ -465,7 +471,7 @@ static partial class DocumentEditor
 
                     foreach (var character in Clean(item.Text))
                     {
-                        after[^1].Add(new(character, Math.Max(item.Unit, -1), item.Format, false, item is { Struck: true, Unit: >= 0 }, item.Typed));
+                        after[^1].Add(new(character, Math.Max(item.Unit, -1), item.Format, false, item is {Struck: true, Unit: >= 0}, item.Typed));
                     }
                 }
             }
@@ -652,7 +658,12 @@ static partial class DocumentEditor
             {
                 steps = steps
                     .Where(_ => !(_.Kind == StepKind.Insert && fresh[_.New].Struck))
-                    .Select(_ => _.Kind == StepKind.Keep && fresh[_.New].Struck ? _ with {Kind = StepKind.Delete} : _)
+                    .Select(_ => _.Kind == StepKind.Keep && fresh[_.New].Struck
+                        ? _ with
+                        {
+                            Kind = StepKind.Delete
+                        }
+                        : _)
                     .ToList();
             }
 
@@ -1767,10 +1778,13 @@ static partial class DocumentEditor
                 }
             }
 
-            return [.. found
-                .OrderBy(_ => _.Run)
-                .ThenBy(_ => _.Cells[0].Position)
-                .Select(_ => _.Cells)];
+            return
+            [
+                .. found
+                    .OrderBy(_ => _.Run)
+                    .ThenBy(_ => _.Cells[0].Position)
+                    .Select(_ => _.Cells)
+            ];
         }
 
         void Change(OoxmlRun run, RunFormat format)

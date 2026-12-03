@@ -16,17 +16,17 @@ public sealed class SkiaDocumentConverter : DocumentConverter
         using var fontResolver = LayoutFonts.CreateResolver(options.FontDirectory, options.FontFallback);
         var measurer = new CanonicalParagraphMeasurer(LayoutFonts.ToDelegate(fontResolver), options.FontWidthScale, document.Compatibility, LayoutFonts.Covers(fontResolver));
         var laidOut = new Fragmenter(measurer, document.Compatibility).Layout(
-            document.Elements,
-            document.PageSettings,
-            document.Header,
-            document.Footer,
-            document.FirstPageHeader,
-            document.FirstPageFooter,
-            document.EvenPageHeader,
-            document.EvenPageFooter,
-            DocumentNotes.From(document),
-            document.Bookmarks,
-            ProgressReports.Layout(options.OnProgress))
+                document.Elements,
+                document.PageSettings,
+                document.Header,
+                document.Footer,
+                document.FirstPageHeader,
+                document.FirstPageFooter,
+                document.EvenPageHeader,
+                document.EvenPageFooter,
+                DocumentNotes.From(document),
+                document.Bookmarks,
+                ProgressReports.Layout(options.OnProgress))
             .WithComments(document, measurer, options.ShowComments)
             .FitToContent(options.Dpi)
             .Restrict(options.Pages);

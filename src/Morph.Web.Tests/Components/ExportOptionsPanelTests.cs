@@ -1,5 +1,6 @@
 // Snapshots the dynamically-loaded option control for every output format — one verified file per
 // format, so the markup each target surfaces (the PNG resolution knob or the "no options" note) is pinned.
+
 public class ExportOptionsPanelTests : BunitTestContext
 {
     [Test]

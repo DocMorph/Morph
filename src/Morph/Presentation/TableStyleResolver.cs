@@ -197,7 +197,7 @@ sealed class TableStyleResolver
     /// the blend is made here, over the slide's background — what a slide table stands on.
     /// </summary>
     string Composite(string colorHex, double alpha) =>
-        Blend(colorHex, backdropHex is { Length: 6 } ? backdropHex : "FFFFFF", alpha);
+        Blend(colorHex, backdropHex is {Length: 6} ? backdropHex : "FFFFFF", alpha);
 
     /// <summary><paramref name="colorHex"/> at <paramref name="alpha"/> over <paramref name="backdrop"/>.</summary>
     public static string Blend(string colorHex, string backdrop, double alpha)

@@ -113,6 +113,7 @@ static class OpenXmlExtensions
             {
                 hPosPoints += emuOffset.Value.EmuToPoints();
             }
+
             hPctOffset = pctOffset;
 
             // <wp:align> is the schema's alternative to posOffset: the object aligns within
@@ -165,6 +166,7 @@ static class OpenXmlExtensions
             {
                 vPosPoints += emuOffset.Value.EmuToPoints();
             }
+
             vPctOffset = pctOffset;
 
             // The top or bottom margin strip runs to where the body or the footer starts, which only the
@@ -315,6 +317,7 @@ static class OpenXmlExtensions
         {
             return true;
         }
+
         // Recognised extension namespaces — wp14 brings pctPosH/VOffset, w14/w15 add
         // typography features Morph already consumes elsewhere in the tree.
         foreach (var token in requires.Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -324,6 +327,7 @@ static class OpenXmlExtensions
                 return false;
             }
         }
+
         return true;
     }
 
@@ -343,6 +347,7 @@ static class OpenXmlExtensions
                 return null;
             }
         }
+
         return null;
     }
 
@@ -362,6 +367,7 @@ static class OpenXmlExtensions
                 return true;
             }
         }
+
         return false;
     }
 
@@ -414,6 +420,7 @@ static class OpenXmlExtensions
                 }
             }
         }
+
         return (emuOffset, pctOffset);
     }
 
@@ -501,6 +508,7 @@ static class OpenXmlExtensions
                 return attribute.Value;
             }
         }
+
         return null;
     }
 
@@ -517,6 +525,7 @@ static class OpenXmlExtensions
                 return attribute.Value;
             }
         }
+
         return null;
     }
 

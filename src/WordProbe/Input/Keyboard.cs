@@ -1,6 +1,7 @@
 // Real keystrokes through SendInput. Letters and punctuation are sent as the virtual keys the en-US
 // layout puts them on (VkKeyScanExW), because AutoFormat and AutoCorrect key off key presses; a character
 // the layout lacks is sent as a Unicode packet instead.
+
 [Flags]
 enum Modifiers
 {

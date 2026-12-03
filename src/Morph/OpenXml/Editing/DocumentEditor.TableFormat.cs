@@ -455,7 +455,12 @@ static partial class DocumentEditor
         static void SetSpan(OoxmlTableCell cell, int span)
         {
             var properties = Properties(cell);
-            properties.GridSpan = span > 1 ? new() { Val = span } : null;
+            properties.GridSpan = span > 1
+                ? new()
+                {
+                    Val = span
+                }
+                : null;
         }
 
         static void SetWidth(OoxmlTableCell cell, int twips)
@@ -686,7 +691,9 @@ static partial class DocumentEditor
             {
                 var width = index == end - 1
                     ? twips - given
-                    : current > 0 ? (int) Math.Round(twips * (double) widths[index] / current) : twips / (end - start);
+                    : current > 0
+                        ? (int) Math.Round(twips * (double) widths[index] / current)
+                        : twips / (end - start);
                 widths[index] = Math.Max(1, width);
                 given += widths[index];
             }

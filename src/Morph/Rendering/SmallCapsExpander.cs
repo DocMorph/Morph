@@ -52,6 +52,7 @@ static class SmallCapsExpander
 
             ExpandRun(run, expanded);
         }
+
         return expanded;
     }
 

@@ -24,7 +24,12 @@ public class TextDecorationTests
         Underlined(Enum.Parse<UnderlineStyle>(style));
 
     static RunProperties Underlined(UnderlineStyle style) =>
-        new() { FontSizePoints = size, Underline = true, UnderlineStyle = style };
+        new()
+        {
+            FontSizePoints = size,
+            Underline = true,
+            UnderlineStyle = style
+        };
 
     [Test]
     public async Task The_parser_reads_every_underline_style_and_the_double_strike()
@@ -109,8 +114,16 @@ public class TextDecorationTests
     [Test]
     public async Task A_double_strike_is_two_rules_one_thickness_either_side_of_the_single()
     {
-        var single = Collect(new() { FontSizePoints = size, Strikethrough = true }).Rules.Single();
-        var doubled = Collect(new() { FontSizePoints = size, DoubleStrikethrough = true }).Rules;
+        var single = Collect(new()
+        {
+            FontSizePoints = size,
+            Strikethrough = true
+        }).Rules.Single();
+        var doubled = Collect(new()
+        {
+            FontSizePoints = size,
+            DoubleStrikethrough = true
+        }).Rules;
 
         await Assert.That(doubled.Select(_ => _.Y)).IsEquivalentTo([single.Y - single.Thickness, single.Y + single.Thickness]);
         await Assert.That(doubled.All(_ => _.IsStrike &&

@@ -117,7 +117,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             if (tallestImage > 0)
             {
                 var ascent = (float) LineAscent(
-                    NaturalAscent(paragraph, wrapped[i], first: i == 0), props, wrapped[i].Pitch)
+                                 NaturalAscent(paragraph, wrapped[i], first: i == 0), props, wrapped[i].Pitch)
                              + (grid?.AscentShift ?? 0);
                 // A picture alone on its line has no pitch of its own in the wrap: its line is the
                 // mark line (MarkProperties: in a cell, the picture's own run) floored on the picture,
@@ -254,7 +254,9 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             // text line's sits 11.4. The leading a multiple adds lies under the image, as under text.
             var imageOnlyLeading = props.LineSpacingRule == LineSpacingRule.Auto ? Math.Max(0f, textHeight - naturalPitch) : 0f;
             var ascent = maxImageHeight > 0 &&
-                         !hasText ? lineHeight - imageOnlyLeading : Math.Max(textAscent, maxImageHeight);
+                         !hasText
+                ? lineHeight - imageOnlyLeading
+                : Math.Max(textAscent, maxImageHeight);
 
             // The leading an expanding multiple adds under the baseline may hang past the bottom margin;
             // the natural box above it has to fit (see Fragmenter's fit loop for the probe). It never
@@ -557,7 +559,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             : 0f;
 
     static float ShadowRise(RunProperties properties) =>
-        properties.Shadow is { DirectionDegrees: var direction } &&
+        properties.Shadow is {DirectionDegrees: var direction} &&
         Math.Sin(direction * Math.PI / 180) < 0
             ? ShadowReach(properties)
             : 0f;
@@ -576,7 +578,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         var size = fontProperties.FontSizePoints;
         var pixel = 72.0 / CanonicalTextMeasurer.ReferenceDpi;
         var metrics = resolveFont(fontProperties.FontFamily, fontProperties.Bold, fontProperties.Italic);
-        if (metrics is not { StrikeoutSize: > 0 })
+        if (metrics is not {StrikeoutSize: > 0})
         {
             return ((float) (size * 0.25), (float) pixel);
         }
@@ -625,7 +627,9 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         {
             FontFamily = useBulletFont
                 ? "Morph Bullets"
-                : numbering is { DrawsInOwnFont: true, FontFamily: { } own } ? own : firstProperties.FontFamily,
+                : numbering is {DrawsInOwnFont: true, FontFamily: { } own}
+                    ? own
+                    : firstProperties.FontFamily,
             FontSizePoints = numbering.FontSizePoints ?? firstProperties.FontSizePoints,
             Bold = !useBulletFont &&
                    firstProperties.Bold,
@@ -726,7 +730,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
     public (float MarkerOffset, float TextShift) MarkerPlacement(ParagraphElement paragraph)
     {
         var properties = paragraph.Properties;
-        if (properties.Numbering is not { Text.Length: > 0 } numbering)
+        if (properties.Numbering is not {Text.Length: > 0} numbering)
         {
             return (0, 0);
         }
@@ -1054,6 +1058,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             var size = VerticalRunPosition.RenderSizePoints(properties);
             var scale = WidthScale(properties);
             var tracking = properties.CharacterSpacingPoints;
+
             double Width(string text) =>
                 CanonicalTextMeasurer.LinearPixels(metrics, text, size, scale) +
                 (tracking != 0 ? CanonicalTextMeasurer.PixelsFromPoints((float) (tracking * text.Length)) : 0);
@@ -1081,7 +1086,9 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                 {
                     Text = chunk,
                     Pixels = take == text.Length &&
-                             first ? piece.Pixels : Width(chunk),
+                             first
+                        ? piece.Pixels
+                        : Width(chunk),
                     BreaksBefore = first ? piece.BreaksBefore : true,
                     FootnoteReferenceId = first ? piece.FootnoteReferenceId : null,
                     EndnoteReferenceId = first ? piece.EndnoteReferenceId : null
@@ -1104,7 +1111,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         // Only the FIRST line is re-sized by paragraph indents: w:firstLine narrows it and w:hanging widens
         // it. A LIST paragraph's first line is narrowed by its marker instead (its hanging indent only
         // positions the marker). The Fragmenter shifts the first line's X by the same amount.
-        var firstLineWidth = paragraph.Properties.Numbering is { Text.Length: > 0 }
+        var firstLineWidth = paragraph.Properties.Numbering is {Text.Length: > 0}
             ? wrapWidth - MarkerTextShift(paragraph)
             : wrapWidth
               - (float) paragraph.Properties.FirstLineIndentPoints
@@ -1117,6 +1124,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         }
 
         var lines = new List<WrapLine>();
+
         float LineWrapWidth()
         {
             if (lines.Count == 0)
@@ -1126,6 +1134,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
 
             return wrapWidth;
         }
+
         // The pen (linePixels, gapPixels) is where things are drawn; the fit totals beside it are what a
         // line is charged over and above that when it is tested against the measure (Piece.FitPixels).
         double linePixels = 0, gapPixels = 0;
@@ -1446,10 +1455,10 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             // not be left on a line the word does not fit.
             if (pieces[index].IsSpace ||
                 (pieces[index] is
-                {
-                    IsInset: true,
-                    Closes: false
-                } &&
+                 {
+                     IsInset: true,
+                     Closes: false
+                 } &&
                  index + 1 < pieces.Count &&
                  pieces[index + 1].IsSpace))
             {
@@ -1693,7 +1702,11 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                     destinationFromMargin = Math.Max(destinationFromMargin, cursorFromMargin);
                     matchedStop = positional.Leader == TabLeader.None
                         ? null
-                        : new TabStop {PositionPoints = destinationFromMargin, Leader = positional.Leader};
+                        : new TabStop
+                        {
+                            PositionPoints = destinationFromMargin,
+                            Leader = positional.Leader
+                        };
                 }
                 else
                 {
@@ -1706,6 +1719,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                         decimalPrefixWidth: tabStops.Any(_ => _.Alignment == TabAlignment.Decimal) ? MeasureDecimalPrefix(linePieces, afterTab) : null,
                         availableEndX: clampsTabStops ? columnWidthPoints : null);
                 }
+
                 var advanced = CanonicalTextMeasurer.PixelsFromPoints((float) (destinationFromMargin - leftIndentPoints));
                 cursor = Math.Max(cursor, advanced);
 
@@ -1831,7 +1845,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
 
             // An inline image is an unbreakable box: it counts its display width toward the line width
             // (no text pitch — its height grows the line separately) and carries the drawable bytes.
-            if (run.InlineImageData is { Length: > 0 } || run.InlineImageRasterFallbackData is { Length: > 0 })
+            if (run.InlineImageData is {Length: > 0} || run.InlineImageRasterFallbackData is {Length: > 0})
             {
                 var data = run.InlineImageContentType == "image/svg+xml"
                     ? run.InlineImageRasterFallbackData
@@ -1841,7 +1855,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                 // the painters draw that and leave the fallback alone. It is also what lets a picture
                 // stored as SVG only — no fallback to decode — take its place on the line at all.
                 var vector = SvgDrawing.For(run.InlineImageData, run.InlineImageContentType);
-                if (data is { Length: > 0 } || vector != null)
+                if (data is {Length: > 0} || vector != null)
                 {
                     var imageWidth = (float) (run.InlineImageWidthPoints > 0 ? run.InlineImageWidthPoints : 12);
                     var imageHeight = (float) (run.InlineImageHeightPoints > 0 ? run.InlineImageHeightPoints : 12);
@@ -1898,7 +1912,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             }
 
             var metrics = resolveFont(run.Properties.FontFamily, run.Properties.Bold, run.Properties.Italic);
-            if (metrics is not { AdvanceWidths.Count: > 0 })
+            if (metrics is not {AdvanceWidths.Count: > 0})
             {
                 continue;
             }
@@ -1987,6 +2001,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                     {
                         text = text.Replace('\u2011', '-');
                     }
+
                     var advance = CanonicalTextMeasurer.LinearPixels(metrics, text, size, WidthScale(run.Properties), kerning, LigaturesEnabled(run.Properties));
                     if (trackingPerChar != 0)
                     {
@@ -2403,18 +2418,34 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         {
             if (markFamily == null)
             {
-                return new() {FontSizePoints = size, Shadow = markShadow};
+                return new()
+                {
+                    FontSizePoints = size,
+                    Shadow = markShadow
+                };
             }
 
-            return new() {FontSizePoints = size, FontFamily = markFamily, Shadow = markShadow};
+            return new()
+            {
+                FontSizePoints = size,
+                FontFamily = markFamily,
+                Shadow = markShadow
+            };
         }
 
         if (markFamily == null)
         {
-            return new() {Shadow = markShadow};
+            return new()
+            {
+                Shadow = markShadow
+            };
         }
 
-        return new() {FontFamily = markFamily, Shadow = markShadow};
+        return new()
+        {
+            FontFamily = markFamily,
+            Shadow = markShadow
+        };
     }
 
     // Splits text into maximal runs of spaces vs non-spaces (U+0020 only — the inter-word break),

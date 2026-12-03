@@ -216,5 +216,4 @@ sealed class FloatingImageElement : DocumentElement
             HeightPercent = HeightPercent,
             HeightRelativeFrom = HeightRelativeFrom,
         };
-
 }

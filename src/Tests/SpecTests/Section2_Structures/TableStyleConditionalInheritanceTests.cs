@@ -48,7 +48,11 @@ public class TableStyleConditionalInheritanceTests
             """);
 
         var conditionals = TableStyleParser.ResolveStyleConditionals(derived,
-            new() {["Base"] = basedOn, ["Derived"] = derived}, null)!;
+            new()
+            {
+                ["Base"] = basedOn,
+                ["Derived"] = derived
+            }, null)!;
 
         var firstRow = conditionals[TableStyleOverrideValues.FirstRow];
         await Assert.That(firstRow.BackgroundColorHex).IsEqualTo("112233");
@@ -78,7 +82,11 @@ public class TableStyleConditionalInheritanceTests
             """<w:tblStylePr w:type="firstRow"><w:rPr><w:b/></w:rPr></w:tblStylePr>""");
 
         var firstRow = TableStyleParser.ResolveStyleConditionals(derived,
-            new() {["Base"] = basedOn, ["Derived"] = derived}, null)![TableStyleOverrideValues.FirstRow];
+            new()
+            {
+                ["Base"] = basedOn,
+                ["Derived"] = derived
+            }, null)![TableStyleOverrideValues.FirstRow];
 
         await Assert.That(firstRow.BackgroundColorHex).IsEqualTo("FF0000");
         await Assert.That(firstRow.RunProperties!.Bold).IsTrue();

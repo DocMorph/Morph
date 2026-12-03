@@ -340,6 +340,6 @@
     // dot drew as nothing from the subset.
     internal static bool UseBulletFont(string? markerText, string? declaredFontFamily) =>
         (IsProprietaryBulletFont(declaredFontFamily) &&
-         (markerText is not { Length: 1 } || bulletFontGlyphs.Contains(markerText[0]))) ||
+         (markerText is not {Length: 1} || bulletFontGlyphs.Contains(markerText[0]))) ||
         RequiresBulletFont(markerText);
 }

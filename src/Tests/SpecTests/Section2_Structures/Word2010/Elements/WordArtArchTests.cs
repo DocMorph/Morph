@@ -34,7 +34,11 @@ public class WordArtArchTests
         };
 
         await Assert.That(WordArtArch.BaselineDepthEm(impact)).IsEqualTo(0.2183f).Within(0.0001f);
-        await Assert.That(WordArtArch.BaselineDepthEm(impact with {WinAscent = 0, TypoAscender = 0})).IsEqualTo(0f);
+        await Assert.That(WordArtArch.BaselineDepthEm(impact with
+        {
+            WinAscent = 0,
+            TypoAscender = 0
+        })).IsEqualTo(0f);
     }
 
     [Test]

@@ -25,7 +25,8 @@
 /// either mode a font that nothing resolves throws.
 /// </para>
 /// </remarks>
-sealed class FontResolver<TFont> : IDisposable where TFont : class
+sealed class FontResolver<TFont> : IDisposable
+    where TFont : class
 {
     /// <summary>
     /// Loads the picked face into a backend-specific <typeparamref name="TFont"/>.
@@ -261,7 +262,7 @@ sealed class FontResolver<TFont> : IDisposable where TFont : class
             yield return curated;
         }
 
-        if (fontFallback?.Invoke(fontFamily) is { Length: > 0 } substitute)
+        if (fontFallback?.Invoke(fontFamily) is {Length: > 0} substitute)
         {
             yield return substitute;
         }
@@ -305,6 +306,7 @@ sealed class FontResolver<TFont> : IDisposable where TFont : class
             rankedFaces[i] = faces[i];
             scores[i] = FontHelpers.ScoreFace(faces[i], targetWeight, targetItalic);
         }
+
         Array.Sort(scores, rankedFaces);
 
         foreach (var face in rankedFaces)

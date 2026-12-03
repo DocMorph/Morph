@@ -508,7 +508,10 @@ sealed partial class DocumentParser(string? defaultFont = null, bool? useLetterP
         {
             if (nextSectionSettings[sectionPropsList[i]] is { } nextSettings)
             {
-                nextSectionSettings[sectionPropsList[i]] = nextSettings with {Bands = sectionBands[i + 1]};
+                nextSectionSettings[sectionPropsList[i]] = nextSettings with
+                {
+                    Bands = sectionBands[i + 1]
+                };
             }
         }
 

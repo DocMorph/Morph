@@ -87,11 +87,29 @@ public class SheetTabTests
 
     // A new sheet is named Sheet and the first number no sheet has, whatever its capitals.
     [Test]
-    [Arguments(new[] { "Sheet1" }, "Sheet2", "Sheet3")]
-    [Arguments(new[] { "Sheet1", "Sheet3" }, "Sheet2", "Sheet4")]
-    [Arguments(new[] { "Budget" }, "Sheet1", "Sheet2")]
-    [Arguments(new[] { "Sheet5", "Data" }, "Sheet1", "Sheet2")]
-    [Arguments(new[] { "sheet1", "Other" }, "Sheet2", "Sheet3")]
+    [Arguments(new[]
+    {
+        "Sheet1"
+    }, "Sheet2", "Sheet3")]
+    [Arguments(new[]
+    {
+        "Sheet1",
+        "Sheet3"
+    }, "Sheet2", "Sheet4")]
+    [Arguments(new[]
+    {
+        "Budget"
+    }, "Sheet1", "Sheet2")]
+    [Arguments(new[]
+    {
+        "Sheet5",
+        "Data"
+    }, "Sheet1", "Sheet2")]
+    [Arguments(new[]
+    {
+        "sheet1",
+        "Other"
+    }, "Sheet2", "Sheet3")]
     public async Task ANewSheet_IsNamedAsExcelNamesIt(string[] names, string first, string second)
     {
         var xlsx = WorkbookEditor.AddSheet(Book(names), names.Length);

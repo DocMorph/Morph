@@ -96,6 +96,7 @@ static class ThemeParser
         {
             widths.Add(ln.Width?.Value ?? 0);
         }
+
         if (widths.Count > 1)
         {
             return widths;

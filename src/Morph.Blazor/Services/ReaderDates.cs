@@ -21,10 +21,10 @@ sealed record ReaderDates(
     /// </summary>
     public CultureInfo? ToCulture()
     {
-        if (Months is not { Length: 12 } ||
-            ShortMonths is not { Length: 12 } ||
-            Days is not { Length: 7 } ||
-            ShortDays is not { Length: 7 })
+        if (Months is not {Length: 12} ||
+            ShortMonths is not {Length: 12} ||
+            Days is not {Length: 7} ||
+            ShortDays is not {Length: 7})
         {
             return null;
         }

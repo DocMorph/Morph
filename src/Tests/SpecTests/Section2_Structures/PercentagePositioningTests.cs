@@ -20,15 +20,15 @@ public class PercentagePositioningTests
     {
         var anchor = LoadAnchor(
             $"""
-            <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
-              <wp:positionH relativeFrom="page">
-                <wp14:pctPosHOffset>50000</wp14:pctPosHOffset>
-              </wp:positionH>
-              <wp:positionV relativeFrom="margin">
-                <wp14:pctPosVOffset>25000</wp14:pctPosVOffset>
-              </wp:positionV>
-            </wp:anchor>
-            """);
+             <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
+               <wp:positionH relativeFrom="page">
+                 <wp14:pctPosHOffset>50000</wp14:pctPosHOffset>
+               </wp:positionH>
+               <wp:positionV relativeFrom="margin">
+                 <wp14:pctPosVOffset>25000</wp14:pctPosVOffset>
+               </wp:positionV>
+             </wp:anchor>
+             """);
 
         var positioning = anchor.ParsePositioning();
 
@@ -46,13 +46,13 @@ public class PercentagePositioningTests
         // the EMU value wins.
         var anchor = LoadAnchor(
             $"""
-            <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
-              <wp:positionH relativeFrom="page">
-                <wp14:pctPosHOffset>0</wp14:pctPosHOffset>
-                <wp:posOffset>914400</wp:posOffset>
-              </wp:positionH>
-            </wp:anchor>
-            """);
+             <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
+               <wp:positionH relativeFrom="page">
+                 <wp14:pctPosHOffset>0</wp14:pctPosHOffset>
+                 <wp:posOffset>914400</wp:posOffset>
+               </wp:positionH>
+             </wp:anchor>
+             """);
 
         var positioning = anchor.ParsePositioning();
 
@@ -68,21 +68,21 @@ public class PercentagePositioningTests
         // (percent) and an EMU Fallback. Morph understands wp14, so it must pick the Choice.
         var anchor = LoadAnchor(
             $"""
-            <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" xmlns:mc="{mc}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
-              <mc:AlternateContent>
-                <mc:Choice Requires="wp14">
-                  <wp:positionH relativeFrom="page">
-                    <wp14:pctPosHOffset>50000</wp14:pctPosHOffset>
-                  </wp:positionH>
-                </mc:Choice>
-                <mc:Fallback>
-                  <wp:positionH relativeFrom="page">
-                    <wp:posOffset>3886200</wp:posOffset>
-                  </wp:positionH>
-                </mc:Fallback>
-              </mc:AlternateContent>
-            </wp:anchor>
-            """);
+             <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" xmlns:mc="{mc}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
+               <mc:AlternateContent>
+                 <mc:Choice Requires="wp14">
+                   <wp:positionH relativeFrom="page">
+                     <wp14:pctPosHOffset>50000</wp14:pctPosHOffset>
+                   </wp:positionH>
+                 </mc:Choice>
+                 <mc:Fallback>
+                   <wp:positionH relativeFrom="page">
+                     <wp:posOffset>3886200</wp:posOffset>
+                   </wp:positionH>
+                 </mc:Fallback>
+               </mc:AlternateContent>
+             </wp:anchor>
+             """);
 
         var positioning = anchor.ParsePositioning();
 
@@ -98,21 +98,21 @@ public class PercentagePositioningTests
         // still gets an offset (the EMU one) rather than dropping the position entirely.
         var anchor = LoadAnchor(
             $"""
-            <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" xmlns:mc="{mc}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
-              <mc:AlternateContent>
-                <mc:Choice Requires="someUnknownExt">
-                  <wp:positionH relativeFrom="page">
-                    <wp:posOffset>0</wp:posOffset>
-                  </wp:positionH>
-                </mc:Choice>
-                <mc:Fallback>
-                  <wp:positionH relativeFrom="page">
-                    <wp:posOffset>914400</wp:posOffset>
-                  </wp:positionH>
-                </mc:Fallback>
-              </mc:AlternateContent>
-            </wp:anchor>
-            """);
+             <wp:anchor xmlns:wp="{wp}" xmlns:wp14="{wp14}" xmlns:mc="{mc}" behindDoc="0" simplePos="0" relativeHeight="0" allowOverlap="1" layoutInCell="1" distT="0" distB="0" distL="0" distR="0" wp14:editId="0" wp14:anchorId="0">
+               <mc:AlternateContent>
+                 <mc:Choice Requires="someUnknownExt">
+                   <wp:positionH relativeFrom="page">
+                     <wp:posOffset>0</wp:posOffset>
+                   </wp:positionH>
+                 </mc:Choice>
+                 <mc:Fallback>
+                   <wp:positionH relativeFrom="page">
+                     <wp:posOffset>914400</wp:posOffset>
+                   </wp:positionH>
+                 </mc:Fallback>
+               </mc:AlternateContent>
+             </wp:anchor>
+             """);
 
         var positioning = anchor.ParsePositioning();
 

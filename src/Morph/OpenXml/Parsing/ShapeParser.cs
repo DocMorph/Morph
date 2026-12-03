@@ -163,7 +163,7 @@ static class ShapeParser
                     FillAlpha = ExtractSolidFillAlpha(solidFill),
                     LineColorHex = lineColor,
                     LineWidthPoints = lineWidth,
-                LineAlpha = lineAlpha,
+                    LineAlpha = lineAlpha,
                     Preset = preset,
                     Subpaths = subpaths,
                     RotationDegrees = rotation,
@@ -202,7 +202,7 @@ static class ShapeParser
                     FillColorHex = gradient.StartColorHex,
                     LineColorHex = lineColor,
                     LineWidthPoints = lineWidth,
-                LineAlpha = lineAlpha,
+                    LineAlpha = lineAlpha,
                     Preset = preset,
                     Subpaths = subpaths,
                     RotationDegrees = rotation,
@@ -245,7 +245,7 @@ static class ShapeParser
                     ImageTile = BlipReader.ReadTile(blipFill, imageData),
                     LineColorHex = lineColor,
                     LineWidthPoints = lineWidth,
-                LineAlpha = lineAlpha,
+                    LineAlpha = lineAlpha,
                     Preset = preset,
                     Subpaths = subpaths,
                     RotationDegrees = rotation,
@@ -506,6 +506,7 @@ static class ShapeParser
         {
             return PresetShape.Ellipse;
         }
+
         return PresetShape.Rect;
     }
 
@@ -693,6 +694,7 @@ static class ShapeParser
             {
                 subpaths.Add(contour);
             }
+
             contour = null;
         }
 
@@ -708,6 +710,7 @@ static class ShapeParser
                         currentX = mx;
                         currentY = my;
                     }
+
                     break;
                 case A.LineTo line:
                     if (contour != null &&
@@ -717,62 +720,67 @@ static class ShapeParser
                         currentX = lx;
                         currentY = ly;
                     }
+
                     break;
                 case A.CubicBezierCurveTo cubic:
+                {
+                    var points = cubic.Elements<A.Point>().ToList();
+                    if (contour != null &&
+                        points.Count == 3 &&
+                        TryReadPoint(points[0], out var c1x, out var c1y) &&
+                        TryReadPoint(points[1], out var c2x, out var c2y) &&
+                        TryReadPoint(points[2], out var ex, out var ey))
                     {
-                        var points = cubic.Elements<A.Point>().ToList();
-                        if (contour != null &&
-                            points.Count == 3 &&
-                            TryReadPoint(points[0], out var c1x, out var c1y) &&
-                            TryReadPoint(points[1], out var c2x, out var c2y) &&
-                            TryReadPoint(points[2], out var ex, out var ey))
+                        var segments = Segments((currentX, currentY), (c1x, c1y), (c2x, c2y), (ex, ey));
+                        for (var i = 1; i <= segments; i++)
                         {
-                            var segments = Segments((currentX, currentY), (c1x, c1y), (c2x, c2y), (ex, ey));
-                            for (var i = 1; i <= segments; i++)
-                            {
-                                var t = i / (double) segments;
-                                var omt = 1 - t;
-                                var x = omt * omt * omt * currentX +
-                                        3 * omt * omt * t * c1x +
-                                        3 * omt * t * t * c2x +
-                                        t * t * t * ex;
-                                var y = omt * omt * omt * currentY +
-                                        3 * omt * omt * t * c1y +
-                                        3 * omt * t * t * c2y +
-                                        t * t * t * ey;
-                                contour.Add((x, y));
-                            }
-                            currentX = ex;
-                            currentY = ey;
+                            var t = i / (double) segments;
+                            var omt = 1 - t;
+                            var x = omt * omt * omt * currentX +
+                                    3 * omt * omt * t * c1x +
+                                    3 * omt * t * t * c2x +
+                                    t * t * t * ex;
+                            var y = omt * omt * omt * currentY +
+                                    3 * omt * omt * t * c1y +
+                                    3 * omt * t * t * c2y +
+                                    t * t * t * ey;
+                            contour.Add((x, y));
                         }
-                        break;
+
+                        currentX = ex;
+                        currentY = ey;
                     }
+
+                    break;
+                }
                 case A.QuadraticBezierCurveTo quad:
+                {
+                    var points = quad.Elements<A.Point>().ToList();
+                    if (contour != null &&
+                        points.Count == 2 &&
+                        TryReadPoint(points[0], out var c1x, out var c1y) &&
+                        TryReadPoint(points[1], out var ex, out var ey))
                     {
-                        var points = quad.Elements<A.Point>().ToList();
-                        if (contour != null &&
-                            points.Count == 2 &&
-                            TryReadPoint(points[0], out var c1x, out var c1y) &&
-                            TryReadPoint(points[1], out var ex, out var ey))
+                        var segments = Segments((currentX, currentY), (c1x, c1y), (ex, ey));
+                        for (var i = 1; i <= segments; i++)
                         {
-                            var segments = Segments((currentX, currentY), (c1x, c1y), (ex, ey));
-                            for (var i = 1; i <= segments; i++)
-                            {
-                                var t = i / (double) segments;
-                                var omt = 1 - t;
-                                var x = omt * omt * currentX +
-                                        2 * omt * t * c1x +
-                                        t * t * ex;
-                                var y = omt * omt * currentY +
-                                        2 * omt * t * c1y +
-                                        t * t * ey;
-                                contour.Add((x, y));
-                            }
-                            currentX = ex;
-                            currentY = ey;
+                            var t = i / (double) segments;
+                            var omt = 1 - t;
+                            var x = omt * omt * currentX +
+                                    2 * omt * t * c1x +
+                                    t * t * ex;
+                            var y = omt * omt * currentY +
+                                    2 * omt * t * c1y +
+                                    t * t * ey;
+                            contour.Add((x, y));
                         }
-                        break;
+
+                        currentX = ex;
+                        currentY = ey;
                     }
+
+                    break;
+                }
                 case A.CloseShapePath:
                     Flush();
                     break;
@@ -921,7 +929,7 @@ static class ShapeParser
                     FillAlpha = ExtractSolidFillAlpha(solidFill),
                     LineColorHex = lineColor,
                     LineWidthPoints = lineWidth,
-                LineAlpha = lineAlpha,
+                    LineAlpha = lineAlpha,
                     Preset = preset,
                     Subpaths = subpaths,
                     RotationDegrees = rotation,
@@ -998,7 +1006,7 @@ static class ShapeParser
                     ImageTile = BlipReader.ReadTile(blipFill, imageData),
                     LineColorHex = lineColor,
                     LineWidthPoints = lineWidth,
-                LineAlpha = lineAlpha,
+                    LineAlpha = lineAlpha,
                     Preset = preset,
                     Subpaths = subpaths,
                     RotationDegrees = rotation,
@@ -1038,7 +1046,7 @@ static class ShapeParser
             if (cx > 0 &&
                 cy > 0)
             {
-                var aspectRatio = (double)cx / cy;
+                var aspectRatio = (double) cx / cy;
                 // Very thin lines (width > 50x height) are likely decorative
                 if (aspectRatio > 50)
                 {
@@ -1062,6 +1070,7 @@ static class ShapeParser
         {
             return alphaElement.Val.Value / 100000.0;
         }
+
         return 1.0;
     }
 
@@ -1093,7 +1102,7 @@ static class ShapeParser
 
             // A shape less than 5% opaque is skipped
             var alphaEl = schemeClr.GetFirstChild<A.Alpha>();
-            if (alphaEl?.Val is { HasValue: true, Value: < 5000 })
+            if (alphaEl?.Val is {HasValue: true, Value: < 5000})
             {
                 return null;
             }

@@ -13,14 +13,27 @@ public class RunBorderLineChargeTests
     const string tail = " zzzz zzzz zzzz";
 
     static Run Text(string text, BorderEdge? border = null) =>
-        new() {Text = text, Properties = new() {FontFamily = "Calibri", FontSizePoints = 12, Border = border}};
+        new()
+        {
+            Text = text,
+            Properties = new()
+            {
+                FontFamily = "Calibri",
+                FontSizePoints = 12,
+                Border = border
+            }
+        };
 
     // "tight" borders the bare word; "padded" borders it with a space either side inside the run and
     // two plain spaces between runs, the shape border_style_variants uses.
     static ParagraphElement Line(BorderEdge border, bool padded, int count)
     {
         List<Run> runs = [Text(prefix)];
-        foreach (var word in new[] {"XXXX", "YYYY"}.Take(count))
+        foreach (var word in new[]
+                 {
+                     "XXXX",
+                     "YYYY"
+                 }.Take(count))
         {
             if (padded)
             {
@@ -35,7 +48,11 @@ public class RunBorderLineChargeTests
         }
 
         runs.Add(Text(tail));
-        return new() {Runs = runs, Properties = new()};
+        return new()
+        {
+            Runs = runs,
+            Properties = new()
+        };
     }
 
     static string FirstLine(ParagraphElement paragraph, int measurePixels)
@@ -57,8 +74,20 @@ public class RunBorderLineChargeTests
     [Arguments("Single", 0.75, 8, 351, 423, 360, 446)]
     public async Task A_bordered_run_wraps_where_Word_wraps_it(string style, double width, int space, int tightOne, int tightTwo, int paddedOne, int paddedTwo)
     {
-        var border = new BorderEdge {IsVisible = true, Style = Enum.Parse<BorderLineStyle>(style), WidthPoints = width, SpacePoints = space};
-        foreach (var (padded, count, threshold) in new[] {(false, 1, tightOne), (false, 2, tightTwo), (true, 1, paddedOne), (true, 2, paddedTwo)})
+        var border = new BorderEdge
+        {
+            IsVisible = true,
+            Style = Enum.Parse<BorderLineStyle>(style),
+            WidthPoints = width,
+            SpacePoints = space
+        };
+        foreach (var (padded, count, threshold) in new[]
+                 {
+                     (false, 1, tightOne),
+                     (false, 2, tightTwo),
+                     (true, 1, paddedOne),
+                     (true, 2, paddedTwo)
+                 })
         {
             var last = count == 1 ? "XXXX" : "YYYY";
             var paragraph = Line(border, padded, count);
@@ -75,7 +104,13 @@ public class RunBorderLineChargeTests
     [Test]
     public async Task A_hanging_leading_space_charges_its_runs_border_to_the_line_it_hangs_on()
     {
-        var border = new BorderEdge {IsVisible = true, Style = BorderLineStyle.Triple, WidthPoints = 2.25, SpacePoints = 1};
+        var border = new BorderEdge
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.Triple,
+            WidthPoints = 2.25,
+            SpacePoints = 1
+        };
         var paragraph = Line(border, padded: true, count: 2);
 
         await Assert.That(FirstLine(paragraph, 412)).Contains("XXXX");
@@ -88,7 +123,13 @@ public class RunBorderLineChargeTests
     [Test]
     public async Task The_wrapped_part_of_a_run_that_begins_with_a_space_grows_no_line()
     {
-        var border = new BorderEdge {IsVisible = true, Style = BorderLineStyle.Triple, WidthPoints = 2.25, SpacePoints = 1};
+        var border = new BorderEdge
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.Triple,
+            WidthPoints = 2.25,
+            SpacePoints = 1
+        };
         var plain = LayoutTestFonts.Measurer.LayoutLineContents(Line(border, padded: true, count: 1), 1000)[0];
         var measure = (float) (360 * 72.0 / CanonicalTextMeasurer.ReferenceDpi);
         var lines = LayoutTestFonts.Measurer.LayoutLineContents(Line(border, padded: true, count: 1), measure);

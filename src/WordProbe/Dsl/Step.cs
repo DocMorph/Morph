@@ -19,6 +19,7 @@
 //           ribbon(Bold)                      a ribbon control pressed, CommandBars.ExecuteMso as a click runs it
 //           clipboard("text")                 put plain text on the clipboard
 //           undo · redo                       Ctrl+Z / Ctrl+Y as keys, kept as words for readability
+
 enum MouseAction
 {
     Click,

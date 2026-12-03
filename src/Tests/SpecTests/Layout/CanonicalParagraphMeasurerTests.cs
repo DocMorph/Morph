@@ -106,9 +106,19 @@ public class CanonicalParagraphMeasurerTests
     public async Task A_line_wraps_as_soon_as_its_linear_width_passes_the_measure()
     {
         var checkedTexts = 0;
-        foreach (var text in new[] {"Visit and reserve wedding and reception sites.", "B2B BUSINESS PROPOSAL", "The quick brown fox jumps over the lazy dog"})
+        foreach (var text in new[]
+                 {
+                     "Visit and reserve wedding and reception sites.",
+                     "B2B BUSINESS PROPOSAL",
+                     "The quick brown fox jumps over the lazy dog"
+                 })
         {
-            foreach (var size in new[] {10d, 11d, 12d})
+            foreach (var size in new[]
+                     {
+                         10d,
+                         11d,
+                         12d
+                     })
             {
                 var paragraph = Para(Run(text, "Calibri", size));
                 var natural = measurer.MeasureParagraphNaturalWidth(paragraph, float.MaxValue / 4);
@@ -139,6 +149,7 @@ public class CanonicalParagraphMeasurerTests
     public async Task Kerning_reaches_across_a_space()
     {
         var text = string.Join(' ', Enumerable.Repeat("A", 20));
+
         ParagraphElement Spaced(double kerningThreshold) =>
             Para(new Run
             {

@@ -140,6 +140,7 @@ public class BorderStrokeTests
         await Assert.That(leading[1].Thickness).IsEqualTo(6).Within(0.0001);
         await Assert.That(trailing[0].Thickness).IsEqualTo(6).Within(0.0001);
         await Assert.That(trailing[1].Thickness).IsEqualTo(0.6).Within(0.0001);
+
         // Same drawn stack, whichever way round — measured from the inner face, which
         // OutwardShift puts on the box (half the innermost band), to the outer face: 6 + 0.6 + 0.6.
         static double Span(BorderStroke.Band[] bands) => bands[0].Thickness / 2 + bands[^1].Offset + bands[^1].Thickness / 2;
@@ -239,11 +240,19 @@ public class BorderStrokeTests
         // rectangles.
         foreach (var style in new[]
                  {
-                     BorderLineStyle.Double, BorderLineStyle.Triple, BorderLineStyle.ThinThickLargeGap,
-                     BorderLineStyle.ThreeDEngrave, BorderLineStyle.ThreeDEmboss, BorderLineStyle.Single
+                     BorderLineStyle.Double,
+                     BorderLineStyle.Triple,
+                     BorderLineStyle.ThinThickLargeGap,
+                     BorderLineStyle.ThreeDEngrave,
+                     BorderLineStyle.ThreeDEmboss,
+                     BorderLineStyle.Single
                  })
         {
-            foreach (var trailing in new[] {false, true})
+            foreach (var trailing in new[]
+                     {
+                         false,
+                         true
+                     })
             {
                 var bands = BorderStroke.Bands(style, 3, trailingEdge: trailing);
                 await Assert.That(bands[0].Offset).IsEqualTo(0).Within(0.0001);
@@ -256,7 +265,7 @@ public class BorderStrokeTests
                 {
                     // Strictly outward, and never overlapping the band it stacks on.
                     var clearance = bands[i].Offset - bands[i - 1].Offset
-                        - bands[i].Thickness / 2 - bands[i - 1].Thickness / 2;
+                                                    - bands[i].Thickness / 2 - bands[i - 1].Thickness / 2;
                     await Assert.That(clearance).IsGreaterThanOrEqualTo(-0.0001);
                 }
             }
@@ -268,7 +277,12 @@ public class BorderStrokeTests
     {
         // _probe_cellfam (XPS): a cell's families are the paragraph families band for band, floored
         // to the 120-dpi grid, and laid out in page order on every edge — nothing is mirrored.
-        static BorderEdge Edge(BorderLineStyle style, double width) => new() {IsVisible = true, Style = style, WidthPoints = width};
+        static BorderEdge Edge(BorderLineStyle style, double width) => new()
+        {
+            IsVisible = true,
+            Style = style,
+            WidthPoints = width
+        };
 
         var single = BorderStroke.CellStack(Edge(BorderLineStyle.Single, 1.5));
         await Assert.That(single.Length).IsEqualTo(1);
@@ -305,8 +319,19 @@ public class BorderStrokeTests
         // face; an interior row's bottom edge hangs below its bottom face (into the row under it,
         // which draws the same rectangle as its own top edge); the last row's bottom edge starts
         // the reserved stack above its bottom face; the verticals are centred on the grid line.
-        var edge = new BorderEdge {IsVisible = true, Style = BorderLineStyle.Single, WidthPoints = 6};
-        var borders = new CellBorders {Top = edge, Bottom = edge, Left = edge, Right = edge};
+        var edge = new BorderEdge
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.Single,
+            WidthPoints = 6
+        };
+        var borders = new CellBorders
+        {
+            Top = edge,
+            Bottom = edge,
+            Left = edge,
+            Right = edge
+        };
 
         var interior = BorderStroke.CellEdgeLines(x: 100, y: 200, width: 50, height: 30, borders, bottomInset: 0);
         var top = interior.Single(_ => _.Horizontal &&
@@ -339,8 +364,19 @@ public class BorderStrokeTests
         // _probe_cellfam: thinThickSmallGap draws its thick line at the smaller coordinate on all
         // four sides — outer on the top and left, INNER on the bottom and right — unlike a paragraph
         // box, where the painters mirror the trailing edges.
-        var edge = new BorderEdge {IsVisible = true, Style = BorderLineStyle.ThinThickSmallGap, WidthPoints = 3};
-        var borders = new CellBorders {Top = edge, Bottom = edge, Left = edge, Right = edge};
+        var edge = new BorderEdge
+        {
+            IsVisible = true,
+            Style = BorderLineStyle.ThinThickSmallGap,
+            WidthPoints = 3
+        };
+        var borders = new CellBorders
+        {
+            Top = edge,
+            Bottom = edge,
+            Left = edge,
+            Right = edge
+        };
         var lines = BorderStroke.CellEdgeLines(100, 200, 50, 30, borders, bottomInset: 4.5);
 
         var bottomLines = lines.Where(_ => _ is {Horizontal: true, At: > 215}).OrderBy(_ => _.At).ToList();
@@ -389,8 +425,10 @@ public class BorderStrokeTests
 
         var styles = new[]
         {
-            BorderLineStyle.ThreeDEngrave, BorderLineStyle.ThreeDEmboss,
-            BorderLineStyle.Inset, BorderLineStyle.Outset
+            BorderLineStyle.ThreeDEngrave,
+            BorderLineStyle.ThreeDEmboss,
+            BorderLineStyle.Inset,
+            BorderLineStyle.Outset
         };
 
         var edges = styles.Select(Edge).ToList();
@@ -447,9 +485,32 @@ public class BorderStrokeTests
 
         // Text-offset frame: the inner face sits the space outside the margin; page-offset: the
         // outer face sits the space from the edge, so the inner face is one drawn stack further in.
-        var edge = new BorderEdge { IsVisible = true, WidthPoints = 3 };
-        var settings = new PageSettings { WidthPoints = 612, HeightPoints = 792, MarginTop = 72, MarginBottom = 72, MarginLeft = 72, MarginRight = 72 };
-        var text = new PageBorders { Top = edge, Bottom = edge, Left = edge, Right = edge, TopSpacePoints = 24, BottomSpacePoints = 24, LeftSpacePoints = 24, RightSpacePoints = 24, MeasureFromText = true };
+        var edge = new BorderEdge
+        {
+            IsVisible = true,
+            WidthPoints = 3
+        };
+        var settings = new PageSettings
+        {
+            WidthPoints = 612,
+            HeightPoints = 792,
+            MarginTop = 72,
+            MarginBottom = 72,
+            MarginLeft = 72,
+            MarginRight = 72
+        };
+        var text = new PageBorders
+        {
+            Top = edge,
+            Bottom = edge,
+            Left = edge,
+            Right = edge,
+            TopSpacePoints = 24,
+            BottomSpacePoints = 24,
+            LeftSpacePoints = 24,
+            RightSpacePoints = 24,
+            MeasureFromText = true
+        };
         var (textX, textY, textWidth, textHeight) = text.EdgeRect(settings);
         await Assert.That(textX).IsEqualTo(48).Within(0.001);
         await Assert.That(textY).IsEqualTo(48).Within(0.001);

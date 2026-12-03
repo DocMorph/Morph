@@ -221,6 +221,7 @@ sealed class SkiaRenderContext(
     {
         Style = SKPaintStyle.Fill
     };
+
     // Stroke, not the SKPaint default of Fill: this paint strokes rules, text decorations and shape
     // outlines. DrawLine ignores the style, but DrawPath/DrawRect/DrawOval honour it — with the default
     // Fill a shape's outline flooded the whole shape with the line colour (menus/09's green border filled
@@ -444,26 +445,31 @@ sealed class SkiaRenderContext(
         {
             font.Dispose();
         }
+
         fontCache.Clear();
         foreach (var image in imageCache.Values)
         {
             image?.Dispose();
         }
+
         imageCache.Clear();
         foreach (var bitmap in bitmapCache.Values)
         {
             bitmap?.Dispose();
         }
+
         bitmapCache.Clear();
         foreach (var raster in svgRasterCache.Values)
         {
             raster?.Dispose();
         }
+
         svgRasterCache.Clear();
         foreach (var svg in svgCache.Values)
         {
             svg?.Dispose();
         }
+
         svgCache.Clear();
         reusableTextPaint.Dispose();
         reusableFillPaint.Dispose();

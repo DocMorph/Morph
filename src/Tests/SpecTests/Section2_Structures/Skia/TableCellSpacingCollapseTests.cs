@@ -12,7 +12,14 @@ public class TableCellSpacingCollapseTests
     static ParagraphElement Paragraph(string text) =>
         new()
         {
-            Runs = [new() {Text = text, Properties = new()}],
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                }
+            ],
             Properties = new()
             {
                 SpacingBeforePoints = spacingBefore,
@@ -24,7 +31,7 @@ public class TableCellSpacingCollapseTests
         new()
         {
             Properties = new(),
-            Content = [..texts.Select(Paragraph)]
+            Content = [.. texts.Select(Paragraph)]
         };
 
     // No padding/margin so the measured height is purely the paragraph contributions.

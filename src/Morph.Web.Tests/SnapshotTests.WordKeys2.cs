@@ -77,7 +77,10 @@ public partial class SnapshotTests
         await page.Mouse.DblClickAsync((float) word[0], (float) word[1]);
         await Assert.That(await SelectedAsync(page)).IsEqualTo("quick ");
 
-        await page.Mouse.ClickAsync((float) word[0], (float) word[1], new() { ClickCount = 3 });
+        await page.Mouse.ClickAsync((float) word[0], (float) word[1], new()
+        {
+            ClickCount = 3
+        });
         await Assert.That(await SelectedAsync(page)).IsEqualTo("One two. The quick fox jumps. Last one.");
 
         await page.Mouse.ClickAsync((float) word[0], (float) word[1]);

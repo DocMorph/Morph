@@ -8,12 +8,34 @@ public class TextShadowLineTests
     static ParagraphElement Paragraph(TextShadow? shadow) =>
         new()
         {
-            Runs = [new() { Text = "Menu", Properties = new() { FontFamily = "Arial", FontSizePoints = 24, Shadow = shadow } }],
-            Properties = new() { SpacingAfterPoints = 0 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "Menu",
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = 24,
+                        Shadow = shadow
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                SpacingAfterPoints = 0
+            }
         };
 
     static TextShadow Shadow(double direction) =>
-        new() { ColorHex = "000000", DistancePoints = 12, DirectionDegrees = direction, BlurPoints = 0, AlphaPercent = 100 };
+        new()
+        {
+            ColorHex = "000000",
+            DistancePoints = 12,
+            DirectionDegrees = direction,
+            BlurPoints = 0,
+            AlphaPercent = 100
+        };
 
     static float Height(TextShadow? shadow) =>
         LayoutTestFonts.Measurer.LayoutParagraphForMeasurement(Paragraph(shadow), 400).Sum();
@@ -38,7 +60,16 @@ public class TextShadowLineTests
     {
         static float Empty(TextShadow? shadow) =>
             LayoutTestFonts.Measurer.LayoutParagraphForMeasurement(
-                new() { Runs = [], Properties = new() { ParagraphMarkFontSizePoints = 24, ParagraphMarkFontFamily = "Arial", ParagraphMarkShadow = shadow } },
+                new()
+                {
+                    Runs = [],
+                    Properties = new()
+                    {
+                        ParagraphMarkFontSizePoints = 24,
+                        ParagraphMarkFontFamily = "Arial",
+                        ParagraphMarkShadow = shadow
+                    }
+                },
                 400).Sum();
 
         var grown = (double) (Empty(Shadow(90)) - Empty(null));
@@ -59,7 +90,15 @@ public class TextShadowLineTests
         static float LayoutBaseline(TextShadow? shadow)
         {
             var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
-                .Layout([Paragraph(shadow)], new() { WidthPoints = 400, HeightPoints = 400, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 });
+                .Layout([Paragraph(shadow)], new()
+                {
+                    WidthPoints = 400,
+                    HeightPoints = 400,
+                    MarginTop = 20,
+                    MarginBottom = 20,
+                    MarginLeft = 20,
+                    MarginRight = 20
+                });
             return laidOut.Pages[0].Items.OfType<PlacedLine>().First().Baseline;
         }
     }

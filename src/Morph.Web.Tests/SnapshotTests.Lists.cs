@@ -81,7 +81,14 @@ public partial class SnapshotTests
         await page.ClickAsync(".editor-tool:has-text('Format Painter')");
         await page.WaitForSelectorAsync(".viewer[data-painting=on]");
         await SelectOnPagesAsync(page, "and", "last");
-        await page.Locator(".viewer-page[data-page-number='1'] .text-layer").ClickAsync(new() {Position = new() {X = 5, Y = 5}});
+        await page.Locator(".viewer-page[data-page-number='1'] .text-layer").ClickAsync(new()
+        {
+            Position = new()
+            {
+                X = 5,
+                Y = 5
+            }
+        });
         await WaitForBodyAsync(page, _ => _.Split("<w:b />").Length == 3);
 
         await Assert.That(Read(await SaveAsync(page))[2]).IsEqualTo("[Third ][b:and last][.]");

@@ -74,7 +74,7 @@ static class SheetNames
     public static string Next(IEnumerable<string> names)
     {
         var taken = names.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        for (var number = 1; ; number++)
+        for (var number = 1;; number++)
         {
             var name = "Sheet" + number.ToString(CultureInfo.InvariantCulture);
             if (!taken.Contains(name))

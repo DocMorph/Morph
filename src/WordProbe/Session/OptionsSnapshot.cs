@@ -5,6 +5,7 @@
 //
 // Members are addressed by name through IDispatch (LateBound): the embedded interop types only carry the
 // members the code names statically, so reflection over them sees next to nothing.
+
 record WordOptionsSnapshot(
     DateTimeOffset TakenAt,
     string WordBuild,

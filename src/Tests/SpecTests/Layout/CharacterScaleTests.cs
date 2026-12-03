@@ -6,7 +6,12 @@
 public class CharacterScaleTests
 {
     static RunProperties Arial(double scale = 100) =>
-        new() { FontFamily = "Arial", FontSizePoints = 24, CharacterScalePercent = scale };
+        new()
+        {
+            FontFamily = "Arial",
+            FontSizePoints = 24,
+            CharacterScalePercent = scale
+        };
 
     [Test]
     public async Task The_parser_reads_each_runs_scale()
@@ -37,7 +42,17 @@ public class CharacterScaleTests
             LayoutTestFonts.Measurer.LayoutLines(
                 new()
                 {
-                    Runs = [new() { Text = string.Concat(Enumerable.Repeat("The quick brown fox jumps over the lazy dog again and again ", 3)), Properties = Arial(scale) with { FontSizePoints = 12 } }]
+                    Runs =
+                    [
+                        new()
+                        {
+                            Text = string.Concat(Enumerable.Repeat("The quick brown fox jumps over the lazy dog again and again ", 3)),
+                            Properties = Arial(scale) with
+                            {
+                                FontSizePoints = 12
+                            }
+                        }
+                    ]
                 },
                 468).Count;
 

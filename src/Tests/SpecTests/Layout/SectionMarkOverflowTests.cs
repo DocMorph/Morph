@@ -8,7 +8,15 @@
 public class SectionMarkOverflowTests
 {
     // 160pt of body: eight 20pt exact lines fill it exactly.
-    static readonly PageSettings page = new() { WidthPoints = 300, HeightPoints = 200, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 300,
+        HeightPoints = 200,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     [Test]
     public async Task An_overflowing_section_mark_takes_no_page()
@@ -46,13 +54,31 @@ public class SectionMarkOverflowTests
     static IEnumerable<DocumentElement> Fill() =>
         Enumerable.Range(1, 8).Select(_ => Line($"L{_}"));
 
-    static SectionBreakElement NextPage() => new() { BreakType = SectionBreakType.NextPage };
+    static SectionBreakElement NextPage() => new()
+    {
+        BreakType = SectionBreakType.NextPage
+    };
 
-    static ParagraphElement Empty() => new() { Runs = [], Properties = Exact };
+    static ParagraphElement Empty() => new()
+    {
+        Runs = [],
+        Properties = Exact
+    };
 
     static ParagraphElement Line(string text) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
         Properties = Exact
     };
 

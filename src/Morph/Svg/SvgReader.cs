@@ -144,7 +144,11 @@ sealed class SvgReader
             // fetched for it and its entities are not expanded, so a document that leans on them
             // fails to parse and is given up below.
             using var stream = new MemoryStream(data);
-            using var reader = XmlReader.Create(stream, new() {DtdProcessing = DtdProcessing.Ignore, XmlResolver = null});
+            using var reader = XmlReader.Create(stream, new()
+            {
+                DtdProcessing = DtdProcessing.Ignore,
+                XmlResolver = null
+            });
             root = XDocument.Load(reader).Root;
         }
         catch (XmlException)
@@ -479,7 +483,8 @@ sealed class SvgReader
 
             style = style with
             {
-                ColorHex = colorHex, ColorAlpha = colorAlpha
+                ColorHex = colorHex,
+                ColorAlpha = colorAlpha
             };
         }
 
@@ -678,7 +683,7 @@ sealed class SvgReader
             return;
         }
 
-        if (group.Exists(_ => _ is { FillColorHex: not null, Stroke: not null }) || Overlaps(group))
+        if (group.Exists(_ => _ is {FillColorHex: not null, Stroke: not null}) || Overlaps(group))
         {
             throw new UnsupportedException("opacity on a group of shapes that overlap");
         }
@@ -688,7 +693,12 @@ sealed class SvgReader
             output.Add(path with
             {
                 FillAlpha = path.FillAlpha * opacity,
-                Stroke = path.Stroke == null ? null : path.Stroke with {Alpha = path.Stroke.Alpha * opacity}
+                Stroke = path.Stroke == null
+                    ? null
+                    : path.Stroke with
+                    {
+                        Alpha = path.Stroke.Alpha * opacity
+                    }
             });
         }
     }

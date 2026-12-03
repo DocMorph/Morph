@@ -9,7 +9,9 @@ sealed record CellSpacing
     public double Bottom { get; init; }
     public double Left { get; init; }
 
-    public CellSpacing() { }
+    public CellSpacing()
+    {
+    }
 
     public CellSpacing(double all) =>
         Top = Right = Bottom = Left = all;

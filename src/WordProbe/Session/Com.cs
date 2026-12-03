@@ -1,5 +1,6 @@
 // COM hygiene: releasing the RCWs the harness caches, and classifying the failures Word returns while
 // it is busy or showing a dialog.
+
 static class Com
 {
     public const int CallRejected = unchecked((int) 0x80010001);

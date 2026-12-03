@@ -102,12 +102,26 @@ public class SectionBandTests
     static ParagraphElement Text(string text) =>
         new()
         {
-            Runs = [new() {Text = text, Properties = new() {FontFamily = "Calibri", FontSizePoints = 12}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontFamily = "Calibri",
+                        FontSizePoints = 12
+                    }
+                }
+            ],
             Properties = new()
         };
 
     static HeaderFooterContent Band(int lines, string name) =>
-        new() {Elements = [.. Enumerable.Range(1, lines).Select(DocumentElement (_) => Text($"{name} {_}"))]};
+        new()
+        {
+            Elements = [.. Enumerable.Range(1, lines).Select(DocumentElement (_) => Text($"{name} {_}"))]
+        };
 
     static float BodyTop(LaidOutPage page, string text) =>
         page.Items.OfType<PlacedLine>().First(_ => string.Concat(_.Runs.Select(_ => _.Text)) == text).Y;

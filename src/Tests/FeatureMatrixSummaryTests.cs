@@ -157,7 +157,7 @@ public class FeatureMatrixSummaryTests
 
             var feature = featureHeading.Match(line);
             if (feature.Success &&
-                section is {} current)
+                section is { } current)
             {
                 counted[current][feature.Groups[1].Value]++;
             }

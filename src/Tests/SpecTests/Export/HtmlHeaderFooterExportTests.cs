@@ -6,7 +6,10 @@
 public class HtmlHeaderFooterExportTests
 {
     static HeaderFooterContent Content(params DocumentElement[] elements) =>
-        new() {Elements = elements};
+        new()
+        {
+            Elements = elements
+        };
 
     static ParsedDocument WithHeaderFooter(
         HeaderFooterContent? header = null,

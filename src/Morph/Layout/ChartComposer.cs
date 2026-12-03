@@ -200,12 +200,12 @@ sealed partial class ChartComposer(
         var secondaryLabels = secondaryTicks
             .Select(_ => NumberFormat.Format(_, AxisFormat(secondaryAxis, secondaryPlots.FirstOrDefault()?.Series[0].FormatCode), chart.DateSystem).Text)
             .ToList();
-        var showSecondaryLabels = secondaryAxis is { Deleted: false, ShowLabels: true } &&
+        var showSecondaryLabels = secondaryAxis is {Deleted: false, ShowLabels: true} &&
                                   secondaryLabels.Count > 0;
 
         var categoryAxis = chart.CategoryAxis;
-        var showValueLabels = valueAxis is { Deleted: false, ShowLabels: true };
-        var showCategoryLabels = categoryAxis is not { Deleted: true } &&
+        var showValueLabels = valueAxis is {Deleted: false, ShowLabels: true};
+        var showCategoryLabels = categoryAxis is not {Deleted: true} &&
                                  categoryAxis?.ShowLabels != false;
         var valueStyle = valueAxis?.Text ?? chart.Text;
         var categoryStyle = categoryAxis?.Text ?? chart.Text;
@@ -223,7 +223,9 @@ sealed partial class ChartComposer(
             var valueWidth = showValueLabels ? valueLabels.Max(_ => TextWidth(_, valueStyle)) : 0;
             var valueHeight = showValueLabels ? LineHeight("0", valueStyle) : 0;
             var categoryWidth = showCategoryLabels &&
-                                chart.Categories.Count > 0 ? chart.Categories.Max(_ => TextWidth(_, categoryStyle)) : 0;
+                                chart.Categories.Count > 0
+                ? chart.Categories.Max(_ => TextWidth(_, categoryStyle))
+                : 0;
             var categoryHeight = showCategoryLabels ? LineHeight("0", categoryStyle) : 0;
             var left = horizontal ? categoryWidth : valueWidth;
             var bottom = horizontal ? valueHeight : categoryHeight;
@@ -233,7 +235,9 @@ sealed partial class ChartComposer(
             // Half a label overhangs each end of the axis that carries them along its length.
             var top = horizontal ? 0 : showValueLabels ? valueHeight / 2 : 0;
             var right = horizontal &&
-                        showValueLabels ? TextWidth(valueLabels[^1], valueStyle) / 2 : 0;
+                        showValueLabels
+                ? TextWidth(valueLabels[^1], valueStyle) / 2
+                : 0;
 
             // Points on the ticks put the last category's label on the plot's right edge, half of it
             // past the plot, which keeps it clear of the legend: chart-area's "1/09/2002" ends 21px
@@ -367,7 +371,7 @@ sealed partial class ChartComposer(
         items.AddRange(dataLabels);
 
         // Axis lines: the category axis along the value origin, the value axis along the plot's edge.
-        if (categoryAxis is { Deleted: false, Line: { } categoryLine })
+        if (categoryAxis is {Deleted: false, Line: { } categoryLine})
         {
             var origin = ValueAt(Math.Clamp(0, minimum, maximum));
             items.Add(horizontal
@@ -375,14 +379,14 @@ sealed partial class ChartComposer(
                 : Rule(plot.X, origin, plot.X + plot.Width, origin, categoryLine));
         }
 
-        if (valueAxis is { Deleted: false, Line: { } valueLine })
+        if (valueAxis is {Deleted: false, Line: { } valueLine})
         {
             items.Add(horizontal
                 ? Rule(plot.X, plot.Y + plot.Height, plot.X + plot.Width, plot.Y + plot.Height, valueLine)
                 : Rule(plot.X, plot.Y, plot.X, plot.Y + plot.Height, valueLine));
         }
 
-        if (secondaryAxis is { Deleted: false, Line: { } secondaryLine })
+        if (secondaryAxis is {Deleted: false, Line: { } secondaryLine})
         {
             items.Add(Rule(plot.X + plot.Width, plot.Y, plot.X + plot.Width, plot.Y + plot.Height, secondaryLine));
         }
@@ -472,7 +476,9 @@ sealed partial class ChartComposer(
                 }
 
                 var value = percent &&
-                            total > 0 ? raw / total : raw;
+                            total > 0
+                    ? raw / total
+                    : raw;
                 double from;
                 double to;
                 if (stacked)
@@ -614,7 +620,7 @@ sealed partial class ChartComposer(
                 items.Add(Rule(x, valueAt(values.Max()), x, valueAt(values.Min()), highLow));
             }
 
-            if (chart is { UpDownBars: { } bars, Series.Count: >= 2 } &&
+            if (chart is {UpDownBars: { } bars, Series.Count: >= 2} &&
                 category < chart.Series[0].Values.Count &&
                 chart.Series[0].Values[category] is { } open &&
                 category < chart.Series[^1].Values.Count &&
@@ -772,8 +778,8 @@ sealed partial class ChartComposer(
         }
 
         MarkTicks();
-        var showX = xAxis is { Deleted: false, ShowLabels: true };
-        var showY = yAxis is { Deleted: false, ShowLabels: true };
+        var showX = xAxis is {Deleted: false, ShowLabels: true};
+        var showY = yAxis is {Deleted: false, ShowLabels: true};
 
         var plot = chart.PlotLayout is { } manual ? Absolute(manual, chartX, chartY, chartWidth, chartHeight) : inner;
         if (!chart.PlotLayoutIsInner || chart.PlotLayout == null)
@@ -911,13 +917,13 @@ sealed partial class ChartComposer(
         }
 
         // Each axis line stands where the other axis is 0, as a category axis does.
-        if (xAxis is { Deleted: false, Line: { } xLine })
+        if (xAxis is {Deleted: false, Line: { } xLine})
         {
             var at = YAt(Math.Clamp(0, yMinimum, yMaximum));
             items.Add(Rule(plot.X, at, plot.X + plot.Width, at, xLine));
         }
 
-        if (yAxis is { Deleted: false, Line: { } yLine })
+        if (yAxis is {Deleted: false, Line: { } yLine})
         {
             var at = XAt(Math.Clamp(0, xMinimum, xMaximum));
             items.Add(Rule(at, plot.Y, at, plot.Y + plot.Height, yLine));
@@ -982,6 +988,7 @@ sealed partial class ChartComposer(
     static string Shade(string hex, double amount)
     {
         var value = Convert.ToInt32(hex, 16);
+
         int Channel(int shift)
         {
             var channel = (value >> shift) & 0xFF;
@@ -1021,7 +1028,7 @@ sealed partial class ChartComposer(
         var ticks = Ticks(minimum, maximum, unit);
         var valueStyle = valueAxis?.Text ?? chart.Text;
         var categoryStyle = categoryAxis?.Text ?? chart.Text;
-        var showCategoryLabels = categoryAxis is not { Deleted: true } &&
+        var showCategoryLabels = categoryAxis is not {Deleted: true} &&
                                  categoryAxis?.ShowLabels != false &&
                                  chart.Categories.Count > 0;
         var categoryWidth = showCategoryLabels ? chart.Categories.Max(_ => TextWidth(_, categoryStyle)) + 2 : 0;
@@ -1067,7 +1074,7 @@ sealed partial class ChartComposer(
         }
 
         // Spokes are the category axis's gridlines; its line alone draws none, as PowerPoint renders it.
-        if (categoryAxis is { Deleted: false, MajorGridlines: { } spokes })
+        if (categoryAxis is {Deleted: false, MajorGridlines: { } spokes})
         {
             for (var category = 0; category < categoryCount; category++)
             {
@@ -1104,7 +1111,7 @@ sealed partial class ChartComposer(
 
         items.AddRange(dataLabels);
 
-        if (valueAxis is { Deleted: false, ShowLabels: true })
+        if (valueAxis is {Deleted: false, ShowLabels: true})
         {
             var format = AxisFormat(valueAxis, chart.Series[0].FormatCode);
             var labelHeight = LineHeight("0", valueStyle);
@@ -1379,9 +1386,12 @@ sealed partial class ChartComposer(
             var (dataMin, dataMax) = DataRange(chart, categoryCount, false, false);
             var (minimum, maximum, unit) = Scale(dataMin, dataMax, chart.ValueAxis, false, chart.View3D != null);
             var format = AxisFormat(chart.ValueAxis, chart.Series[0].FormatCode);
-            entries = [.. Bands(chart, minimum, maximum, unit)
-                .Select(_ => (Text: $"{NumberFormat.Format(_.Low, format, chart.DateSystem).Text}-{NumberFormat.Format(_.High, format, chart.DateSystem).Text}", _.Color, (ChartSeries?) null, chart))
-                .Reverse()];
+            entries =
+            [
+                .. Bands(chart, minimum, maximum, unit)
+                    .Select(_ => (Text: $"{NumberFormat.Format(_.Low, format, chart.DateSystem).Text}-{NumberFormat.Format(_.High, format, chart.DateSystem).Text}", _.Color, (ChartSeries?) null, chart))
+                    .Reverse()
+            ];
         }
         else if (byCategory)
         {
@@ -1389,9 +1399,15 @@ sealed partial class ChartComposer(
         }
         else
         {
-            entries = [.. new[] {chart}
-                .Concat(chart.Overlays)
-                .SelectMany(plot => plot.Series.Select((_, index) => (Text: _.Name ?? $"Series{(_.PaletteIndex ?? index) + 1}", Color: SeriesColor(plot, _, index), (ChartSeries?) _, plot)))];
+            entries =
+            [
+                .. new[]
+                    {
+                        chart
+                    }
+                    .Concat(chart.Overlays)
+                    .SelectMany(plot => plot.Series.Select((_, index) => (Text: _.Name ?? $"Series{(_.PaletteIndex ?? index) + 1}", Color: SeriesColor(plot, _, index), (ChartSeries?) _, plot)))
+            ];
         }
 
         // Horizontal bars stack their series upwards, the first at the bottom of each category, and the
@@ -1570,7 +1586,9 @@ sealed partial class ChartComposer(
     {
         var minimum = axis?.Minimum ?? (dataMinimum >= 0 ? 0 : dataMinimum);
         var maximum = axis?.Maximum ?? (dataMaximum <= 0 &&
-                                        dataMinimum < 0 ? 0 : dataMaximum);
+                                        dataMinimum < 0
+            ? 0
+            : dataMaximum);
         if (maximum <= minimum)
         {
             maximum = minimum + 1;
@@ -1925,8 +1943,18 @@ sealed partial class ChartComposer(
         return chart with
         {
             Text = Text(chart.Text),
-            Title = chart.Title is { } title ? title with { Style = Text(title.Style) } : null,
-            Legend = chart.Legend is { } legend ? legend with { Text = Text(legend.Text) } : null,
+            Title = chart.Title is { } title
+                ? title with
+                {
+                    Style = Text(title.Style)
+                }
+                : null,
+            Legend = chart.Legend is { } legend
+                ? legend with
+                {
+                    Text = Text(legend.Text)
+                }
+                : null,
             CategoryAxis = Axis(chart.CategoryAxis),
             ValueAxis = Axis(chart.ValueAxis),
             Area = chart.Area with
@@ -1937,14 +1965,28 @@ sealed partial class ChartComposer(
             {
                 Line = Stroke(chart.Plot.Line)
             },
-            Series = [.. chart.Series
-                .Select(_ => _ with
-                {
-                    Line = Stroke(_.Line),
-                    Marker = _.Marker is { } marker ? marker with { SizePoints = marker.SizePoints * scale, Line = Stroke(marker.Line) } : null,
-                    PointLines = _.PointLines.ToDictionary(point => point.Key, point => Stroke(point.Value)!),
-                    Labels = _.Labels is { } labels ? labels with { Text = Text(labels.Text) } : null
-                })]
+            Series =
+            [
+                .. chart.Series
+                    .Select(_ => _ with
+                    {
+                        Line = Stroke(_.Line),
+                        Marker = _.Marker is { } marker
+                            ? marker with
+                            {
+                                SizePoints = marker.SizePoints * scale,
+                                Line = Stroke(marker.Line)
+                            }
+                            : null,
+                        PointLines = _.PointLines.ToDictionary(point => point.Key, point => Stroke(point.Value)!),
+                        Labels = _.Labels is { } labels
+                            ? labels with
+                            {
+                                Text = Text(labels.Text)
+                            }
+                            : null
+                    })
+            ]
         };
     }
 

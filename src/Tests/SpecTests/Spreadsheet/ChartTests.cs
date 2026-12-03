@@ -87,7 +87,12 @@ public class ChartTests
     [Test]
     public async Task A_fixed_axis_keeps_its_own_maximum_and_unit()
     {
-        var axis = new ChartAxis { Maximum = 1, MajorUnit = 0.25, Text = new("Calibri", 9, "595959", false, false) };
+        var axis = new ChartAxis
+        {
+            Maximum = 1,
+            MajorUnit = 0.25,
+            Text = new("Calibri", 9, "595959", false, false)
+        };
         var scale = ChartComposer.Scale(0, 0.1667, axis);
 
         await Assert.That(scale.Maximum).IsEqualTo(1);
@@ -104,9 +109,29 @@ public class ChartTests
             GapWidthPercent = 100,
             OverlapPercent = -25,
             Categories = ["only"],
-            Series = [new() { Values = [3750], FillHex = "000080" }, new() { Values = [2336], FillHex = "FF8000" }],
-            CategoryAxis = new() { ShowLabels = false, Text = new("Calibri", 9, "595959", false, false) },
-            ValueAxis = new() { Deleted = true, Text = new("Calibri", 9, "595959", false, false) },
+            Series =
+            [
+                new()
+                {
+                    Values = [3750],
+                    FillHex = "000080"
+                },
+                new()
+                {
+                    Values = [2336],
+                    FillHex = "FF8000"
+                }
+            ],
+            CategoryAxis = new()
+            {
+                ShowLabels = false,
+                Text = new("Calibri", 9, "595959", false, false)
+            },
+            ValueAxis = new()
+            {
+                Deleted = true,
+                Text = new("Calibri", 9, "595959", false, false)
+            },
             PlotLayout = new(0, 0, 1, 1),
             PlotLayoutIsInner = true,
             Area = new(null, null),

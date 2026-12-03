@@ -318,7 +318,12 @@ public class SheetShiftTests
     [MethodDataSource(nameof(ColumnNames))]
     public async Task AColumnInsertedInATable_IsNamedAfterTheOneOnItsLeft(string left, string right, string first, string second)
     {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { left, right, "Notes" };
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            left,
+            right,
+            "Notes"
+        };
         var made = WorkbookEditor.NewColumnName(left, names);
         names.Add(made);
 
@@ -598,7 +603,11 @@ public class SheetShiftTests
         var book = Read(original);
         foreach (var sheet in book.Sheets.Where(_ => _.MaxRow > 0))
         {
-            foreach (var rows in new[] { true, false })
+            foreach (var rows in new[]
+                     {
+                         true,
+                         false
+                     })
             {
                 var at = Math.Max(2, (rows ? sheet.MaxRow : sheet.MaxColumn) / 2);
                 byte[] inserted;

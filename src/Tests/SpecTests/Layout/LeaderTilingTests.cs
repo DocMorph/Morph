@@ -18,9 +18,105 @@ public class LeaderTilingTests
     // advance at the em rounded to a whole pixel, itself rounded to a whole pixel. Times New Roman's
     // dot came out pixel for pixel as Calibri's.
     [Test]
-    [Arguments("Calibri_400.ttf", new[] {8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 36, 48}, new[] {3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 10, 12, 15, 20})]
-    [Arguments("Times_New_Roman_400.ttf", new[] {8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 36, 48}, new[] {3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 10, 12, 15, 20})]
-    [Arguments("Arial_400.ttf", new[] {8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 36, 48}, new[] {4, 4, 5, 5, 6, 6, 6, 8, 8, 9, 11, 13, 17, 22})]
+    [Arguments("Calibri_400.ttf", new[]
+    {
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18,
+        20,
+        24,
+        28,
+        36,
+        48
+    }, new[]
+    {
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8,
+        10,
+        12,
+        15,
+        20
+    })]
+    [Arguments("Times_New_Roman_400.ttf", new[]
+    {
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18,
+        20,
+        24,
+        28,
+        36,
+        48
+    }, new[]
+    {
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8,
+        10,
+        12,
+        15,
+        20
+    })]
+    [Arguments("Arial_400.ttf", new[]
+    {
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18,
+        20,
+        24,
+        28,
+        36,
+        48
+    }, new[]
+    {
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        6,
+        8,
+        8,
+        9,
+        11,
+        13,
+        17,
+        22
+    })]
     public async Task A_dot_is_drawn_a_whole_pixel_advance_apart(string file, int[] sizes, int[] pixels)
     {
         var metrics = Read(file);
@@ -97,7 +193,14 @@ public class LeaderTilingTests
         using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
         {
             static W.Run Run(DocumentFormat.OpenXml.OpenXmlElement content) =>
-                new(new W.RunProperties(new W.RunFonts {Ascii = "Calibri", HighAnsi = "Calibri"}, new W.FontSize {Val = "48"}), content);
+                new(new W.RunProperties(new W.RunFonts
+                {
+                    Ascii = "Calibri",
+                    HighAnsi = "Calibri"
+                }, new W.FontSize
+                {
+                    Val = "48"
+                }), content);
 
             var paragraph = new W.Paragraph(
                 new W.ParagraphProperties(
@@ -113,18 +216,60 @@ public class LeaderTilingTests
                 Run(new W.Text("7")));
             var table = new W.Table(
                 new W.TableProperties(
-                    new W.TableWidth {Width = "7003", Type = W.TableWidthUnitValues.Dxa},
-                    new W.TableLayout {Type = W.TableLayoutValues.Fixed},
+                    new W.TableWidth
+                    {
+                        Width = "7003",
+                        Type = W.TableWidthUnitValues.Dxa
+                    },
+                    new W.TableLayout
+                    {
+                        Type = W.TableLayoutValues.Fixed
+                    },
                     new W.TableCellMarginDefault(
-                        new W.TableCellLeftMargin {Width = 0, Type = W.TableWidthValues.Dxa},
-                        new W.TableCellRightMargin {Width = 0, Type = W.TableWidthValues.Dxa})),
-                new W.TableGrid(new W.GridColumn {Width = "1003"}, new W.GridColumn {Width = "6000"}),
+                        new W.TableCellLeftMargin
+                        {
+                            Width = 0,
+                            Type = W.TableWidthValues.Dxa
+                        },
+                        new W.TableCellRightMargin
+                        {
+                            Width = 0,
+                            Type = W.TableWidthValues.Dxa
+                        })),
+                new W.TableGrid(new W.GridColumn
+                {
+                    Width = "1003"
+                }, new W.GridColumn
+                {
+                    Width = "6000"
+                }),
                 new W.TableRow(
-                    new W.TableCell(new W.TableCellProperties(new W.TableCellWidth {Width = "1003", Type = W.TableWidthUnitValues.Dxa}), new W.Paragraph()),
-                    new W.TableCell(new W.TableCellProperties(new W.TableCellWidth {Width = "6000", Type = W.TableWidthUnitValues.Dxa}), paragraph)));
+                    new W.TableCell(new W.TableCellProperties(new W.TableCellWidth
+                    {
+                        Width = "1003",
+                        Type = W.TableWidthUnitValues.Dxa
+                    }), new W.Paragraph()),
+                    new W.TableCell(new W.TableCellProperties(new W.TableCellWidth
+                    {
+                        Width = "6000",
+                        Type = W.TableWidthUnitValues.Dxa
+                    }), paragraph)));
             var section = new W.SectionProperties(
-                new W.PageSize {Width = 12240, Height = 15840},
-                new W.PageMargin {Top = 720, Right = 720, Bottom = 720, Left = 1500, Header = 0, Footer = 0, Gutter = 0});
+                new W.PageSize
+                {
+                    Width = 12240,
+                    Height = 15840
+                },
+                new W.PageMargin
+                {
+                    Top = 720,
+                    Right = 720,
+                    Bottom = 720,
+                    Left = 1500,
+                    Header = 0,
+                    Footer = 0,
+                    Gutter = 0
+                });
 
             document.AddMainDocumentPart().Document = [with(new W.Body(table, new W.Paragraph(), section))];
         }

@@ -8,7 +8,15 @@ public class TableFloorFitTests
     [Test]
     public async Task A_floored_table_that_misses_the_remainder_moves_whole()
     {
-        var page = new PageSettings { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+        var page = new PageSettings
+        {
+            WidthPoints = 300,
+            HeightPoints = 300,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
         var fill = Enumerable.Range(1, 16).Select(DocumentElement (_) => Paragraph($"line {_}")).ToList();
 
         // Sixteen 14.5pt Aptos lines leave a remainder of roughly 28pt in the 260pt band; a 40pt floor
@@ -25,7 +33,15 @@ public class TableFloorFitTests
     [Test]
     public async Task A_content_only_table_of_that_height_keeps_its_slack()
     {
-        var page = new PageSettings { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+        var page = new PageSettings
+        {
+            WidthPoints = 300,
+            HeightPoints = 300,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
         var fill = Enumerable.Range(1, 16).Select(DocumentElement (_) => Paragraph($"line {_}")).ToList();
 
         var plain = Table(null, exact: false);
@@ -43,15 +59,36 @@ public class TableFloorFitTests
             {
                 HeightPoints = floor,
                 IsExactHeight = exact,
-                Cells = [new() { Properties = new(), Content = [Paragraph("cell")] }]
+                Cells =
+                [
+                    new()
+                    {
+                        Properties = new(),
+                        Content = [Paragraph("cell")]
+                    }
+                ]
             }
         ],
-        Properties = new() { GridColumnWidths = [260] }
+        Properties = new()
+        {
+            GridColumnWidths = [260]
+        }
     };
 
     static ParagraphElement Paragraph(string text) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
         Properties = new()
     };
 }

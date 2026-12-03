@@ -95,7 +95,10 @@ static class SkiaVectorDrawing
 
     static SKPath Build(IReadOnlyList<SvgFigure> figures, bool evenOdd)
     {
-        var path = new SKPath {FillType = evenOdd ? SKPathFillType.EvenOdd : SKPathFillType.Winding};
+        var path = new SKPath
+        {
+            FillType = evenOdd ? SKPathFillType.EvenOdd : SKPathFillType.Winding
+        };
         foreach (var figure in figures)
         {
             path.MoveTo((float) figure.StartX, (float) figure.StartY);

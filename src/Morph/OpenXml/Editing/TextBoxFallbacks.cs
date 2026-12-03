@@ -21,7 +21,11 @@ static class TextBoxFallbacks
             main,
             .. main.HeaderParts,
             .. main.FooterParts,
-            .. new OpenXmlPart?[] {main.FootnotesPart, main.EndnotesPart}.OfType<OpenXmlPart>()
+            .. new OpenXmlPart?[]
+            {
+                main.FootnotesPart,
+                main.EndnotesPart
+            }.OfType<OpenXmlPart>()
         ];
         foreach (var part in parts)
         {

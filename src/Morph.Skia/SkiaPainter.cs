@@ -42,7 +42,7 @@ static class SkiaPainter
 
         // Decorative page borders (w:pgBorders) frame every page, over the content (Word's
         // default zOrder is front). Geometry is shared via PageBorders.EdgeRect.
-        if (laidOutPage.Settings.PageBorders is { HasAnyBorder: true } pageBorders)
+        if (laidOutPage.Settings.PageBorders is {HasAnyBorder: true} pageBorders)
         {
             var (borderX, borderY, borderWidth, borderHeight) = pageBorders.EdgeRect(laidOutPage.Settings);
             PaintEdges(context, canvas, borderX, borderY, borderWidth, borderHeight, pageBorders.Edges, BorderStroke.Scope.Page);
@@ -58,7 +58,7 @@ static class SkiaPainter
     // rather than composing with it. Both painters therefore work the same way.
     static void Encode(SKBitmap bitmap, (int X, int Y, int Width, int Height) rect, Action<Action<Stream>> pageCallback)
     {
-        if (rect is { X: 0, Y: 0 } &&
+        if (rect is {X: 0, Y: 0} &&
             rect.Width == bitmap.Width &&
             rect.Height == bitmap.Height)
         {
@@ -226,7 +226,7 @@ static class SkiaPainter
 
             // w:bdr — a box around this run alone, over the glyphs like Word's, its rules the drawn
             // stack plus the floored w:space outside the font's line box (BorderStroke.RunBorderBox).
-            if (properties.Border is {} runBorder &&
+            if (properties.Border is { } runBorder &&
                 BorderStroke.Draws(runBorder))
             {
                 var (boxX, boxY, boxWidth, boxHeight) = BorderStroke.RunBorderBox(runBorder, run.X, run.Width, line.Y, line.Height, BorderStroke.LinePad(line.Runs), !run.BorderInside);
@@ -835,7 +835,7 @@ static class SkiaPainter
     static void PaintShape(SkiaRenderContext context, SKCanvas canvas, PlacedShape placed)
     {
         var shape = placed.Shape;
-        if (shape.ImageData is { Length: > 0 })
+        if (shape.ImageData is {Length: > 0})
         {
             return;
         }
@@ -861,7 +861,7 @@ static class SkiaPainter
 
         if (fill != null || line != null)
         {
-            if (shape.Subpaths is { Count: > 0 })
+            if (shape.Subpaths is {Count: > 0})
             {
                 using var path = SkiaShapeDrawing.BuildPolygonPath(shape, x, y, width, height);
                 if (fill != null)

@@ -77,7 +77,7 @@ sealed class ImageSharpWordArtDrawer(ImageSharpRenderContext context, DrawingCan
             }
         }
 
-        if (wordArt is { BoxLineColorHex: { } boxLine, BoxLineWidthPoints: > 0 })
+        if (wordArt is {BoxLineColorHex: { } boxLine, BoxLineWidthPoints: > 0})
         {
             var boxPen = context.GetPen(
                 WithAlpha(ImageSharpRenderContext.ParseColor(boxLine), wordArt.BoxLineAlpha),
@@ -247,12 +247,18 @@ sealed class ImageSharpWordArtDrawer(ImageSharpRenderContext context, DrawingCan
         }
 
         var declaredFont = context.GetFontForFamily(wordArt.FontFamily, (float) wordArt.FontSizePoints, wordArt.Bold, wordArt.Italic);
-        var inkHeight = TextMeasurer.MeasureBounds(wordArt.Text, new(declaredFont) {Dpi = context.Dpi}).Height;
+        var inkHeight = TextMeasurer.MeasureBounds(wordArt.Text, new(declaredFont)
+        {
+            Dpi = context.Dpi
+        }).Height;
         var scale = WordArtArch.Scale(WordArtArch.ScaleSide(wordArt.Transform, textWidth, textHeight), inkHeight);
 
         var drawnSizePoints = (float) wordArt.FontSizePoints * scale;
         var font = context.GetFontForFamily(wordArt.FontFamily, drawnSizePoints, wordArt.Bold, wordArt.Italic);
-        var measureOptions = new RichTextOptions(font) {Dpi = context.Dpi};
+        var measureOptions = new RichTextOptions(font)
+        {
+            Dpi = context.Dpi
+        };
         var glyphs = WordArtArch.Glyphs(wordArt.Text);
         var metrics = context.LayoutMetrics(wordArt.FontFamily, wordArt.Bold, wordArt.Italic);
 
@@ -327,7 +333,10 @@ sealed class ImageSharpWordArtDrawer(ImageSharpRenderContext context, DrawingCan
         }
 
         var contours = new List<IReadOnlyList<(float X, float Y)>>();
-        foreach (var glyphPath in TextBuilder.GeneratePaths(wordArt.Text, new RichTextOptions(font) {Dpi = context.Dpi}))
+        foreach (var glyphPath in TextBuilder.GeneratePaths(wordArt.Text, new RichTextOptions(font)
+                 {
+                     Dpi = context.Dpi
+                 }))
         {
             foreach (var simplePath in glyphPath.Flatten())
             {

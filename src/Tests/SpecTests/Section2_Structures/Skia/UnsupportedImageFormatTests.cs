@@ -25,9 +25,15 @@ public class UnsupportedImageFormatTests
             Elements = elements
         };
 
-        var options = new ImageExportOptions {Dpi = 96, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = 96,
+            FontDirectory = ProjectFonts.Directory
+        };
 
-        return SkiaDocumentConverter.RenderPagesCounted(doc, options, _ => { });
+        return SkiaDocumentConverter.RenderPagesCounted(doc, options, _ =>
+        {
+        });
     }
 
     [Test]

@@ -26,18 +26,23 @@ static class OpenTypeReader
     // sfntVersion magic numbers
     // TrueType outlines
     const uint ttfMagic = 0x00010000;
+
     // 'OTTO' — CFF outlines
     const uint otfMagic = 0x4F54544F;
+
     // 'true' — older Apple TrueType
     const uint trueMagic = 0x74727565;
+
     // 'ttcf' — TrueType Collection
     const uint ttcMagic = 0x74746366;
+
     // 'wOF2' — Web Open Font Format 2.0
     const uint woff2Magic = 0x774F4632;
 
     // Table tags (big-endian 4-char codes)
     // 'name'
     const uint nameTag = 0x6E616D65;
+
     // 'OS/2'
     const uint os2Tag = 0x4F532F32;
 
@@ -336,6 +341,7 @@ static class OpenTypeReader
                 {
                     return false;
                 }
+
                 tag = Encoding.ASCII.GetString(tagBytes);
             }
             else

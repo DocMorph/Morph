@@ -4,6 +4,7 @@
 //
 // The sample is an invoice: C15 its subtotal (750), C16 the tax rate (8.75%), C17 other costs (0) and C18
 // the total, =IFERROR(C15*(1+C16)+C17, "").
+
 public class SheetEditorTests : BunitTestContext
 {
     public SheetEditorTests()
@@ -16,7 +17,9 @@ public class SheetEditorTests : BunitTestContext
 
     async Task<IRenderedComponent<MorphEditor>> Open(byte[]? bytes = null, Action<ComponentParameterCollectionBuilder<MorphEditor>>? parameters = null)
     {
-        var cut = Render(parameters ?? (_ => { }));
+        var cut = Render(parameters ?? (_ =>
+        {
+        }));
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(bytes ?? Sample.XlsxBytes, "invoice.xlsx", Sample.FontDirectory));
         return cut;
     }
@@ -346,8 +349,14 @@ public class SheetEditorTests : BunitTestContext
         await cut.Find(".sheet-tab").DoubleClickAsync(new());
         var box = cut.Find(".sheet-tab-rename");
         await Assert.That(box.GetAttribute("value")).IsEqualTo("Invoice");
-        await box.InputAsync(new() { Value = "March invoice" });
-        await cut.Find(".sheet-tab-rename").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await box.InputAsync(new()
+        {
+            Value = "March invoice"
+        });
+        await cut.Find(".sheet-tab-rename").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter"
+        });
 
         await Assert.That(string.Join('|', Tabs(cut))).IsEqualTo("March invoice");
         await Assert.That(cut.FindAll(".sheet-tab-rename")).IsEmpty();
@@ -363,13 +372,22 @@ public class SheetEditorTests : BunitTestContext
         var cut = await Open();
         await cut.Find(".sheet-tab").DoubleClickAsync(new());
 
-        await cut.Find(".sheet-tab-rename").InputAsync(new() { Value = "a/b" });
-        await cut.Find(".sheet-tab-rename").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await cut.Find(".sheet-tab-rename").InputAsync(new()
+        {
+            Value = "a/b"
+        });
+        await cut.Find(".sheet-tab-rename").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter"
+        });
 
         await Assert.That(cut.FindAll(".sheet-tab-rename").Count).IsEqualTo(1);
         await Assert.That(cut.Find(".sheet-note").TextContent).Contains("can't hold");
 
-        await cut.Find(".sheet-tab-rename").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+        await cut.Find(".sheet-tab-rename").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Escape"
+        });
         await Assert.That(string.Join('|', Tabs(cut))).IsEqualTo("Invoice");
     }
 
@@ -382,8 +400,10 @@ public class SheetEditorTests : BunitTestContext
         var grid = cut.FindComponent<SheetEditor>();
 
         await cut.InvokeAsync(() => grid.Instance.OnSheetTabMenu(0, 20, 400));
+
         bool Off(string label) =>
             cut.FindAll(".sheet-context-menu .editor-menu-item").Single(_ => _.TextContent == label).HasAttribute("disabled");
+
         await Assert.That(Off("Delete")).IsTrue();
         await Assert.That(Off("Move left")).IsTrue();
         await Assert.That(Off("Move right")).IsTrue();

@@ -287,7 +287,12 @@ sealed partial class DocumentParser
     ParagraphElement ParseSeparatorParagraph(OpenXmlCompositeElement? entry, MainDocumentPart mainPart)
     {
         var paragraph = entry?.GetFirstChild<Paragraph>()
-                        ?? new Paragraph(new OoxmlParagraphProperties(new SpacingBetweenLines {After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto}));
+                        ?? new Paragraph(new OoxmlParagraphProperties(new SpacingBetweenLines
+                        {
+                            After = "0",
+                            Line = "240",
+                            LineRule = LineSpacingRuleValues.Auto
+                        }));
         var parsed = ParseParagraph(paragraph, mainPart).OfType<ParagraphElement>().FirstOrDefault();
         return new()
         {
@@ -883,7 +888,10 @@ sealed partial class DocumentParser
         }
 
         var result = new List<SectionBands>(sectionPropsList.Count);
-        var previous = new SectionBands {EvenAndOddHeaders = evenAndOddHeaders};
+        var previous = new SectionBands
+        {
+            EvenAndOddHeaders = evenAndOddHeaders
+        };
         foreach (var sectionProps in sectionPropsList)
         {
             HeaderFooterContent? Header(HeaderFooterValues type, HeaderFooterContent? inherited)

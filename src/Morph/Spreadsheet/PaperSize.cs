@@ -18,11 +18,11 @@ static class PaperSize
     public static (double Width, double Height) Resolve(uint? code, bool? useLetter = null) =>
         code switch
         {
-            1 or 2 => (8.5 * pointsPerInch, 11 * pointsPerInch),      // Letter
-            3 => (11 * pointsPerInch, 17 * pointsPerInch),            // Tabloid
-            5 => (8.5 * pointsPerInch, 14 * pointsPerInch),           // Legal
-            7 => (5.5 * pointsPerInch, 8.5 * pointsPerInch),          // Statement
-            8 => (297 * pointsPerMillimetre, 420 * pointsPerMillimetre),  // A3
+            1 or 2 => (8.5 * pointsPerInch, 11 * pointsPerInch), // Letter
+            3 => (11 * pointsPerInch, 17 * pointsPerInch), // Tabloid
+            5 => (8.5 * pointsPerInch, 14 * pointsPerInch), // Legal
+            7 => (5.5 * pointsPerInch, 8.5 * pointsPerInch), // Statement
+            8 => (297 * pointsPerMillimetre, 420 * pointsPerMillimetre), // A3
             9 or 10 => (210 * pointsPerMillimetre, 297 * pointsPerMillimetre), // A4
             11 => (148 * pointsPerMillimetre, 210 * pointsPerMillimetre), // A5
             13 => (182 * pointsPerMillimetre, 257 * pointsPerMillimetre), // B5

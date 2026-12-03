@@ -47,7 +47,7 @@ sealed class DrawingTextParser(ThemeColors? themeColors, ThemeFonts? themeFonts,
             // them, where the layout engine keeps Word's larger of the two (ParagraphGap): shoji's
             // agenda steps 60px, a 30pt line with the master's 9.3pt before and the layout's 6pt
             // after, and stepped 53. The before carries the after it follows, so the larger is the sum.
-            if (elements.LastOrDefault() is ParagraphElement { Properties.SpacingAfterPoints: > 0 } previous)
+            if (elements.LastOrDefault() is ParagraphElement {Properties.SpacingAfterPoints: > 0} previous)
             {
                 parsed = new()
                 {
@@ -127,7 +127,10 @@ sealed class DrawingTextParser(ThemeColors? themeColors, ThemeFonts? themeFonts,
         if (numbering != null &&
             BulletSize(properties, chain, level, runs.FirstOrDefault()?.Properties.FontSizePoints, fontScale) is { } markerSize)
         {
-            numbering = numbering with { FontSizePoints = markerSize };
+            numbering = numbering with
+            {
+                FontSizePoints = markerSize
+            };
         }
 
         return new()
@@ -302,7 +305,7 @@ sealed class DrawingTextParser(ThemeColors? themeColors, ThemeFonts? themeFonts,
                 // composites over what is under it: pebble's master sets body text in tx1 at 70%, a
                 // pale tint of its terracotta slide, and lines' presenter name at 70% stands over a
                 // photo, where blending with the slide's background drew it white
-                if (color is { Length: 6 } &&
+                if (color is {Length: 6} &&
                     alpha < 1)
                 {
                     return $"{(int) Math.Round(Math.Clamp(alpha, 0, 1) * 255, MidpointRounding.AwayFromZero):X2}{color}";
@@ -647,7 +650,7 @@ sealed class DrawingTextParser(ThemeColors? themeColors, ThemeFonts? themeFonts,
     {
         foreach (var source in sources)
         {
-            if (pick(source) is { Length: > 0 } value)
+            if (pick(source) is {Length: > 0} value)
             {
                 return value;
             }

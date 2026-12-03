@@ -56,12 +56,16 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
     string? lockId;
     string? problem;
     string? saved;
+
     bool dirty;
+
     // The file as the session last read or saved it: the document it was, the host's version of it, and when
     // the host says it was last changed. Either of the last two may be unknown.
     byte[]? hostDocument;
     string? hostVersion;
+
     string? hostModified;
+
     // Whether the file may have changed since: the lock was taken (again) and the file not yet compared.
     bool behind;
     string? lastToken;

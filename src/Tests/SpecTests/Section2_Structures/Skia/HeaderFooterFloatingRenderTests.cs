@@ -12,7 +12,11 @@ public class HeaderFooterFloatingRenderTests
 
     static byte[] RenderDocument(ParsedDocument doc)
     {
-        var options = new ImageExportOptions {Dpi = 96, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = 96,
+            FontDirectory = ProjectFonts.Directory
+        };
 
         byte[]? result = null;
         SkiaDocumentConverter.RenderPagesCounted(doc, options, writePng =>
@@ -77,7 +81,10 @@ public class HeaderFooterFloatingRenderTests
             BehindText = true
         };
 
-        var doc = MakeDocument(header: new() { Elements = [image] });
+        var doc = MakeDocument(header: new()
+        {
+            Elements = [image]
+        });
         var pngBytes = RenderDocument(doc);
 
         // Image covers points (50,50)–(150,150). At 96 DPI, point 100 = pixel ~133.
@@ -104,7 +111,10 @@ public class HeaderFooterFloatingRenderTests
             BehindText = true
         };
 
-        var doc = MakeDocument(footer: new() { Elements = [image] });
+        var doc = MakeDocument(footer: new()
+        {
+            Elements = [image]
+        });
         var pngBytes = RenderDocument(doc);
 
         // Image covers points (50,250)–(150,350). Sample mid-image.
@@ -129,7 +139,10 @@ public class HeaderFooterFloatingRenderTests
             BehindText = true
         };
 
-        var doc = MakeDocument(footer: new() { Elements = [shape] });
+        var doc = MakeDocument(footer: new()
+        {
+            Elements = [shape]
+        });
         var pngBytes = RenderDocument(doc);
 
         var pixel = SamplePixel(pngBytes, 133, 400);

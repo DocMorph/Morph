@@ -240,12 +240,20 @@ sealed class SourceIndex
                     continue;
                 }
 
-                var position = source.Atomic ? source : source with {Start = source.Start + at};
+                var position = source.Atomic
+                    ? source
+                    : source with
+                    {
+                        Start = source.Start + at
+                    };
                 pieces ??= [];
                 if (pieces.Count > 0 &&
                     Continues(pieces[^1], index, position))
                 {
-                    pieces[^1] = pieces[^1] with {Length = pieces[^1].Length + 1};
+                    pieces[^1] = pieces[^1] with
+                    {
+                        Length = pieces[^1].Length + 1
+                    };
                 }
                 else
                 {

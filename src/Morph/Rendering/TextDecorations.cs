@@ -196,7 +196,7 @@ static class TextDecorations
         const int samplesPerPeriod = 12;
         var step = wavePeriod / samplesPerPeriod;
         var points = new List<(float X, float Y)>();
-        for (var at = start; ; at += step)
+        for (var at = start;; at += step)
         {
             var clamped = Math.Min(at, end);
             var phase = (clamped - start) / wavePeriod * 2 * MathF.PI;

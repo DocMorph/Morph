@@ -1,8 +1,7 @@
-
-
 // The text layer is read straight off the laid-out tree, so each rule is pinned with the smallest
 // synthesized page that exhibits it: the builder sees nothing but placed items. Plain text asserts what a
 // copy yields (and what find searches); the JSON asserts where morph-text.js will put the text.
+
 public class TextLayerBuilderTests
 {
     static readonly PageSettings letter = new()
@@ -24,8 +23,25 @@ public class TextLayerBuilderTests
         new()
         {
             Runs = withTab
-                ? [new() { Text = "a" }, new() { Text = "\t", IsTab = true }]
-                : [new() { Text = "a" }],
+                ?
+                [
+                    new()
+                    {
+                        Text = "a"
+                    },
+                    new()
+                    {
+                        Text = "\t",
+                        IsTab = true
+                    }
+                ]
+                :
+                [
+                    new()
+                    {
+                        Text = "a"
+                    }
+                ],
             Properties = new()
             {
                 Alignment = alignment
@@ -285,15 +301,15 @@ public class TextLayerBuilderTests
         await Assert.That(kinds).IsEquivalentTo(
         [
             "PlacedBorder",
-                "PlacedClipGroup",
-                "PlacedImage",
-                "PlacedLine",
-                "PlacedRotatedGroup",
-                "PlacedScaledGroup",
-                "PlacedShading",
-                "PlacedShape",
-                "PlacedTableRow",
-                "PlacedWordArt"
+            "PlacedClipGroup",
+            "PlacedImage",
+            "PlacedLine",
+            "PlacedRotatedGroup",
+            "PlacedScaledGroup",
+            "PlacedShading",
+            "PlacedShape",
+            "PlacedTableRow",
+            "PlacedWordArt"
         ]);
     }
 
@@ -318,7 +334,10 @@ public class TextLayerBuilderTests
     };
 
     static PlacedTableRow Row(params PlacedCell[] cells) =>
-        new(72, 96, 300, 40, new() { Rows = [] }, 0, false, cells);
+        new(72, 96, 300, 40, new()
+        {
+            Rows = []
+        }, 0, false, cells);
 
     static PlacedCell Cell(int column, IReadOnlyList<PlacedItem> content) =>
         new(72 + column * 100, 96, 100, 40, null, null, content);

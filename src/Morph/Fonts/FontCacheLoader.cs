@@ -56,6 +56,7 @@ static class FontCacheLoader
         {
             yield return path;
         }
+
         yield return GetUserFontPath();
 
         if (officeFontPath != null)

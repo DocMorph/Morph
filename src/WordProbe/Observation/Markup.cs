@@ -1,4 +1,5 @@
 // The body's WordprocessingML, for the cases that ask for a markup diff, and a small line diff.
+
 static class Markup
 {
     public static string Body(Word.Document document)

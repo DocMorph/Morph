@@ -261,15 +261,15 @@ static class TextLayerBuilder
         {
             switch (nodes[index])
             {
-                case LineNode { End: null } line:
+                case LineNode {End: null} line:
                     var next = NextLine(nodes, index + 1);
-                    var continues = next is { End: null } &&
+                    var continues = next is {End: null} &&
                                     line.Paragraph is not null &&
                                     ReferenceEquals(next.Paragraph, line.Paragraph) &&
                                     next.LineIndex == line.LineIndex + 1;
                     line.End = continues ? SoftWrapEnd(line) : LineEnd.Break;
                     break;
-                case BoxNode { End: null } box:
+                case BoxNode {End: null} box:
                     box.End = LineEnd.Break;
                     break;
             }

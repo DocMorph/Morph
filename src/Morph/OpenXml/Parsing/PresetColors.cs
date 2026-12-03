@@ -28,7 +28,12 @@ static class PresetColors
 
     static string Expand(string name)
     {
-        foreach (var (prefix, word) in new[] {("dk", "Dark"), ("lt", "Light"), ("med", "Medium")})
+        foreach (var (prefix, word) in new[]
+                 {
+                     ("dk", "Dark"),
+                     ("lt", "Light"),
+                     ("med", "Medium")
+                 })
         {
             if (name.StartsWith(prefix, StringComparison.Ordinal) &&
                 name.Length > prefix.Length &&

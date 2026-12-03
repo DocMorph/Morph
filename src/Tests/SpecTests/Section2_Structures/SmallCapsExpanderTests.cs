@@ -5,8 +5,22 @@ public class SmallCapsExpanderTests
     {
         List<Run> runs =
         [
-            new() { Text = "Hello", Properties = new() { FontSizePoints = 12 } },
-            new() { Text = " world", Properties = new() { FontSizePoints = 14 } }
+            new()
+            {
+                Text = "Hello",
+                Properties = new()
+                {
+                    FontSizePoints = 12
+                }
+            },
+            new()
+            {
+                Text = " world",
+                Properties = new()
+                {
+                    FontSizePoints = 14
+                }
+            }
         ];
 
         var result = SmallCapsExpander.Expand(runs);
@@ -22,7 +36,11 @@ public class SmallCapsExpanderTests
             new()
             {
                 Text = "Hello World",
-                Properties = new() { FontSizePoints = 10, SmallCaps = true }
+                Properties = new()
+                {
+                    FontSizePoints = 10,
+                    SmallCaps = true
+                }
             }
         ];
 
@@ -54,7 +72,11 @@ public class SmallCapsExpanderTests
             new()
             {
                 Text = "ABC 123",
-                Properties = new() { FontSizePoints = 10, SmallCaps = true }
+                Properties = new()
+                {
+                    FontSizePoints = 10,
+                    SmallCaps = true
+                }
             }
         ];
 
@@ -73,7 +95,11 @@ public class SmallCapsExpanderTests
             new()
             {
                 Text = "hello",
-                Properties = new() { FontSizePoints = 10, SmallCaps = true }
+                Properties = new()
+                {
+                    FontSizePoints = 10,
+                    SmallCaps = true
+                }
             }
         ];
 
@@ -120,13 +146,21 @@ public class SmallCapsExpanderTests
             {
                 Text = "\t",
                 IsTab = true,
-                Properties = new() { FontSizePoints = 10, SmallCaps = true }
+                Properties = new()
+                {
+                    FontSizePoints = 10,
+                    SmallCaps = true
+                }
             },
             new()
             {
                 Text = "",
                 InlineImageData = [1, 2, 3],
-                Properties = new() { FontSizePoints = 10, SmallCaps = true }
+                Properties = new()
+                {
+                    FontSizePoints = 10,
+                    SmallCaps = true
+                }
             }
         ];
 
@@ -145,7 +179,11 @@ public class SmallCapsExpanderTests
             new()
             {
                 Text = "",
-                Properties = new() { FontSizePoints = 10, SmallCaps = true }
+                Properties = new()
+                {
+                    FontSizePoints = 10,
+                    SmallCaps = true
+                }
             }
         ];
 
@@ -165,7 +203,17 @@ public class SmallCapsExpanderTests
     [Arguments(72, 57.5)]
     public async Task SmallCapitalsAreRoundedToHalfPoints(double size, double expected)
     {
-        var result = SmallCapsExpander.Expand([new() { Text = "x", Properties = new() { FontSizePoints = size, SmallCaps = true } }]);
+        var result = SmallCapsExpander.Expand([
+            new()
+            {
+                Text = "x",
+                Properties = new()
+                {
+                    FontSizePoints = size,
+                    SmallCaps = true
+                }
+            }
+        ]);
 
         await Assert.That(result[0].Text).IsEqualTo("X");
         await Assert.That(result[0].Properties.FontSizePoints).IsEqualTo(expected);

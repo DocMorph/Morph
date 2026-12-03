@@ -42,7 +42,11 @@ public class PageSizeClampTests
     {
         var body = new Body(
             new Paragraph(new W.Run(new Text("x"))),
-            new SectionProperties(new PageSize { Width = widthTwips, Height = heightTwips }));
+            new SectionProperties(new PageSize
+            {
+                Width = widthTwips,
+                Height = heightTwips
+            }));
 
         var stream = new MemoryStream();
         using (var doc = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))

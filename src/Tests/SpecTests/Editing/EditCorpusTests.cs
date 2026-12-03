@@ -187,7 +187,10 @@ public class EditCorpusTests
             return;
         }
 
-        var content = new NewParagraph[] { new(Items(paragraph, typed)) };
+        var content = new NewParagraph[]
+        {
+            new(Items(paragraph, typed))
+        };
         var plain = DocumentEditor.Rewrite(docx, paragraph.Ordinal, content, Tracked).Document;
         byte[] captured;
         using (DocumentReading.Capture())
@@ -226,7 +229,10 @@ public class EditCorpusTests
     {
         var docx = await File.ReadAllBytesAsync(Path.Combine(ScenarioInputs.Root(ScenarioFormat.Word), "letters", "01", "input.docx"));
         var paragraph = DocumentOutline.Read(docx).Paragraphs.First(_ => _.Units.Any(unit => unit.Editable));
-        var content = new NewParagraph[] { new(Items(paragraph, typed)) };
+        var content = new NewParagraph[]
+        {
+            new(Items(paragraph, typed))
+        };
         var edited = DocumentEditor.Rewrite(docx, paragraph.Ordinal, content, Tracked).Document;
 
         await using var archive = new ZipArchive(new MemoryStream(edited));

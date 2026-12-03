@@ -6,14 +6,22 @@ public class FieldCodesTests
     [Test]
     public async Task FieldCode_Keyword_StripsArguments()
     {
-        var field = new FieldCode { Instruction = "PAGE \\* MERGEFORMAT", Result = "1" };
+        var field = new FieldCode
+        {
+            Instruction = "PAGE \\* MERGEFORMAT",
+            Result = "1"
+        };
         await Assert.That(field.Keyword).IsEqualTo("PAGE");
     }
 
     [Test]
     public async Task FieldCode_Keyword_HandlesEmpty()
     {
-        var field = new FieldCode { Instruction = "", Result = "" };
+        var field = new FieldCode
+        {
+            Instruction = "",
+            Result = ""
+        };
         await Assert.That(field.Keyword).IsEqualTo(string.Empty);
     }
 
@@ -135,7 +143,12 @@ public class FieldCodesTests
         // field_codes_simple/01's NUMPAGES cached value is 3, but the document is a single page;
         // the counting pass must produce a 1-page render (Word shows "Page 1 of 1").
         var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "field_codes_simple", "01", "input.docx");
-        var options = new ImageExportOptions {Dpi = 150, FontDirectory = FontsDirectory, DeterministicRendering = true};
+        var options = new ImageExportOptions
+        {
+            Dpi = 150,
+            FontDirectory = FontsDirectory,
+            DeterministicRendering = true
+        };
 
         var pages = new ImageSharpDocumentConverter().ConvertToImageData(inputFile, options);
 
@@ -146,7 +159,12 @@ public class FieldCodesTests
     public async Task PageNumbersFooter_RendersBothPages_ImageSharp()
     {
         var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "page_numbers", "input.docx");
-        var options = new ImageExportOptions {Dpi = 150, FontDirectory = FontsDirectory, DeterministicRendering = true};
+        var options = new ImageExportOptions
+        {
+            Dpi = 150,
+            FontDirectory = FontsDirectory,
+            DeterministicRendering = true
+        };
 
         var pages = new ImageSharpDocumentConverter().ConvertToImageData(inputFile, options);
 

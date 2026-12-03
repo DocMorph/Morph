@@ -66,7 +66,16 @@ public class BuiltInParagraphDefaultsTests
     [Arguments(runDefaultsOnlyNormalDefined)]
     public async Task The_built_in_defaults_stand_under_every_style(string defaults)
     {
-        foreach (var style in new[] {null, "S1", "S2", "S3", "S4", "S5", "S6"})
+        foreach (var style in new[]
+                 {
+                     null,
+                     "S1",
+                     "S2",
+                     "S3",
+                     "S4",
+                     "S5",
+                     "S6"
+                 })
         {
             var properties = Parse(defaults, style);
             await Assert.That(properties.LineSpacingRule).IsEqualTo(LineSpacingRule.Auto);
@@ -89,7 +98,16 @@ public class BuiltInParagraphDefaultsTests
     [Test]
     public async Task An_empty_pPrDefault_is_single_spaced_with_nothing_after()
     {
-        foreach (var style in new[] {null, "S1", "S2", "S3", "S4", "S5", "S6"})
+        foreach (var style in new[]
+                 {
+                     null,
+                     "S1",
+                     "S2",
+                     "S3",
+                     "S4",
+                     "S5",
+                     "S6"
+                 })
         {
             var properties = Parse(emptyParagraphDefaults, style);
             await Assert.That(properties.LineSpacingMultiplier).IsEqualTo(1.0).Within(0.0001);

@@ -13,7 +13,15 @@ public class RotatedDrawingPaintTests
     // x 145..175, y 55..175. At 72 dpi a pixel is a point.
     const int dpi = 72;
 
-    static readonly PageSettings page = new() { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 300,
+        HeightPoints = 300,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     static ParsedDocument Document(DocumentElement drawing) =>
         new()
@@ -22,7 +30,11 @@ public class RotatedDrawingPaintTests
             Elements =
             [
                 drawing,
-                new ParagraphElement { Runs = [], Properties = new() }
+                new ParagraphElement
+                {
+                    Runs = [],
+                    Properties = new()
+                }
             ]
         };
 
@@ -64,7 +76,10 @@ public class RotatedDrawingPaintTests
     [Test]
     public async Task The_pdf_painter_turns_a_preset_shape_about_its_centre()
     {
-        var pdf = PdfRenderer.Render(Document(Shape), new() { FontDirectory = ProjectFonts.Directory });
+        var pdf = PdfRenderer.Render(Document(Shape), new()
+        {
+            FontDirectory = ProjectFonts.Directory
+        });
         using var rasterized = PdfiumDocument.Load(pdf);
 
         await AssertTurned(rasterized.RenderPage(0, dpi));
@@ -96,8 +111,14 @@ public class RotatedDrawingPaintTests
 
     static byte[] Raster(ParsedDocument document, bool skia)
     {
-        var options = new ImageExportOptions { Dpi = dpi, FontDirectory = ProjectFonts.Directory, DeterministicRendering = true };
+        var options = new ImageExportOptions
+        {
+            Dpi = dpi,
+            FontDirectory = ProjectFonts.Directory,
+            DeterministicRendering = true
+        };
         byte[]? result = null;
+
         void Sink(Action<Stream> writePng)
         {
             using var stream = new MemoryStream();

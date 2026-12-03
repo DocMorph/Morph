@@ -123,19 +123,28 @@ static partial class DocumentEditor
                 return run;
             }
 
-            yield return Holding(new FieldChar {FieldCharType = FieldCharValues.Begin});
+            yield return Holding(new FieldChar
+            {
+                FieldCharType = FieldCharValues.Begin
+            });
             yield return Holding(
                 new OoxmlFieldCode(simple.Instruction?.Value ?? "")
                 {
                     Space = SpaceProcessingModeValues.Preserve
                 });
-            yield return Holding(new FieldChar {FieldCharType = FieldCharValues.Separate});
+            yield return Holding(new FieldChar
+            {
+                FieldCharType = FieldCharValues.Separate
+            });
             foreach (var run in result)
             {
                 yield return run;
             }
 
-            yield return Holding(new FieldChar {FieldCharType = FieldCharValues.End});
+            yield return Holding(new FieldChar
+            {
+                FieldCharType = FieldCharValues.End
+            });
         }
 
         // Takes a unit from where it was: untracked, its runs go (a note's reference without its note,

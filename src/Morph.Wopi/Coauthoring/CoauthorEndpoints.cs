@@ -144,7 +144,11 @@ static class CoauthorEndpoints
         }
 
         var problem = await session.SaveAsync(context.RequestAborted);
-        return Results.Json(new {Saved = problem == null, Problem = problem}, Json);
+        return Results.Json(new
+        {
+            Saved = problem == null,
+            Problem = problem
+        }, Json);
     }
 
     // Also the page's beacon as it goes away, which carries no headers: the connection is in the path.

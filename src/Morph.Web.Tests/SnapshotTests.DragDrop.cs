@@ -153,7 +153,10 @@ public partial class SnapshotTests
         await page.Keyboard.DownAsync("Shift");
         await page.Mouse.MoveAsync(x, y);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(x + (float) (60 * scale), y + (float) (10 * scale), new() {Steps = 8});
+        await page.Mouse.MoveAsync(x + (float) (60 * scale), y + (float) (10 * scale), new()
+        {
+            Steps = 8
+        });
         await page.Mouse.UpAsync();
         await page.Keyboard.UpAsync("Shift");
         await WaitForBodyAsync(page, _ => PictureOffsets(_) is [(var right, var down)] && Math.Abs(right - 60) < 1 && Math.Abs(down) < 0.1);
@@ -164,7 +167,10 @@ public partial class SnapshotTests
         await page.WaitForSelectorAsync(".viewer-picture-frame");
         await page.Mouse.MoveAsync(x, y);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(x, y + (float) (40 * scale), new() {Steps = 8});
+        await page.Mouse.MoveAsync(x, y + (float) (40 * scale), new()
+        {
+            Steps = 8
+        });
         await page.Keyboard.DownAsync("Control");
         await page.Mouse.UpAsync();
         await page.Keyboard.UpAsync("Control");
@@ -268,7 +274,11 @@ public partial class SnapshotTests
                 return [];
             }
             """,
-            new object[] {root, target});
+            new object[]
+            {
+                root,
+                target
+            });
         await DragAsync(page, points, copy: false);
     }
 
@@ -282,43 +292,47 @@ public partial class SnapshotTests
         await Assert.That(offset).IsGreaterThanOrEqualTo(0);
         await page.EvaluateAsync(
             $$"""
-            async ([offset, picture]) => {
-                const layer = document.querySelector('.viewer-page[data-page-number="1"] .text-layer');
-                const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
-                let start = 0;
-                let point = null;
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                    const next = start + node.data.length;
-                    if (offset >= start && offset < next) {
-                        const range = document.createRange();
-                        range.setStart(node, offset - start);
-                        range.setEnd(node, offset - start + 1);
-                        const box = range.getBoundingClientRect();
-                        point = [box.left + box.width / 4, box.top + box.height / 2];
-                        break;
-                    }
+              async ([offset, picture]) => {
+                  const layer = document.querySelector('.viewer-page[data-page-number="1"] .text-layer');
+                  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+                  let start = 0;
+                  let point = null;
+                  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                      const next = start + node.data.length;
+                      if (offset >= start && offset < next) {
+                          const range = document.createRange();
+                          range.setStart(node, offset - start);
+                          range.setEnd(node, offset - start + 1);
+                          const box = range.getBoundingClientRect();
+                          point = [box.left + box.width / 4, box.top + box.height / 2];
+                          break;
+                      }
 
-                    start = next;
-                }
+                      start = next;
+                  }
 
-                const transfer = new DataTransfer();
-                for (const [type, value] of Object.entries({{data}})) {
-                    transfer.setData(type, value);
-                }
+                  const transfer = new DataTransfer();
+                  for (const [type, value] of Object.entries({{data}})) {
+                      transfer.setData(type, value);
+                  }
 
-                if (picture) {
-                    const png = Uint8Array.from(atob('{{Convert.ToBase64String(pixelPng)}}'), _ => _.charCodeAt(0));
-                    transfer.items.add(new File([png], 'pixel.png', { type: 'image/png' }));
-                }
+                  if (picture) {
+                      const png = Uint8Array.from(atob('{{Convert.ToBase64String(pixelPng)}}'), _ => _.charCodeAt(0));
+                      transfer.items.add(new File([png], 'pixel.png', { type: 'image/png' }));
+                  }
 
-                const element = document.elementFromPoint(point[0], point[1]);
-                const init = { bubbles: true, cancelable: true, clientX: point[0], clientY: point[1], dataTransfer: transfer };
-                element.dispatchEvent(new DragEvent('dragenter', init));
-                element.dispatchEvent(new DragEvent('dragover', init));
-                element.dispatchEvent(new DragEvent('drop', init));
-            }
-            """,
-            new object[] {offset, picture});
+                  const element = document.elementFromPoint(point[0], point[1]);
+                  const init = { bubbles: true, cancelable: true, clientX: point[0], clientY: point[1], dataTransfer: transfer };
+                  element.dispatchEvent(new DragEvent('dragenter', init));
+                  element.dispatchEvent(new DragEvent('dragover', init));
+                  element.dispatchEvent(new DragEvent('drop', init));
+              }
+              """,
+            new object[]
+            {
+                offset,
+                picture
+            });
     }
 
     // WordProbe's own text-box fixture: a square-wrapped box anchored in the first paragraph, its two
@@ -368,7 +382,15 @@ public partial class SnapshotTests
         for (var attempt = 0; attempt < 40; attempt++)
         {
             var paragraphs = DocumentOutline.Read(await SaveAsync(page)).Paragraphs;
-            texts = [.. new[] {1, 2, 5}.Select(_ => string.Concat(paragraphs[_].Units.Where(unit => unit.Editable).Select(unit => unit.Text)))];
+            texts =
+            [
+                .. new[]
+                {
+                    1,
+                    2,
+                    5
+                }.Select(_ => string.Concat(paragraphs[_].Units.Where(unit => unit.Editable).Select(unit => unit.Text)))
+            ];
             if (texts.SequenceEqual(expected))
             {
                 return;
@@ -496,27 +518,27 @@ public partial class SnapshotTests
     {
         var points = await page.EvaluateAsync<double[]>(
             $$"""
-            offset => {
-                const selected = getSelection().getRangeAt(0).getBoundingClientRect();
-                const element = document.querySelector('{{editor}}');
-                const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-                let start = 0;
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                    const next = start + node.data.length;
-                    if (offset >= start && offset < next) {
-                        const range = document.createRange();
-                        range.setStart(node, offset - start);
-                        range.setEnd(node, offset - start + 1);
-                        const box = range.getBoundingClientRect();
-                        return [selected.left + selected.width / 2, selected.top + selected.height / 2, box.left + box.width / 4, box.top + box.height / 2];
-                    }
+              offset => {
+                  const selected = getSelection().getRangeAt(0).getBoundingClientRect();
+                  const element = document.querySelector('{{editor}}');
+                  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+                  let start = 0;
+                  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                      const next = start + node.data.length;
+                      if (offset >= start && offset < next) {
+                          const range = document.createRange();
+                          range.setStart(node, offset - start);
+                          range.setEnd(node, offset - start + 1);
+                          const box = range.getBoundingClientRect();
+                          return [selected.left + selected.width / 2, selected.top + selected.height / 2, box.left + box.width / 4, box.top + box.height / 2];
+                      }
 
-                    start = next;
-                }
+                      start = next;
+                  }
 
-                return [];
-            }
-            """,
+                  return [];
+              }
+              """,
             offset);
         await DragAsync(page, points, copy: false);
     }
@@ -526,8 +548,14 @@ public partial class SnapshotTests
         await Assert.That(points.Length).IsEqualTo(4);
         await page.Mouse.MoveAsync((float) points[0], (float) points[1]);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync((float) points[0] + 8, (float) points[1], new() {Steps = 4});
-        await page.Mouse.MoveAsync((float) points[2], (float) points[3], new() {Steps = 20});
+        await page.Mouse.MoveAsync((float) points[0] + 8, (float) points[1], new()
+        {
+            Steps = 4
+        });
+        await page.Mouse.MoveAsync((float) points[2], (float) points[3], new()
+        {
+            Steps = 20
+        });
         if (copy)
         {
             await page.Keyboard.DownAsync("Control");

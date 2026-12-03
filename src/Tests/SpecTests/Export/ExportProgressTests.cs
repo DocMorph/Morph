@@ -219,7 +219,10 @@ public class ExportProgressTests
     {
         var input = Input("word/business-plans/12/input.docx");
         var withReports = PdfDocumentConverter.ConvertToPdf(input, Options([]));
-        var without = PdfDocumentConverter.ConvertToPdf(input, Options([]) with { OnProgress = null });
+        var without = PdfDocumentConverter.ConvertToPdf(input, Options([]) with
+        {
+            OnProgress = null
+        });
 
         await Assert.That(withReports.SequenceEqual(without)).IsTrue();
     }

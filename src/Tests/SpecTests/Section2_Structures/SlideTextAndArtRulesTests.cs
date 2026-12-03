@@ -18,10 +18,26 @@ public class SlideTextAndArtRulesTests
     public async Task FlippedGroup_MirrorsChildWithinItsBox()
     {
         var group = new A.TransformGroup(
-            new A.Offset { X = 1000, Y = 0 },
-            new A.Extents { Cx = 400, Cy = 200 },
-            new A.ChildOffset { X = 0, Y = 0 },
-            new A.ChildExtents { Cx = 400, Cy = 200 })
+            new A.Offset
+            {
+                X = 1000,
+                Y = 0
+            },
+            new A.Extents
+            {
+                Cx = 400,
+                Cy = 200
+            },
+            new A.ChildOffset
+            {
+                X = 0,
+                Y = 0
+            },
+            new A.ChildExtents
+            {
+                Cx = 400,
+                Cy = 200
+            })
         {
             HorizontalFlip = true
         };
@@ -40,10 +56,26 @@ public class SlideTextAndArtRulesTests
     {
         static A.TransformGroup Flipped() =>
             new(
-                new A.Offset { X = 0, Y = 0 },
-                new A.Extents { Cx = 400, Cy = 400 },
-                new A.ChildOffset { X = 0, Y = 0 },
-                new A.ChildExtents { Cx = 400, Cy = 400 })
+                new A.Offset
+                {
+                    X = 0,
+                    Y = 0
+                },
+                new A.Extents
+                {
+                    Cx = 400,
+                    Cy = 400
+                },
+                new A.ChildOffset
+                {
+                    X = 0,
+                    Y = 0
+                },
+                new A.ChildExtents
+                {
+                    Cx = 400,
+                    Cy = 400
+                })
             {
                 VerticalFlip = true
             };

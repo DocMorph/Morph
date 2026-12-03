@@ -1468,7 +1468,10 @@ sealed partial class DocumentParser
                                     runs.Clear();
                                 }
 
-                                result.Add(new PageBreakElement {FromPaginationHint = true});
+                                result.Add(new PageBreakElement
+                                {
+                                    FromPaginationHint = true
+                                });
                             }
                         }
                         else if (runChild is Text)
@@ -2418,7 +2421,9 @@ sealed partial class DocumentParser
             SnapToGrid = snapToGrid,
             FontAlignment = fontAlignment,
             GridLinePitchPoints = snapToGrid &&
-                                  SnapsToGrid(paragraph) ? documentGridPitchPoints : 0
+                                  SnapsToGrid(paragraph)
+                ? documentGridPitchPoints
+                : 0
         };
     }
 
@@ -2518,9 +2523,13 @@ sealed partial class DocumentParser
             XPoints = int.TryParse(xRaw, out var xTwips) ? xTwips / OoxmlUnits.TwipsPerPoint : baseFrame?.XPoints ?? 0,
             YPoints = int.TryParse(yRaw, out var yTwips) ? yTwips / OoxmlUnits.TwipsPerPoint : baseFrame?.YPoints ?? 0,
             WidthPoints = int.TryParse(widthRaw, out var widthTwips) &&
-                          widthTwips > 0 ? widthTwips / OoxmlUnits.TwipsPerPoint : baseFrame?.WidthPoints,
+                          widthTwips > 0
+                ? widthTwips / OoxmlUnits.TwipsPerPoint
+                : baseFrame?.WidthPoints,
             HeightPoints = int.TryParse(heightRaw, out var heightTwips) &&
-                           heightTwips > 0 ? heightTwips / OoxmlUnits.TwipsPerPoint : baseFrame?.HeightPoints
+                           heightTwips > 0
+                ? heightTwips / OoxmlUnits.TwipsPerPoint
+                : baseFrame?.HeightPoints
         };
     }
 }

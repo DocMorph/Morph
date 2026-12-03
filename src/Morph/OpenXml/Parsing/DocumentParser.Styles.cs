@@ -1123,7 +1123,10 @@ sealed partial class DocumentParser
                 continue;
             }
 
-            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {styleId};
+            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                styleId
+            };
             var baseId = paragraphStyles[styleId].BasedOn?.Val?.Value;
             while (baseId != null &&
                    visited.Add(baseId) &&

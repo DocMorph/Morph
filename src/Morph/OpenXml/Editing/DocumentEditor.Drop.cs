@@ -478,10 +478,8 @@ static partial class DocumentEditor
             }
 
             // A move is written round runs that stand in no revision of their own.
-            move &= pieces.All(
-                _ => _.Elements.All(
-                    element => element is OoxmlRun &&
-                               !element.Ancestors().Any(ancestor => ancestor is InsertedRun or MoveToRun or DeletedRun or MoveFromRun)));
+            move &= pieces.All(_ => _.Elements.All(element => element is OoxmlRun &&
+                                                              !element.Ancestors().Any(ancestor => ancestor is InsertedRun or MoveToRun or DeletedRun or MoveFromRun)));
 
             // Where it goes, held by a mark that stays put whatever is taken from around it.
             var point = At(destination, place.AtOffset);

@@ -195,7 +195,7 @@ public class SheetFidelityTests
             .ToList();
 
         await Assert.That(icons).IsNotEmpty();
-        await Assert.That(icons.All(_ => _ is { Set: "3Flags", Id: 0, Alignment: TextAlignment.Center })).IsTrue();
+        await Assert.That(icons.All(_ => _ is {Set: "3Flags", Id: 0, Alignment: TextAlignment.Center})).IsTrue();
     }
 
     // A position no cell is written for takes its column's style: address-and-phone-list's cream.
@@ -356,8 +356,18 @@ public class SheetFidelityTests
         {
             Rows =
             [
-                new() {HeightPoints = 20, IsExactHeight = true, Cells = [Tall(VerticalMergeType.Restart)]},
-                new() {HeightPoints = 20, IsExactHeight = true, Cells = [Tall(VerticalMergeType.Continue)]}
+                new()
+                {
+                    HeightPoints = 20,
+                    IsExactHeight = true,
+                    Cells = [Tall(VerticalMergeType.Restart)]
+                },
+                new()
+                {
+                    HeightPoints = 20,
+                    IsExactHeight = true,
+                    Cells = [Tall(VerticalMergeType.Continue)]
+                }
             ]
         };
         var heights = TableHeightCalculator.CalculateRowHeights(table, [200], LayoutTestFonts.Measurer);
@@ -368,8 +378,29 @@ public class SheetFidelityTests
         static TableCell Tall(VerticalMergeType merge) =>
             new()
             {
-                Content = [new ParagraphElement {Runs = [new() {Text = merge == VerticalMergeType.Restart ? "INVOICE" : "", Properties = new() {FontFamily = "Arial", FontSizePoints = 48}}]}],
-                Properties = new() {VerticalMerge = merge, WidthPoints = 200}
+                Content =
+                [
+                    new ParagraphElement
+                    {
+                        Runs =
+                        [
+                            new()
+                            {
+                                Text = merge == VerticalMergeType.Restart ? "INVOICE" : "",
+                                Properties = new()
+                                {
+                                    FontFamily = "Arial",
+                                    FontSizePoints = 48
+                                }
+                            }
+                        ]
+                    }
+                ],
+                Properties = new()
+                {
+                    VerticalMerge = merge,
+                    WidthPoints = 200
+                }
             };
     }
 
@@ -414,27 +445,62 @@ public class SheetFidelityTests
     [Test]
     public async Task A_three_colour_scale_passes_through_its_middle_colour()
     {
-        static S.Cell Number(string reference, double value) => new(new S.CellValue(value)) { CellReference = reference };
+        static S.Cell Number(string reference, double value) => new(new S.CellValue(value))
+        {
+            CellReference = reference
+        };
+
         var worksheet = new S.Worksheet(
             new S.SheetData(
-                new S.Row(Number("A1", 0)) { RowIndex = 1 },
-                new S.Row(Number("A2", 10)) { RowIndex = 2 },
-                new S.Row(Number("A3", 100)) { RowIndex = 3 }),
+                new S.Row(Number("A1", 0))
+                {
+                    RowIndex = 1
+                },
+                new S.Row(Number("A2", 10))
+                {
+                    RowIndex = 2
+                },
+                new S.Row(Number("A3", 100))
+                {
+                    RowIndex = 3
+                }),
             new S.ConditionalFormatting(
                 new S.ConditionalFormattingRule(
                     new S.ColorScale(
-                        new S.ConditionalFormatValueObject { Type = S.ConditionalFormatValueObjectValues.Min },
-                        new S.ConditionalFormatValueObject { Type = S.ConditionalFormatValueObjectValues.Percentile, Val = "50" },
-                        new S.ConditionalFormatValueObject { Type = S.ConditionalFormatValueObjectValues.Max },
-                        new S.Color { Rgb = "FFFF0000" },
-                        new S.Color { Rgb = "FFFFFF00" },
-                        new S.Color { Rgb = "FF00FF00" }))
+                        new S.ConditionalFormatValueObject
+                        {
+                            Type = S.ConditionalFormatValueObjectValues.Min
+                        },
+                        new S.ConditionalFormatValueObject
+                        {
+                            Type = S.ConditionalFormatValueObjectValues.Percentile,
+                            Val = "50"
+                        },
+                        new S.ConditionalFormatValueObject
+                        {
+                            Type = S.ConditionalFormatValueObjectValues.Max
+                        },
+                        new S.Color
+                        {
+                            Rgb = "FFFF0000"
+                        },
+                        new S.Color
+                        {
+                            Rgb = "FFFFFF00"
+                        },
+                        new S.Color
+                        {
+                            Rgb = "FF00FF00"
+                        }))
                 {
                     Type = S.ConditionalFormatValues.ColorScale,
                     Priority = 1
                 })
             {
-                SequenceOfReferences = new() { InnerText = "A1:A3" }
+                SequenceOfReferences = new()
+                {
+                    InnerText = "A1:A3"
+                }
             });
         var formats = new ConditionalFormats(worksheet, null, null);
 
@@ -451,17 +517,27 @@ public class SheetFidelityTests
         using (var document = DocumentFormat.OpenXml.Packaging.SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
         {
             var workbookPart = document.AddWorkbookPart();
-            workbookPart.Workbook = new(new S.Sheets(new S.Sheet { Id = "rId1", SheetId = 1, Name = "Sheet1" }));
+            workbookPart.Workbook = new(new S.Sheets(new S.Sheet
+            {
+                Id = "rId1",
+                SheetId = 1,
+                Name = "Sheet1"
+            }));
             var sheetPart = workbookPart.AddNewPart<DocumentFormat.OpenXml.Packaging.WorksheetPart>("rId1");
 
             static S.Row Row(uint index, bool hidden) =>
-                new(new S.Cell(new S.InlineString(new S.Text($"Row{index}"))) { CellReference = $"A{index}", DataType = S.CellValues.InlineString })
+                new(new S.Cell(new S.InlineString(new S.Text($"Row{index}")))
+                {
+                    CellReference = $"A{index}",
+                    DataType = S.CellValues.InlineString
+                })
                 {
                     RowIndex = index,
                     Height = 30,
                     CustomHeight = true,
                     Hidden = hidden ? true : null
                 };
+
             sheetPart.Worksheet = new(new S.SheetData(Row(1, false), Row(2, true), Row(3, false)));
         }
 

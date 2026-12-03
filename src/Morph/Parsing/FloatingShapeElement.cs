@@ -210,7 +210,6 @@ sealed class FloatingShapeElement : DocumentElement
             HeightPercent = HeightPercent,
             HeightRelativeFrom = HeightRelativeFrom,
         };
-
 }
 
 /// <summary>Preset geometry kinds we render. Anything outside this enum falls back to Rect.</summary>
@@ -218,5 +217,4 @@ enum PresetShape
 {
     Rect,
     Ellipse
-
 }

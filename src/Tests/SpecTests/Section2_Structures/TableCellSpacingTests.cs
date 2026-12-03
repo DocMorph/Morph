@@ -62,7 +62,10 @@ public class TableCellSpacingTests
         // Spacing alone with no outer border means there's nothing to draw — the cascade
         // falls through to the (null) outer/inside path and returns the all-None result.
         var cellProps = new TableCellProperties();
-        var tableProps = new TableProperties { CellSpacingPoints = 2 };
+        var tableProps = new TableProperties
+        {
+            CellSpacingPoints = 2
+        };
 
         var borders = TableLayout.ResolveCellBorders(cellProps, tableProps, rowIndex: 0, colIndex: 0, totalRows: 1, totalCols: 1);
 
@@ -85,12 +88,37 @@ public class TableCellSpacingTests
 
     static CellBorders AllSidesBorder(string color) => new()
     {
-        Top = new() { IsVisible = true, WidthPoints = 0.5, ColorHex = color },
-        Right = new() { IsVisible = true, WidthPoints = 0.5, ColorHex = color },
-        Bottom = new() { IsVisible = true, WidthPoints = 0.5, ColorHex = color },
-        Left = new() { IsVisible = true, WidthPoints = 0.5, ColorHex = color }
+        Top = new()
+        {
+            IsVisible = true,
+            WidthPoints = 0.5,
+            ColorHex = color
+        },
+        Right = new()
+        {
+            IsVisible = true,
+            WidthPoints = 0.5,
+            ColorHex = color
+        },
+        Bottom = new()
+        {
+            IsVisible = true,
+            WidthPoints = 0.5,
+            ColorHex = color
+        },
+        Left = new()
+        {
+            IsVisible = true,
+            WidthPoints = 0.5,
+            ColorHex = color
+        }
     };
 
     static BorderEdge SingleEdge(string color) =>
-        new() { IsVisible = true, WidthPoints = 0.5, ColorHex = color };
+        new()
+        {
+            IsVisible = true,
+            WidthPoints = 0.5,
+            ColorHex = color
+        };
 }

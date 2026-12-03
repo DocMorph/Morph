@@ -8,7 +8,15 @@ public class RotatedCellTests
     [Test]
     public async Task A_btLr_cell_wraps_against_its_height_and_rotates_minus_ninety()
     {
-        var page = new PageSettings { WidthPoints = 400, HeightPoints = 400, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+        var page = new PageSettings
+        {
+            WidthPoints = 400,
+            HeightPoints = 400,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
         var table = new TableElement
         {
             Rows =
@@ -18,12 +26,26 @@ public class RotatedCellTests
                     HeightPoints = 120,
                     Cells =
                     [
-                        new() { Properties = new() { TextDirection = CellTextDirection.BottomToTop }, Content = [Paragraph("Header")] },
-                        new() { Properties = new(), Content = [Paragraph("body")] }
+                        new()
+                        {
+                            Properties = new()
+                            {
+                                TextDirection = CellTextDirection.BottomToTop
+                            },
+                            Content = [Paragraph("Header")]
+                        },
+                        new()
+                        {
+                            Properties = new(),
+                            Content = [Paragraph("body")]
+                        }
                     ]
                 }
             ],
-            Properties = new() { GridColumnWidths = [60, 300] }
+            Properties = new()
+            {
+                GridColumnWidths = [60, 300]
+            }
         };
 
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
@@ -47,13 +69,41 @@ public class RotatedCellTests
     [Test]
     public async Task A_rotated_cell_takes_its_row_height_from_the_other_cells()
     {
-        var page = new PageSettings { WidthPoints = 400, HeightPoints = 400, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
-        var beside = Row(new TableCell { Properties = new(), Content = [Paragraph("body", 20)] });
+        var page = new PageSettings
+        {
+            WidthPoints = 400,
+            HeightPoints = 400,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
+        var beside = Row(new TableCell
+        {
+            Properties = new(),
+            Content = [Paragraph("body", 20)]
+        });
         var alone = Row();
         var empty = new TableElement
         {
-            Rows = [new() { Cells = [new() { Properties = new(), Content = [Paragraph("body", 20)] }] }],
-            Properties = new() { GridColumnWidths = [60] }
+            Rows =
+            [
+                new()
+                {
+                    Cells =
+                    [
+                        new()
+                        {
+                            Properties = new(),
+                            Content = [Paragraph("body", 20)]
+                        }
+                    ]
+                }
+            ],
+            Properties = new()
+            {
+                GridColumnWidths = [60]
+            }
         };
 
         var fragmenter = new Fragmenter(LayoutTestFonts.Measurer);
@@ -75,18 +125,39 @@ public class RotatedCellTests
                 {
                     Cells =
                     [
-                        new() { Properties = new() { TextDirection = CellTextDirection.BottomToTop }, Content = [Paragraph("Header", 20)] },
+                        new()
+                        {
+                            Properties = new()
+                            {
+                                TextDirection = CellTextDirection.BottomToTop
+                            },
+                            Content = [Paragraph("Header", 20)]
+                        },
                         .. others
                     ]
                 }
             ],
-            Properties = new() { GridColumnWidths = [60, .. others.Select(_ => 60f)] }
+            Properties = new()
+            {
+                GridColumnWidths = [60, .. others.Select(_ => 60f)]
+            }
         };
     }
 
     static ParagraphElement Paragraph(string text, double size = 11) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = size } }],
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = size
+                }
+            }
+        ],
         Properties = new()
     };
 }

@@ -19,7 +19,10 @@ public class PageBordersTests
     [Test]
     public async Task PageBorders_HasAnyBorder_TrueWhenAnyEdgeVisible()
     {
-        var borders = new PageBorders { Top = BorderEdge.Default };
+        var borders = new PageBorders
+        {
+            Top = BorderEdge.Default
+        };
         await Assert.That(borders.HasAnyBorder).IsTrue();
     }
 

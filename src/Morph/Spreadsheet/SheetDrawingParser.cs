@@ -111,7 +111,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
                     {
                         // A blurred shadow stands under its picture: inventory-list-accessibility-guide's
                         // screenshots each cast one in Excel's print. A turned picture's is left out.
-                        if (image is { RotationDegrees: 0 })
+                        if (image is {RotationDegrees: 0})
                         {
                             elements.AddRange(SoftShadow.Layers(
                                 picture.ShapeProperties?.GetFirstChild<A.EffectList>()?.GetFirstChild<A.OuterShadow>(),
@@ -176,7 +176,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
         }
 
         var (data, contentType, rasterFallback, rasterFallbackContentType) = ShapeParser.ExtractPicture(blipFill, drawingsPart, partBytes);
-        if (data is not { Length: > 0 })
+        if (data is not {Length: > 0})
         {
             return null;
         }
@@ -387,7 +387,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
         var flipVertical = shapeTransform?.VerticalFlip?.Value == true;
         if (rotation == 0 ||
             !anchorIsRoot ||
-            shapeTransform?.Extents is not { Cx.Value: > 0, Cy.Value: > 0 } extent)
+            shapeTransform?.Extents is not {Cx.Value: > 0, Cy.Value: > 0} extent)
         {
             return (placed, rotation, flipHorizontal, flipVertical);
         }

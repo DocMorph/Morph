@@ -10,6 +10,7 @@
 //   †n ‡n      footnote / endnote reference;  ⟪…⟫n a comment's scope and reference
 //   ║ … ¤      table cells and their end-of-cell marks; the row ends with its end-of-row ¤
 //   ⇥L,F       left and first-line indent in points, when either is non-zero
+
 static class StateNotation
 {
     public const char Caret = '‸';

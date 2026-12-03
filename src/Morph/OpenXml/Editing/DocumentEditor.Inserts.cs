@@ -428,7 +428,10 @@ static partial class DocumentEditor
         uint NextDrawing()
         {
             var highest = 0u;
-            foreach (var part in new OpenXmlPart[] {main}.Concat(main.HeaderParts).Concat(main.FooterParts))
+            foreach (var part in new OpenXmlPart[]
+                     {
+                         main
+                     }.Concat(main.HeaderParts).Concat(main.FooterParts))
             {
                 foreach (var properties in part.RootElement?.Descendants<DocProperties>() ?? [])
                 {
@@ -744,11 +747,23 @@ static partial class DocumentEditor
             if (cells.Count == 0 &&
                 start == end)
             {
-                cells = [.. Between(start, start with {Offset = start.Offset + 1}).SelectMany(_ => _)];
+                cells =
+                [
+                    .. Between(start, start with
+                    {
+                        Offset = start.Offset + 1
+                    }).SelectMany(_ => _)
+                ];
                 if (cells.Count == 0 &&
                     start.Offset > 0)
                 {
-                    cells = [.. Between(start with {Offset = start.Offset - 1}, start).SelectMany(_ => _)];
+                    cells =
+                    [
+                        .. Between(start with
+                        {
+                            Offset = start.Offset - 1
+                        }, start).SelectMany(_ => _)
+                    ];
                 }
             }
 

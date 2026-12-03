@@ -18,7 +18,9 @@ public class MorphEditorStateTests : BunitTestContext
 
     async Task<IRenderedComponent<MorphEditor>> Open(byte[] bytes, Action<ComponentParameterCollectionBuilder<MorphEditor>>? parameters = null)
     {
-        var cut = Render(parameters ?? (_ => { }));
+        var cut = Render(parameters ?? (_ =>
+        {
+        }));
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(bytes, "edit.docx", Sample.FontDirectory));
         return cut;
     }

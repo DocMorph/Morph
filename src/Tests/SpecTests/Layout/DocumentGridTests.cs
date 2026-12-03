@@ -76,8 +76,17 @@ public class DocumentGridTests
     [Test]
     public async Task The_measurer_lays_a_gridded_line_at_the_grid_and_an_exact_one_off_it()
     {
-        var gridded = Line(new() { GridLinePitchPoints = 36, LineSpacingMultiplier = 1 });
-        var exact = Line(new() { GridLinePitchPoints = 36, LineSpacingRule = LineSpacingRule.Exactly, LineSpacingPoints = 20 });
+        var gridded = Line(new()
+        {
+            GridLinePitchPoints = 36,
+            LineSpacingMultiplier = 1
+        });
+        var exact = Line(new()
+        {
+            GridLinePitchPoints = 36,
+            LineSpacingRule = LineSpacingRule.Exactly,
+            LineSpacingPoints = 20
+        });
 
         await Assert.That(gridded).IsEqualTo(36f).Within(0.001f);
         await Assert.That(exact).IsEqualTo(20f).Within(0.001f);
@@ -87,7 +96,18 @@ public class DocumentGridTests
         LayoutTestFonts.Measurer.LayoutLines(
             new()
             {
-                Runs = [new() { Text = "grid", Properties = new() { FontFamily = "Arial", FontSizePoints = 12 } }],
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "grid",
+                        Properties = new()
+                        {
+                            FontFamily = "Arial",
+                            FontSizePoints = 12
+                        }
+                    }
+                ],
                 Properties = properties
             },
             400)[0].Height;

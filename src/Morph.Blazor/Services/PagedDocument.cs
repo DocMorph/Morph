@@ -191,6 +191,7 @@ sealed class PagedDocument : IDisposable
                     body.Add(paragraph.Ordinal);
                 }
             }
+
             return EditMap.BuildAsync(laidOut, SourcesLocked(), _ => outline.ParagraphOf(_)?.Ordinal, body, pacer);
         }
     }
@@ -238,10 +239,10 @@ sealed class PagedDocument : IDisposable
                     switch (item)
                     {
                         case PlacedImage
-                        {
-                            Data: { } data
-                        } placed when sources.TryGetValue(data, out var source) &&
-                                      source is { } from:
+                            {
+                                Data: { } data
+                            } placed when sources.TryGetValue(data, out var source) &&
+                                          source is { } from:
                             if (outline.ParagraphOf(from.Run) is { } paragraph &&
                                 paragraph.OffsetOf(new(from.Run, from.Start)) is { } offset)
                             {
@@ -281,7 +282,11 @@ sealed class PagedDocument : IDisposable
             {
                 if (element is FloatingImageElement image)
                 {
-                    foreach (var data in new[] {image.ImageData, image.RasterFallbackData}.OfType<byte[]>())
+                    foreach (var data in new[]
+                             {
+                                 image.ImageData,
+                                 image.RasterFallbackData
+                             }.OfType<byte[]>())
                     {
                         // An array two pictures share cannot say which is which.
                         if (!sources.TryAdd(data, image.Source))

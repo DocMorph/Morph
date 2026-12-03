@@ -22,7 +22,12 @@ public class ListKeyTests
 
         var paragraphs = DocumentOutline.Read(docx).Paragraphs;
 
-        await Assert.That(paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[] {null, 0, 1});
+        await Assert.That(paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[]
+        {
+            null,
+            0,
+            1
+        });
     }
 
     // A style can put its paragraphs in a list; numbering 0 on the paragraph takes it out again.
@@ -36,7 +41,11 @@ public class ListKeyTests
 
         var paragraphs = DocumentOutline.Read(docx).Paragraphs;
 
-        await Assert.That(paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[] {2, null});
+        await Assert.That(paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[]
+        {
+            2,
+            null
+        });
     }
 
     // w:next is a style's own: Heading 2 here names none, and Heading 1's is not inherited.
@@ -68,7 +77,11 @@ public class ListKeyTests
 
         await Assert.That(Xml(first)).StartsWith("<w:p><w:pPr><w:pStyle w:val=\"ListParagraph\" /></w:pPr><w:r>");
         await Assert.That(Xml(second)).EndsWith("<w:p><w:pPr><w:pStyle w:val=\"ListParagraph\" /><w:ind w:left=\"1440\" /></w:pPr><w:r><w:t xml:space=\"preserve\">Two</w:t></w:r></w:p>");
-        await Assert.That(DocumentOutline.Read(first).Paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[] {null, 1});
+        await Assert.That(DocumentOutline.Read(first).Paragraphs.Select(_ => _.ListLevel)).IsEquivalentTo(new int?[]
+        {
+            null,
+            1
+        });
     }
 
     // A paragraph's own indent is where its text is, whatever its level says.
@@ -193,8 +206,16 @@ public class ListKeyTests
 
         await Assert.That(Levels(docx)).IsEqualTo("720,1440,2160");
         await Assert.That(Levels(listed)).IsEqualTo("1080,1800,2520");
-        await Assert.That(ListLevels(listed)).IsEquivalentTo(new int?[] {0, 0});
-        await Assert.That(ListLevels(second)).IsEquivalentTo(new int?[] {0, 1});
+        await Assert.That(ListLevels(listed)).IsEquivalentTo(new int?[]
+        {
+            0,
+            0
+        });
+        await Assert.That(ListLevels(second)).IsEquivalentTo(new int?[]
+        {
+            0,
+            1
+        });
         await Assert.That(Levels(second)).IsEqualTo("1080,1800,2520");
     }
 
@@ -233,7 +254,12 @@ public class ListKeyTests
         var edited = DocumentEditor.TabInList(docx, [0], 1, Plain);
 
         await Assert.That(Levels(edited)).IsEqualTo("720,1440,2160 1080,1800,2520");
-        await Assert.That(ListLevels(edited)).IsEquivalentTo(new int?[] {0, null, 0});
+        await Assert.That(ListLevels(edited)).IsEquivalentTo(new int?[]
+        {
+            0,
+            null,
+            0
+        });
     }
 
     // A second list on the first's definition, for the paragraph "Other".
@@ -252,8 +278,14 @@ public class ListKeyTests
             var other = package.MainDocumentPart.Document!.Body!.Elements<DocumentFormat.OpenXml.Wordprocessing.Paragraph>().Last();
             other.PrependChild(new DocumentFormat.OpenXml.Wordprocessing.ParagraphProperties(
                 new DocumentFormat.OpenXml.Wordprocessing.NumberingProperties(
-                    new DocumentFormat.OpenXml.Wordprocessing.NumberingLevelReference {Val = 0},
-                    new DocumentFormat.OpenXml.Wordprocessing.NumberingId {Val = 2})));
+                    new DocumentFormat.OpenXml.Wordprocessing.NumberingLevelReference
+                    {
+                        Val = 0
+                    },
+                    new DocumentFormat.OpenXml.Wordprocessing.NumberingId
+                    {
+                        Val = 2
+                    })));
         }
 
         return stream.ToArray();

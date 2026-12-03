@@ -12,6 +12,7 @@
 //   - Shading is <w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/>.
 //
 // Each is tracked as a paragraph's formatting changing (w:pPrChange).
+
 static partial class DocumentEditor
 {
     /// <summary>
@@ -67,7 +68,14 @@ static partial class DocumentEditor
                 ParagraphBorder.Right => [ParagraphBorder.Right],
                 ParagraphBorder.Inside => [ParagraphBorder.Inside],
                 ParagraphBorder.Outside => [ParagraphBorder.Top, ParagraphBorder.Left, ParagraphBorder.Bottom, ParagraphBorder.Right],
-                _ => new[] {ParagraphBorder.Top, ParagraphBorder.Left, ParagraphBorder.Bottom, ParagraphBorder.Right, ParagraphBorder.Inside}
+                _ => new[]
+                {
+                    ParagraphBorder.Top,
+                    ParagraphBorder.Left,
+                    ParagraphBorder.Bottom,
+                    ParagraphBorder.Right,
+                    ParagraphBorder.Inside
+                }
             };
             foreach (var side in sides)
             {

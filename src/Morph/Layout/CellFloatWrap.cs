@@ -52,8 +52,8 @@ sealed class CellFloatWrap
     public void Add(TableElement table, float left, float top, float width, float height)
     {
         var distance = table.Properties.FloatingDistance;
-        var bottom = top + height + (float)distance.Bottom;
-        boxes.Add((top - (float)distance.Top, bottom, left - (float)distance.Left, left + width + (float)distance.Right));
+        var bottom = top + height + (float) distance.Bottom;
+        boxes.Add((top - (float) distance.Top, bottom, left - (float) distance.Left, left + width + (float) distance.Right));
         Extent = Math.Max(Extent, bottom);
     }
 

@@ -167,8 +167,10 @@ sealed class GposKernTable
         {
             var coverage = ReadCoverage(gpos, subtable + ReadU16(gpos, subtable + 2));
             var pairSetCount = ReadU16(gpos, subtable + 8);
-            for (var i = 0; i < pairSetCount &&
-                            i < coverage.Count; i++)
+            for (var i = 0;
+                 i < pairSetCount &&
+                 i < coverage.Count;
+                 i++)
             {
                 var first = coverage[i];
                 var pairSet = subtable + ReadU16(gpos, subtable + 10 + 2 * i);
@@ -239,8 +241,10 @@ sealed class GposKernTable
             {
                 var start = ReadU16(gpos, offset + 4 + 6 * i);
                 var end = ReadU16(gpos, offset + 6 + 6 * i);
-                for (var g = start; g <= end &&
-                                    g >= start; g++)
+                for (var g = start;
+                     g <= end &&
+                     g >= start;
+                     g++)
                 {
                     glyphs.Add(g);
                 }

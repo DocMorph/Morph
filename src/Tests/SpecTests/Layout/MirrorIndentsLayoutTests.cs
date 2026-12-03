@@ -55,12 +55,14 @@ public class MirrorIndentsLayoutTests
         // Declared left 60, hanging 30 (right 0). Mirrored: left' = 0 + 30 = 30, so the first line
         // outdents to the margin (20) and continuations sit at margin + 30 = 50 — Word's A/C blocks
         // in _probe_mirror2.
-        var document = fragmenter.Layout([P(new()
-        {
-            MirrorIndents = true,
-            LeftIndentPoints = 60,
-            HangingIndentPoints = 30
-        })], page);
+        var document = fragmenter.Layout([
+            P(new()
+            {
+                MirrorIndents = true,
+                LeftIndentPoints = 60,
+                HangingIndentPoints = 30
+            })
+        ], page);
 
         var (first, continuation) = Lines(document, 0);
         await Assert.That(first.X).IsEqualTo(20f);
@@ -72,12 +74,14 @@ public class MirrorIndentsLayoutTests
     {
         // Declared left 60, firstLine 30 (right 0). Mirrored: left' = 0, first = 0 + 30 — Word's D
         // block in _probe_mirror2.
-        var document = fragmenter.Layout([P(new()
-        {
-            MirrorIndents = true,
-            LeftIndentPoints = 60,
-            FirstLineIndentPoints = 30
-        })], page);
+        var document = fragmenter.Layout([
+            P(new()
+            {
+                MirrorIndents = true,
+                LeftIndentPoints = 60,
+                FirstLineIndentPoints = 30
+            })
+        ], page);
 
         var (first, continuation) = Lines(document, 0);
         await Assert.That(first.X).IsEqualTo(50f);
@@ -89,7 +93,18 @@ public class MirrorIndentsLayoutTests
     {
         var filler = new ParagraphElement
         {
-            Runs = [new() {Text = "filler", Properties = new() {FontFamily = "Aptos", FontSizePoints = 11}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = "filler",
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 11
+                    }
+                }
+            ],
             Properties = new()
         };
         var mirrored = P(new()

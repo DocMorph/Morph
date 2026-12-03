@@ -118,7 +118,9 @@ sealed partial class DocumentParser
                     FillColorHex = fill,
                     ColorHex = stroked ? ExtractFirstFillColor(Child(outline, "solidFill")) ?? "FFFFFF" : "FFFFFF",
                     LineWidthEmu = stroked &&
-                                   long.TryParse(outline!.GetAttributes().FirstOrDefault(_ => _.LocalName == "w").Value, out var lineWidth) ? lineWidth : 0
+                                   long.TryParse(outline!.GetAttributes().FirstOrDefault(_ => _.LocalName == "w").Value, out var lineWidth)
+                        ? lineWidth
+                        : 0
                 });
             angle += sweep;
         }
@@ -652,7 +654,9 @@ sealed partial class DocumentParser
                 ImageContentType = image?.ContentType,
                 ImageRasterFallbackData = image?.RasterFallbackData,
                 ImageCrop = blipFill != null &&
-                            image != null ? BlipReader.ReadCrop(blipFill) : null
+                            image != null
+                    ? BlipReader.ReadCrop(blipFill)
+                    : null
             }
         ];
 
@@ -1316,7 +1320,9 @@ sealed partial class DocumentParser
         var subpaths = ShapeParser.ExtractSubpaths(
             shapeProps,
             minContourPoints: fillColorHex == null &&
-                              imageData == null ? 2 : 3);
+                              imageData == null
+                ? 2
+                : 3);
 
         // An image fill clips to the shape's real silhouette, so a preset beyond the enum's
         // Rect/Ellipse needs its built contours (newsletters/13's arch-top photo is a
@@ -1514,6 +1520,7 @@ sealed partial class DocumentParser
             reach = Math.Max(head?.Reach ?? 0, tail?.Reach ?? 0);
             var boxWidth = widthPt + 2 * reach;
             var boxHeight = heightPt + 2 * reach;
+
             (double X, double Y) Unit((double X, double Y) point) =>
                 ((point.X + reach) / boxWidth, (point.Y + reach) / boxHeight);
 
@@ -1882,8 +1889,10 @@ sealed partial class DocumentParser
 
         bool ChainDeclares(string? styleId)
         {
-            for (var depth = 0; styleId != null &&
-                                depth < 12; depth++)
+            for (var depth = 0;
+                 styleId != null &&
+                 depth < 12;
+                 depth++)
             {
                 var style = styles.Elements<Style>().FirstOrDefault(_ => _.StyleId?.Value == styleId);
                 if (style == null)

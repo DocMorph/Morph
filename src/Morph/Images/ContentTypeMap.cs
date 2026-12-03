@@ -42,12 +42,12 @@ sealed class ContentTypeMap
             }
 
             if (declaration.Name.LocalName == "Default" &&
-                declaration.Attribute("Extension")?.Value is {} extension)
+                declaration.Attribute("Extension")?.Value is { } extension)
             {
                 map.byExtension[extension] = contentType;
             }
             else if (declaration.Name.LocalName == "Override" &&
-                     declaration.Attribute("PartName")?.Value is {} partName)
+                     declaration.Attribute("PartName")?.Value is { } partName)
             {
                 map.byPartName[PackagePaths.NormalizePartName(partName)] = contentType;
             }

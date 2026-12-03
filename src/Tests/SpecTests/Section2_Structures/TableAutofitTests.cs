@@ -320,7 +320,7 @@ public class TableAutofitTests
     sealed class ProportionalMeasurer : IParagraphMeasurer
     {
         public List<float> LayoutParagraphForMeasurement(ParagraphElement paragraph, float maxWidth) =>
-            [paragraph.Runs.Sum(_ => (float)_.Text.Length)];
+            [paragraph.Runs.Sum(_ => (float) _.Text.Length)];
 
         public float MeasureParagraphNaturalWidth(ParagraphElement paragraph, float maxWidth)
         {
@@ -330,7 +330,7 @@ public class TableAutofitTests
             {
                 foreach (var token in run.Text.Split(' '))
                 {
-                    var tokenLen = (float)token.Length;
+                    var tokenLen = (float) token.Length;
                     if (current > 0 &&
                         current + 1 + tokenLen > maxWidth)
                     {

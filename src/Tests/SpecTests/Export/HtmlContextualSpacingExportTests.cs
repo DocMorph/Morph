@@ -20,7 +20,10 @@ public class HtmlContextualSpacingExportTests
         };
 
     static string Export(params DocumentElement[] elements) =>
-        HtmlExporter.Export(Doc(elements), new() {EmitDocument = false});
+        HtmlExporter.Export(Doc(elements), new()
+        {
+            EmitDocument = false
+        });
 
     /// <summary>
     /// business-plans/10 sets its two cover lines in a style with 342pt before and contextual

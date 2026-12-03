@@ -3,6 +3,7 @@
 // what it adds — and then each paragraph the paste made whole is given what it was: a heading, a list
 // and its level, an alignment. A pasted paragraph that lands among the paragraph's own text is part of
 // that paragraph, and keeps its look, as in Word. Last come the links.
+
 static partial class DocumentEditor
 {
     /// <summary>
@@ -206,6 +207,7 @@ static partial class DocumentEditor
         {
             // Shaping adds and removes no paragraph, so one numbering serves every lookup.
             var all = AllParagraphs().ToList();
+
             Paragraph Find(int ordinal)
             {
                 if (ordinal >= 0 &&

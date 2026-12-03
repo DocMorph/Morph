@@ -2,6 +2,7 @@
 // positions, and the geometry around a table or the page for the hot spots (selection bar, cell edge,
 // column top, row bar, move handle). The hot-spot offsets are calibrated by hovering and reading the
 // cursor Word shows; the smoke test stores them in Results/environment.json.
+
 sealed class HotspotCalibration
 {
     public Dictionary<string, int> Offsets { get; } = new(StringComparer.Ordinal)

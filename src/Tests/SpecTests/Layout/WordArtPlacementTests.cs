@@ -4,7 +4,15 @@
 /// </summary>
 internal class WordArtPlacementTests
 {
-    static readonly PageSettings page = new() {WidthPoints = 400, HeightPoints = 400, MarginTop = 40, MarginBottom = 40, MarginLeft = 40, MarginRight = 40};
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 400,
+        HeightPoints = 400,
+        MarginTop = 40,
+        MarginBottom = 40,
+        MarginLeft = 40,
+        MarginRight = 40
+    };
 
     static WordArtElement Box(double height, double after, WordArtTransform transform = WordArtTransform.Wave, TextAlignment alignment = TextAlignment.Left) => new()
     {
@@ -43,8 +51,28 @@ internal class WordArtPlacementTests
     {
         var table = new TableElement
         {
-            Rows = [new() {Cells = [new() {Properties = new() {Padding = new()}, Content = [Box(30, 0, alignment: alignment)]}]}],
-            Properties = new() {GridColumnWidths = [260], DefaultCellPadding = new()}
+            Rows =
+            [
+                new()
+                {
+                    Cells =
+                    [
+                        new()
+                        {
+                            Properties = new()
+                            {
+                                Padding = new()
+                            },
+                            Content = [Box(30, 0, alignment: alignment)]
+                        }
+                    ]
+                }
+            ],
+            Properties = new()
+            {
+                GridColumnWidths = [260],
+                DefaultCellPadding = new()
+            }
         };
 
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)

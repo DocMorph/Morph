@@ -11,13 +11,28 @@ public class ListMarkerSuffixTests
     static ParagraphElement Item(ListMarkerSuffix suffix, double left, double hanging) =>
         new()
         {
-            Runs = [new() {Text = "Item text", Properties = new() {FontFamily = "Arial", FontSizePoints = 28}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = "Item text",
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = 28
+                    }
+                }
+            ],
             Properties = new()
             {
                 LeftIndentPoints = left,
                 HangingIndentPoints = hanging,
                 DefaultTabStopPoints = 36,
-                Numbering = new() {Text = "1.", Suffix = suffix}
+                Numbering = new()
+                {
+                    Text = "1.",
+                    Suffix = suffix
+                }
             }
         };
 

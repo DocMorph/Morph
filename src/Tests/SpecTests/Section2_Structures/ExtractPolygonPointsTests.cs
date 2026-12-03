@@ -45,17 +45,37 @@ public class ExtractPolygonPointsTests
     static A.CubicBezierCurveTo Cubic(long c1x, long c1y, long c2x, long c2y, long ex, long ey)
     {
         var c = new A.CubicBezierCurveTo();
-        c.AppendChild(new A.Point {X = c1x.ToString(), Y = c1y.ToString()});
-        c.AppendChild(new A.Point {X = c2x.ToString(), Y = c2y.ToString()});
-        c.AppendChild(new A.Point {X = ex.ToString(), Y = ey.ToString()});
+        c.AppendChild(new A.Point
+        {
+            X = c1x.ToString(),
+            Y = c1y.ToString()
+        });
+        c.AppendChild(new A.Point
+        {
+            X = c2x.ToString(),
+            Y = c2y.ToString()
+        });
+        c.AppendChild(new A.Point
+        {
+            X = ex.ToString(),
+            Y = ey.ToString()
+        });
         return c;
     }
 
     static A.QuadraticBezierCurveTo Quad(long c1x, long c1y, long ex, long ey)
     {
         var q = new A.QuadraticBezierCurveTo();
-        q.AppendChild(new A.Point {X = c1x.ToString(), Y = c1y.ToString()});
-        q.AppendChild(new A.Point {X = ex.ToString(), Y = ey.ToString()});
+        q.AppendChild(new A.Point
+        {
+            X = c1x.ToString(),
+            Y = c1y.ToString()
+        });
+        q.AppendChild(new A.Point
+        {
+            X = ex.ToString(),
+            Y = ey.ToString()
+        });
         return q;
     }
 

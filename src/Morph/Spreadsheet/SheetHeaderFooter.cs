@@ -35,6 +35,7 @@ static class SheetHeaderFooter
         }
 
         var width = settings.WidthPoints - settings.MarginLeft - settings.MarginRight;
+
         HeaderFooterContent? Band(string? text) =>
             string.IsNullOrEmpty(text) ? null : Content(text, sheetName, font, width, culture, printTime);
 

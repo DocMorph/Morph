@@ -6,6 +6,7 @@
 //   - Restart at 1 (applied from this point forward) moves the paragraph, and the list's paragraphs
 //     after it, to a new w:num over a copy of the list's definition — not a w:lvlOverride.
 //   - Continue Numbering puts them back in the list of the same kind before them.
+
 static partial class DocumentEditor
 {
     /// <summary>

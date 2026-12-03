@@ -389,7 +389,7 @@ static class ReviewEditor
         table.Remove();
 
         // A cell has to end in a paragraph; the table that went may have been all that followed one.
-        if (parent is OoxmlTableCell { LastChild: not Paragraph } cell)
+        if (parent is OoxmlTableCell {LastChild: not Paragraph} cell)
         {
             cell.AppendChild(new Paragraph());
         }
@@ -651,9 +651,8 @@ static class ReviewEditor
         var threadIds = thread.Select(_ => _.Id!.Value!).ToHashSet(StringComparer.Ordinal);
         if (body
                 .Descendants<CommentReference>()
-                .LastOrDefault(
-                    _ => _.Id?.Value is { } value &&
-                         threadIds.Contains(value)) is {Parent: OoxmlRun lastReference})
+                .LastOrDefault(_ => _.Id?.Value is { } value &&
+                                    threadIds.Contains(value)) is {Parent: OoxmlRun lastReference})
         {
             lastReference.InsertAfterSelf(ReferenceRun(main, id));
         }

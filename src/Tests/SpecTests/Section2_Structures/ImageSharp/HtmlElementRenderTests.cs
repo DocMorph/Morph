@@ -22,7 +22,11 @@ public class ImageSharpHtmlElementRenderTests
             Elements = elements
         };
 
-        var options = new ImageExportOptions {Dpi = 96, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = 96,
+            FontDirectory = ProjectFonts.Directory
+        };
 
         byte[]? result = null;
         ImageSharpDocumentConverter.RenderPagesCounted(doc, options, writePng =>
@@ -49,13 +53,30 @@ public class ImageSharpHtmlElementRenderTests
         VerifyRendered(
             new ParagraphElement
             {
-                Runs = [new() { Text = "Above", Properties = new() }],
-                Properties = new() { SpacingAfterPoints = 4 }
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "Above",
+                        Properties = new()
+                    }
+                ],
+                Properties = new()
+                {
+                    SpacingAfterPoints = 4
+                }
             },
             new HorizontalRuleElement(),
             new ParagraphElement
             {
-                Runs = [new() { Text = "Below", Properties = new() }]
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "Below",
+                        Properties = new()
+                    }
+                ]
             });
 
     // Blockquote (paragraph with left indent)
@@ -64,8 +85,19 @@ public class ImageSharpHtmlElementRenderTests
     public Task Blockquote_LeftIndent() =>
         VerifyRendered(new ParagraphElement
         {
-            Runs = [new() { Text = "Indented quote", Properties = new() }],
-            Properties = new() { LeftIndentPoints = 36, SpacingAfterPoints = 8 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "Indented quote",
+                    Properties = new()
+                }
+            ],
+            Properties = new()
+            {
+                LeftIndentPoints = 36,
+                SpacingAfterPoints = 8
+            }
         });
 
     // Pre (monospace font)
@@ -74,8 +106,21 @@ public class ImageSharpHtmlElementRenderTests
     public Task Pre_MonospaceFont() =>
         VerifyRendered(new ParagraphElement
         {
-            Runs = [new() { Text = "  code\n  here", Properties = new() { FontFamily = "Courier New" } }],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "  code\n  here",
+                    Properties = new()
+                    {
+                        FontFamily = "Courier New"
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // Definition list (bold dt + indented dd)
@@ -85,13 +130,37 @@ public class ImageSharpHtmlElementRenderTests
         VerifyRendered(
             new ParagraphElement
             {
-                Runs = [new() { Text = "Term", Properties = new() { Bold = true } }],
-                Properties = new() { SpacingAfterPoints = 8 }
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "Term",
+                        Properties = new()
+                        {
+                            Bold = true
+                        }
+                    }
+                ],
+                Properties = new()
+                {
+                    SpacingAfterPoints = 8
+                }
             },
             new ParagraphElement
             {
-                Runs = [new() { Text = "Definition", Properties = new() }],
-                Properties = new() { LeftIndentPoints = 36, SpacingAfterPoints = 8 }
+                Runs =
+                [
+                    new()
+                    {
+                        Text = "Definition",
+                        Properties = new()
+                    }
+                ],
+                Properties = new()
+                {
+                    LeftIndentPoints = 36,
+                    SpacingAfterPoints = 8
+                }
             });
 
     // Figcaption (italic)
@@ -100,8 +169,21 @@ public class ImageSharpHtmlElementRenderTests
     public Task Figcaption_Italic() =>
         VerifyRendered(new ParagraphElement
         {
-            Runs = [new() { Text = "Figure caption", Properties = new() { Italic = true } }],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "Figure caption",
+                    Properties = new()
+                    {
+                        Italic = true
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // Mark (background highlight)
@@ -112,11 +194,29 @@ public class ImageSharpHtmlElementRenderTests
         {
             Runs =
             [
-                new() { Text = "normal ", Properties = new() },
-                new() { Text = "highlighted", Properties = new() { BackgroundColorHex = "FFFF00" } },
-                new() { Text = " text", Properties = new() }
+                new()
+                {
+                    Text = "normal ",
+                    Properties = new()
+                },
+                new()
+                {
+                    Text = "highlighted",
+                    Properties = new()
+                    {
+                        BackgroundColorHex = "FFFF00"
+                    }
+                },
+                new()
+                {
+                    Text = " text",
+                    Properties = new()
+                }
             ],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // Small (reduced font)
@@ -127,10 +227,24 @@ public class ImageSharpHtmlElementRenderTests
         {
             Runs =
             [
-                new() { Text = "normal ", Properties = new() },
-                new() { Text = "small", Properties = new() { FontSizePoints = 11 * 0.8 } }
+                new()
+                {
+                    Text = "normal ",
+                    Properties = new()
+                },
+                new()
+                {
+                    Text = "small",
+                    Properties = new()
+                    {
+                        FontSizePoints = 11 * 0.8
+                    }
+                }
             ],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // InlineCode (Courier New)
@@ -141,10 +255,24 @@ public class ImageSharpHtmlElementRenderTests
         {
             Runs =
             [
-                new() { Text = "text ", Properties = new() },
-                new() { Text = "code()", Properties = new() { FontFamily = "Courier New" } }
+                new()
+                {
+                    Text = "text ",
+                    Properties = new()
+                },
+                new()
+                {
+                    Text = "code()",
+                    Properties = new()
+                    {
+                        FontFamily = "Courier New"
+                    }
+                }
             ],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // BlockImage
@@ -161,7 +289,11 @@ public class ImageSharpHtmlElementRenderTests
         {
             Runs =
             [
-                new() { Text = "before ", Properties = new() },
+                new()
+                {
+                    Text = "before ",
+                    Properties = new()
+                },
                 new()
                 {
                     Text = "",
@@ -171,9 +303,16 @@ public class ImageSharpHtmlElementRenderTests
                     InlineImageHeightPoints = 20,
                     InlineImageContentType = "image/png"
                 },
-                new() { Text = " after", Properties = new() }
+                new()
+                {
+                    Text = " after",
+                    Properties = new()
+                }
             ],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // CSS: background-color on span
@@ -182,8 +321,21 @@ public class ImageSharpHtmlElementRenderTests
     public Task Span_BackgroundColor() =>
         VerifyRendered(new ParagraphElement
         {
-            Runs = [new() { Text = "highlighted", Properties = new() { BackgroundColorHex = "FFFF00" } }],
-            Properties = new() { SpacingAfterPoints = 8 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "highlighted",
+                    Properties = new()
+                    {
+                        BackgroundColorHex = "FFFF00"
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                SpacingAfterPoints = 8
+            }
         });
 
     // CSS: text-indent
@@ -192,8 +344,19 @@ public class ImageSharpHtmlElementRenderTests
     public Task Paragraph_TextIndent() =>
         VerifyRendered(new ParagraphElement
         {
-            Runs = [new() { Text = "Indented first line of text in this paragraph", Properties = new() }],
-            Properties = new() { FirstLineIndentPoints = 36, SpacingAfterPoints = 8 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "Indented first line of text in this paragraph",
+                    Properties = new()
+                }
+            ],
+            Properties = new()
+            {
+                FirstLineIndentPoints = 36,
+                SpacingAfterPoints = 8
+            }
         });
 
     // CSS: line-height
@@ -202,8 +365,19 @@ public class ImageSharpHtmlElementRenderTests
     public Task Paragraph_LineHeight() =>
         VerifyRendered(new ParagraphElement
         {
-            Runs = [new() { Text = "Double spaced paragraph with enough text to wrap onto multiple lines in this small page", Properties = new() }],
-            Properties = new() { LineSpacingMultiplier = 2.0, SpacingAfterPoints = 8 }
+            Runs =
+            [
+                new()
+                {
+                    Text = "Double spaced paragraph with enough text to wrap onto multiple lines in this small page",
+                    Properties = new()
+                }
+            ],
+            Properties = new()
+            {
+                LineSpacingMultiplier = 2.0,
+                SpacingAfterPoints = 8
+            }
         });
 
     // Table: cell background color
@@ -220,13 +394,32 @@ public class ImageSharpHtmlElementRenderTests
                     [
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "colored", Properties = new() }] }],
-                            Properties = new() { BackgroundColorHex = "FFFF00" }
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "colored",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
+                            Properties = new()
+                            {
+                                BackgroundColorHex = "FFFF00"
+                            }
                         }
                     ]
                 }
             ],
-            Properties = new() { DefaultBorders = CellBorders.All }
+            Properties = new()
+            {
+                DefaultBorders = CellBorders.All
+            }
         });
 
     // Table: custom border width
@@ -243,7 +436,20 @@ public class ImageSharpHtmlElementRenderTests
                     [
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "thick", Properties = new() }] }],
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "thick",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
                             Properties = new()
                         }
                     ]
@@ -253,10 +459,30 @@ public class ImageSharpHtmlElementRenderTests
             {
                 DefaultBorders = new()
                 {
-                    Top = new() { IsVisible = true, WidthPoints = 2, ColorHex = "FF0000" },
-                    Right = new() { IsVisible = true, WidthPoints = 2, ColorHex = "FF0000" },
-                    Bottom = new() { IsVisible = true, WidthPoints = 2, ColorHex = "FF0000" },
-                    Left = new() { IsVisible = true, WidthPoints = 2, ColorHex = "FF0000" }
+                    Top = new()
+                    {
+                        IsVisible = true,
+                        WidthPoints = 2,
+                        ColorHex = "FF0000"
+                    },
+                    Right = new()
+                    {
+                        IsVisible = true,
+                        WidthPoints = 2,
+                        ColorHex = "FF0000"
+                    },
+                    Bottom = new()
+                    {
+                        IsVisible = true,
+                        WidthPoints = 2,
+                        ColorHex = "FF0000"
+                    },
+                    Left = new()
+                    {
+                        IsVisible = true,
+                        WidthPoints = 2,
+                        ColorHex = "FF0000"
+                    }
                 }
             }
         });
@@ -275,13 +501,29 @@ public class ImageSharpHtmlElementRenderTests
                     [
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "borderless", Properties = new() }] }],
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "borderless",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
                             Properties = new()
                         }
                     ]
                 }
             ],
-            Properties = new() { DefaultBorders = new() }
+            Properties = new()
+            {
+                DefaultBorders = new()
+            }
         });
 
     // Table: colspan
@@ -298,8 +540,24 @@ public class ImageSharpHtmlElementRenderTests
                     [
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "spans 2", Properties = new() }] }],
-                            Properties = new() { GridSpan = 2 }
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "spans 2",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
+                            Properties = new()
+                            {
+                                GridSpan = 2
+                            }
                         }
                     ]
                 },
@@ -309,18 +567,47 @@ public class ImageSharpHtmlElementRenderTests
                     [
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "a", Properties = new() }] }],
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "a",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
                             Properties = new()
                         },
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "b", Properties = new() }] }],
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "b",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
                             Properties = new()
                         }
                     ]
                 }
             ],
-            Properties = new() { DefaultBorders = CellBorders.All }
+            Properties = new()
+            {
+                DefaultBorders = CellBorders.All
+            }
         });
 
     // Table: rowspan
@@ -337,12 +624,41 @@ public class ImageSharpHtmlElementRenderTests
                     [
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "tall", Properties = new() }] }],
-                            Properties = new() { VerticalMerge = VerticalMergeType.Restart }
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "tall",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
+                            Properties = new()
+                            {
+                                VerticalMerge = VerticalMergeType.Restart
+                            }
                         },
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "r1", Properties = new() }] }],
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "r1",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
                             Properties = new()
                         }
                     ]
@@ -354,17 +670,36 @@ public class ImageSharpHtmlElementRenderTests
                         new()
                         {
                             Content = [],
-                            Properties = new() { VerticalMerge = VerticalMergeType.Continue }
+                            Properties = new()
+                            {
+                                VerticalMerge = VerticalMergeType.Continue
+                            }
                         },
                         new()
                         {
-                            Content = [new ParagraphElement { Runs = [new() { Text = "r2", Properties = new() }] }],
+                            Content =
+                            [
+                                new ParagraphElement
+                                {
+                                    Runs =
+                                    [
+                                        new()
+                                        {
+                                            Text = "r2",
+                                            Properties = new()
+                                        }
+                                    ]
+                                }
+                            ],
                             Properties = new()
                         }
                     ]
                 }
             ],
-            Properties = new() { DefaultBorders = CellBorders.All }
+            Properties = new()
+            {
+                DefaultBorders = CellBorders.All
+            }
         });
 
     // Helpers

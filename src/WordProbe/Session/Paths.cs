@@ -1,5 +1,6 @@
 // Where everything lives, from the solution directory the ProjectFiles generator gives and the local
 // application-data folder for the one file that must outlive a crashed run (the options snapshot).
+
 static class Paths
 {
     public static string Solution { get; } = Resolve();

@@ -66,7 +66,16 @@ public partial class SnapshotTests
 
         var before = wide;
         var folded = false;
-        foreach (var width in new[] {1500, 1300, 1150, 1000, 850, 700, 560})
+        foreach (var width in new[]
+                 {
+                     1500,
+                     1300,
+                     1150,
+                     1000,
+                     850,
+                     700,
+                     560
+                 })
         {
             var (groups, oneLine) = await RibbonAtAsync(page, width);
             await Assert.That(oneLine).IsTrue().Because($"at {width}px the groups fit on one line");

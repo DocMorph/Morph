@@ -92,12 +92,22 @@ public class DrawingAndTableParseRulesTests
     [Test]
     public async Task An_octagon_is_cut_by_its_own_adjust_value()
     {
-        var declared = new A.PresetGeometry(new A.AdjustValueList(new A.ShapeGuide {Name = "adj", Formula = "val 11057"})) {Preset = A.ShapeTypeValues.Octagon};
+        var declared = new A.PresetGeometry(new A.AdjustValueList(new A.ShapeGuide
+        {
+            Name = "adj",
+            Formula = "val 11057"
+        }))
+        {
+            Preset = A.ShapeTypeValues.Octagon
+        };
         var contour = PresetShapeGeometry.TryBuild(declared, 200, 100)![0];
         await Assert.That(contour[0].X).IsEqualTo(0.11057 * 100 / 200).Within(0.0001);
         await Assert.That(contour[^1].Y).IsEqualTo(0.11057).Within(0.0001);
 
-        var plain = new A.PresetGeometry(new A.AdjustValueList()) {Preset = A.ShapeTypeValues.Octagon};
+        var plain = new A.PresetGeometry(new A.AdjustValueList())
+        {
+            Preset = A.ShapeTypeValues.Octagon
+        };
         await Assert.That(PresetShapeGeometry.TryBuild(plain, 200, 100)![0][^1].Y).IsEqualTo(0.29289).Within(0.0001);
     }
 

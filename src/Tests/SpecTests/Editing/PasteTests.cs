@@ -139,7 +139,13 @@ public class PasteTests
     {
         var docx = Build(P(R("Hello world")), styles: styles);
 
-        var result = DocumentEditor.Paste(docx, 0, 6, [Para(Text("one")), Para(Bold("two")) with {Style = "Heading1"}, Para(Text("three "))], Tracked);
+        var result = DocumentEditor.Paste(docx, 0, 6, [
+            Para(Text("one")), Para(Bold("two")) with
+            {
+                Style = "Heading1"
+            },
+            Para(Text("three "))
+        ], Tracked);
 
         await Assert.That(DocumentReview.Read(result.Document).Changes.Select(_ => _.Kind)).Contains(ReviewChangeKind.Insertion);
         await Assert.That(Shape(ReviewEditor.ResolveAll(result.Document, accept: false))).IsEqualTo("[Hello ][world] ¶");

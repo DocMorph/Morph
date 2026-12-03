@@ -85,14 +85,14 @@ static class BlipReader
             string? resolved = null;
             switch (colorChild)
             {
-                case A.RgbColorModelHex { Val.HasValue: true } rgb:
+                case A.RgbColorModelHex {Val.HasValue: true} rgb:
                     resolved = ShapeParser.ApplyLiteralColorTransforms(rgb.Val.Value!, rgb);
                     break;
-                case A.SchemeColor { Val.HasValue: true } scheme when themeColors != null:
+                case A.SchemeColor {Val.HasValue: true} scheme when themeColors != null:
                     var schemeValue = ((IEnumValue) scheme.Val.Value).Value;
                     resolved = themeColors.ResolveColor(schemeValue, ShapeParser.ExtractColorTransforms(scheme));
                     break;
-                case A.PresetColor { Val.HasValue: true } preset:
+                case A.PresetColor {Val.HasValue: true} preset:
                     // The two presets the corpus uses; anything else keeps the slot's default.
                     if (preset.Val.Value == A.PresetColorValues.Black)
                     {

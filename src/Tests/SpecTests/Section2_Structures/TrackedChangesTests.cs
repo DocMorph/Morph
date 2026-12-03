@@ -6,7 +6,12 @@ public class TrackedChangesTests
     [Test]
     public async Task TrackedChange_RequiredFields()
     {
-        var change = new TrackedChange { Id = "1", Type = TrackedChangeType.Insertion, Text = "x" };
+        var change = new TrackedChange
+        {
+            Id = "1",
+            Type = TrackedChangeType.Insertion,
+            Text = "x"
+        };
         await Assert.That(change.Type).IsEqualTo(TrackedChangeType.Insertion);
         await Assert.That(change.Text).IsEqualTo("x");
         await Assert.That(change.Author).IsNull();

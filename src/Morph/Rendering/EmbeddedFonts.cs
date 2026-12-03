@@ -17,7 +17,7 @@ static class EmbeddedFonts
     {
         var assembly = typeof(EmbeddedFonts).Assembly;
         using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Embedded font resource '{resourceName}' is missing from Morph.dll.");
+                           ?? throw new InvalidOperationException($"Embedded font resource '{resourceName}' is missing from Morph.dll.");
         using var memory = new MemoryStream(capacity: (int) stream.Length);
         stream.CopyTo(memory);
         return memory.ToArray();

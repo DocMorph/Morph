@@ -5,7 +5,15 @@
 /// </summary>
 public class TableGridSkipTests
 {
-    static readonly PageSettings page = new() { WidthPoints = 600, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 600,
+        HeightPoints = 600,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     static string Fixture => Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "table_grid_before_after", "input.docx");
 
@@ -52,7 +60,10 @@ public class TableGridSkipTests
     // A borderless table over a grid of unequal columns, so a cell in the wrong column has the wrong width.
     static TableElement Table(params List<TableRow> rows) => new()
     {
-        Properties = new() { GridColumnWidths = [72, 108, 72, 144] },
+        Properties = new()
+        {
+            GridColumnWidths = [72, 108, 72, 144]
+        },
         Rows = rows
     };
 
@@ -62,11 +73,25 @@ public class TableGridSkipTests
             GridBefore = before,
             GridAfter = after,
             HeightPoints = 30,
-            Cells = texts.Select(_ => new TableCell { Content = [Paragraph(_)] }).ToList()
+            Cells = texts.Select(_ => new TableCell
+            {
+                Content = [Paragraph(_)]
+            }).ToList()
         };
 
     static ParagraphElement Paragraph(string text) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }]
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ]
     };
 }

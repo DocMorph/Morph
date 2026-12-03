@@ -73,7 +73,18 @@ public class SvgPictureRenderTests
                 picture,
                 new ParagraphElement
                 {
-                    Runs = [new() {Text = ".", Properties = new() {FontFamily = "Aptos", FontSizePoints = 11}}],
+                    Runs =
+                    [
+                        new()
+                        {
+                            Text = ".",
+                            Properties = new()
+                            {
+                                FontFamily = "Aptos",
+                                FontSizePoints = 11
+                            }
+                        }
+                    ],
                     Properties = new()
                 }
             ]
@@ -82,13 +93,21 @@ public class SvgPictureRenderTests
         pdf = null;
         if (backend == "pdf")
         {
-            pdf = PdfRenderer.Render(document, new() {FontDirectory = ProjectFonts.Directory});
+            pdf = PdfRenderer.Render(document, new()
+            {
+                FontDirectory = ProjectFonts.Directory
+            });
             using var pages = PdfiumDocument.Load(pdf);
             return pages.RenderPage(0, dpi);
         }
 
-        var options = new ImageExportOptions {Dpi = dpi, FontDirectory = ProjectFonts.Directory};
+        var options = new ImageExportOptions
+        {
+            Dpi = dpi,
+            FontDirectory = ProjectFonts.Directory
+        };
         byte[]? page = null;
+
         void Keep(Action<Stream> write)
         {
             using var stream = new MemoryStream();
@@ -168,7 +187,10 @@ public class SvgPictureRenderTests
     public async Task A_crop_shows_the_cropped_part_of_the_drawing_over_the_whole_box(string backend)
     {
         // The left third cropped away: the box is all red, where uncropped its left end is green.
-        using var page = Render(backend, Picture(Svg(greenThenRed), blueFallback, crop: new() {Left = 1d / 3}));
+        using var page = Render(backend, Picture(Svg(greenThenRed), blueFallback, crop: new()
+        {
+            Left = 1d / 3
+        }));
 
         await Assert.That(IsRed(At(page, 64, 170))).IsTrue();
         await Assert.That(IsRed(At(page, 176, 170))).IsTrue();

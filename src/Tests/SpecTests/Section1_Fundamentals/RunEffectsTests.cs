@@ -43,7 +43,10 @@ public class RunEffectsTests
         // w:position w:val="12" → 12 half-points = 6pt baseline shift.
         var doc = ParseSingleParagraph(rPr =>
         {
-            rPr.AppendChild(new Position { Val = "12" });
+            rPr.AppendChild(new Position
+            {
+                Val = "12"
+            });
         });
 
         var run = doc.Elements.FirstParagraph().Runs[0];
@@ -55,7 +58,10 @@ public class RunEffectsTests
     {
         var doc = ParseSingleParagraph(rPr =>
         {
-            rPr.AppendChild(new Position { Val = "-8" });
+            rPr.AppendChild(new Position
+            {
+                Val = "-8"
+            });
         });
 
         var run = doc.Elements.FirstParagraph().Runs[0];
@@ -67,7 +73,13 @@ public class RunEffectsTests
     {
         var doc = ParseSingleParagraph(rPr =>
         {
-            rPr.AppendChild(new Border { Val = BorderValues.Single, Size = 8, Color = "FF0000", Space = 4 });
+            rPr.AppendChild(new Border
+            {
+                Val = BorderValues.Single,
+                Size = 8,
+                Color = "FF0000",
+                Space = 4
+            });
         });
 
         var run = doc.Elements.FirstParagraph().Runs[0];
@@ -106,12 +118,11 @@ public class RunEffectsTests
     [Test]
     public async Task W14Shadow_WithAnyProperty_KeepsDefaultsForTheRest()
     {
-        var run = ParseSingleParagraph(
-                rPr => rPr.AppendChild(
-                    new DocumentFormat.OpenXml.Office2010.Word.Shadow
-                    {
-                        DirectionAngle = 5400000
-                    }))
+        var run = ParseSingleParagraph(rPr => rPr.AppendChild(
+                new DocumentFormat.OpenXml.Office2010.Word.Shadow
+                {
+                    DirectionAngle = 5400000
+                }))
             .Elements.FirstParagraph().Runs[0];
 
         var shadow = run.Properties.Shadow;

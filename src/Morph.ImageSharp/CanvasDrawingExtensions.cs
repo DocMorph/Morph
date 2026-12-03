@@ -27,10 +27,16 @@ static class CanvasDrawingExtensions
         canvas.DrawText(options, text.AsSpan(), null, pen);
 
     public static void DrawText(this DrawingCanvas canvas, string text, Font font, Color color, PointF origin) =>
-        canvas.DrawText(new(font) {Origin = origin}, text.AsSpan(), new SolidBrush(color), null);
+        canvas.DrawText(new(font)
+        {
+            Origin = origin
+        }, text.AsSpan(), new SolidBrush(color), null);
 
     public static void DrawText(this DrawingCanvas canvas, string text, Font font, Pen pen, PointF origin) =>
-        canvas.DrawText(new(font) {Origin = origin}, text.AsSpan(), null, pen);
+        canvas.DrawText(new(font)
+        {
+            Origin = origin
+        }, text.AsSpan(), null, pen);
 
     // Apply(...) defers the inner action to canvas-replay time, which doesn't survive a caller
     // `using var img = ...` block. canvas.DrawImage performs eager image work (crop/scale/transform

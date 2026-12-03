@@ -14,7 +14,7 @@ public class CommentMarkupTests
             .WithComments(document, LayoutTestFonts.Measurer, true);
 
     static PlacedScaledGroup Group(LaidOutPage page) =>
-        (PlacedScaledGroup)page.Items.Single();
+        (PlacedScaledGroup) page.Items.Single();
 
     static List<PlacedLine> BalloonLines(PlacedScaledGroup group) =>
         group.Items.OfType<PlacedLine>().Where(_ => _.Runs[0].Properties.FontSizePoints == 9).ToList();

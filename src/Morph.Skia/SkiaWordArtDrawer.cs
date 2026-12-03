@@ -61,7 +61,7 @@ sealed class SkiaWordArtDrawer(SkiaRenderContext context, SKCanvas canvas)
             DrawBox(boxFillPaint);
         }
 
-        if (wordArt is { BoxLineColorHex: { } boxLine, BoxLineWidthPoints: > 0 })
+        if (wordArt is {BoxLineColorHex: { } boxLine, BoxLineWidthPoints: > 0})
         {
             using var boxPaint = new SKPaint
             {
@@ -451,7 +451,10 @@ sealed class SkiaWordArtDrawer(SkiaRenderContext context, SKCanvas canvas)
             return null;
         }
 
-        var path = new SKPath {FillType = SKPathFillType.EvenOdd};
+        var path = new SKPath
+        {
+            FillType = SKPathFillType.EvenOdd
+        };
         foreach (var contour in wordArt.BoxSubpaths)
         {
             if (contour.Count < 3)

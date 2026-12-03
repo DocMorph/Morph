@@ -11,7 +11,12 @@ public class ParallelPaintingTests
     static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
 
     static ImageExportOptions Options(int parallelism) =>
-        new() { Dpi = 48, FontDirectory = fonts, MaxDegreeOfParallelism = parallelism };
+        new()
+        {
+            Dpi = 48,
+            FontDirectory = fonts,
+            MaxDegreeOfParallelism = parallelism
+        };
 
     [Test]
     public async Task Skia_paints_the_same_pages_in_the_same_order_in_parallel()

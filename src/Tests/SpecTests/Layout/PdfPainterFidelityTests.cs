@@ -100,7 +100,7 @@ public class PdfPainterFidelityTests
 
         // MORPH_FID_REPORT: the TUnit runner swallows the Console output above, so when this env var is
         // set write the full per-document ranking to the named file for fidelity-floor triage. Off by default.
-        if (Environment.GetEnvironmentVariable("MORPH_FID_REPORT") is { Length: > 0 } reportPath)
+        if (Environment.GetEnvironmentVariable("MORPH_FID_REPORT") is {Length: > 0} reportPath)
         {
             await File.WriteAllTextAsync(reportPath,
                 string.Join('\n', report) + "\n\nALL (worst first):\n" +

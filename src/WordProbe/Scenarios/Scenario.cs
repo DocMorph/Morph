@@ -2,6 +2,7 @@
 // table of cases, branches into a tree, toggles run it once per option value, and Tracked repeats it
 // with Track Changes on. The Id is the join key between the C# definition, Results/<family>.json,
 // src/word-behavior.md and any test that cites it with [Property("WordBehavior", "<id>")].
+
 [Flags]
 enum Observe
 {

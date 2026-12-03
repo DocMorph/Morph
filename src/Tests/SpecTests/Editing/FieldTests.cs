@@ -127,7 +127,13 @@ public class FieldTests
         await Assert.That(body).Contains("w:name=\"_Toc200000002\" w:id=\"1\" /><w:r><w:t xml:space=\"preserve\">Section two</w:t></w:r>");
 
         var styles = Read(result.Document, _ => _.MainDocumentPart!.StyleDefinitionsPart!.Styles!.OuterXml);
-        foreach (var style in new[] {"TOCHeading", "TOC1", "TOC2", "Hyperlink"})
+        foreach (var style in new[]
+                 {
+                     "TOCHeading",
+                     "TOC1",
+                     "TOC2",
+                     "Hyperlink"
+                 })
         {
             await Assert.That(styles).Contains($"w:styleId=\"{style}\"");
         }

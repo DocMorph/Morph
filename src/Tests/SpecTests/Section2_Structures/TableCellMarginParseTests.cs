@@ -291,7 +291,11 @@ public class TableCellMarginParseTests
             $"""<w:tblCellMar {wNs}><w:top w:w="57" w:type="dxa"/><w:bottom w:w="57" w:type="dxa"/></w:tblCellMar>""");
 
         var result = TableStyleParser.ResolveStyleCellPadding(linedRows,
-            new() { ["TableNormal"] = normal, ["LinedRows"] = linedRows });
+            new()
+            {
+                ["TableNormal"] = normal,
+                ["LinedRows"] = linedRows
+            });
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Top).IsEqualTo(57 / 20d);
@@ -340,7 +344,11 @@ public class TableCellMarginParseTests
             $"""<w:tblCellMar {wNs}><w:top w:w="57" w:type="dxa"/><w:left w:w="0" w:type="dxa"/></w:tblCellMar>""");
 
         var result = TableStyleParser.ResolveStyleCellPadding(derived,
-            new() { ["TableNormal"] = normal, ["Derived"] = derived });
+            new()
+            {
+                ["TableNormal"] = normal,
+                ["Derived"] = derived
+            });
 
         await Assert.That(result!.Top).IsEqualTo(57 / 20d);
         await Assert.That(result.Left).IsEqualTo(0);
@@ -355,7 +363,11 @@ public class TableCellMarginParseTests
         var derived = TableStyle("Derived", "TableNormal", cellMargin: null);
 
         var result = TableStyleParser.ResolveStyleCellPadding(derived,
-            new() { ["TableNormal"] = normal, ["Derived"] = derived });
+            new()
+            {
+                ["TableNormal"] = normal,
+                ["Derived"] = derived
+            });
 
         await Assert.That(result).IsNull();
     }
@@ -440,16 +452,40 @@ public class TableCellMarginParseTests
         var table = new Table(
             new W.TableProperties(
                 new TableCellMarginDefault(
-                    new TopMargin { Width = "200", Type = TableWidthUnitValues.Dxa },
-                    new TableCellLeftMargin { Width = 360, Type = TableWidthValues.Dxa },
-                    new BottomMargin { Width = "200", Type = TableWidthUnitValues.Dxa },
-                    new TableCellRightMargin { Width = 360, Type = TableWidthValues.Dxa })),
+                    new TopMargin
+                    {
+                        Width = "200",
+                        Type = TableWidthUnitValues.Dxa
+                    },
+                    new TableCellLeftMargin
+                    {
+                        Width = 360,
+                        Type = TableWidthValues.Dxa
+                    },
+                    new BottomMargin
+                    {
+                        Width = "200",
+                        Type = TableWidthUnitValues.Dxa
+                    },
+                    new TableCellRightMargin
+                    {
+                        Width = 360,
+                        Type = TableWidthValues.Dxa
+                    })),
             new W.TableRow(Cell(), Cell()),
             new W.TableRow(
                 new TablePropertyExceptions(
                     new TableCellMarginDefault(
-                        new TopMargin { Width = "500", Type = TableWidthUnitValues.Dxa },
-                        new BottomMargin { Width = "500", Type = TableWidthUnitValues.Dxa })),
+                        new TopMargin
+                        {
+                            Width = "500",
+                            Type = TableWidthUnitValues.Dxa
+                        },
+                        new BottomMargin
+                        {
+                            Width = "500",
+                            Type = TableWidthUnitValues.Dxa
+                        })),
                 Cell(),
                 Cell()));
 

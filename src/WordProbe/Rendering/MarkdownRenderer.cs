@@ -3,6 +3,7 @@
 // `<!-- probe:generated -->` provenance, and the pseudo-families `options` and `fixtures`. Everything
 // outside the markers is hand-written and left alone. A family with results but no marker pair renders
 // under `unfiled`.
+
 static class MarkdownRenderer
 {
     const int wrap = 118;
@@ -690,7 +691,11 @@ static class Coverage
     public static Dictionary<string, List<string>> Scan()
     {
         var result = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var root in new[] {Path.Combine(Paths.Solution, "Tests"), Path.Combine(Paths.Solution, "Morph.Web.Tests")})
+        foreach (var root in new[]
+                 {
+                     Path.Combine(Paths.Solution, "Tests"),
+                     Path.Combine(Paths.Solution, "Morph.Web.Tests")
+                 })
         {
             if (!Directory.Exists(root))
             {

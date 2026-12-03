@@ -7,6 +7,7 @@
 //   - Word's Bookmark dialog takes a name that starts with a letter and holds letters, digits and
 //     underscores, at most 40 of them; a name already used moves to the new place. Names starting with
 //     an underscore are Word's own (hidden bookmarks, such as a table of contents' _Toc…).
+
 static partial class DocumentEditor
 {
     /// <summary>Whether Word's Bookmark dialog takes a name.</summary>
@@ -66,7 +67,7 @@ static partial class DocumentEditor
             if (start is { } from &&
                 end is { } to &&
                 from != to &&
-                Runs(from, to) is { Count: > 0 } runs)
+                Runs(from, to) is {Count: > 0} runs)
             {
                 runs[0].InsertBeforeSelf(opening);
                 runs[^1].InsertAfterSelf(closing);

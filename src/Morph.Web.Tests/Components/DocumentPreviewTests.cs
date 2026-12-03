@@ -1,5 +1,6 @@
 // The converter's page preview. Each page with a text layer gets an overlay the script fills with
 // selectable text; the component must hand each layer over once, not on every repaint of its parent.
+
 public class DocumentPreviewTests : BunitTestContext
 {
     readonly BunitJSModuleInterop textModule;

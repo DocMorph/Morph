@@ -132,7 +132,11 @@ public class SectionTests
         await Assert.That(Xml(two)).Contains("<w:cols w:space=\"708\" w:num=\"2\" />");
         await Assert.That(Xml(three)).Contains("<w:cols w:space=\"708\" w:num=\"3\" w:sep=\"1\" />");
         await Assert.That(Xml(one)).Contains("<w:cols w:space=\"708\" />");
-        await Assert.That(DocumentEditor.PageSetupOf(three, 0)).IsEqualTo(new(11906, 16838, 1440, 1440, 1440, 1440, false) {Columns = 3, LineBetween = true});
+        await Assert.That(DocumentEditor.PageSetupOf(three, 0)).IsEqualTo(new(11906, 16838, 1440, 1440, 1440, 1440, false)
+        {
+            Columns = 3,
+            LineBetween = true
+        });
     }
 
     // A section with no w:cols is given one, in the schema's place after the margins.

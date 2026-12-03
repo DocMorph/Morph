@@ -101,7 +101,11 @@ public class WordBehaviorCoverageTests
 
     static IEnumerable<(string File, string Id)> Citations()
     {
-        foreach (var root in new[] {Path.Combine(solution, "Tests"), Path.Combine(solution, "Morph.Web.Tests")})
+        foreach (var root in new[]
+                 {
+                     Path.Combine(solution, "Tests"),
+                     Path.Combine(solution, "Morph.Web.Tests")
+                 })
         {
             if (!Directory.Exists(root))
             {

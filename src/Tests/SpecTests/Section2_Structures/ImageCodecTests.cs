@@ -88,7 +88,17 @@ public class ImageCodecTests
     {
         var encoded = codec.Codec.Encode(TestImages.Photograph(80, 60), new(80, 60, "image/png", 80));
 
-        await Assert.That(encoded!.Take(8)).IsEquivalentTo(new byte[] {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A});
+        await Assert.That(encoded!.Take(8)).IsEquivalentTo(new byte[]
+        {
+            0x89,
+            0x50,
+            0x4E,
+            0x47,
+            0x0D,
+            0x0A,
+            0x1A,
+            0x0A
+        });
     }
 
     [Test]

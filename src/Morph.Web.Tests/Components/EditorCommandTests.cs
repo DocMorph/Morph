@@ -2,50 +2,153 @@
 // one EditorState, whether a button, a menu or a key reaches it. These lay every rule out against the
 // states that decide them, so a rule that changes shows in a snapshot's diff, and check that the table
 // the script's names are looked up in holds every command declared.
+
 public class EditorCommandTests
 {
-    static readonly EditorState writable = new() {IsWord = true, CanWrite = true};
+    static readonly EditorState writable = new()
+    {
+        IsWord = true,
+        CanWrite = true
+    };
 
     // What the rules turn on, each one thing away from a Word document that can be written.
     static readonly (string Name, EditorState State)[] places =
     [
-        ("read-only", new() {IsWord = true}),
+        ("read-only", new()
+        {
+            IsWord = true
+        }),
         ("writable", writable),
-        ("revising", writable with {Revising = true}),
-        ("with history", writable with {CanUndo = true, CanRedo = true}),
-        ("text selected", writable with {Selected = true}),
-        ("in a table", writable with {InTable = true}),
-        ("cells selected", writable with {InTable = true, Selected = true, SpansParagraphs = true}),
-        ("paragraphs selected", writable with {Selected = true, SpansParagraphs = true}),
-        ("in a link", writable with {InLink = true}),
-        ("in a numbered list", writable with {List = ListKind.Number}),
-        ("an inline picture selected", writable with {PictureSelected = true}),
-        ("a floating picture selected", writable with {PictureSelected = true, FloatingPicture = true}),
-        ("in a header", writable with {Story = ReviewPart.Header}),
-        ("in a footnote", writable with {Story = ReviewPart.Footnotes}),
-        ("in an endnote", writable with {Story = ReviewPart.Endnotes}),
-        ("tracked changes", writable with {CanResolve = true}),
-        ("tracking forced", writable with {ForcesTracking = true}),
-        ("comments allowed", writable with {CanComment = true})
+        ("revising", writable with
+        {
+            Revising = true
+        }),
+        ("with history", writable with
+        {
+            CanUndo = true,
+            CanRedo = true
+        }),
+        ("text selected", writable with
+        {
+            Selected = true
+        }),
+        ("in a table", writable with
+        {
+            InTable = true
+        }),
+        ("cells selected", writable with
+        {
+            InTable = true,
+            Selected = true,
+            SpansParagraphs = true
+        }),
+        ("paragraphs selected", writable with
+        {
+            Selected = true,
+            SpansParagraphs = true
+        }),
+        ("in a link", writable with
+        {
+            InLink = true
+        }),
+        ("in a numbered list", writable with
+        {
+            List = ListKind.Number
+        }),
+        ("an inline picture selected", writable with
+        {
+            PictureSelected = true
+        }),
+        ("a floating picture selected", writable with
+        {
+            PictureSelected = true,
+            FloatingPicture = true
+        }),
+        ("in a header", writable with
+        {
+            Story = ReviewPart.Header
+        }),
+        ("in a footnote", writable with
+        {
+            Story = ReviewPart.Footnotes
+        }),
+        ("in an endnote", writable with
+        {
+            Story = ReviewPart.Endnotes
+        }),
+        ("tracked changes", writable with
+        {
+            CanResolve = true
+        }),
+        ("tracking forced", writable with
+        {
+            ForcesTracking = true
+        }),
+        ("comments allowed", writable with
+        {
+            CanComment = true
+        })
     ];
 
     // What the ribbon shows as on.
     static readonly (string Name, EditorState State)[] toggles =
     [
-        ("painting", writable with {Painting = true}),
-        ("in a bulleted list", writable with {List = ListKind.Bullet}),
-        ("in a numbered list", writable with {List = ListKind.Number}),
-        ("marks shown", writable with {MarksShown = true}),
-        ("find shown", writable with {FindShown = true}),
-        ("replace shown", writable with {ReplaceShown = true}),
-        ("tracking", writable with {Tracking = true}),
-        ("review shown", writable with {ReviewShown = true}),
-        ("pages shown", writable with {PagesShown = true}),
-        ("ruler shown", writable with {RulerShown = true}),
-        ("presenting", writable with {Presenting = true}),
-        ("overtype", writable with {Overtype = true}),
-        ("one page", writable with {Zoom = ViewerZoom.PageFit}),
-        ("page width", writable with {Zoom = ViewerZoom.PageWidth})
+        ("painting", writable with
+        {
+            Painting = true
+        }),
+        ("in a bulleted list", writable with
+        {
+            List = ListKind.Bullet
+        }),
+        ("in a numbered list", writable with
+        {
+            List = ListKind.Number
+        }),
+        ("marks shown", writable with
+        {
+            MarksShown = true
+        }),
+        ("find shown", writable with
+        {
+            FindShown = true
+        }),
+        ("replace shown", writable with
+        {
+            ReplaceShown = true
+        }),
+        ("tracking", writable with
+        {
+            Tracking = true
+        }),
+        ("review shown", writable with
+        {
+            ReviewShown = true
+        }),
+        ("pages shown", writable with
+        {
+            PagesShown = true
+        }),
+        ("ruler shown", writable with
+        {
+            RulerShown = true
+        }),
+        ("presenting", writable with
+        {
+            Presenting = true
+        }),
+        ("overtype", writable with
+        {
+            Overtype = true
+        }),
+        ("one page", writable with
+        {
+            Zoom = ViewerZoom.PageFit
+        }),
+        ("page width", writable with
+        {
+            Zoom = ViewerZoom.PageWidth
+        })
     ];
 
     // What the host or the document rules out.
@@ -53,8 +156,15 @@ public class EditorCommandTests
     [
         ("a workbook", new()),
         ("no review", writable),
-        ("review", writable with {OffersReview = true}),
-        ("review and resolving", writable with {OffersReview = true, CanResolve = true})
+        ("review", writable with
+        {
+            OffersReview = true
+        }),
+        ("review and resolving", writable with
+        {
+            OffersReview = true,
+            CanResolve = true
+        })
     ];
 
     // The commands whose rule gives the same answer in each state, together, under the states it allows.

@@ -21,7 +21,10 @@ static class SkiaShapeDrawing
             return null;
         }
 
-        var path = new SKPath {FillType = SKPathFillType.EvenOdd};
+        var path = new SKPath
+        {
+            FillType = SKPathFillType.EvenOdd
+        };
         foreach (var contour in shape.Subpaths)
         {
             if (contour.Count < 3)
@@ -201,6 +204,7 @@ static class SkiaShapeDrawing
                 matrix,
                 SKMatrix.CreateRotationDegrees((float) shape.RotationDegrees, width / 2, height / 2));
         }
+
         path.Transform(matrix);
         return path;
     }

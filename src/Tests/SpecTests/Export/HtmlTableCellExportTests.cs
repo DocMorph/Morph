@@ -10,12 +10,24 @@ public class HtmlTableCellExportTests
             Runs =
             [
                 TextRun(title),
-                new() {IsTab = true, Text = "\t"},
+                new()
+                {
+                    IsTab = true,
+                    Text = "\t"
+                },
                 TextRun(pageNumber)
             ],
             Properties = new()
             {
-                TabStops = [new() {PositionPoints = stopPoints, Alignment = TabAlignment.Right, Leader = TabLeader.Dot}]
+                TabStops =
+                [
+                    new()
+                    {
+                        PositionPoints = stopPoints,
+                        Alignment = TabAlignment.Right,
+                        Leader = TabLeader.Dot
+                    }
+                ]
             }
         };
 
@@ -28,11 +40,17 @@ public class HtmlTableCellExportTests
                     new()
                     {
                         Content = content,
-                        Properties = new() {WidthPoints = cellWidthPoints}
+                        Properties = new()
+                        {
+                            WidthPoints = cellWidthPoints
+                        }
                     }
                 ]
             })),
-            new() {EmitDocument = false});
+            new()
+            {
+                EmitDocument = false
+            });
 
     /// <summary>
     /// table_of_contents/03 keeps its contents in a narrow cell, each entry tabbed to a right stop
@@ -67,7 +85,18 @@ public class HtmlTableCellExportTests
     [Test]
     public async Task CellParagraph_WithoutStops_StaysInline()
     {
-        var html = ExportCell(160, new ParagraphElement {Runs = [TextRun("a"), new() {IsTab = true, Text = "\t"}, TextRun("b")]});
+        var html = ExportCell(160, new ParagraphElement
+        {
+            Runs =
+            [
+                TextRun("a"), new()
+                {
+                    IsTab = true,
+                    Text = "\t"
+                },
+                TextRun("b")
+            ]
+        });
 
         await Assert.That(html).Contains("<td style=\"width: 160pt\"><div style=\"font-size: 11pt; line-height: 1.32\">a b</div></td>");
     }
@@ -79,7 +108,10 @@ public class HtmlTableCellExportTests
     [Test]
     public async Task CellParagraph_OfMixedSizes_JoinsTheCellBare()
     {
-        var html = ExportCell(160, new ParagraphElement {Runs = [TextRun("a"), TextRun("b", fontSize: 20)]});
+        var html = ExportCell(160, new ParagraphElement
+        {
+            Runs = [TextRun("a"), TextRun("b", fontSize: 20)]
+        });
 
         await Assert.That(html).Contains("<td style=\"width: 160pt\">a<span style=\"font-size: 20pt;\">b</span></td>");
     }

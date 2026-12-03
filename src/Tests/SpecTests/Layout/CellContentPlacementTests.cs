@@ -16,7 +16,15 @@ public class CellContentPlacementTests
     static readonly byte[] pixel = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
-    static readonly PageSettings page = new() { WidthPoints = 400, HeightPoints = 400, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 400,
+        HeightPoints = 400,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     [Test]
     public async Task A_picture_wider_than_its_cell_is_cut_at_the_cells_right_edge()
@@ -40,7 +48,10 @@ public class CellContentPlacementTests
     {
         // Half the source is already hidden on the left, so the cut takes its share of the half
         // that shows.
-        var row = Row(Table(Picture(300, new() { Left = 0.5 })));
+        var row = Row(Table(Picture(300, new()
+        {
+            Left = 0.5
+        })));
         var cell = row.Cells[0];
         var image = cell.Content.OfType<PlacedLine>().Single().Images.Single();
 
@@ -84,7 +95,10 @@ public class CellContentPlacementTests
                     [
                         new()
                         {
-                            Properties = new() { VerticalAlignment = alignment },
+                            Properties = new()
+                            {
+                                VerticalAlignment = alignment
+                            },
                             Content =
                             [
                                 new WordArtElement
@@ -101,7 +115,10 @@ public class CellContentPlacementTests
                     ]
                 }
             ],
-            Properties = new() { GridColumnWidths = [200] }
+            Properties = new()
+            {
+                GridColumnWidths = [200]
+            }
         };
 
         var top = Row(Boxed(CellVerticalAlignment.Top)).Cells[0].Content;
@@ -130,12 +147,37 @@ public class CellContentPlacementTests
             {
                 Cells =
                 [
-                    new() { Properties = new() { WidthPoints = 150 }, Content = [content] },
-                    new() { Properties = new() { WidthPoints = 150 }, Content = [new ParagraphElement { Runs = [], Properties = new() }] }
+                    new()
+                    {
+                        Properties = new()
+                        {
+                            WidthPoints = 150
+                        },
+                        Content = [content]
+                    },
+                    new()
+                    {
+                        Properties = new()
+                        {
+                            WidthPoints = 150
+                        },
+                        Content =
+                        [
+                            new ParagraphElement
+                            {
+                                Runs = [],
+                                Properties = new()
+                            }
+                        ]
+                    }
                 ]
             }
         ],
-        Properties = new() { GridColumnWidths = [150, 150], IsAutoFit = false }
+        Properties = new()
+        {
+            GridColumnWidths = [150, 150],
+            IsAutoFit = false
+        }
     };
 
     static ParagraphElement Picture(double width, ImageCrop? crop = null) =>
@@ -146,7 +188,11 @@ public class CellContentPlacementTests
                 new()
                 {
                     Text = "",
-                    Properties = new() { FontFamily = "Aptos", FontSizePoints = 12 },
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 12
+                    },
                     InlineImageData = pixel,
                     InlineImageContentType = "image/png",
                     InlineImageWidthPoints = width,
@@ -154,6 +200,9 @@ public class CellContentPlacementTests
                     InlineImageCrop = crop
                 }
             ],
-            Properties = new() { LineSpacingMultiplier = 1 }
+            Properties = new()
+            {
+                LineSpacingMultiplier = 1
+            }
         };
 }

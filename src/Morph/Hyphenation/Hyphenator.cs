@@ -73,7 +73,10 @@ static class Hyphenator
         foreach (var line in Lines("hyph-en-us.pat.txt"))
         {
             var letters = new StringBuilder();
-            var weights = new List<byte> {0};
+            var weights = new List<byte>
+            {
+                0
+            };
             foreach (var character in line)
             {
                 if (char.IsAsciiDigit(character))

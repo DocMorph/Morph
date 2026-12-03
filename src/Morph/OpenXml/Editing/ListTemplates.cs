@@ -32,7 +32,10 @@ static class ListTemplates
     public static IReadOnlyList<ListStyle> Bullets { get; } =
     [
         new("Disc", ListKind.Bullet, NumberFormatValues.Bullet, "", "Symbol", false, 360, "●"),
-        new("Circle", ListKind.Bullet, NumberFormatValues.Bullet, "o", "Courier New", false, 360, "○") {ComplexScript = true},
+        new("Circle", ListKind.Bullet, NumberFormatValues.Bullet, "o", "Courier New", false, 360, "○")
+        {
+            ComplexScript = true
+        },
         new("Square", ListKind.Bullet, NumberFormatValues.Bullet, "", "Wingdings", false, 360, "■"),
         new("Diamonds", ListKind.Bullet, NumberFormatValues.Bullet, "", "Wingdings", false, 360, "❖"),
         new("Arrow", ListKind.Bullet, NumberFormatValues.Bullet, "", "Wingdings", false, 360, "➢"),

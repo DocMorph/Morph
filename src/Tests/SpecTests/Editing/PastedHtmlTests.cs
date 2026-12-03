@@ -4,6 +4,7 @@
 // Shown as paragraphs between " | ": a style, "•" or "#" with the level for a bulleted or numbered
 // list, an alignment in brackets, then each run in square brackets — its emphasis before a colon
 // (b, i, u, s, ^ superscript, _ subscript), its text, and "->" with the address it links to.
+
 public class PastedHtmlTests
 {
     static string Show(string html) =>
@@ -113,9 +114,9 @@ public class PastedHtmlTests
     [Test]
     public async Task CssEmphasis_OverridesTheTags() =>
         await Assert.That(Show(
-            "<p><b style=\"font-weight:normal\">plain <span style=\"font-weight:700\">bold</span></b> " +
-            "<span style=\"font-style:italic\">it</span> <span style=\"text-decoration: underline line-through\">both</span> " +
-            "<span style=\"vertical-align:super\">up</span><sub>down</sub></p>"))
+                "<p><b style=\"font-weight:normal\">plain <span style=\"font-weight:700\">bold</span></b> " +
+                "<span style=\"font-style:italic\">it</span> <span style=\"text-decoration: underline line-through\">both</span> " +
+                "<span style=\"vertical-align:super\">up</span><sub>down</sub></p>"))
             .IsEqualTo("[plain ][b:bold][ ][i:it][ ][us:both][ ][^:up][_:down]");
 
     // Google Docs, as Chrome puts it on the clipboard: a wrapping bold that is not, list items flat

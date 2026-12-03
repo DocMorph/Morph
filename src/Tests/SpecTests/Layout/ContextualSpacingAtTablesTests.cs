@@ -11,7 +11,18 @@ public class ContextualSpacingAtTablesTests
     static ParagraphElement Paragraph(string kind) =>
         new()
         {
-            Runs = [new() {Text = kind, Properties = new() {FontFamily = "Arial", FontSizePoints = 10}}],
+            Runs =
+            [
+                new()
+                {
+                    Text = kind,
+                    Properties = new()
+                    {
+                        FontFamily = "Arial",
+                        FontSizePoints = 10
+                    }
+                }
+            ],
             Properties = new()
             {
                 SpacingAfterPoints = kind == "T" ? 0 : 24,
@@ -24,10 +35,16 @@ public class ContextualSpacingAtTablesTests
         };
 
     static TableCell Cell(params string[] kinds) =>
-        new() {Content = [.. kinds.Select(Paragraph)]};
+        new()
+        {
+            Content = [.. kinds.Select(Paragraph)]
+        };
 
     static TableRow Row(params TableCell[] cells) =>
-        new() {Cells = cells};
+        new()
+        {
+            Cells = cells
+        };
 
     // The probe's cases: what the cell's last paragraph kept of its 24pt, read as the distance from
     // its baseline to the row's bottom rule (2.3pt with nothing kept, 26.3 with all of it).
@@ -80,8 +97,16 @@ public class ContextualSpacingAtTablesTests
     [Test]
     public async Task A_contextual_paragraph_drops_its_after_ahead_of_a_table_that_opens_in_its_style()
     {
-        var same = new TableElement {Rows = [Row(Cell("S"))], Properties = new()};
-        var other = new TableElement {Rows = [Row(Cell("T"))], Properties = new()};
+        var same = new TableElement
+        {
+            Rows = [Row(Cell("S"))],
+            Properties = new()
+        };
+        var other = new TableElement
+        {
+            Rows = [Row(Cell("T"))],
+            Properties = new()
+        };
 
         await Assert.That(ParagraphGap.BeforeTable(24, true, "Normal", true, same)).IsEqualTo(0);
         await Assert.That(ParagraphGap.BeforeTable(24, true, "Normal", true, other)).IsEqualTo(24);

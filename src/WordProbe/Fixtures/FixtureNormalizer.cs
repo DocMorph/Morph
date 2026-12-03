@@ -1,6 +1,7 @@
 // Makes a saved fixture byte-stable: Word's revision ids, paragraph ids, document ids, proofing marks and
 // rendering hints come out, authors and dates are fixed, and the package is rezipped in a fixed order
 // with fixed timestamps. The content Word wrote is otherwise untouched.
+
 using System.IO.Compression;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
@@ -185,7 +186,7 @@ static class FixtureNormalizer
         }
 
         // Word (or an indexer) can hold the file for a moment after Close; retry before giving up.
-        for (var attempt = 0; ; attempt++)
+        for (var attempt = 0;; attempt++)
         {
             try
             {

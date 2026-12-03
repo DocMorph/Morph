@@ -222,13 +222,12 @@ public class SheetPaginationTests
     {
         using var stream = Workbook(new SheetSpec("Long", Rows: 2000));
 
-        var exception = Assert.Throws<InvalidOperationException>(
-            () => new SkiaExcelConverter().ConvertToImageData(
-                stream,
-                Options() with
-                {
-                    Dpi = 2400
-                }));
+        var exception = Assert.Throws<InvalidOperationException>(() => new SkiaExcelConverter().ConvertToImageData(
+            stream,
+            Options() with
+            {
+                Dpi = 2400
+            }));
 
         await Assert.That(exception.Message).Contains("Page 1");
         await Assert.That(exception.Message).Contains("more than one image can hold");

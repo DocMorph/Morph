@@ -72,12 +72,12 @@ sealed partial class ChartComposer
         var categoryStyle = categoryAxis?.Text ?? chart.Text;
         var seriesAxis = chart.SeriesAxis;
         var seriesStyle = seriesAxis?.Text ?? chart.Text;
-        var showValueLabels = valueAxis is { Deleted: false, ShowLabels: true };
-        var showCategoryLabels = categoryAxis is not { Deleted: true } &&
+        var showValueLabels = valueAxis is {Deleted: false, ShowLabels: true};
+        var showCategoryLabels = categoryAxis is not {Deleted: true} &&
                                  categoryAxis?.ShowLabels != false &&
                                  chart.Categories.Count > 0;
         var showSeriesLabels = rows > 1 &&
-                               seriesAxis is { Deleted: false, ShowLabels: true };
+                               seriesAxis is {Deleted: false, ShowLabels: true};
         var horizontal = chart is
         {
             Kind: ChartKind.Bar,
@@ -88,6 +88,7 @@ sealed partial class ChartComposer
         var onTicks = (chart.PointsOnTicks || surface) &&
                       categoryCount > 1;
         var span = onTicks ? categoryCount - 1 : categoryCount;
+
         double Across(int category) =>
             onTicks ? category : category + 0.5;
 
@@ -185,7 +186,7 @@ sealed partial class ChartComposer
             }
         }
 
-        if (categoryAxis is { Deleted: false, Line: { } categoryLine })
+        if (categoryAxis is {Deleted: false, Line: { } categoryLine})
         {
             var from = frame.At(0, Up(Math.Clamp(0, minimum, maximum)), 0);
             var to = frame.At(span, Up(Math.Clamp(0, minimum, maximum)), 0);
@@ -196,6 +197,7 @@ sealed partial class ChartComposer
         // referenced): a column's centred on its top, a bar's just past its end, a
         // line's just right of its point on the ribbon's front edge.
         List<PlacedItem> pointLabels = [];
+
         void PointLabel(int index, int point, double value, (float X, float Y) front, (float X, float Y) back)
         {
             var series = chart.Series[index];
@@ -533,7 +535,7 @@ sealed partial class ChartComposer
             }
         }
 
-        if (chart.CategoryAxis is not { Deleted: true })
+        if (chart.CategoryAxis is not {Deleted: true})
         {
             var labelHeight = LineHeight("0", categoryStyle);
             for (var category = 0; category < Math.Min(categoryCount, chart.Categories.Count); category++)
@@ -545,7 +547,7 @@ sealed partial class ChartComposer
             }
         }
 
-        if (chart.SeriesAxis is not { Deleted: true })
+        if (chart.SeriesAxis is not {Deleted: true})
         {
             var labelHeight = LineHeight("0", seriesStyle);
             for (var row = 0; row < rows; row++)

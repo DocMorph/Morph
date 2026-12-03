@@ -145,9 +145,13 @@ struct AccumulatedTransform
                     // never the text itself.
                     var xfrmAttributes = xfrm.GetAttributes();
                     var mirrorX = composeFlips &&
-                                  xfrmAttributes.AttributeValue("flipH") is "1" or "true" ? -1d : 1d;
+                                  xfrmAttributes.AttributeValue("flipH") is "1" or "true"
+                        ? -1d
+                        : 1d;
                     var mirrorY = composeFlips &&
-                                  xfrmAttributes.AttributeValue("flipV") is "1" or "true" ? -1d : 1d;
+                                  xfrmAttributes.AttributeValue("flipV") is "1" or "true"
+                        ? -1d
+                        : 1d;
 
                     var cos = Math.Cos(rotation);
                     var sin = Math.Sin(rotation);

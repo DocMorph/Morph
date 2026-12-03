@@ -247,7 +247,10 @@ public class WopiSampleTests
         var frame = await OpenAsync(page);
         await Assert.That(await frame.InnerTextAsync(".wopi-crumbs")).Contains("Report.docx");
 
-        await frame.Locator(".text-layer span", new() { HasTextString = "MINUTES" }).First.ClickAsync();
+        await frame.Locator(".text-layer span", new()
+        {
+            HasTextString = "MINUTES"
+        }).First.ClickAsync();
         await frame.WaitForSelectorAsync(
             ".edit-box[contenteditable=true]",
             new()
@@ -274,7 +277,10 @@ public class WopiSampleTests
         // the file only when the paragraph is handed in (MorphWopi.ShownStatus) — within 1.5s, before the
         // hand-in a coauthoring page makes after 2s idle could clear it for another reason.
         await page.Keyboard.PressAsync("Escape");
-        await frame.Locator(".text-layer span", new() { HasTextString = "MINUTES" }).First.ClickAsync();
+        await frame.Locator(".text-layer span", new()
+        {
+            HasTextString = "MINUTES"
+        }).First.ClickAsync();
         await frame.WaitForSelectorAsync(
             ".edit-box[contenteditable=true]",
             new()
@@ -332,7 +338,10 @@ public class WopiSampleTests
     }
 
     static Task OpenParagraphAsync(IFrame frame, string text) =>
-        frame.Locator(".text-layer span", new() { HasTextString = text }).First.ClickAsync();
+        frame.Locator(".text-layer span", new()
+        {
+            HasTextString = text
+        }).First.ClickAsync();
 
     // Waits until the text of the pages' text layers, which are built again after each layout, says so: the
     // whole of it, since what is typed into a line may be drawn in more than one span.

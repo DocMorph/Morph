@@ -56,9 +56,18 @@ public static class ConversionService
     /// <summary>The Office formats that can be read, in the order the upload panel offers them.</summary>
     public static IReadOnlyList<InputFormatInfo> ReadableFormats { get; } =
     [
-        new(InputFormat.Docx, "Word document", ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Word", "page") { Icon = Lucide.FileText },
-        new(InputFormat.Xlsx, "Excel workbook", ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel", "page") { Icon = Lucide.FileSpreadsheet },
-        new(InputFormat.Pptx, "PowerPoint presentation", ".pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "PowerPoint", "slide") { Icon = Lucide.Presentation },
+        new(InputFormat.Docx, "Word document", ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Word", "page")
+        {
+            Icon = Lucide.FileText
+        },
+        new(InputFormat.Xlsx, "Excel workbook", ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel", "page")
+        {
+            Icon = Lucide.FileSpreadsheet
+        },
+        new(InputFormat.Pptx, "PowerPoint presentation", ".pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "PowerPoint", "slide")
+        {
+            Icon = Lucide.Presentation
+        },
     ];
 
     /// <summary>The <c>accept</c> list for the file input — every readable extension.</summary>

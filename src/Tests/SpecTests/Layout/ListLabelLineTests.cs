@@ -9,15 +9,35 @@ public class ListLabelLineTests
     static ParagraphElement Item(string textFamily, NumberingInfo? numbering, string text = "label r0") =>
         new()
         {
-            Runs = [new() {Text = text, Properties = new() {FontFamily = textFamily, FontSizePoints = 24}}],
-            Properties = new() {Numbering = numbering, LineSpacingMultiplier = 1}
+            Runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontFamily = textFamily,
+                        FontSizePoints = 24
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                Numbering = numbering,
+                LineSpacingMultiplier = 1
+            }
         };
 
     static double FirstLine(string textFamily, NumberingInfo? numbering) =>
         LayoutTestFonts.Measurer.LayoutLines(Item(textFamily, numbering), 400)[0].Height;
 
     static NumberingInfo Label(string text, string? family, double? size = null) =>
-        new() {Text = text, FontFamily = family, FontSizePoints = size};
+        new()
+        {
+            Text = text,
+            FontFamily = family,
+            FontSizePoints = size
+        };
 
     // Word's pitch, as the range its snapped baselines allow: three consecutive pitches of 29.42,
     // 29.43 and 28.82pt average 29.2 for a Symbol bullet on Arial.

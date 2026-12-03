@@ -171,11 +171,17 @@ public class MalformedMeasureTests
             var runProperties = new W.RunProperties();
             if (attribute == "sz")
             {
-                runProperties.Append(new W.FontSize {Val = value});
+                runProperties.Append(new W.FontSize
+                {
+                    Val = value
+                });
             }
             else
             {
-                runProperties.Append(new W.Spacing {Val = int.Parse(value, CultureInfo.InvariantCulture)});
+                runProperties.Append(new W.Spacing
+                {
+                    Val = int.Parse(value, CultureInfo.InvariantCulture)
+                });
             }
 
             var paragraph = new W.Paragraph(
@@ -212,7 +218,10 @@ public class MalformedMeasureTests
                 with(new W.DocDefaults(
                     new W.RunPropertiesDefault(
                         new W.RunPropertiesBaseStyle(
-                            new W.FontSize {Val = value}))))
+                            new W.FontSize
+                            {
+                                Val = value
+                            }))))
             ];
         }
 

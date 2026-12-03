@@ -40,16 +40,16 @@ static class FastDeflate
             return;
         }
 
-        var record = (long)offset;
+        var record = (long) offset;
         for (var index = 0; index < count; index++)
         {
             if (record + 46 > zip.Length ||
-                BinaryPrimitives.ReadUInt32LittleEndian(zip[(int)record..]) != centralHeader)
+                BinaryPrimitives.ReadUInt32LittleEndian(zip[(int) record..]) != centralHeader)
             {
                 return;
             }
 
-            var header = zip[(int)record..];
+            var header = zip[(int) record..];
             var method = BinaryPrimitives.ReadUInt16LittleEndian(header[10..]);
             var nameLength = BinaryPrimitives.ReadUInt16LittleEndian(header[28..]);
             var extraLength = BinaryPrimitives.ReadUInt16LittleEndian(header[30..]);
@@ -57,10 +57,10 @@ static class FastDeflate
             var local = BinaryPrimitives.ReadUInt32LittleEndian(header[42..]);
             if (method == deflated &&
                 local + 30L <= zip.Length &&
-                BinaryPrimitives.ReadUInt32LittleEndian(zip[(int)local..]) == localHeader)
+                BinaryPrimitives.ReadUInt32LittleEndian(zip[(int) local..]) == localHeader)
             {
                 SetFast(header[8..]);
-                SetFast(zip[((int)local + 6)..]);
+                SetFast(zip[((int) local + 6)..]);
             }
 
             record += 46 + nameLength + extraLength + commentLength;
@@ -86,6 +86,6 @@ static class FastDeflate
     static void SetFast(Span<byte> flags)
     {
         var value = BinaryPrimitives.ReadUInt16LittleEndian(flags);
-        BinaryPrimitives.WriteUInt16LittleEndian(flags, (ushort)((value & ~levelBits) | fast));
+        BinaryPrimitives.WriteUInt16LittleEndian(flags, (ushort) ((value & ~levelBits) | fast));
     }
 }

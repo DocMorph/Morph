@@ -19,7 +19,9 @@ public class MorphEditorTests : BunitTestContext
 
     async Task<IRenderedComponent<MorphEditor>> Open(byte[] bytes, Action<ComponentParameterCollectionBuilder<MorphEditor>>? parameters = null, string name = "edit.docx")
     {
-        var cut = Render(parameters ?? (_ => { }));
+        var cut = Render(parameters ?? (_ =>
+        {
+        }));
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(bytes, name, Sample.FontDirectory));
         return cut;
     }
@@ -91,7 +93,12 @@ public class MorphEditorTests : BunitTestContext
         var guarded = await Open(locked);
         var workbook = await Open(Sample.XlsxBytes, null, "sample.xlsx");
 
-        foreach (var cut in new[] {readOnly, guarded, workbook})
+        foreach (var cut in new[]
+                 {
+                     readOnly,
+                     guarded,
+                     workbook
+                 })
         {
             await Assert.That((bool) controller.Invocations["setEditMode"][^1].Arguments[0]!).IsFalse();
             // Copy, which only reads, as Word lets a read-only document be copied from.
@@ -469,7 +476,9 @@ public class MorphEditorTests : BunitTestContext
     [Test]
     public async Task TheContextMenu_InATable_Snapshot()
     {
-        var cut = await OpenGridAsync(_ => { });
+        var cut = await OpenGridAsync(_ =>
+        {
+        });
 
         await cut.InvokeAsync(() => cut.Instance.OnContextMenu(120, 200));
 
@@ -823,7 +832,10 @@ public class MorphEditorTests : BunitTestContext
         await ChooseTabAsync(cut, "Insert");
 
         await cut.FindAll(".editor-tool").First(_ => _.TextContent.Contains("Link")).ClickAsync(new());
-        await cut.Find(".editor-dialog input").InputAsync(new() {Value = "example.com/docs"});
+        await cut.Find(".editor-dialog input").InputAsync(new()
+        {
+            Value = "example.com/docs"
+        });
         await cut.FindAll(".editor-dialog .editor-button").First(_ => _.TextContent == "Insert").ClickAsync(new());
 
         await Assert.That(Body(reported!)).Contains("<w:t xml:space=\"preserve\">paragraph</w:t></w:r></w:hyperlink>");
@@ -847,8 +859,14 @@ public class MorphEditorTests : BunitTestContext
         var insert = cut.FindAll(".editor-dialog .editor-button").First(_ => _.TextContent == "Insert");
         await Assert.That(insert.HasAttribute("disabled")).IsTrue();
 
-        await inputs[0].InputAsync(new() {Value = "the docs"});
-        await cut.FindAll(".editor-dialog input")[1].InputAsync(new() {Value = "example.com/docs"});
+        await inputs[0].InputAsync(new()
+        {
+            Value = "the docs"
+        });
+        await cut.FindAll(".editor-dialog input")[1].InputAsync(new()
+        {
+            Value = "example.com/docs"
+        });
         await cut.FindAll(".editor-dialog .editor-button").First(_ => _.TextContent == "Insert").ClickAsync(new());
 
         await Assert.That(Body(reported!)).Contains("<w:t xml:space=\"preserve\">the docs</w:t></w:r></w:hyperlink>");
@@ -864,9 +882,18 @@ public class MorphEditorTests : BunitTestContext
         controller.Setup<int[]>("editTarget").SetResult([]);
 
         await cut.InvokeAsync(() => cut.Instance.OnReplaceRequested());
-        await cut.Find(".viewer-find-input").InputAsync(new() {Value = "e"});
-        await cut.Find(".viewer-find-input").KeyDownAsync(new KeyboardEventArgs {Key = "Enter"});
-        await cut.Find(".viewer-replace input").InputAsync(new() {Value = "E"});
+        await cut.Find(".viewer-find-input").InputAsync(new()
+        {
+            Value = "e"
+        });
+        await cut.Find(".viewer-find-input").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter"
+        });
+        await cut.Find(".viewer-replace input").InputAsync(new()
+        {
+            Value = "E"
+        });
         await cut.FindAll(".viewer-text-button").First(_ => _.TextContent.Contains("Replace all")).ClickAsync(new());
 
         await Assert.That(string.Join(" / ", Read(reported!)))
@@ -900,7 +927,10 @@ public class MorphEditorTests : BunitTestContext
         await cut.FindAll(".editor-tool").First(_ => _.TextContent.Contains("New comment")).ClickAsync(new());
 
         await Assert.That(cut.Find(".review-new .review-quote").TextContent).IsEqualTo("Third");
-        await cut.Find(".review-input").InputAsync(new() {Value = "Which third?"});
+        await cut.Find(".review-input").InputAsync(new()
+        {
+            Value = "Which third?"
+        });
         await cut.Find(".review-button-primary").ClickAsync(new());
 
         await Assert.That(DocumentReview.Read(reported!).Comments.Single().Quote).IsEqualTo("Third");
@@ -1058,7 +1088,10 @@ public class MorphEditorTests : BunitTestContext
         var cut = await OpenGridAsync(_ => reported = _);
 
         await cut.FindAll(".editor-tool").First(_ => _.TextContent.Trim() == "Split cells").ClickAsync(new());
-        await cut.FindAll(".editor-dialog input")[0].InputAsync(new() {Value = "3"});
+        await cut.FindAll(".editor-dialog input")[0].InputAsync(new()
+        {
+            Value = "3"
+        });
         await cut.FindAll(".editor-dialog .editor-button").First(_ => _.TextContent == "Split").ClickAsync(new());
 
         var body = Body(reported!);
@@ -1090,7 +1123,10 @@ public class MorphEditorTests : BunitTestContext
         byte[]? reported = null;
         var cut = await OpenGridAsync(_ => reported = _);
 
-        await cut.Find(".editor-width-input").ChangeAsync(new() {Value = "2.54"});
+        await cut.Find(".editor-width-input").ChangeAsync(new()
+        {
+            Value = "2.54"
+        });
         await Assert.That(Body(reported!)).Contains("<w:tblGrid><w:gridCol w:w=\"1440\" /><w:gridCol w:w=\"2000\" /></w:tblGrid>");
 
         Caret(0, 0);
@@ -1164,9 +1200,15 @@ public class MorphEditorTests : BunitTestContext
         await cut.Find("[aria-label='Paragraph settings']").ClickAsync(new());
         await Assert.That(cut.Find(".editor-dialog select").GetAttribute("value")).IsEqualTo("left");
         var left = cut.FindAll(".editor-dialog input[type=number]")[0];
-        await left.InputAsync(new() { Value = "1.27" });
+        await left.InputAsync(new()
+        {
+            Value = "1.27"
+        });
         await cut.FindAll(".editor-dialog-tab").First(_ => _.TextContent == "Line and Page Breaks").ClickAsync(new());
-        await cut.FindAll(".editor-check").First(_ => _.TextContent.Contains("Keep with next")).QuerySelector("input")!.ChangeAsync(new() { Value = true });
+        await cut.FindAll(".editor-check").First(_ => _.TextContent.Contains("Keep with next")).QuerySelector("input")!.ChangeAsync(new()
+        {
+            Value = true
+        });
         await cut.FindAll(".editor-dialog-buttons .editor-button").First(_ => _.TextContent == "OK").ClickAsync(new());
 
         await Assert.That(Body(reported!)).Contains("<w:p><w:pPr><w:keepNext /><w:ind w:left=\"720\" /></w:pPr><w:r><w:t xml:space=\"preserve\">Third and last.</w:t>");
@@ -1183,8 +1225,14 @@ public class MorphEditorTests : BunitTestContext
 
         Caret(2, 2);
         await cut.Find("[aria-label='Font settings']").ClickAsync(new());
-        await cut.FindAll(".editor-dialog select").Single(_ => _.QuerySelector("option[value=wave]") != null).ChangeAsync(new() { Value = "wave" });
-        await cut.FindAll(".editor-check").First(_ => _.TextContent.Contains("Small caps")).QuerySelector("input")!.ChangeAsync(new() { Value = true });
+        await cut.FindAll(".editor-dialog select").Single(_ => _.QuerySelector("option[value=wave]") != null).ChangeAsync(new()
+        {
+            Value = "wave"
+        });
+        await cut.FindAll(".editor-check").First(_ => _.TextContent.Contains("Small caps")).QuerySelector("input")!.ChangeAsync(new()
+        {
+            Value = true
+        });
         await Assert.That(cut.Find(".editor-font-preview span").GetAttribute("style")).Contains("font-variant: small-caps");
         await cut.FindAll(".editor-dialog-buttons .editor-button").First(_ => _.TextContent == "OK").ClickAsync(new());
 
@@ -1253,9 +1301,15 @@ public class MorphEditorTests : BunitTestContext
 
         Caret(2, 6);
         await cut.FindAll(".editor-tool").First(_ => _.TextContent.Trim() == "Bookmark").ClickAsync(new());
-        await cut.Find(".editor-dialog input").InputAsync(new() { Value = "2nd" });
+        await cut.Find(".editor-dialog input").InputAsync(new()
+        {
+            Value = "2nd"
+        });
         await Assert.That(cut.FindAll(".editor-dialog-buttons .editor-button").First(_ => _.TextContent == "Add").HasAttribute("disabled")).IsTrue();
-        await cut.Find(".editor-dialog input").InputAsync(new() { Value = "Ending" });
+        await cut.Find(".editor-dialog input").InputAsync(new()
+        {
+            Value = "Ending"
+        });
         await cut.FindAll(".editor-dialog-buttons .editor-button").First(_ => _.TextContent == "Add").ClickAsync(new());
         await Assert.That(Body(reported!)).Contains("<w:bookmarkStart w:name=\"Ending\" w:id=\"0\" /><w:bookmarkEnd w:id=\"0\" />");
 
@@ -1328,7 +1382,10 @@ public class MorphEditorTests : BunitTestContext
         await cut.FindAll(".editor-menu-item").First(_ => _.TextContent.Contains("Custom")).ClickAsync(new());
         var inputs = cut.FindAll(".editor-dialog input");
         await Assert.That(inputs[0].GetAttribute("value")).IsEqualTo("2.54");
-        await inputs[0].InputAsync(new() {Value = "5.08"});
+        await inputs[0].InputAsync(new()
+        {
+            Value = "5.08"
+        });
         await cut.FindAll(".editor-dialog .editor-button").First(_ => _.TextContent == "Apply").ClickAsync(new());
 
         await Assert.That(Body(reported!)).Contains("<w:pgMar w:top=\"2880\" w:right=\"1440\" w:bottom=\"1440\" w:left=\"1440\"");
@@ -1380,11 +1437,17 @@ public class MorphEditorTests : BunitTestContext
         controller.Setup<int[]>("editTarget").SetResult([]);
 
         await cut.InvokeAsync(() => cut.Instance.OnReplaceRequested());
-        await cut.Find(".viewer-find-input").InputAsync(new() {Value = "e"});
+        await cut.Find(".viewer-find-input").InputAsync(new()
+        {
+            Value = "e"
+        });
 
         // Found as it is typed, once the reader pauses: Enter now would go on to the second match.
         await cut.WaitForStateAsync(() => cut.Find(".viewer-find-status").TextContent == "1 of 4", TimeSpan.FromSeconds(10));
-        await cut.Find(".viewer-replace input").InputAsync(new() {Value = "E"});
+        await cut.Find(".viewer-replace input").InputAsync(new()
+        {
+            Value = "E"
+        });
         var replace = () => cut.FindAll(".viewer-text-button").First(_ => _.TextContent.Trim() == "Replace").ClickAsync(new());
 
         await replace();
@@ -1545,7 +1608,11 @@ public class MorphEditorTests : BunitTestContext
         var docx = DocumentEditor.SetStyle(list, [0], "Heading1", new("Ann", DateTimeOffset.UnixEpoch, Track: false));
         var cut = await OpenEditing(docx);
 
-        foreach (var (paragraph, text) in new[] {(0, "First"), (2, "Third")})
+        foreach (var (paragraph, text) in new[]
+                 {
+                     (0, "First"),
+                     (2, "Third")
+                 })
         {
             var (block, offset) = Place(docx, paragraph, text);
             await cut.InvokeAsync(() => cut.Instance.OnEditHit(0, block.Left + 2, block.Top + 2, offset, offset));
@@ -1751,7 +1818,9 @@ public class MorphEditorTests : BunitTestContext
         // The Table tab's menus, with the caret in a table.
         if (name is "borders" or "shading" or "fit")
         {
-            var grid = await OpenGridAsync(_ => { });
+            var grid = await OpenGridAsync(_ =>
+            {
+            });
             switch (name)
             {
                 case "borders":
@@ -1815,12 +1884,18 @@ public class MorphEditorTests : BunitTestContext
         var cut = await OpenGridAsync(_ => reported = _);
         await Assert.That(cut.Find(".editor-width-input").GetAttribute("value")).IsNotEmpty();
 
-        await cut.Find(".editor-width-input").ChangeAsync(new() {Value = "wide"});
+        await cut.Find(".editor-width-input").ChangeAsync(new()
+        {
+            Value = "wide"
+        });
         await Assert.That(cut.Find(".editor-status-note").TextContent).Contains("as a number");
         await Assert.That(cut.Find(".editor-width-input").GetAttribute("value")).IsEqualTo("wide");
 
         Caret(0, 0);
-        await cut.Find(".editor-width-input").ChangeAsync(new() {Value = "1000"});
+        await cut.Find(".editor-width-input").ChangeAsync(new()
+        {
+            Value = "1000"
+        });
         await Assert.That(Body(reported!)).Contains("<w:gridCol w:w=\"31674\" />");
         await Assert.That(cut.Find(".editor-status-note").TextContent).Contains("0.1 to 55.87 cm");
     }
@@ -1841,7 +1916,10 @@ public class MorphEditorTests : BunitTestContext
         Caret(0, 0);
         await cut.FindAll(".editor-tool").First(_ => _.TextContent.Trim() == "Margins").ClickAsync(new());
         await cut.FindAll(".editor-menu-item").First(_ => _.TextContent.Contains("Custom")).ClickAsync(new());
-        await cut.FindAll(".editor-margin-fields input")[0].InputAsync(new() {Value = "3"});
+        await cut.FindAll(".editor-margin-fields input")[0].InputAsync(new()
+        {
+            Value = "3"
+        });
         await cut.FindAll(".editor-dialog-buttons .editor-button").First(_ => _.TextContent == "Apply").ClickAsync(new());
 
         await Assert.That(Body(reported!)).Contains("w:top=\"1701\"");
@@ -1857,8 +1935,14 @@ public class MorphEditorTests : BunitTestContext
         var cut = await OpenEditing(Paragraphs, _ => _.Add(_ => _.OnDocumentChanged, _ => reported = _));
         Caret(1, 0);
         await cut.Find("[aria-label='Paragraph settings']").ClickAsync(new());
-        await cut.FindAll(".editor-dialog input[type=number]")[0].InputAsync(new() {Value = "2"});
-        await cut.Find(".editor-dialog").KeyDownAsync(new KeyboardEventArgs {Key = "Enter"});
+        await cut.FindAll(".editor-dialog input[type=number]")[0].InputAsync(new()
+        {
+            Value = "2"
+        });
+        await cut.Find(".editor-dialog").KeyDownAsync(new KeyboardEventArgs
+        {
+            Key = "Enter"
+        });
 
         await Assert.That(cut.FindAll(".editor-dialog")).IsEmpty();
         await Assert.That(Body(reported!)).Contains("w:left=\"1134\"");
@@ -1978,7 +2062,9 @@ public class MorphEditorTests : BunitTestContext
 
         if (name == "split")
         {
-            var grid = await OpenGridAsync(_ => { });
+            var grid = await OpenGridAsync(_ =>
+            {
+            });
             await grid.FindAll(".editor-tool").First(_ => _.TextContent.Trim() == "Split cells").ClickAsync(new());
             await Verify(grid.Find(".editor-dialog").Pretty(), "html");
             return;
@@ -2007,7 +2093,10 @@ public class MorphEditorTests : BunitTestContext
                 Caret(1, 0);
                 await ChooseTabAsync(cut, "Insert");
                 await cut.FindAll(".editor-tool").First(_ => _.TextContent.Trim() == "Bookmark").ClickAsync(new());
-                await cut.Find(".editor-dialog input").InputAsync(new() { Value = "Second" });
+                await cut.Find(".editor-dialog input").InputAsync(new()
+                {
+                    Value = "Second"
+                });
                 await cut.FindAll(".editor-dialog-buttons .editor-button").First(_ => _.TextContent == "Add").ClickAsync(new());
                 await cut.FindAll(".editor-tool").First(_ => _.TextContent.Trim() == "Bookmark").ClickAsync(new());
                 break;

@@ -114,6 +114,7 @@ static class InkParser
                                 {
                                     widthSpan = widthSpan[..^2].TrimEnd();
                                 }
+
                                 if (double.TryParse(widthSpan, NumberStyles.Float, CultureInfo.InvariantCulture, out var widthCm))
                                 {
                                     width = widthCm * 28.35;

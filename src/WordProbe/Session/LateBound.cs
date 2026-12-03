@@ -1,6 +1,7 @@
 // By-name access to COM properties through IDispatch. The embedded interop types carry only the members
 // the code names statically, so anything addressed by a string (options from a list, the Undo control)
 // goes through Type.InvokeMember on the runtime COM object instead.
+
 static class LateBound
 {
     public static object? Get(object comObject, string property) =>

@@ -6,14 +6,20 @@ public class RPrExtensionsTests
     [Test]
     public async Task Run_Text_CanBeSet()
     {
-        var run = new Run { Text = "Hello World" };
+        var run = new Run
+        {
+            Text = "Hello World"
+        };
         await Assert.That(run.Text).IsEqualTo("Hello World");
     }
 
     [Test]
     public async Task Run_Text_CanBeEmpty()
     {
-        var run = new Run { Text = "" };
+        var run = new Run
+        {
+            Text = ""
+        };
         await Assert.That(run.Text).IsEqualTo("");
     }
 
@@ -35,7 +41,10 @@ public class RPrExtensionsTests
     [Test]
     public async Task Run_DefaultProperties_WhenNotSpecified()
     {
-        var run = new Run { Text = "Test" };
+        var run = new Run
+        {
+            Text = "Test"
+        };
 
         await Assert.That(run.Properties.FontFamily).IsEqualTo("Aptos");
         await Assert.That(run.Properties.FontSizePoints).IsEqualTo(11);
@@ -45,35 +54,50 @@ public class RPrExtensionsTests
     [Test]
     public async Task RunProperties_Bold_CanBeTrue()
     {
-        var props = new RunProperties { Bold = true };
+        var props = new RunProperties
+        {
+            Bold = true
+        };
         await Assert.That(props.Bold).IsTrue();
     }
 
     [Test]
     public async Task RunProperties_Italic_CanBeTrue()
     {
-        var props = new RunProperties { Italic = true };
+        var props = new RunProperties
+        {
+            Italic = true
+        };
         await Assert.That(props.Italic).IsTrue();
     }
 
     [Test]
     public async Task RunProperties_Underline_CanBeTrue()
     {
-        var props = new RunProperties { Underline = true };
+        var props = new RunProperties
+        {
+            Underline = true
+        };
         await Assert.That(props.Underline).IsTrue();
     }
 
     [Test]
     public async Task RunProperties_Strikethrough_CanBeTrue()
     {
-        var props = new RunProperties { Strikethrough = true };
+        var props = new RunProperties
+        {
+            Strikethrough = true
+        };
         await Assert.That(props.Strikethrough).IsTrue();
     }
 
     [Test]
     public async Task RunProperties_AllCaps_CanBeTrue()
     {
-        var props = new RunProperties { AllCaps = true };
+        var props = new RunProperties
+        {
+            AllCaps = true
+        };
         await Assert.That(props.AllCaps).IsTrue();
     }
 
@@ -84,7 +108,10 @@ public class RPrExtensionsTests
     [Arguments("Courier New")]
     public async Task RunProperties_FontFamily_CommonFontsAccepted(string fontFamily)
     {
-        var props = new RunProperties { FontFamily = fontFamily };
+        var props = new RunProperties
+        {
+            FontFamily = fontFamily
+        };
         await Assert.That(props.FontFamily).IsEqualTo(fontFamily);
     }
 
@@ -96,14 +123,20 @@ public class RPrExtensionsTests
     [Arguments(72.0)]
     public async Task RunProperties_FontSizePoints_CommonSizesAccepted(double fontSize)
     {
-        var props = new RunProperties { FontSizePoints = fontSize };
+        var props = new RunProperties
+        {
+            FontSizePoints = fontSize
+        };
         await Assert.That(props.FontSizePoints).IsEqualTo(fontSize);
     }
 
     [Test]
     public async Task RunProperties_ColorHex_CanBeSet()
     {
-        var props = new RunProperties { ColorHex = "FF0000" };
+        var props = new RunProperties
+        {
+            ColorHex = "FF0000"
+        };
         await Assert.That(props.ColorHex).IsEqualTo("FF0000");
     }
 
@@ -115,7 +148,10 @@ public class RPrExtensionsTests
     [Arguments("FFFFFF")]
     public async Task RunProperties_ColorHex_ValidColorsAccepted(string colorHex)
     {
-        var props = new RunProperties { ColorHex = colorHex };
+        var props = new RunProperties
+        {
+            ColorHex = colorHex
+        };
         await Assert.That(props.ColorHex).IsEqualTo(colorHex);
     }
 
@@ -165,8 +201,16 @@ public class RPrExtensionsTests
     [Test]
     public async Task RunProperties_SameValues_AreEqual()
     {
-        var props1 = new RunProperties { Bold = true, FontSizePoints = 12 };
-        var props2 = new RunProperties { Bold = true, FontSizePoints = 12 };
+        var props1 = new RunProperties
+        {
+            Bold = true,
+            FontSizePoints = 12
+        };
+        var props2 = new RunProperties
+        {
+            Bold = true,
+            FontSizePoints = 12
+        };
 
         await Assert.That(props1).IsEqualTo(props2);
     }
@@ -174,8 +218,14 @@ public class RPrExtensionsTests
     [Test]
     public async Task RunProperties_DifferentValues_AreNotEqual()
     {
-        var props1 = new RunProperties { Bold = true };
-        var props2 = new RunProperties { Bold = false };
+        var props1 = new RunProperties
+        {
+            Bold = true
+        };
+        var props2 = new RunProperties
+        {
+            Bold = false
+        };
 
         await Assert.That(props1).IsNotEqualTo(props2);
     }

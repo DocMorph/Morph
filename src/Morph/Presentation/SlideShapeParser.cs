@@ -212,7 +212,7 @@ sealed class SlideShapeParser(
         var properties = child.FirstChild?.LocalName.StartsWith("nv", StringComparison.Ordinal) == true
             ? child.FirstChild.FirstChild
             : null;
-        return properties is { LocalName: "cNvPr" } &&
+        return properties is {LocalName: "cNvPr"} &&
                properties.GetAttributes()
                    .Any(_ => _ is
                    {
@@ -349,7 +349,7 @@ sealed class SlideShapeParser(
         };
         if (width <= 0 ||
             height <= 0 ||
-            (parsed is FloatingShapeElement { Preset: not PresetShape.Rect } && subpaths == null))
+            (parsed is FloatingShapeElement {Preset: not PresetShape.Rect} && subpaths == null))
         {
             return null;
         }
@@ -731,7 +731,7 @@ sealed class SlideShapeParser(
         }
 
         var (data, contentType, rasterFallback, rasterFallbackContentType) = ShapeParser.ExtractPicture(picture.BlipFill, hostPart, partBytes);
-        if (data is not { Length: > 0 })
+        if (data is not {Length: > 0})
         {
             return null;
         }
@@ -773,7 +773,7 @@ sealed class SlideShapeParser(
     FloatingImageElement? PictureFilled(A.BlipFill fill, OpenXmlElement? geometrySource, OpenXmlPart hostPart, ResolvedBox box, uint ordinal)
     {
         var (data, contentType, rasterFallback, rasterFallbackContentType) = ShapeParser.ExtractPicture(fill, hostPart, partBytes);
-        if (data is not { Length: > 0 })
+        if (data is not {Length: > 0})
         {
             return null;
         }
@@ -913,7 +913,7 @@ sealed class SlideShapeParser(
 
         var index = ordinal;
         foreach (var shape in drawing.Descendants()
-                     .Where(_ => _ is { LocalName: "sp", NamespaceUri: diagramDrawingNamespace }))
+                     .Where(_ => _ is {LocalName: "sp", NamespaceUri: diagramDrawingNamespace}))
         {
             if (ParseDiagramShape(shape, frameTransform, index) is { } parsed)
             {
@@ -950,7 +950,10 @@ sealed class SlideShapeParser(
             return null;
         }
 
-        var chart = read with { OnSlide = true };
+        var chart = read with
+        {
+            OnSlide = true
+        };
 
         return new FloatingChartElement
         {
@@ -1122,7 +1125,7 @@ sealed class SlideShapeParser(
         }
 
         var drawingId = dataPart!.DataModelRoot?.Descendants()
-            .FirstOrDefault(_ => _ is { LocalName: "dataModelExt", NamespaceUri: diagramDrawingNamespace })?
+            .FirstOrDefault(_ => _ is {LocalName: "dataModelExt", NamespaceUri: diagramDrawingNamespace})?
             .GetAttributes()
             .FirstOrDefault(_ => _.LocalName == "relId").Value;
         if (drawingId == null || !TryGetPart(hostPart, drawingId, out DiagramPersistLayoutPart? drawingPart))
@@ -1465,7 +1468,7 @@ sealed class SlideShapeParser(
         // layout does, usually with an empty a:lstStyle.
         return new([
             shape.TextBody?.ListStyle,
-            ..placeholders.Matches(placeholder)
+            .. placeholders.Matches(placeholder)
                 .Select(OpenXmlElement? (_) => _.TextBody?.ListStyle),
             FontReferenceStyle(shape.ShapeStyle),
             MasterStyle(master, placeholder),

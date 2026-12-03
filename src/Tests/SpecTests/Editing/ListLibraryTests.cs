@@ -46,10 +46,16 @@ public class ListLibraryTests
         await Assert.That(level).StartsWith(
             "<w:lvl w:ilvl=\"0\"><w:start w:val=\"1\" /><w:numFmt w:val=\"bullet\" /><w:lvlText w:val=\"\" /><w:lvlJc w:val=\"left\" />" +
             "<w:pPr><w:ind w:left=\"720\" w:hanging=\"360\" /></w:pPr><w:rPr><w:rFonts ");
-        foreach (var attribute in new[] {"w:ascii=\"Wingdings\"", "w:hAnsi=\"Wingdings\"", "w:hint=\"default\""})
+        foreach (var attribute in new[]
+                 {
+                     "w:ascii=\"Wingdings\"",
+                     "w:hAnsi=\"Wingdings\"",
+                     "w:hint=\"default\""
+                 })
         {
             await Assert.That(level).Contains(attribute);
         }
+
         await Assert.That(DocumentEditor.ListStyleOf(edited, 0)).IsEqualTo(arrow);
     }
 

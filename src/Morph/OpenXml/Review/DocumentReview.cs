@@ -90,11 +90,14 @@ sealed class DocumentReview
         return new()
         {
             Comments = ReadComments(document, body),
-            Changes = [.. changes
-                .OrderBy(_ => _.Part)
-                .ThenBy(_ => _.Change.Anchor)
-                .ThenBy(_ => _.Order)
-                .Select(_ => _.Change)],
+            Changes =
+            [
+                .. changes
+                    .OrderBy(_ => _.Part)
+                    .ThenBy(_ => _.Change.Anchor)
+                    .ThenBy(_ => _.Order)
+                    .Select(_ => _.Change)
+            ],
             Editable = editable,
             AllowsComments = editable &&
                              allowsComments,
@@ -218,19 +221,25 @@ sealed class DocumentReview
             roots.AddRange(orphans.Select(_ => (_, int.MaxValue)));
         }
 
-        return [.. roots
-            .Select(_ =>
-            {
-                if (replies.TryGetValue(_.Comment.Id, out var list))
+        return
+        [
+            .. roots
+                .Select(_ =>
                 {
-                    return (Comment: _.Comment with {Replies = list}, _.Index);
-                }
+                    if (replies.TryGetValue(_.Comment.Id, out var list))
+                    {
+                        return (Comment: _.Comment with
+                        {
+                            Replies = list
+                        }, _.Index);
+                    }
 
-                return _;
-            })
-            .OrderBy(_ => Place(_.Comment))
-            .ThenBy(_ => _.Index)
-            .Select(_ => _.Comment)];
+                    return _;
+                })
+                .OrderBy(_ => Place(_.Comment))
+                .ThenBy(_ => _.Index)
+                .Select(_ => _.Comment)
+        ];
     }
 
     // A comment the document never refers to has no place in it, and follows the ones that do.

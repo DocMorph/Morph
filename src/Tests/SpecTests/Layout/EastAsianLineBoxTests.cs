@@ -9,8 +9,22 @@ public class EastAsianLineBoxTests
     static ParagraphElement ThreeLines(string family, double size, double multiple = 1) =>
         new()
         {
-            Runs = [new() {Text = "Hxg\nHxg\nHxg", Properties = new() {FontFamily = family, FontSizePoints = size}}],
-            Properties = new() {LineSpacingMultiplier = multiple}
+            Runs =
+            [
+                new()
+                {
+                    Text = "Hxg\nHxg\nHxg",
+                    Properties = new()
+                    {
+                        FontFamily = family,
+                        FontSizePoints = size
+                    }
+                }
+            ],
+            Properties = new()
+            {
+                LineSpacingMultiplier = multiple
+            }
         };
 
     [Test]

@@ -1,5 +1,6 @@
 // Real mouse input through SendInput, in physical screen pixels. Absolute moves are normalised over the
 // virtual screen and verified with GetCursorPos, so a click lands on the pixel Word reported for the glyph.
+
 record ScreenPoint(int X, int Y)
 {
     public ScreenPoint Offset(int dx, int dy) =>

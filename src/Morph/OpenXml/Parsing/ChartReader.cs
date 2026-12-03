@@ -103,7 +103,9 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
             Overlays = overlays,
             Legend = Child(chart, "legend") is { } legend ? Legend(legend, labelText) : null,
             Title = Child(chart, "title") is { } title &&
-                    !autoTitleDeleted ? Title(title, text, [.. plots.SelectMany(_ => _.Series)]) : null,
+                    !autoTitleDeleted
+                ? Title(title, text, [.. plots.SelectMany(_ => _.Series)])
+                : null,
             PlotLayout = Rect(layout),
             PlotLayoutIsInner = Attribute(Child(layout, "layoutTarget"), "val") == "inner",
             Area = Fill(Child(chartSpace, "spPr"), defaultFill: "FFFFFF", defaultLine: new("D9D9D9", 0.75, 1)),
@@ -456,7 +458,10 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
     ChartText? Title(OpenXmlElement title, ChartTextStyle text, List<ChartSeries> series)
     {
         var rich = Child(Child(title, "tx"), "rich");
-        var style = TextStyle(Child(title, "txPr") ?? rich, text with {SizePoints = 14});
+        var style = TextStyle(Child(title, "txPr") ?? rich, text with
+        {
+            SizePoints = 14
+        });
         // A title with no text of its own reads as its one series' name, or as Office's placeholder
         // "Chart Title" over several series, which PowerPoint, Word and Excel all draw.
         var content = rich != null
@@ -524,7 +529,9 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
         }
 
         var width = Attribute(line, "w") is { } emus &&
-                    long.TryParse(emus, out var parsed) ? parsed / OoxmlUnits.EmusPerPoint : 0.75;
+                    long.TryParse(emus, out var parsed)
+            ? parsed / OoxmlUnits.EmusPerPoint
+            : 0.75;
         return new(color, width, ShapeParser.ExtractSolidFillAlpha(solid), Attribute(line, "cap") == "rnd");
     }
 

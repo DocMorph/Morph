@@ -86,7 +86,7 @@ public class BandMarginStripTests
     static string Vertical(string relativeFrom, string? align = null, double offset = 0)
     {
         var position = align == null
-            ? $"<wp:posOffset>{(long)(offset * 12700)}</wp:posOffset>"
+            ? $"<wp:posOffset>{(long) (offset * 12700)}</wp:posOffset>"
             : $"<wp:align>{align}</wp:align>";
         return $"""<wp:positionV relativeFrom="{relativeFrom}">{position}</wp:positionV>""";
     }

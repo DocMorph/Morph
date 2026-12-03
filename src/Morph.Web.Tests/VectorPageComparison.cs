@@ -12,6 +12,7 @@
 // 3) takes every nth Word scenario, MORPH_SVG_PAGES (default 2) the first pages of each, MORPH_SVG_DPI
 // (default 144) the resolution. Every page of the whole Word corpus is also written as SVG, unseen, to
 // count the pages the SVG cannot carry whole.
+
 public class VectorPageComparison
 {
     // Ink is anything darker than this luminance; agreement is counted only where the page around a pixel
@@ -70,6 +71,7 @@ public class VectorPageComparison
         {
             File.Delete(file);
         }
+
         var fonts = Path.Combine(AppContext.BaseDirectory, "fonts");
         var corpus = Path.GetFullPath(Path.Combine(SourceDirectory(), "..", "Tests", "Inputs", "word"));
         var scenarios = Directory.GetFiles(corpus, "input.docx", SearchOption.AllDirectories)
@@ -338,25 +340,24 @@ public class VectorPageComparison
         if (overlayPath != null)
         {
             using var overlay = new Image<Rgba32>(width, height);
-            overlay.ProcessPixelRows(
-                rows =>
+            overlay.ProcessPixelRows(rows =>
+            {
+                for (var y = 0; y < height; y++)
                 {
-                    for (var y = 0; y < height; y++)
+                    var row = rows.GetRowSpan(y);
+                    for (var x = 0; x < width; x++)
                     {
-                        var row = rows.GetRowSpan(y);
-                        for (var x = 0; x < width; x++)
+                        var index = y * width + x;
+                        row[x] = (pngInk[index], svgInk[index]) switch
                         {
-                            var index = y * width + x;
-                            row[x] = (pngInk[index], svgInk[index]) switch
-                            {
-                                (true, true) => new(0, 0, 0),
-                                (true, false) => new(230, 0, 0),
-                                (false, true) => new(0, 90, 255),
-                                _ => light[index] ? new Rgba32(255, 255, 255) : new Rgba32(225, 225, 225)
-                            };
-                        }
+                            (true, true) => new(0, 0, 0),
+                            (true, false) => new(230, 0, 0),
+                            (false, true) => new(0, 90, 255),
+                            _ => light[index] ? new Rgba32(255, 255, 255) : new Rgba32(225, 225, 225)
+                        };
                     }
-                });
+                }
+            });
             overlay.SaveAsPng(overlayPath);
         }
 
@@ -383,18 +384,17 @@ public class VectorPageComparison
     static bool[] Ink(Image<Rgba32> image, int width, int height)
     {
         var ink = new bool[width * height];
-        image.ProcessPixelRows(
-            rows =>
+        image.ProcessPixelRows(rows =>
+        {
+            for (var y = 0; y < height; y++)
             {
-                for (var y = 0; y < height; y++)
+                var row = rows.GetRowSpan(y);
+                for (var x = 0; x < width; x++)
                 {
-                    var row = rows.GetRowSpan(y);
-                    for (var x = 0; x < width; x++)
-                    {
-                        ink[y * width + x] = Luminance(row[x]) < inkLuminance;
-                    }
+                    ink[y * width + x] = Luminance(row[x]) < inkLuminance;
                 }
-            });
+            }
+        });
         return ink;
     }
 
@@ -402,18 +402,17 @@ public class VectorPageComparison
     static bool[] Light(Image<Rgba32> image, int width, int height)
     {
         var bright = new bool[width * height];
-        image.ProcessPixelRows(
-            rows =>
+        image.ProcessPixelRows(rows =>
+        {
+            for (var y = 0; y < height; y++)
             {
-                for (var y = 0; y < height; y++)
+                var row = rows.GetRowSpan(y);
+                for (var x = 0; x < width; x++)
                 {
-                    var row = rows.GetRowSpan(y);
-                    for (var x = 0; x < width; x++)
-                    {
-                        bright[y * width + x] = Luminance(row[x]) > lightLuminance;
-                    }
+                    bright[y * width + x] = Luminance(row[x]) > lightLuminance;
                 }
-            });
+            }
+        });
         return Spread(bright, width, height, lightRadius);
     }
 

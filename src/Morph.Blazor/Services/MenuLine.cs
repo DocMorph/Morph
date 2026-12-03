@@ -33,11 +33,20 @@ sealed record MenuLine(string Label)
     /// <summary>The lines of the submenu it opens.</summary>
     public IReadOnlyList<MenuLine>? Lines { get; init; }
 
-    public static MenuLine Separator { get; } = new("") {Kind = MenuLineKind.Separator};
+    public static MenuLine Separator { get; } = new("")
+    {
+        Kind = MenuLineKind.Separator
+    };
 
     public static MenuLine Heading(string label) =>
-        new(label) {Kind = MenuLineKind.Heading};
+        new(label)
+        {
+            Kind = MenuLineKind.Heading
+        };
 
     public static MenuLine Of(EditorCommand command, string? label = null) =>
-        new(label ?? command.Label) {Command = command};
+        new(label ?? command.Label)
+        {
+            Command = command
+        };
 }

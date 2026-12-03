@@ -209,7 +209,15 @@ public class CanonicalMetricsTests
     public async Task Kern_segments_split_only_where_a_pair_adjusts()
     {
         var text = "ab\U0001F600cd";
-        var shifts = new double[] {0, 0, 0, 0, -1, -1};
+        var shifts = new double[]
+        {
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1
+        };
 
         await Assert.That(CanonicalTextMeasurer.KernSegmentEnd(text, shifts, 0)).IsEqualTo(4);
         await Assert.That(CanonicalTextMeasurer.KernSegmentEnd(text, shifts, 4)).IsEqualTo(6);

@@ -12,7 +12,11 @@ public class HtmlTabStopExportTests
         {
             if (runs.Count > 0)
             {
-                runs.Add(new() {IsTab = true, Text = "\t"});
+                runs.Add(new()
+                {
+                    IsTab = true,
+                    Text = "\t"
+                });
             }
 
             runs.Add(TextRun(segment, fontSize: 10));
@@ -30,10 +34,17 @@ public class HtmlTabStopExportTests
     }
 
     static TabStop Left(double position) =>
-        new() {PositionPoints = position, Alignment = TabAlignment.Left};
+        new()
+        {
+            PositionPoints = position,
+            Alignment = TabAlignment.Left
+        };
 
     static string Export(params DocumentElement[] elements) =>
-        HtmlExporter.Export(Doc(elements), new() {EmitDocument = false});
+        HtmlExporter.Export(Doc(elements), new()
+        {
+            EmitDocument = false
+        });
 
     /// <summary>
     /// resumes/11 sets three columns on stops at 36, 216 and 396pt, and its first entry is wider

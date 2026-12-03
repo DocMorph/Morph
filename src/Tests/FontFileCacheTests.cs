@@ -164,7 +164,14 @@ public class FontFileCacheTests
     public async Task FaceConstructor_IndexesEveryDeclaredName()
     {
         // One file declaring multiple names — every name resolves to the same face.
-        var face = new FontFace { Path = "segoeuisl.ttf", Index = 0, Weight = 350, Width = 5, Italic = false };
+        var face = new FontFace
+        {
+            Path = "segoeuisl.ttf",
+            Index = 0,
+            Weight = 350,
+            Width = 5,
+            Italic = false
+        };
         var cache = new FontFileCache(
             ["segoeuisl.ttf"],
             _ => [(face, ["Segoe UI Semilight", "Segoe UI", "SegoeUI-Semilight"])]);
@@ -184,9 +191,21 @@ public class FontFileCacheTests
     {
         // Three faces of the same family — the family name resolves to all three;
         // the per-face Full Name resolves to just one.
-        var regular = new FontFace { Path = "segoeui.ttf", Weight = 400 };
-        var semilight = new FontFace { Path = "segoeuisl.ttf", Weight = 350 };
-        var bold = new FontFace { Path = "segoeuib.ttf", Weight = 700 };
+        var regular = new FontFace
+        {
+            Path = "segoeui.ttf",
+            Weight = 400
+        };
+        var semilight = new FontFace
+        {
+            Path = "segoeuisl.ttf",
+            Weight = 350
+        };
+        var bold = new FontFace
+        {
+            Path = "segoeuib.ttf",
+            Weight = 700
+        };
 
         var cache = new FontFileCache(
             [regular.Path, semilight.Path, bold.Path],

@@ -18,7 +18,12 @@ public class ImageRecolorTests
 
         // Rec. 709, the coefficients ImageSharp's Grayscale() uses and the model the duotone ramp
         // was written against. Every output channel gets the same row, which is what makes it grey.
-        foreach (var row in new[] {red, green, blue})
+        foreach (var row in new[]
+                 {
+                     red,
+                     green,
+                     blue
+                 })
         {
             await Assert.That(row.Red).IsEqualTo(0.2126f).Within(0.0001f);
             await Assert.That(row.Green).IsEqualTo(0.7152f).Within(0.0001f);

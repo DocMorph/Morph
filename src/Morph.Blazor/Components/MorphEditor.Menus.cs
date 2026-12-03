@@ -122,7 +122,10 @@ public partial class MorphEditor
         if (state.PictureSelected)
         {
             // An inline picture is in line with text; a floating one's wrap is read from the file.
-            lines.Add(new("Wrap text") {Lines = WrapLines(CurrentWrap ?? PictureWrap.Inline)});
+            lines.Add(new("Wrap text")
+            {
+                Lines = WrapLines(CurrentWrap ?? PictureWrap.Inline)
+            });
             lines.Add(MenuLine.Separator);
         }
 
@@ -169,14 +172,21 @@ public partial class MorphEditor
         {
             // Word's Edit, Open, Copy and Remove Hyperlink.
             lines.Add(MenuLine.Of(Commands.Link, "Edit link…"));
-            lines.Add(new("Open link") {Choice = () => FollowLinkAsync(address)});
-            lines.Add(new("Copy link") {Choice = () => CopyLinkAsync(address)});
+            lines.Add(new("Open link")
+            {
+                Choice = () => FollowLinkAsync(address)
+            });
+            lines.Add(new("Copy link")
+            {
+                Choice = () => CopyLinkAsync(address)
+            });
             lines.Add(MenuLine.Of(Commands.RemoveLink));
         }
         else
         {
             lines.Add(state.CaretInLink ? MenuLine.Of(Commands.RemoveLink) : MenuLine.Of(Commands.Link, "Link…"));
         }
+
         if (Shown(Commands.NewComment))
         {
             lines.Add(MenuLine.Of(Commands.NewComment));
@@ -197,8 +207,14 @@ public partial class MorphEditor
             })
             .ToList();
         lines.Add(MenuLine.Separator);
-        lines.Add(new(HasSpaceBefore ? "Remove space before paragraph" : "Add space before paragraph") {Choice = ToggleSpaceBeforeAsync});
-        lines.Add(new(HasSpaceAfter ? "Remove space after paragraph" : "Add space after paragraph") {Choice = ToggleSpaceAfterAsync});
+        lines.Add(new(HasSpaceBefore ? "Remove space before paragraph" : "Add space before paragraph")
+        {
+            Choice = ToggleSpaceBeforeAsync
+        });
+        lines.Add(new(HasSpaceAfter ? "Remove space after paragraph" : "Add space after paragraph")
+        {
+            Choice = ToggleSpaceAfterAsync
+        });
         lines.Add(MenuLine.Separator);
         lines.Add(MenuLine.Of(Commands.ParagraphDialog, "Line spacing options…"));
         return lines;
@@ -206,7 +222,10 @@ public partial class MorphEditor
 
     IReadOnlyList<MenuLine> ParagraphBorderLines() =>
     [
-        .. ParagraphBorders.Select(_ => new MenuLine(_.Name) {Choice = () => BorderParagraphsAsync(_.Border)}),
+        .. ParagraphBorders.Select(_ => new MenuLine(_.Name)
+        {
+            Choice = () => BorderParagraphsAsync(_.Border)
+        }),
         MenuLine.Separator,
         .. WidthLines()
     ];
@@ -236,8 +255,14 @@ public partial class MorphEditor
     IReadOnlyList<MenuLine> PageNumberLines() =>
     [
         MenuLine.Heading("At the caret"),
-        new("Page number") {Choice = () => InsertPageNumberAsync(false)},
-        new("Number of pages") {Choice = () => InsertPageNumberAsync(true)}
+        new("Page number")
+        {
+            Choice = () => InsertPageNumberAsync(false)
+        },
+        new("Number of pages")
+        {
+            Choice = () => InsertPageNumberAsync(true)
+        }
     ];
 
     // Layout: the caret's section is read only while one of its menus is open.
@@ -255,7 +280,10 @@ public partial class MorphEditor
                 Choice = () => SetMarginsAsync(_.Top, _.Right, _.Bottom, _.Left)
             }),
             MenuLine.Separator,
-            new("Custom margins…") {Choice = () => Done(OpenMargins)}
+            new("Custom margins…")
+            {
+                Choice = () => Done(OpenMargins)
+            }
         ];
     }
 
@@ -264,8 +292,16 @@ public partial class MorphEditor
         var current = CurrentPage;
         return
         [
-            new("Portrait") {Checked = current is {Landscape: false}, Choice = () => SetOrientationAsync(false)},
-            new("Landscape") {Checked = current is {Landscape: true}, Choice = () => SetOrientationAsync(true)}
+            new("Portrait")
+            {
+                Checked = current is {Landscape: false},
+                Choice = () => SetOrientationAsync(false)
+            },
+            new("Landscape")
+            {
+                Checked = current is {Landscape: true},
+                Choice = () => SetOrientationAsync(true)
+            }
         ];
     }
 
@@ -312,13 +348,23 @@ public partial class MorphEditor
         MenuLine.Of(Commands.PageBreak, "Page"),
         MenuLine.Of(Commands.ColumnBreak, "Column"),
         MenuLine.Heading("Section breaks"),
-        new("Next page") {Choice = () => InsertSectionBreakAsync(false)},
-        new("Continuous") {Choice = () => InsertSectionBreakAsync(true)}
+        new("Next page")
+        {
+            Choice = () => InsertSectionBreakAsync(false)
+        },
+        new("Continuous")
+        {
+            Choice = () => InsertSectionBreakAsync(true)
+        }
     ];
 
     IReadOnlyList<MenuLine> WrapLines(PictureWrap? current) =>
     [
-        .. WrapChoices.Select(_ => new MenuLine(_.Name) {Checked = current == _.Wrap, Choice = () => WrapPictureAsync(_.Wrap)})
+        .. WrapChoices.Select(_ => new MenuLine(_.Name)
+        {
+            Checked = current == _.Wrap,
+            Choice = () => WrapPictureAsync(_.Wrap)
+        })
     ];
 
     // Table

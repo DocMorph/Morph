@@ -5,7 +5,15 @@
 /// </summary>
 public class MergedCellBorderTests
 {
-    static readonly PageSettings page = new() { WidthPoints = 400, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new()
+    {
+        WidthPoints = 400,
+        HeightPoints = 600,
+        MarginTop = 20,
+        MarginBottom = 20,
+        MarginLeft = 20,
+        MarginRight = 20
+    };
 
     [Test]
     public async Task The_bottom_comes_from_the_last_cell_of_the_merge()
@@ -56,7 +64,10 @@ public class MergedCellBorderTests
     // A borderless two-column table whose first column merges down three 30pt rows.
     static TableElement Table(CellBorders? head, CellBorders? middle, CellBorders? last) => new()
     {
-        Properties = new() { GridColumnWidths = [150, 150] },
+        Properties = new()
+        {
+            GridColumnWidths = [150, 150]
+        },
         Rows =
         [
             Row(Cell("head", VerticalMergeType.Restart, head), Cell("R1")),
@@ -66,29 +77,71 @@ public class MergedCellBorderTests
     };
 
     static TableRow Row(params List<TableCell> cells) =>
-        new() { HeightPoints = 30, Cells = cells };
+        new()
+        {
+            HeightPoints = 30,
+            Cells = cells
+        };
 
     static TableCell Cell(string text, VerticalMergeType merge = VerticalMergeType.None, CellBorders? borders = null) => new()
     {
-        Properties = new() { VerticalMerge = merge, Borders = borders },
+        Properties = new()
+        {
+            VerticalMerge = merge,
+            Borders = borders
+        },
         Content = [Paragraph(text)]
     };
 
     // A w:tcBorders naming one 6pt side, as a template's continuation cell does.
     static CellBorders Declares(BorderSides side, string color)
     {
-        var edge = new BorderEdge { IsVisible = true, WidthPoints = 6, ColorHex = color };
+        var edge = new BorderEdge
+        {
+            IsVisible = true,
+            WidthPoints = 6,
+            ColorHex = color
+        };
         return side switch
         {
-            BorderSides.Top => new() { Top = edge, Declared = side },
-            BorderSides.Bottom => new() { Bottom = edge, Declared = side },
-            _ => new() { Left = edge, Declared = side }
+            BorderSides.Top => new()
+            {
+                Top = edge,
+                Declared = side
+            },
+            BorderSides.Bottom => new()
+            {
+                Bottom = edge,
+                Declared = side
+            },
+            _ => new()
+            {
+                Left = edge,
+                Declared = side
+            }
         };
     }
 
     static ParagraphElement Paragraph(string text) => new()
     {
-        Runs = text.Length == 0 ? [] : [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
-        Properties = new() { SpacingAfterPoints = 0, LineSpacingMultiplier = 1 }
+        Runs = text.Length == 0
+            ? []
+            :
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = new()
+                    {
+                        FontFamily = "Aptos",
+                        FontSizePoints = 11
+                    }
+                }
+            ],
+        Properties = new()
+        {
+            SpacingAfterPoints = 0,
+            LineSpacingMultiplier = 1
+        }
     };
 }

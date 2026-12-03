@@ -8,15 +8,31 @@ public class CellDiagonalPlacementTests
     [Test]
     public async Task A_diagonal_strokes_at_its_floored_width()
     {
-        await Assert.That(BorderStroke.DiagonalThickness(new() { IsVisible = true, WidthPoints = 0.5 })).IsEqualTo(0.6).Within(0.001);
-        await Assert.That(BorderStroke.DiagonalThickness(new() { IsVisible = true, WidthPoints = 3 })).IsEqualTo(3d).Within(0.001);
+        await Assert.That(BorderStroke.DiagonalThickness(new()
+        {
+            IsVisible = true,
+            WidthPoints = 0.5
+        })).IsEqualTo(0.6).Within(0.001);
+        await Assert.That(BorderStroke.DiagonalThickness(new()
+        {
+            IsVisible = true,
+            WidthPoints = 3
+        })).IsEqualTo(3d).Within(0.001);
         await Assert.That(BorderStroke.DiagonalThickness(BorderEdge.None)).IsEqualTo(0d);
     }
 
     [Test]
     public async Task The_fragmenter_carries_the_diagonals_onto_the_placed_cell()
     {
-        var diagonals = new CellDiagonals { Down = new() { IsVisible = true, WidthPoints = 0.5, ColorHex = "FF0000" } };
+        var diagonals = new CellDiagonals
+        {
+            Down = new()
+            {
+                IsVisible = true,
+                WidthPoints = 0.5,
+                ColorHex = "FF0000"
+            }
+        };
         var table = new TableElement
         {
             Rows =
@@ -25,14 +41,36 @@ public class CellDiagonalPlacementTests
                 {
                     Cells =
                     [
-                        new() { Properties = new() { Diagonals = diagonals }, Content = [Paragraph("x")] },
-                        new() { Properties = new(), Content = [Paragraph("y")] }
+                        new()
+                        {
+                            Properties = new()
+                            {
+                                Diagonals = diagonals
+                            },
+                            Content = [Paragraph("x")]
+                        },
+                        new()
+                        {
+                            Properties = new(),
+                            Content = [Paragraph("y")]
+                        }
                     ]
                 }
             ],
-            Properties = new() { GridColumnWidths = [100, 100] }
+            Properties = new()
+            {
+                GridColumnWidths = [100, 100]
+            }
         };
-        var page = new PageSettings { WidthPoints = 300, HeightPoints = 300, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+        var page = new PageSettings
+        {
+            WidthPoints = 300,
+            HeightPoints = 300,
+            MarginTop = 20,
+            MarginBottom = 20,
+            MarginLeft = 20,
+            MarginRight = 20
+        };
 
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
             .Layout([table], page);
@@ -44,7 +82,18 @@ public class CellDiagonalPlacementTests
 
     static ParagraphElement Paragraph(string text) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
         Properties = new()
     };
 }

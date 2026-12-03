@@ -1,5 +1,6 @@
 // Each test boots the WASM runtime in a fresh browser page, which is CPU-heavy; run them one at a time
 // so several runtime boots don't contend and time out under load.
+
 [NotInParallel]
 public partial class SnapshotTests
 {
@@ -308,12 +309,12 @@ public partial class SnapshotTests
     // come from the OS (Aptos has none), but they are a negligible share of the frame.
     const string fontPin = """
 
-        @font-face { font-family: 'SnapshotPin'; font-weight: 400; font-style: normal; src: url('/_content/Morph.Blazor/fonts/Aptos_400.ttf') format('truetype'); }
-        @font-face { font-family: 'SnapshotPin'; font-weight: 400; font-style: italic; src: url('/_content/Morph.Blazor/fonts/Aptos_400_Italic.ttf') format('truetype'); }
-        @font-face { font-family: 'SnapshotPin'; font-weight: 700; font-style: normal; src: url('/_content/Morph.Blazor/fonts/Aptos_700.ttf') format('truetype'); }
-        @font-face { font-family: 'SnapshotPin'; font-weight: 700; font-style: italic; src: url('/_content/Morph.Blazor/fonts/Aptos_700_Italic.ttf') format('truetype'); }
-        * { font-family: 'SnapshotPin', sans-serif !important; }
-        """;
+                           @font-face { font-family: 'SnapshotPin'; font-weight: 400; font-style: normal; src: url('/_content/Morph.Blazor/fonts/Aptos_400.ttf') format('truetype'); }
+                           @font-face { font-family: 'SnapshotPin'; font-weight: 400; font-style: italic; src: url('/_content/Morph.Blazor/fonts/Aptos_400_Italic.ttf') format('truetype'); }
+                           @font-face { font-family: 'SnapshotPin'; font-weight: 700; font-style: normal; src: url('/_content/Morph.Blazor/fonts/Aptos_700.ttf') format('truetype'); }
+                           @font-face { font-family: 'SnapshotPin'; font-weight: 700; font-style: italic; src: url('/_content/Morph.Blazor/fonts/Aptos_700_Italic.ttf') format('truetype'); }
+                           * { font-family: 'SnapshotPin', sans-serif !important; }
+                           """;
 
     static async Task<IPage> NewPinnedPageAsync()
     {

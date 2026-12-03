@@ -16,7 +16,7 @@ public partial class SheetEditor
     internal List<Drawn> Draw()
     {
         var drawn = new List<Drawn>();
-        if (Sheet is not { IsChart: false } sheet)
+        if (Sheet is not {IsChart: false} sheet)
         {
             return drawn;
         }
@@ -88,7 +88,7 @@ public partial class SheetEditor
         var look = cell?.Look ?? sheet.Look(row, column);
         var text = cell?.Display ?? string.Empty;
         if (showFormulas &&
-            cell is { HasFormula: true })
+            cell is {HasFormula: true})
         {
             text = cell.Input;
         }
@@ -136,11 +136,11 @@ public partial class SheetEditor
         var horizontal = look.Horizontal;
         if (horizontal == null)
         {
-            if (cell is { Numeric: true } && !showFormulas)
+            if (cell is {Numeric: true} && !showFormulas)
             {
                 horizontal = TextAlignment.Right;
             }
-            else if (cell is { Centred: true })
+            else if (cell is {Centred: true})
             {
                 horizontal = TextAlignment.Center;
             }
@@ -151,7 +151,7 @@ public partial class SheetEditor
         }
 
         // A number too wide for its column: General's shortened to fit, any other format's ####.
-        if (cell is { Numeric: true } && !showFormulas &&
+        if (cell is {Numeric: true} && !showFormulas &&
             Measure(text, look) > width - 4)
         {
             text = Fitted(cell, look, width - 4);
@@ -162,14 +162,14 @@ public partial class SheetEditor
         if (horizontal == TextAlignment.Left &&
             !look.Wrap &&
             merge == null &&
-            cell is not { Numeric: true })
+            cell is not {Numeric: true})
         {
             var needed = Measure(text, look);
             var next = column + 1;
             while (spill < needed &&
                    next <= Math.Min(ExtentColumns, lastColumn + spillColumns) &&
                    !covered.Contains((row, next)) &&
-                   sheet.Cell(row, next) is null or { Display.Length: 0 })
+                   sheet.Cell(row, next) is null or {Display.Length: 0})
             {
                 spill += sheet.ColumnWidth(next);
                 next++;
@@ -189,7 +189,7 @@ public partial class SheetEditor
     // A General number fewer digits, then in E notation, until it fits; any other ####, as Excel shows.
     static string Fitted(GridCell cell, GridLook look, double room)
     {
-        var hashes = new string('#', Math.Max(1, (int)(room / (7.0 * (look.FontSizePoints ?? 11) / 11))));
+        var hashes = new string('#', Math.Max(1, (int) (room / (7.0 * (look.FontSizePoints ?? 11) / 11))));
         if (cell.Number is not { } number ||
             look.NumberFormat is not (null or "General"))
         {
@@ -220,7 +220,7 @@ public partial class SheetEditor
 
     static string Color(string? hex)
     {
-        if (hex is { Length: 6 })
+        if (hex is {Length: 6})
         {
             return $"color:#{hex};";
         }
@@ -383,7 +383,7 @@ public partial class SheetEditor
 
     internal IEnumerable<string> Gridlines()
     {
-        if (Sheet is not { ShowGridLines: true, IsChart: false } sheet)
+        if (Sheet is not {ShowGridLines: true, IsChart: false} sheet)
         {
             yield break;
         }
@@ -422,7 +422,7 @@ public partial class SheetEditor
 
     internal string SelectionStyle => Outline(Selection);
 
-    internal bool ManyCells => Selection is { RowCount: > 1 } or { ColumnCount: > 1 } && Selection != ActiveArea;
+    internal bool ManyCells => Selection is {RowCount: > 1} or {ColumnCount: > 1} && Selection != ActiveArea;
 
     internal string ActiveStyle => Outline(ActiveArea);
 

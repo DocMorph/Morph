@@ -16,7 +16,10 @@ public abstract class DocumentConverter
     /// <summary>Converts a DOCX stream to PNG images saved to <paramref name="outputDirectory"/>.</summary>
     public ConversionResult ConvertToImages(Stream docxStream, string outputDirectory, ImageExportOptions? options = null, Cancel cancel = default)
     {
-        options = (options ?? new()) with { Cancellation = cancel };
+        options = (options ?? new()) with
+        {
+            Cancellation = cancel
+        };
         cancel.ThrowIfCancellationRequested();
         DefaultFontSettings.MarkRenderOccurred();
         var document = new DocumentParser(options.DefaultFont ?? DefaultFontSettings.CustomizedDefaultFont, options.UseLetterPageSize, culture: options.Culture).Parse(docxStream);
@@ -35,7 +38,10 @@ public abstract class DocumentConverter
     /// <summary>Converts a DOCX stream to PNG image data in memory.</summary>
     public IReadOnlyList<byte[]> ConvertToImageData(Stream docxStream, ImageExportOptions? options = null, Cancel cancel = default)
     {
-        options = (options ?? new()) with { Cancellation = cancel };
+        options = (options ?? new()) with
+        {
+            Cancellation = cancel
+        };
         cancel.ThrowIfCancellationRequested();
         DefaultFontSettings.MarkRenderOccurred();
 

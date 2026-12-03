@@ -9,8 +9,10 @@ sealed class GlyphOutlines
 {
     // 'glyf'
     const uint glyfTag = 0x676C7966;
+
     // 'loca'
     const uint locaTag = 0x6C6F6361;
+
     // 'head'
     const uint headTag = 0x68656164;
 
@@ -236,6 +238,7 @@ sealed class GlyphOutlines
     {
         var count = last - first + 1;
         bool OnCurve(int index) => (flags[first + (index % count + count) % count] & 0x01) != 0;
+
         (float X, float Y) At(int index)
         {
             var point = first + (index % count + count) % count;
@@ -267,7 +270,10 @@ sealed class GlyphOutlines
         // The walk ends back on an on-curve start; a contour of off-curve points alone ends on a
         // control and closes to the implied start.
         var start = current;
-        var polyline = new List<(float X, float Y)> {place(current.X, current.Y)};
+        var polyline = new List<(float X, float Y)>
+        {
+            place(current.X, current.Y)
+        };
         (float X, float Y)? control = null;
         for (var step = 0; step < count; step++)
         {

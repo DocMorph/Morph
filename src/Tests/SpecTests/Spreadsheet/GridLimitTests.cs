@@ -53,8 +53,14 @@ public class GridLimitTests
     public async Task RowAtIntMaxValue_DoesNotHangTheParse()
     {
         using var stream = Workbook(
-            new S.Row(Cell("A1", "kept")) { RowIndex = 1 },
-            new S.Row(Cell("A2147483647", "dropped")) { RowIndex = int.MaxValue });
+            new S.Row(Cell("A1", "kept"))
+            {
+                RowIndex = 1
+            },
+            new S.Row(Cell("A2147483647", "dropped"))
+            {
+                RowIndex = int.MaxValue
+            });
 
         var texts = CellTexts(stream);
 
@@ -65,7 +71,10 @@ public class GridLimitTests
     [Test]
     public async Task ColumnAtIntMaxValue_DoesNotHangTheParse()
     {
-        using var stream = Workbook(new S.Row(Cell("A1", "kept"), Cell("FXSHRXW1", "beyond")) { RowIndex = 1 });
+        using var stream = Workbook(new S.Row(Cell("A1", "kept"), Cell("FXSHRXW1", "beyond"))
+        {
+            RowIndex = 1
+        });
 
         var texts = CellTexts(stream);
 
@@ -79,7 +88,10 @@ public class GridLimitTests
     [Test]
     public async Task DimensionAtIntMaxValue_DoesNotHangTheParse()
     {
-        using var stream = Workbook("A1:FXSHRXW2147483647", new S.Row(Cell("A1", "kept")) { RowIndex = 1 });
+        using var stream = Workbook("A1:FXSHRXW2147483647", new S.Row(Cell("A1", "kept"))
+        {
+            RowIndex = 1
+        });
 
         var texts = CellTexts(stream);
 
@@ -96,7 +108,10 @@ public class GridLimitTests
         using var stream = Workbook(
             dimension: null,
             printArea: "Sheet1!$B$1:$XFD$1048576",
-            new S.Row(Cell("A1", "kept")) { RowIndex = 1 });
+            new S.Row(Cell("A1", "kept"))
+            {
+                RowIndex = 1
+            });
 
         var table = Table(stream);
 
@@ -136,7 +151,10 @@ public class GridLimitTests
         using var stream = Workbook(
             dimension: null,
             printArea: "Sheet1!$A$1:$B$1",
-            new S.Row(Cell("A1", "kept"), Cell("B1", "kept too"), Cell("C1", "outside")) { RowIndex = 1 });
+            new S.Row(Cell("A1", "kept"), Cell("B1", "kept too"), Cell("C1", "outside"))
+            {
+                RowIndex = 1
+            });
 
         var texts = CellTexts(stream);
 

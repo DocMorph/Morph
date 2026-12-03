@@ -194,10 +194,24 @@ static class CommentMarkup
         var baseline = top + firstBaseline;
         for (var index = 0; index < paragraphs.Count; index++)
         {
-            List<Run> runs = [new() {Text = paragraphs[index], Properties = properties}];
+            List<Run> runs =
+            [
+                new()
+                {
+                    Text = paragraphs[index],
+                    Properties = properties
+                }
+            ];
             if (index == 0)
             {
-                runs.Insert(0, new() {Text = label, Properties = properties with {Bold = true}});
+                runs.Insert(0, new()
+                {
+                    Text = label,
+                    Properties = properties with
+                    {
+                        Bold = true
+                    }
+                });
             }
 
             var paragraph = new ParagraphElement
@@ -240,6 +254,7 @@ static class CommentMarkup
     static IReadOnlyList<IReadOnlyList<(double X, double Y)>> RoundedRectangle(float left, float top, float width, float height)
     {
         var points = new List<(double X, double Y)>();
+
         void Corner(double centerX, double centerY, double startDegrees)
         {
             for (var step = 0; step <= 6; step++)
