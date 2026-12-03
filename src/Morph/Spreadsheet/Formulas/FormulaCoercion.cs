@@ -176,7 +176,17 @@ static class FormulaCoercion
             return time.TimeOfDay.TotalDays;
         }
 
-        if (DateTime.TryParseExact(trimmed, dateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var date))
+        return ParseDay(trimmed, dateSystem);
+    }
+
+    /// <summary>
+    /// A date typed as text, as its serial; null when it is not a date, a time on its own included.
+    /// DATEVALUE reads only this, since a time alone has no day and its serial is below the 1904
+    /// system's first day as well as the 1900 system's.
+    /// </summary>
+    public static double? ParseDay(CharSpan text, DateSystem dateSystem)
+    {
+        if (DateTime.TryParseExact(text.Trim(), dateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var date))
         {
             return ToSerial(date, dateSystem);
         }

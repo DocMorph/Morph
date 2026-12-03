@@ -46,6 +46,20 @@ static class ExcelSerials
     }
 
     /// <summary>
+    /// The serial of the system's first real day: 1 (1900-01-01) in the 1900 system, whose day 0 is
+    /// the 1900-01-00 Excel shows but no date reads as, and 0 (1904-01-01) in the 1904 system.
+    /// </summary>
+    public static double MinSerial(DateSystem system)
+    {
+        if (system == DateSystem.From1904)
+        {
+            return 0;
+        }
+
+        return 1;
+    }
+
+    /// <summary>
     /// The last whole serial a system holds, 9999-12-31. Excel shows a date past it as <c>#####</c>,
     /// and the date functions refuse one.
     /// </summary>

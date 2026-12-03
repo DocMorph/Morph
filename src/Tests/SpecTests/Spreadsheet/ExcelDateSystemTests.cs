@@ -98,6 +98,9 @@ class ExcelDateSystemTests
         ("DATE(2024,10,2)", DateSystem.From1904, 44105),
         ("DATE(1904,1,1)", DateSystem.From1904, 0),
         ("DATEVALUE(\"2020-10-01\")", DateSystem.From1904, 42643),
+        ("DATEVALUE(\"1904-01-01\")", DateSystem.From1904, 0),
+        ("DATEVALUE(\"1904-01-02\")", DateSystem.From1904, 1),
+        ("DATEVALUE(\"1900-01-01\")", DateSystem.From1900, 1),
         ("\"2020-10-01\"+0", DateSystem.From1904, 42643),
         ("YEAR(2957003)", DateSystem.From1904, 9999)
     ];
@@ -112,14 +115,19 @@ class ExcelDateSystemTests
         await Assert.That(value.Number).IsEqualTo(expected);
     }
 
-    // DATE before the system's day 0 has no serial.
+    // A date before the system's first day has no serial, and DATEVALUE of a time alone has no day.
     [Test]
-    public async Task DateBefore1904_IsAnError()
+    [Arguments("DATE(1903,12,31)", DateSystem.From1904, "#NUM!")]
+    [Arguments("DATEVALUE(\"1903-12-31\")", DateSystem.From1904, "#VALUE!")]
+    [Arguments("DATEVALUE(\"1899-12-31\")", DateSystem.From1900, "#VALUE!")]
+    [Arguments("DATEVALUE(\"10:30\")", DateSystem.From1904, "#VALUE!")]
+    [Arguments("DATEVALUE(\"10:30\")", DateSystem.From1900, "#VALUE!")]
+    public async Task OutsideTheSystem_IsAnError(string formula, DateSystem system, string expected)
     {
-        var value = Evaluate("DATE(1903,12,31)", DateSystem.From1904);
+        var value = Evaluate(formula, system);
 
-        await Assert.That(value.IsError).IsTrue();
-        await Assert.That(FormulaErrors.Text(value.Error)).IsEqualTo("#NUM!");
+        await Assert.That(value.IsError).IsTrue().Because(value.ToString());
+        await Assert.That(FormulaErrors.Text(value.Error)).IsEqualTo(expected);
     }
 
     // A 1904 workbook's serials are drawn as 1904 dates.
