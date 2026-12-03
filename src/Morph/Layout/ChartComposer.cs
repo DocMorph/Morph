@@ -198,7 +198,7 @@ sealed partial class ChartComposer(
         var secondaryTicks = secondaryPlots.Count > 0 ? Ticks(secondaryMinimum, secondaryMaximum, secondaryUnit) : [];
         var secondaryStyle = secondaryAxis?.Text ?? chart.Text;
         var secondaryLabels = secondaryTicks
-            .Select(_ => NumberFormat.Format(_, AxisFormat(secondaryAxis, secondaryPlots.FirstOrDefault()?.Series[0].FormatCode)).Text)
+            .Select(_ => NumberFormat.Format(_, AxisFormat(secondaryAxis, secondaryPlots.FirstOrDefault()?.Series[0].FormatCode), chart.DateSystem).Text)
             .ToList();
         var showSecondaryLabels = secondaryAxis is { Deleted: false, ShowLabels: true } &&
                                   secondaryLabels.Count > 0;
@@ -209,7 +209,7 @@ sealed partial class ChartComposer(
                                  categoryAxis?.ShowLabels != false;
         var valueStyle = valueAxis?.Text ?? chart.Text;
         var categoryStyle = categoryAxis?.Text ?? chart.Text;
-        var valueLabels = ticks.Select(_ => NumberFormat.Format(_, valueFormat).Text).ToList();
+        var valueLabels = ticks.Select(_ => NumberFormat.Format(_, valueFormat, chart.DateSystem).Text).ToList();
         var horizontal = chart is
         {
             Horizontal: true,
@@ -767,8 +767,8 @@ sealed partial class ChartComposer(
         {
             xTicks = Ticks(xMinimum, xMaximum, xUnit);
             yTicks = Ticks(yMinimum, yMaximum, yUnit);
-            xLabels = [.. xTicks.Select(_ => NumberFormat.Format(_, AxisFormat(xAxis, null)).Text)];
-            yLabels = [.. yTicks.Select(_ => NumberFormat.Format(_, AxisFormat(yAxis, chart.Series[0].FormatCode)).Text)];
+            xLabels = [.. xTicks.Select(_ => NumberFormat.Format(_, AxisFormat(xAxis, null), chart.DateSystem).Text)];
+            yLabels = [.. yTicks.Select(_ => NumberFormat.Format(_, AxisFormat(yAxis, chart.Series[0].FormatCode), chart.DateSystem).Text)];
         }
 
         MarkTicks();
@@ -1110,7 +1110,7 @@ sealed partial class ChartComposer(
             var labelHeight = LineHeight("0", valueStyle);
             foreach (var tick in ticks)
             {
-                var text = NumberFormat.Format(tick, format).Text;
+                var text = NumberFormat.Format(tick, format, chart.DateSystem).Text;
                 var labelWidth = TextWidth(text, valueStyle) + 2;
                 var at = At(0, Distance(tick));
                 items.AddRange(Label(text, valueStyle, at.X - labelGap - labelWidth, at.Y - labelHeight / 2, labelWidth, labelHeight, TextAlignment.Right));
@@ -1380,7 +1380,7 @@ sealed partial class ChartComposer(
             var (minimum, maximum, unit) = Scale(dataMin, dataMax, chart.ValueAxis, false, chart.View3D != null);
             var format = AxisFormat(chart.ValueAxis, chart.Series[0].FormatCode);
             entries = [.. Bands(chart, minimum, maximum, unit)
-                .Select(_ => (Text: $"{NumberFormat.Format(_.Low, format).Text}-{NumberFormat.Format(_.High, format).Text}", _.Color, (ChartSeries?) null, chart))
+                .Select(_ => (Text: $"{NumberFormat.Format(_.Low, format, chart.DateSystem).Text}-{NumberFormat.Format(_.High, format, chart.DateSystem).Text}", _.Color, (ChartSeries?) null, chart))
                 .Reverse()];
         }
         else if (byCategory)
@@ -1835,13 +1835,14 @@ sealed partial class ChartComposer(
                 labels.FormatCode is { } own &&
                 own != "General"
                     ? own
-                    : sourceFormat).Text);
+                    : sourceFormat,
+                chart.DateSystem).Text);
         }
 
         if (labels.ShowPercent &&
             total > 0)
         {
-            parts.Add(NumberFormat.Format(value / total, "0%").Text);
+            parts.Add(NumberFormat.Format(value / total, "0%", chart.DateSystem).Text);
         }
 
         return string.Join(", ", parts);

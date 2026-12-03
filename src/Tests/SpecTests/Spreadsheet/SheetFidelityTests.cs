@@ -225,8 +225,8 @@ public class SheetFidelityTests
     {
         const string accounting = "_($* #,##0.00_);_($* (#,##0.00);_($* \"-\"??_);_(@_)";
 
-        await Assert.That(NumberFormat.FormatWithFill(55, accounting).Text).Contains(NumberFormat.FillMark);
-        await Assert.That(NumberFormat.Format(55, accounting).Text).DoesNotContain(NumberFormat.FillMark);
+        await Assert.That(NumberFormat.FormatWithFill(55, accounting, DateSystem.From1900).Text).Contains(NumberFormat.FillMark);
+        await Assert.That(NumberFormat.Format(55, accounting, DateSystem.From1900).Text).DoesNotContain(NumberFormat.FillMark);
     }
 
     // A bottom edge is handed to the cell beneath when that cell states no top edge, so its fill
@@ -436,7 +436,7 @@ public class SheetFidelityTests
             {
                 SequenceOfReferences = new() { InnerText = "A1:A3" }
             });
-        var formats = new ConditionalFormats(worksheet, null, null);
+        var formats = new ConditionalFormats(worksheet, null, null, DateSystem.From1900);
 
         await Assert.That(formats.For(1, 1, "0", 0)?.BackgroundColorHex).IsEqualTo("FF0000");
         await Assert.That(formats.For(2, 1, "10", 10)?.BackgroundColorHex).IsEqualTo("FFFF00");

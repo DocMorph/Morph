@@ -66,7 +66,7 @@ sealed partial class ChartComposer
         var (minimum, maximum, unit) = Scale(dataMin, dataMax, valueAxis, false, true);
         var ticks = Ticks(minimum, maximum, unit);
         var valueFormat = AxisFormat(valueAxis, percent ? "0%" : chart.Series[0].FormatCode);
-        var valueLabels = ticks.Select(_ => NumberFormat.Format(_, valueFormat).Text).ToList();
+        var valueLabels = ticks.Select(_ => NumberFormat.Format(_, valueFormat, chart.DateSystem).Text).ToList();
         var valueStyle = valueAxis?.Text ?? chart.Text;
         var categoryAxis = chart.CategoryAxis;
         var categoryStyle = categoryAxis?.Text ?? chart.Text;

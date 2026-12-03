@@ -41,7 +41,7 @@ static partial class WorkbookEditor
             {
                 var cell = CellAt(worksheet, edit.Row, edit.Column);
                 var style = cell.StyleIndex?.Value ?? 0;
-                var entry = CellEntry.Read(edit.Input, styles.FormatCode(style));
+                var entry = CellEntry.Read(edit.Input, ExcelSerials.Read(_.WorkbookPart), styles.FormatCode(style));
                 if (Tables.HeaderAt(worksheet, edit.Row, edit.Column) is { } header)
                 {
                     Tables.Rename(_, header, entry, strings, cell);

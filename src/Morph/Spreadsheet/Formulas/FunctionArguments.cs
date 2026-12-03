@@ -9,6 +9,9 @@ sealed class FunctionArguments(FormulaEvaluator evaluator, IReadOnlyList<Formula
 
     public FormulaEvaluator Evaluator { get; } = evaluator;
 
+    /// <summary>The workbook's date system, which a serial argument is read by.</summary>
+    public DateSystem DateSystem => Evaluator.Book.DateSystem;
+
     public int Count => nodes.Count;
 
     public FormulaNode Node(int index) => nodes[index];
@@ -35,7 +38,7 @@ sealed class FunctionArguments(FormulaEvaluator evaluator, IReadOnlyList<Formula
 
     /// <summary>The argument as a number, or the error that stops it being one.</summary>
     public FormulaValue Number(int index) =>
-        FormulaCoercion.ToNumber(Scalar(index));
+        FormulaCoercion.ToNumber(Scalar(index), DateSystem);
 
     /// <summary>The argument as a number; a left-out argument is <paramref name="fallback"/>.</summary>
     public FormulaValue Number(int index, double fallback)

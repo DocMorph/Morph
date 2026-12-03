@@ -88,7 +88,7 @@ static partial class FormulaFunctions
                 continue;
             }
 
-            var number = FormulaCoercion.ToNumber(raw);
+            var number = FormulaCoercion.ToNumber(raw, args.DateSystem);
             if (number.IsError)
             {
                 return number;

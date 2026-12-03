@@ -22,15 +22,63 @@ static partial class NumberFormat
     static readonly string[] longDays =
         ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-    static string FormatDateTime(double serial, string body)
+    /// <summary>
+    /// What Excel shows for a date it cannot: a negative one in the 1900 system, or one past
+    /// 9999-12-31. Excel fills the cell with <c>#</c>, as many as its width holds; this is the run a
+    /// column of the default width holds.
+    /// </summary>
+    const string unshowableDate = "########";
+
+    static string FormatDateTime(double serial, string body, DateSystem dateSystem)
     {
-        var moment = FromSerial(serial);
+        if (serial < 0)
+        {
+            // The 1904 system shows a negative date or time with a minus sign, which is why a sheet
+            // that has to show negative times is switched to it; the 1900 system cannot show one.
+            if (dateSystem == DateSystem.From1904)
+            {
+                return "-" + FormatDateTime(-serial, body, dateSystem);
+            }
+
+            return unshowableDate;
+        }
+
+        if (serial >= ExcelSerials.MaxSerial(dateSystem) + 1)
+        {
+            return unshowableDate;
+        }
+
+        var fractionDigits = SecondFractionDigits(body);
+        var moment = ToMoment(serial, dateSystem, fractionDigits);
         var twelveHour = HasAmPm(body);
         var result = new StringBuilder();
+
+        // A fraction of a second is written only straight after the seconds: "ss.00", "[ss].0".
+        var afterSeconds = false;
 
         for (var i = 0; i < body.Length; i++)
         {
             var ch = body[i];
+
+            if (ch == '.' &&
+                afterSeconds &&
+                i + 1 < body.Length &&
+                body[i + 1] == '0')
+            {
+                var zeros = 1;
+                while (i + 1 + zeros < body.Length &&
+                       body[i + 1 + zeros] == '0')
+                {
+                    zeros++;
+                }
+
+                result.Append('.').Append(Fraction(moment, fractionDigits, zeros));
+                i += zeros;
+                afterSeconds = false;
+                continue;
+            }
+
+            afterSeconds = false;
 
             switch (ch)
             {
@@ -68,7 +116,9 @@ static partial class NumberFormat
 
                     // [h] / [mm] / [s] are elapsed totals rather than clock components, so they are
                     // not wrapped: 30 hours stays 30, not 6.
-                    result.Append(Elapsed(body[(i + 1)..end], serial));
+                    var elapsed = body[(i + 1)..end];
+                    result.Append(Elapsed(elapsed, serial, fractionDigits));
+                    afterSeconds = elapsed is ['s' or 'S', ..];
                     i = end;
                     continue;
             }
@@ -105,10 +155,22 @@ static partial class NumberFormat
 
                 case 's':
                     result.Append(moment.Second.ToString(run >= 2 ? "D2" : "D1", CultureInfo.InvariantCulture));
+                    afterSeconds = true;
                     break;
 
                 case 'a':
-                    result.Append(moment.Hour < 12 ? "AM" : "PM");
+                    // Written as the code writes it: AM/PM, am/pm, A/P or a/p. "AM/PM" is five
+                    // characters with the evening half after the slash, "A/P" three.
+                    var morning = moment.Hour < 12;
+                    if (run == 5)
+                    {
+                        result.Append(morning ? body.AsSpan(i, 2) : body.AsSpan(i + 3, 2));
+                    }
+                    else
+                    {
+                        result.Append(morning ? body[i] : body[i + 2]);
+                    }
+
                     break;
 
                 default:
@@ -124,27 +186,98 @@ static partial class NumberFormat
     }
 
     /// <summary>
-    /// Converts a serial to a moment, reproducing the 1900 leap-year bug: Excel counts a
-    /// 29 February 1900 that did not exist, so serials from 61 on are one day ahead of a true day
-    /// count. Subtracting a day for those lands every real date correctly.
+    /// A serial's day, as <see cref="ExcelSerials.Day"/> gives it (the 29 February 1900 the 1900
+    /// system counts included), and its time of day, rounded to the fraction of a second the code
+    /// shows. The rounding is done before the day is taken, so 23:59:59.6 shown to the second
+    /// is midnight of the next day, as Excel shows it.
     /// </summary>
-    static DateTime FromSerial(double serial)
+    static Moment ToMoment(double serial, DateSystem dateSystem, int fractionDigits)
     {
-        var days = Math.Floor(serial);
-        var fraction = serial - days;
-
-        // Serials at or below 59 predate the phantom 29 February and so count from 1899-12-31;
-        // 60 onward absorb it and count from 1899-12-30. Serial 1 is 1900-01-01 either way, and
-        // every real date from 1900-03-01 lands correctly.
-        var origin = days < 60 ? epoch.AddDays(1) : epoch;
-        return origin.AddDays(days).AddSeconds(Math.Round(fraction * 86400));
+        var scale = Scale(fractionDigits);
+        var unitsPerDay = 86_400 * scale;
+        var units = (long) Math.Round(serial * unitsPerDay);
+        var day = ExcelSerials.Day(units / unitsPerDay, dateSystem);
+        var time = units % unitsPerDay;
+        var seconds = time / scale;
+        return new(day, (int) (seconds / 3_600), (int) (seconds / 60 % 60), (int) (seconds % 60), time % scale);
     }
 
-    static string Elapsed(string token, double serial)
+    /// <summary>
+    /// A moment as a format shows it. <see cref="Fraction"/> is in units of the code's finest
+    /// fraction of a second: hundredths for <c>ss.00</c>.
+    /// </summary>
+    readonly record struct Moment(ExcelDay Date, int Hour, int Minute, int Second, long Fraction)
+    {
+        public int Year => Date.Year;
+        public int Month => Date.Month;
+        public int Day => Date.Day;
+        public DayOfWeek DayOfWeek => Date.DayOfWeek;
+    }
+
+    static long Scale(int fractionDigits)
+    {
+        var scale = 1L;
+        for (var i = 0; i < fractionDigits; i++)
+        {
+            scale *= 10;
+        }
+
+        return scale;
+    }
+
+    /// <summary>
+    /// The most digits of a second the code shows: the zeros after a <c>.</c> that follows a seconds
+    /// token. Excel goes to thousandths.
+    /// </summary>
+    static int SecondFractionDigits(string body)
+    {
+        var digits = 0;
+        for (var i = 0; i < body.Length - 1; i++)
+        {
+            if (char.ToLowerInvariant(body[i]) is not ('s' or ']') ||
+                body[i + 1] != '.')
+            {
+                continue;
+            }
+
+            if (body[i] == ']' &&
+                body.LastIndexOf('[', i) is var open &&
+                (open < 0 || body.AsSpan(open + 1, i - open - 1) is not ['s' or 'S', ..]))
+            {
+                continue;
+            }
+
+            var zeros = 0;
+            while (i + 2 + zeros < body.Length &&
+                   body[i + 2 + zeros] == '0')
+            {
+                zeros++;
+            }
+
+            digits = Math.Max(digits, zeros);
+        }
+
+        return Math.Min(digits, 3);
+    }
+
+    /// <summary>The fraction of a second to <paramref name="zeros"/> digits, from a moment rounded to <paramref name="fractionDigits"/>.</summary>
+    static string Fraction(Moment moment, int fractionDigits, int zeros)
+    {
+        var shown = Math.Min(zeros, fractionDigits);
+        var value = moment.Fraction / Scale(fractionDigits - shown);
+        var text = shown == 0 ? string.Empty : value.ToString(new('0', shown), CultureInfo.InvariantCulture);
+        return text.PadRight(zeros, '0');
+    }
+
+    static string Elapsed(string token, double serial, int fractionDigits)
     {
         var lower = token.ToLowerInvariant();
         var digits = lower.Length;
-        var totalSeconds = Math.Round(serial * 86400);
+
+        // Whole seconds of the time rounded as the clock components are, so "[h]:mm:ss.0" and
+        // "h:mm:ss.0" carry over at the same tenth.
+        var scale = Scale(fractionDigits);
+        var totalSeconds = Math.Floor(Math.Round(serial * 86_400 * scale) / scale);
 
         var value = lower[0] switch
         {

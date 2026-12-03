@@ -72,7 +72,7 @@ sealed class WorkbookGrid
             ReadLayout(sheet, worksheet, digit);
             var tables = new TableStyles(part, stylesheet, styles);
             var sheetIndex = index;
-            var conditional = new ConditionalFormats(worksheet, stylesheet, themeColors, () => (book, sheetIndex));
+            var conditional = new ConditionalFormats(worksheet, stylesheet, themeColors, book.DateSystem, () => (book, sheetIndex));
 
             GridLook LookOf(uint style, int row, int column, string text, double? number)
             {
@@ -163,10 +163,10 @@ sealed class WorkbookGrid
                     }
 
                     var code = NumberFormat.Localize(styles.Resolve(style).EffectiveFormatCode, culture);
-                    var (display, formatColor) = Display(formulaCell.Value, code);
+                    var (display, formatColor) = Display(formulaCell.Value, code, book.DateSystem);
                     double? number = formulaCell.Value.IsNumber ? formulaCell.Value.Number : null;
                     var look = LookOf(style, rowNumber, columnNumber, display, number);
-                    sheet.Add(new(rowNumber, columnNumber, display, Input(formulaCell, look.NumberFormat), look)
+                    sheet.Add(new(rowNumber, columnNumber, display, Input(formulaCell, look.NumberFormat, book.DateSystem), look)
                     {
                         Numeric = formulaCell.Value.IsNumber,
                         Centred = formulaCell.Value.IsBoolean || formulaCell.Value.IsError,
@@ -295,12 +295,12 @@ sealed class WorkbookGrid
     public static double Characters(double pixels, double digit) =>
         Math.Truncate(pixels / digit * 256) / 256;
 
-    static (string Text, string? ColorHex) Display(FormulaValue value, string? code)
+    static (string Text, string? ColorHex) Display(FormulaValue value, string? code, DateSystem dateSystem)
     {
         switch (value.Kind)
         {
             case FormulaValueKind.Number:
-                var formatted = NumberFormat.Format(value.Number, code);
+                var formatted = NumberFormat.Format(value.Number, code, dateSystem);
                 return (formatted.Text, formatted.ColorHex);
             case FormulaValueKind.Text:
                 var text = NumberFormat.FormatText(value.Text, code);
@@ -320,7 +320,7 @@ sealed class WorkbookGrid
     /// What the formula bar shows for a cell, and editing starts from: its formula, or its value as it
     /// would be typed — a date as a date, a percentage with its sign, any other number in full.
     /// </summary>
-    static string Input(FormulaCell cell, string? code)
+    static string Input(FormulaCell cell, string? code, DateSystem dateSystem)
     {
         if (cell.Formula is { } formula)
         {
@@ -331,7 +331,7 @@ sealed class WorkbookGrid
         switch (value.Kind)
         {
             case FormulaValueKind.Number:
-                return NumberInput(value.Number, code);
+                return NumberInput(value.Number, code, dateSystem);
             case FormulaValueKind.Text:
                 return value.Text;
             case FormulaValueKind.Boolean when value.Boolean:
@@ -345,13 +345,16 @@ sealed class WorkbookGrid
         }
     }
 
-    static string NumberInput(double number, string? code)
+    static string NumberInput(double number, string? code, DateSystem dateSystem)
     {
         if (code != null &&
             IsDate(code))
         {
-            var date = FormulaCoercion.FromSerial(number);
-            var day = date.ToString("M/d/yyyy", CultureInfo.InvariantCulture);
+            var date = FormulaCoercion.FromSerial(number, dateSystem);
+
+            // The day as Excel shows it, which for serial 60 is 2/29/1900, a day no DateTime holds.
+            var excelDay = ExcelSerials.Day((long) Math.Floor(number), dateSystem);
+            var day = $"{excelDay.Month}/{excelDay.Day}/{excelDay.Year}";
             var time = number - Math.Floor(number);
             if (number < 1)
             {

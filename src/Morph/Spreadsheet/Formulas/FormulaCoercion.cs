@@ -5,8 +5,6 @@
 /// </summary>
 static class FormulaCoercion
 {
-    static readonly DateTime epoch = new(1899, 12, 30);
-
     static readonly string[] dateFormats =
     [
         "yyyy-MM-dd",
@@ -38,35 +36,19 @@ static class FormulaCoercion
         "h tt"
     ];
 
+    /// <summary>The serial day Excel keeps a date as, in the workbook's date system (<see cref="ExcelSerials.ToSerial"/>).</summary>
+    public static double ToSerial(DateTime date, DateSystem dateSystem) =>
+        ExcelSerials.ToSerial(date, dateSystem);
+
+    /// <summary>A serial as a moment (<see cref="ExcelSerials.ToDateTime"/>).</summary>
+    public static DateTime FromSerial(double serial, DateSystem dateSystem) =>
+        ExcelSerials.ToDateTime(serial, dateSystem);
+
     /// <summary>
-    /// The serial day Excel keeps a date as. Before 1 March 1900 it is a day short, because Excel counts
-    /// the 29 February 1900 that never was, as Lotus 1-2-3 did.
+    /// A value as a number, for arithmetic: blank is 0, a logical 1 or 0, text read if it can be, a
+    /// date in text as its serial in <paramref name="dateSystem"/>.
     /// </summary>
-    public static double ToSerial(DateTime date)
-    {
-        var serial = (date - epoch).TotalDays;
-        if (serial < 61)
-        {
-            serial -= 1;
-        }
-
-        return serial;
-    }
-
-    public static DateTime FromSerial(double serial)
-    {
-        if (serial < 61)
-        {
-            serial += 1;
-        }
-
-        // Whole milliseconds, so a time typed as 10:30 reads back as 10:30 and not 10:29:59.999.
-        var milliseconds = Math.Round(serial * 86_400_000);
-        return epoch.AddMilliseconds(milliseconds);
-    }
-
-    /// <summary>A value as a number, for arithmetic: blank is 0, a logical 1 or 0, text read if it can be.</summary>
-    public static FormulaValue ToNumber(FormulaValue value)
+    public static FormulaValue ToNumber(FormulaValue value, DateSystem dateSystem)
     {
         switch (value.Kind)
         {
@@ -78,7 +60,7 @@ static class FormulaCoercion
             case FormulaValueKind.Boolean:
                 return FormulaValue.FromNumber(value.Number);
             case FormulaValueKind.Text:
-                if (ParseNumber(value.Text) is { } number)
+                if (ParseNumber(value.Text, dateSystem) is { } number)
                 {
                     return FormulaValue.FromNumber(number);
                 }
@@ -93,7 +75,7 @@ static class FormulaCoercion
     /// Text read as a number the way Excel reads it typed into a cell: <c>1,234.5</c>, <c>50%</c>,
     /// <c>$12</c>, <c>(5)</c>, <c>1E3</c>, a date or a time. Null when it is not one.
     /// </summary>
-    public static double? ParseNumber(CharSpan text)
+    public static double? ParseNumber(CharSpan text, DateSystem dateSystem)
     {
         var trimmed = text.Trim();
         if (trimmed.Length == 0)
@@ -151,7 +133,7 @@ static class FormulaCoercion
             return null;
         }
 
-        return ParseDate(trimmed);
+        return ParseDate(trimmed, dateSystem);
     }
 
     // "1,234" is a thousand and more; "1,2" is not a number at all.
@@ -179,7 +161,7 @@ static class FormulaCoercion
     }
 
     /// <summary>A date or a time typed as text, as its serial; null when it is neither.</summary>
-    public static double? ParseDate(CharSpan text)
+    public static double? ParseDate(CharSpan text, DateSystem dateSystem)
     {
         var trimmed = text.Trim();
         if (trimmed.Length < 3 ||
@@ -194,9 +176,19 @@ static class FormulaCoercion
             return time.TimeOfDay.TotalDays;
         }
 
-        if (DateTime.TryParseExact(trimmed, dateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var date))
+        return ParseDay(trimmed, dateSystem);
+    }
+
+    /// <summary>
+    /// A date typed as text, as its serial; null when it is not a date, a time on its own included.
+    /// DATEVALUE reads only this, since a time alone has no day and its serial is below the 1904
+    /// system's first day as well as the 1900 system's.
+    /// </summary>
+    public static double? ParseDay(CharSpan text, DateSystem dateSystem)
+    {
+        if (DateTime.TryParseExact(text.Trim(), dateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var date))
         {
-            return ToSerial(date);
+            return ToSerial(date, dateSystem);
         }
 
         return null;
