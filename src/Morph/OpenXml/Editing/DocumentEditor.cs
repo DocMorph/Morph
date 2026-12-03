@@ -555,7 +555,9 @@ static partial class DocumentEditor
                         break;
 
                     case StepKind.Delete:
-                        Remove(old.GetRange(steps[first].Old, last - first + 1).Select(_ => _.Cell).ToList());
+                        Remove(old.GetRange(steps[first].Old, last - first + 1)
+                            .Select(_ => _.Cell)
+                            .ToList());
                         break;
 
                     default:
@@ -780,7 +782,10 @@ static partial class DocumentEditor
                 return "";
             }
 
-            return string.Concat(properties.ChildElements.Where(_ => _ is not RunPropertiesChange).Select(_ => _.OuterXml));
+            return string.Concat(
+                properties.ChildElements
+                    .Where(_ => _ is not RunPropertiesChange)
+                    .Select(_ => _.OuterXml));
         }
 
         static string Text(IEnumerable<Cell> cells)

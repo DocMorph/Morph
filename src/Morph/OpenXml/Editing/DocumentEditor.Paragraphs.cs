@@ -722,7 +722,9 @@ static partial class DocumentEditor
             }
 
             var levels = definition.Elements<Level>()
-                .Concat(instance.Elements<LevelOverride>().Select(_ => _.Level).OfType<Level>())
+                .Concat(instance.Elements<LevelOverride>()
+                    .Select(_ => _.Level)
+                    .OfType<Level>())
                 .Select(_ => _.PreviousParagraphProperties?.Indentation)
                 .OfType<Indentation>()
                 .ToList();
@@ -742,7 +744,10 @@ static partial class DocumentEditor
                 levels =
                 [
                     .. definition.Elements<Level>()
-                        .Concat(instance.Elements<LevelOverride>().Select(_ => _.Level).OfType<Level>())
+                        .Concat(
+                            instance.Elements<LevelOverride>()
+                                .Select(_ => _.Level)
+                                .OfType<Level>())
                         .Select(_ => _.PreviousParagraphProperties?.Indentation)
                         .OfType<Indentation>()
                 ];
@@ -761,7 +766,10 @@ static partial class DocumentEditor
             }
 
             foreach (var tab in definition.Elements<Level>()
-                         .Concat(instance.Elements<LevelOverride>().Select(_ => _.Level).OfType<Level>())
+                         .Concat(
+                             instance.Elements<LevelOverride>()
+                                 .Select(_ => _.Level)
+                                 .OfType<Level>())
                          .SelectMany(_ => _.PreviousParagraphProperties?.Tabs?.Elements<DocumentFormat.OpenXml.Wordprocessing.TabStop>() ?? []))
             {
                 if (tab.Position?.Value is { } position)

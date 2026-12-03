@@ -681,7 +681,10 @@ static partial class FormulaFunctions
             return error;
         }
 
-        var numbers = values.Where(_ => _.IsNumber).Select(_ => _.Number).ToList();
+        var numbers = values
+            .Where(_ => _.IsNumber)
+            .Select(_ => _.Number)
+.ToList();
         switch (code)
         {
             case 1:

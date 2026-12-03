@@ -22,7 +22,15 @@ public class ParagraphIdTests
     {
         using var stream = new MemoryStream(docx);
         using var package = WordprocessingDocument.Open(stream, false);
-        return [.. package.MainDocumentPart!.Document!.Body!.Descendants<Paragraph>().Select(_ => _.ParagraphId?.Value)];
+        return
+        [
+            .. package
+                .MainDocumentPart!
+                .Document!
+                .Body!
+                .Descendants<Paragraph>()
+                .Select(_ => _.ParagraphId?.Value)
+        ];
     }
 
     public static List<string> Texts(byte[] docx) =>
@@ -58,7 +66,10 @@ public class ParagraphIdTests
 
         var edited = Stamped(() => Rewrite(docx, 1, Plain, Reads(T(0, "two!"))));
 
-        await Assert.That(Ids(edited).Select(_ => _ ?? "")).IsEquivalentTo(["0000000A", "0000000B"], CollectionOrdering.Matching);
+        await Assert.That(
+                Ids(edited)
+                    .Select(_ => _ ?? ""))
+            .IsEquivalentTo(["0000000A", "0000000B"], CollectionOrdering.Matching);
     }
 
     // DocumentEditor.Split puts the text before the caret in a new paragraph ahead, and the paragraph
@@ -124,7 +135,8 @@ public class ParagraphIdTests
         using var stream = new MemoryStream(edited);
         using var package = WordprocessingDocument.Open(stream, false);
         var body = package.MainDocumentPart!.Document!.Body!;
-        var rows = body.Descendants<DocumentFormat.OpenXml.Wordprocessing.TableRow>().Select(_ => _.ParagraphId?.Value).ToList();
+        var rows = body.Descendants<DocumentFormat.OpenXml.Wordprocessing.TableRow>()
+            .Select(_ => _.ParagraphId?.Value).ToList();
         await Assert.That(rows.Count).IsEqualTo(2);
         await AssertValid([.. rows, .. Ids(edited)]);
     }
@@ -157,9 +169,18 @@ public class ParagraphIdTests
         var main = package.MainDocumentPart!;
         List<string?> ids =
         [
-            .. main.Document!.Descendants<Paragraph>().Select(_ => _.ParagraphId?.Value),
-            .. main.HeaderParts.Single().Header!.Descendants<Paragraph>().Select(_ => _.ParagraphId?.Value),
-            .. main.WordprocessingCommentsPart!.Comments!.Descendants<Paragraph>().Select(_ => _.ParagraphId?.Value)
+            .. main.Document!
+                .Descendants<Paragraph>()
+                .Select(_ => _.ParagraphId?.Value),
+            .. main.HeaderParts
+                .Single()
+                .Header!
+                .Descendants<Paragraph>()
+                .Select(_ => _.ParagraphId?.Value),
+            .. main.WordprocessingCommentsPart!
+                .Comments!
+                .Descendants<Paragraph>()
+                .Select(_ => _.ParagraphId?.Value)
         ];
         await Assert.That(ids.Count).IsEqualTo(3);
         await AssertValid(ids);

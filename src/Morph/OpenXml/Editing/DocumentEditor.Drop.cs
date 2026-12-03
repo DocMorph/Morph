@@ -968,7 +968,11 @@ static partial class DocumentEditor
                     })
                 {
                     var runs = RunsOf(unit);
-                    var height = Stories().SelectMany(_ => _.Descendants<Wp.Anchor>()).Select(_ => _.RelativeHeight?.Value ?? 0).DefaultIfEmpty(251658239u).Max();
+                    var height = Stories()
+                        .SelectMany(_ => _.Descendants<Wp.Anchor>())
+                        .Select(_ => _.RelativeHeight?.Value ?? 0)
+                        .DefaultIfEmpty(251658239u)
+                        .Max();
                     foreach (var run in runs)
                     {
                         var copy = (OoxmlRun) run.CloneNode(true);

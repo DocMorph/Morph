@@ -66,6 +66,8 @@ sealed class SharedStrings
             return single;
         }
 
-        return string.Concat(item.Elements<S.Run>().Select(_ => _.Text?.Text ?? string.Empty));
+        return string.Concat(
+            item.Elements<S.Run>()
+                .Select(_ => _.Text?.Text ?? string.Empty));
     }
 }

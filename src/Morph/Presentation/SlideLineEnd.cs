@@ -95,7 +95,8 @@ sealed class SlideLineEnd
                 (0, 0),
                 .. end,
                 (2 * miter, 0),
-                .. end.Reverse().Select(_ => (_.Back, -_.Across))
+                .. end.Reverse()
+                    .Select(_ => (_.Back, -_.Across))
             ],
             miter);
     }

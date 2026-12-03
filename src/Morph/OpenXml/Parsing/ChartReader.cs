@@ -464,11 +464,23 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
         });
         // A title with no text of its own reads as its one series' name, or as Office's placeholder
         // "Chart Title" over several series, which PowerPoint, Word and Excel all draw.
-        var content = rich != null
-            ? string.Join('\n', rich.Elements().Where(_ => _.LocalName == "p").Select(_ => string.Concat(_.Descendants<A.Text>().Select(_ => _.Text))))
-            : series.Count == 1
+        string? content;
+        if (rich == null)
+        {
+            content = series.Count == 1
                 ? series[0].Name
                 : "Chart Title";
+        }
+        else
+        {
+            content = string.Join(
+                '\n',
+                rich.Elements()
+                    .Where(_ => _.LocalName == "p")
+                    .Select(_ => string.Concat(_.Descendants<A.Text>()
+                        .Select(_ => _.Text))));
+        }
+
         if (string.IsNullOrWhiteSpace(content))
         {
             return null;
@@ -583,7 +595,11 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
 
         var cache = categories.Descendants().FirstOrDefault(_ => _.LocalName is "numCache" or "numLit");
         var format = Localize(Child(cache, "formatCode")?.InnerText);
-        return [.. Numbers(categories).Select(_ => _ is { } number ? NumberFormat.Format(number, format, dateSystem).Text : "")];
+        return
+        [
+            .. Numbers(categories)
+                .Select(_ => _ is { } number ? NumberFormat.Format(number, format, dateSystem).Text : "")
+        ];
     }
 
     static List<string> CachedStrings(OpenXmlElement holder)
@@ -659,7 +675,9 @@ sealed class ChartReader(ThemeColors? themeColors, ThemeFonts? themeFonts, Cultu
         {
             "val" => Enumerable.Range(0, values.Count).Where(_ => values[_] is { } value && value < (splitPosition ?? 0)).ToList(),
             "percent" => Enumerable.Range(0, values.Count).Where(_ => values[_] is { } value && total > 0 && value / total * 100 < (splitPosition ?? 0)).ToList(),
-            "cust" => (Child(plot, "custSplit")?.Elements().Where(_ => _.LocalName == "secondPiePt").Select(_ => (int) (Value(_) ?? -1)) ?? [])
+            "cust" => (Child(plot, "custSplit")?.Elements()
+                    .Where(_ => _.LocalName == "secondPiePt")
+                    .Select(_ => (int) (Value(_) ?? -1)) ?? [])
                 .Where(_ => _ >= 0 && _ < values.Count)
                 .Order()
                 .ToList(),

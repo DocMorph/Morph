@@ -970,7 +970,9 @@ sealed partial class DocumentParser
                     if (simpleKind != PageFieldKind.None)
                     {
                         var firstResultRun = simpleField.Descendants<OoxmlRun>().FirstOrDefault();
-                        var cachedText = string.Concat(simpleField.Descendants<Text>().Select(_ => _.Text));
+                        var cachedText = string.Concat(
+                            simpleField.Descendants<Text>()
+                                .Select(_ => _.Text));
                         runs.Add(
                             new()
                             {

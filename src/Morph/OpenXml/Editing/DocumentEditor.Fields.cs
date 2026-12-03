@@ -252,7 +252,11 @@ static partial class DocumentEditor
                     Val = "TOCHeading"
                 }),
                 new OoxmlRun(new Text("Contents")));
-            var ids = Stories().SelectMany(_ => _.Descendants<SdtId>()).Select(_ => _.Val?.Value ?? 0).DefaultIfEmpty(0).Max();
+            var ids = Stories()
+                .SelectMany(_ => _.Descendants<SdtId>())
+                .Select(_ => _.Val?.Value ?? 0)
+                .DefaultIfEmpty(0)
+                .Max();
             var block = new SdtBlock(
                 new SdtProperties(
                     new SdtId

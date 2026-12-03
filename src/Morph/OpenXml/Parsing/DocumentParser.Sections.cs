@@ -240,7 +240,9 @@ sealed partial class DocumentParser
             }
 
             var id = idLong.ToString();
-            var text = string.Concat(note.Descendants<Text>().Select(_ => _.Text));
+            var text = string.Concat(
+                note.Descendants<Text>()
+                    .Select(_ => _.Text));
             result.Add(make(id, text, ParseNoteBody(note, mainPart, CitationNumber(citations, id), format)));
         }
 
@@ -360,7 +362,13 @@ sealed partial class DocumentParser
                     Initials = ooxmlComment.Initials?.Value,
                     FontFamily = CommentFont(ooxmlComment, mainPart),
                     Text = text,
-                    Paragraphs = [.. ooxmlComment.Elements<Paragraph>().Select(_ => string.Concat(_.Descendants<Text>().Select(text => text.Text)))],
+                    Paragraphs =
+                    [
+                        .. ooxmlComment.Elements<Paragraph>()
+                            .Select(_ => string.Concat(
+                                _.Descendants<Text>()
+                                    .Select(text => text.Text)))
+                    ],
                     Number = numberByCommentId.TryGetValue(id, out var number) ? number : null,
                     Date = date,
                     AnchorParagraphIndex = anchor

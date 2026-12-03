@@ -193,7 +193,11 @@ public class MergeTests
         var theirs = Typed(original, cells[3].Ordinal, "last");
         var merged = await Merged(DocumentMerge.Merge(original, mine, theirs));
 
-        var texts = DocumentOutline.Read(merged).Paragraphs.Where(_ => _.InTable).Select(_ => string.Concat(_.Units.Select(unit => unit.Text))).ToList();
+        var texts = DocumentOutline.Read(merged)
+            .Paragraphs
+            .Where(_ => _.InTable)
+            .Select(_ => string.Concat(_.Units.Select(unit => unit.Text)))
+            .ToList();
         await Assert.That(texts).IsEquivalentTo(["first", "", "", "last"], CollectionOrdering.Matching);
     }
 
@@ -278,7 +282,11 @@ public class MergeTests
             })
             .ToList();
         await Assert.That(embedded).IsEquivalentTo([5L, 6L]);
-        var drawings = main.Document.Descendants<DocumentFormat.OpenXml.Drawing.Wordprocessing.DocProperties>().Select(_ => _.Id!.Value).ToList();
+        var drawings = main
+            .Document
+            .Descendants<DocumentFormat.OpenXml.Drawing.Wordprocessing.DocProperties>()
+            .Select(_ => _.Id!.Value)
+            .ToList();
         await Assert.That(drawings.Distinct().Count()).IsEqualTo(2);
     }
 

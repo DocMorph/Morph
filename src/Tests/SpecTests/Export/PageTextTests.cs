@@ -112,7 +112,10 @@ public class PageTextTests
     [Test]
     public async Task ABookmarkIsOnThePageItsTextIsOn()
     {
-        var paragraphs = Enumerable.Range(0, 120).Select(_ => Paragraph($"Paragraph {_}")).ToArray();
+        var paragraphs = Enumerable
+            .Range(0, 120)
+            .Select(_ => Paragraph($"Paragraph {_}"))
+            .ToArray();
         paragraphs[119].Append(
             new W.BookmarkStart
             {

@@ -220,7 +220,10 @@ static partial class DocumentEditor
                 return;
             }
 
-            var heights = Stories().SelectMany(_ => _.Descendants<Wp.Anchor>()).Select(_ => _.RelativeHeight?.Value ?? 0).DefaultIfEmpty(251658239u).Max();
+            var heights = Stories()
+                .SelectMany(_ => _.Descendants<Wp.Anchor>())
+                .Select(_ => _.RelativeHeight?.Value ?? 0).DefaultIfEmpty(251658239u)
+                .Max();
             var floating = new Wp.Anchor
             {
                 DistanceFromTop = 0,

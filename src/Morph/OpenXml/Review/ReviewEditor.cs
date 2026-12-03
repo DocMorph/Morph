@@ -1030,7 +1030,8 @@ static class ReviewEditor
     static string NextCommentId(MainDocumentPart main)
     {
         var highest = -1L;
-        var ids = (main.WordprocessingCommentsPart?.Comments?.Elements<OoxmlComment>().Select(_ => _.Id?.Value) ?? [])
+        var ids = (main.WordprocessingCommentsPart?.Comments?.Elements<OoxmlComment>()
+                .Select(_ => _.Id?.Value) ?? [])
             .Concat(main.Document!.Descendants().Select(MarkId));
         foreach (var id in ids)
         {
@@ -1047,14 +1048,16 @@ static class ReviewEditor
     // comment's id rather than drawn at random, so the same edit to the same file writes the same bytes.
     static string NextParagraphId(Comments comments, string? commentId) =>
         NextHexId(
-            comments.Descendants<Paragraph>().Select(_ => _.ParagraphId?.Value),
+            comments.Descendants<Paragraph>()
+                .Select(_ => _.ParagraphId?.Value),
             commentId,
             0x10000000L);
 
     // A durable id has a paragraph id's form, and the same bound.
     static string NextDurableId(W16Cid.CommentsIds ids, W16Cex.CommentsExtensible extensible, string? commentId) =>
         NextHexId(
-            ids.Elements<W16Cid.CommentId>().Select(_ => _.DurableId?.Value)
+            ids.Elements<W16Cid.CommentId>()
+                .Select(_ => _.DurableId?.Value)
                 .Concat(extensible.Elements<W16Cex.CommentExtensible>().Select(_ => _.DurableId?.Value)),
             commentId,
             0x20000000L);

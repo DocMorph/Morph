@@ -50,7 +50,10 @@ public partial class TableFormatTests
     private static partial Regex Text();
 
     static string Rows(byte[] docx) =>
-        string.Join(" / ", Regex.Matches(Compact(docx), "<w:tr>.*?</w:tr>").Select(_ => string.Concat(Regex.Matches(_.Value, "<p:([^>]*)>").Select(paragraph => $"[{paragraph.Groups[1].Value}]"))));
+        string.Join(
+            " / ",
+            Regex.Matches(Compact(docx), "<w:tr>.*?</w:tr>")
+                .Select(_ => string.Concat(Regex.Matches(_.Value, "<p:([^>]*)>").Select(paragraph => $"[{paragraph.Groups[1].Value}]"))));
 
     // Borders
 

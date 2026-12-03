@@ -735,8 +735,11 @@ sealed partial class DocumentParser(string? defaultFont = null, bool? useLetterP
         static TrackedChange BuildChange(string id, string? author, DateTime? date, TrackedChangeType type, OpenXmlElement element)
         {
             // DeletedText (w:delText) is the deleted content; Text (w:t) is the regular variant under InsertedRun.
-            var text = string.Concat(element.Descendants<Text>().Select(_ => _.Text)
-                .Concat(element.Descendants<DeletedText>().Select(_ => _.Text)));
+            var text = string.Concat(element.Descendants<Text>()
+                .Select(_ => _.Text)
+                .Concat(
+                    element.Descendants<DeletedText>()
+                        .Select(_ => _.Text)));
 
             return new()
             {

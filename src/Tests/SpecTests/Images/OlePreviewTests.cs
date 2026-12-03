@@ -76,7 +76,10 @@ public class OlePreviewTests
         await Assert.That(chart.BehindText).IsFalse();
 
         // The chart's labels, standing on the white of the filled shape.
-        var texts = chart.Metafile!.Items.OfType<MetafileText>().Select(_ => _.Text).ToList();
+        var texts = chart.Metafile!.Items
+            .OfType<MetafileText>()
+            .Select(_ => _.Text)
+            .ToList();
         await Assert.That(texts).Contains("Row 1");
         await Assert.That(texts).Contains("Column 3");
         await Assert.That(chart.Metafile.Items[0] is MetafilePath {FillHex: "FFFFFF", LineHex: null}).IsTrue();

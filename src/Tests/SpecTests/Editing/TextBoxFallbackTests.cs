@@ -11,7 +11,13 @@ public class TextBoxFallbackTests
         File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "text-box.docx"));
 
     static string Reads(byte[] docx, int paragraph) =>
-        string.Concat(DocumentOutline.Read(docx).Paragraphs[paragraph].Units.Where(_ => _.Editable).Select(_ => _.Text));
+        string.Concat(
+            DocumentOutline
+                .Read(docx)
+                .Paragraphs[paragraph]
+                .Units
+                .Where(_ => _.Editable)
+                .Select(_ => _.Text));
 
     [Test]
     public async Task TypingInTheBox_IsCopiedToItsFallback()

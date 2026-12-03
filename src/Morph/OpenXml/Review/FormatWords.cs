@@ -181,7 +181,8 @@ sealed class FormatWords
     static string Shown(string name) =>
         name.Any(char.IsUpper)
             ? name
-            : string.Join(' ', name.Split(' ').Select(_ => _.Length > 0 ? char.ToUpperInvariant(_[0]) + _[1..] : _));
+            : string.Join(' ', name.Split(' ')
+                .Select(_ => _.Length > 0 ? char.ToUpperInvariant(_[0]) + _[1..] : _));
 
     /// <summary>What a <c>w:rPrChange</c> or <c>w:pPrChange</c> changed; null for anything else, or when it says nothing Word would.</summary>
     public string? Describe(OpenXmlElement change)

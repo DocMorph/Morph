@@ -108,7 +108,9 @@ static partial class DocumentEditor
         // separator, its result after.
         static IEnumerable<OpenXmlElement> Complex(SimpleField simple)
         {
-            var result = simple.Elements<OoxmlRun>().Select(_ => (OoxmlRun) _.CloneNode(true)).ToList();
+            var result = simple.Elements<OoxmlRun>()
+                .Select(_ => (OoxmlRun) _.CloneNode(true))
+                .ToList();
             var look = result.FirstOrDefault()?.RunProperties;
 
             OoxmlRun Holding(OpenXmlElement child)

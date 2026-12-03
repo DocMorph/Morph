@@ -49,13 +49,17 @@ static partial class DocumentEditor
             OoxmlRun? run = null;
             if (at is { } place)
             {
-                run = SourceRuns.IndexAll(Stories()).FirstOrDefault(_ => _.Value == place.Run).Key;
+                run = SourceRuns.IndexAll(Stories())
+                    .FirstOrDefault(_ => _.Value == place.Run).Key;
             }
 
-            run ??= paragraph.Descendants<OoxmlRun>().FirstOrDefault(_ => _.GetFirstChild<Text>() != null);
+            run ??= paragraph.Descendants<OoxmlRun>()
+                .FirstOrDefault(_ => _.GetFirstChild<Text>() != null);
 
             var characters = new OoxmlRunProperties(
-                (run?.RunProperties?.ChildElements ?? []).Where(Painted).Select(_ => _.CloneNode(true)));
+                (run?.RunProperties?.ChildElements ?? [])
+                .Where(Painted)
+                .Select(_ => _.CloneNode(true)));
             var paragraphs = new OoxmlParagraphProperties(
                 (paragraph.ParagraphProperties?.ChildElements ?? [])
                 .Where(_ => _ is not (SectionProperties or ParagraphPropertiesChange or ParagraphMarkRunProperties))

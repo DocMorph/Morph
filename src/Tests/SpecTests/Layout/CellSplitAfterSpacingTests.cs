@@ -21,7 +21,9 @@ public class CellSplitAfterSpacingTests
         };
         var contentBottom = (float) (page.HeightPoints - page.MarginBottom);
 
-        var paragraphs = Enumerable.Range(1, 40).Select(_ => Paragraph($"line {_}", after)).ToList<DocumentElement>();
+        var paragraphs = Enumerable.Range(1, 40)
+            .Select(_ => Paragraph($"line {_}", after))
+            .ToList<DocumentElement>();
         var table = new TableElement
         {
             Rows =

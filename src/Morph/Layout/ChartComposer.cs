@@ -1006,7 +1006,10 @@ sealed partial class ChartComposer(
     // A circle of the given radius in the unit square, centred in it, as a polygon of so many sides: a
     // marker's few points need fewer than a bubble.
     static IReadOnlyList<(double X, double Y)> Circle(double radius, int sides = 48) =>
-        [.. Enumerable.Range(0, sides).Select(_ => (0.5 + radius * Math.Sin(_ * 2 * Math.PI / sides), 0.5 - radius * Math.Cos(_ * 2 * Math.PI / sides)))];
+    [
+        .. Enumerable.Range(0, sides)
+            .Select(_ => (0.5 + radius * Math.Sin(_ * 2 * Math.PI / sides), 0.5 - radius * Math.Cos(_ * 2 * Math.PI / sides)))
+    ];
 
     // A radar chart: the categories are spokes clockwise from twelve o'clock, each value a distance out
     // along its spoke, with the value axis's labels up the first spoke and its gridlines a web of

@@ -458,7 +458,10 @@ static class MetafileReader
 
             // Points from offset on: count of them, 32-bit or 16-bit pairs.
             List<(double X, double Y)> Points(int offset, int count, bool small) =>
-                [.. Enumerable.Range(0, count).Select(_ => small ? (I16(offset + _ * 4), I16(offset + _ * 4 + 2)) : ((double) I32(offset + _ * 8), (double) I32(offset + _ * 8 + 4)))];
+            [
+                .. Enumerable.Range(0, count)
+                    .Select(_ => small ? (I16(offset + _ * 4), I16(offset + _ * 4 + 2)) : ((double) I32(offset + _ * 8), (double) I32(offset + _ * 8 + 4)))
+            ];
 
             switch (type)
             {
@@ -595,7 +598,9 @@ static class MetafileReader
                 {
                     var small = type is 90 or 91;
                     var polygons = (int) U32(24);
-                    var counts = Enumerable.Range(0, polygons).Select(_ => (int) U32(32 + _ * 4)).ToList();
+                    var counts = Enumerable.Range(0, polygons)
+                        .Select(_ => (int) U32(32 + _ * 4))
+                        .ToList();
                     var pointsAt = 32 + polygons * 4;
                     var figures = new List<List<(double X, double Y)>>();
                     foreach (var count in counts)
@@ -783,7 +788,10 @@ static class MetafileReader
             uint U32(int offset) => BitConverter.ToUInt32(data, at + offset);
 
             List<(double X, double Y)> Points(int offset, int count) =>
-                [.. Enumerable.Range(0, count).Select(_ => ((double) I16(offset + _ * 4), (double) I16(offset + _ * 4 + 2)))];
+            [
+                .. Enumerable.Range(0, count)
+                    .Select(_ => ((double) I16(offset + _ * 4), (double) I16(offset + _ * 4 + 2)))
+            ];
 
             switch (function)
             {

@@ -482,7 +482,10 @@ static partial class WorkbookEditor
                 }
             }
 
-            var next = Math.Max(163u, numbering.Elements<S.NumberingFormat>().Select(_ => _.NumberFormatId?.Value ?? 0).DefaultIfEmpty(0u).Max()) + 1;
+            var next = Math.Max(
+                163u,
+                numbering.Elements<S.NumberingFormat>()
+                    .Select(_ => _.NumberFormatId?.Value ?? 0).DefaultIfEmpty(0u).Max()) + 1;
             numbering.AppendChild(new S.NumberingFormat
             {
                 NumberFormatId = next,

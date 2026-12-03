@@ -80,7 +80,8 @@ static partial class WorkbookEditor
                 return;
             }
 
-            var others = sheets.Where(_ => !ReferenceEquals(_, target)).Select(_ => _.Name?.Value ?? string.Empty);
+            var others = sheets.Where(_ => !ReferenceEquals(_, target))
+                .Select(_ => _.Name?.Value ?? string.Empty);
             if (SheetNames.Problem(name, others) is { } problem)
             {
                 throw new InvalidOperationException(problem);

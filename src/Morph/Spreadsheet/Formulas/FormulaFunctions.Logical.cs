@@ -200,7 +200,9 @@ static partial class FormulaFunctions
             IEnumerable<FormulaValue> values;
             if (raw.IsReference)
             {
-                values = args.Evaluator.Cells(raw.Area).Select(_ => _.Value).Where(_ => _.IsBoolean || _.IsNumber || _.IsError);
+                values = args.Evaluator.Cells(raw.Area)
+                    .Select(_ => _.Value)
+                    .Where(_ => _.IsBoolean || _.IsNumber || _.IsError);
             }
             else if (raw.IsArray)
             {

@@ -29,7 +29,11 @@ public class MetafileReaderTests
         await Assert.That(texts).Contains("12");
 
         // Its three series' bars are filled in their own colours.
-        var fills = drawing.Items.OfType<MetafilePath>().Select(_ => _.FillHex).OfType<string>().ToHashSet();
+        var fills = drawing.Items
+            .OfType<MetafilePath>()
+            .Select(_ => _.FillHex)
+            .OfType<string>()
+            .ToHashSet();
         await Assert.That(fills).Contains("004586");
         await Assert.That(fills).Contains("FF420E");
         await Assert.That(fills).Contains("FFD320");

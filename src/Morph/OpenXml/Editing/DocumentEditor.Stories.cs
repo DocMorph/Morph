@@ -128,7 +128,10 @@ static partial class DocumentEditor
             Define($"{kind}Reference");
             Define($"{kind}Text");
             var notes = Notes(endnote);
-            var id = notes.Elements<FootnoteEndnoteType>().Select(_ => _.Id?.Value ?? 0).DefaultIfEmpty(0).Max() + 1;
+            var id = notes.Elements<FootnoteEndnoteType>()
+                .Select(_ => _.Id?.Value ?? 0)
+                .DefaultIfEmpty(0)
+                .Max() + 1;
             if (id < 1)
             {
                 id = 1;
