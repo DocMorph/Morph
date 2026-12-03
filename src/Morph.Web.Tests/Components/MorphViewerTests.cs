@@ -339,7 +339,7 @@ public class MorphViewerTests : BunitTestContext
         var cut = Render<MorphViewer>();
 
         var opening = cut.InvokeAsync(() => cut.Instance.OpenAsync([1, 2, 3], "broken.docx", Sample.FontDirectory));
-        cut.WaitForState(() => controller.Invocations["painted"].Count == 1);
+        await cut.WaitForStateAsync(() => controller.Invocations["painted"].Count == 1);
 
         await Assert.That(cut.Find(".progress-label").TextContent).Contains("Opening Word document…");
         await Assert.That(cut.FindAll(".viewer-empty")).IsEmpty();
