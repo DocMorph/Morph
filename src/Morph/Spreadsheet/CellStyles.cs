@@ -74,6 +74,7 @@ sealed class CellStyles
             HorizontalAlignment = MapHorizontal(format.Alignment?.Horizontal?.Value),
             VerticalAlignment = MapVertical(format.Alignment?.Vertical?.Value),
             WrapText = format.Alignment?.WrapText?.Value == true,
+            ShrinkToFit = format.Alignment?.ShrinkToFit?.Value == true,
             IndentLevel = (int) (format.Alignment?.Indent?.Value ?? 0)
         };
     }
@@ -342,6 +343,12 @@ sealed record CellStyle
     public TextAlignment? HorizontalAlignment { get; init; }
     public CellVerticalAlignment VerticalAlignment { get; init; } = CellVerticalAlignment.Bottom;
     public bool WrapText { get; init; }
+
+    /// <summary>
+    /// Whether the cell's text shrinks to its width. Excel shrinks a number that does not fit rather
+    /// than filling the cell with <c>#</c>; the shrinking itself is not drawn.
+    /// </summary>
+    public bool ShrinkToFit { get; init; }
     public int IndentLevel { get; init; }
 
     /// <summary>The effective format code: a custom one if present, else the builtin for the id.</summary>

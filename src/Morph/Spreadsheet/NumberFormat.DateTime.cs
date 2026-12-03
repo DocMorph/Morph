@@ -22,30 +22,27 @@ static partial class NumberFormat
     static readonly string[] longDays =
         ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-    /// <summary>
-    /// What Excel shows for a date it cannot: a negative one in the 1900 system, or one past
-    /// 9999-12-31. Excel fills the cell with <c>#</c>, as many as its width holds; this is the run a
-    /// column of the default width holds.
-    /// </summary>
-    const string unshowableDate = "########";
-
+    // A date Excel cannot show — a negative one in the 1900 system, or one past 9999-12-31 — fills
+    // its cell with # (HashFill), as many as the cell's width holds.
     static string FormatDateTime(double serial, string body, DateSystem dateSystem)
     {
+        var limit = ExcelSerials.MaxSerial(dateSystem) + 1;
         if (serial < 0)
         {
             // The 1904 system shows a negative date or time with a minus sign, which is why a sheet
             // that has to show negative times is switched to it; the 1900 system cannot show one.
-            if (dateSystem == DateSystem.From1904)
+            if (dateSystem == DateSystem.From1904 &&
+                -serial < limit)
             {
                 return "-" + FormatDateTime(-serial, body, dateSystem);
             }
 
-            return unshowableDate;
+            return HashFill;
         }
 
-        if (serial >= ExcelSerials.MaxSerial(dateSystem) + 1)
+        if (serial >= limit)
         {
-            return unshowableDate;
+            return HashFill;
         }
 
         var fractionDigits = SecondFractionDigits(body);
