@@ -607,11 +607,38 @@ crashes decoding them ([dotnet/runtime#136351](https://github.com/dotnet/runtime
 internal SDK setting; if that stops working, the publish fails with a build error rather than the app at
 runtime.
 
+With `RunAOTCompilation` in the project file, every build needs the workload, not only a publish: the tests'
+too. It has to be in the SDK that builds. An SDK that a CI step installs into a folder of its own has
+none, whatever the machine's own .NET has, and the build fails with NETSDK1147. That covers Azure
+Pipelines' `UseDotNet`, which installs into the agent's tool cache, and `actions/setup-dotnet` with
+`DOTNET_INSTALL_DIR`. Install the workload after that step, as `.github/workflows/deploy-blazor.yml` does.
+
 What it is worth: on morph.papyrine.org an edit to an 18-page document is back in 0.53 s rather than
-2.5 s, for a download of 33.5 MB rather than 10.5 MB (gzip), a 15–25 minute publish, and a
-`dotnet.native.wasm` that changes with every change to the code. Leaving ImageSharp interpreted to save
-size does not pay: calls between compiled and interpreted code make ImageSharp 2.7x slower than an
-interpreted build. See `src/Morph.Web/README.md`.
+2.5 s. It costs a bigger download, a 15–25 minute publish, and a `dotnet.native.wasm` that changes with
+every change to the code.
+
+The same targets also decide what AOT leaves interpreted. Compiled whole, `dotnet.native.wasm` was 113 MB
+(28 MB gzip), and WebKit could not boot it on an iPhone. So the rooted libraries stay interpreted, except
+the two an edit spends its time in, DocumentFormat.OpenXml.Framework and SixLabors.Fonts. That gives 41 MB
+(12.6 MB gzip), with an 18-page document's edits as fast as compiling everything. Interpreted code is
+slower where it is hot: calls between compiled and interpreted code make ImageSharp 2.7x slower than an
+interpreted build, so a document with pictures hands in an edit in 440 ms rather than 265. The list and
+its measurements are in `build/Morph.Blazor.targets`; see also `src/Morph.Web/README.md`.
+
+That size is the compiled code, and the SDK's size settings barely move it. Measured on an editing app's
+publish (Release, which already compiles with `-Oz`), `-p:EmccLinkOptimizationFlag=-Oz
+-p:WasmBitcodeCompileOptimizationFlag=-Oz` saved 8.5 KB of the 41 MB, and `TrimMode=full` saved 0.95 MB.
+The rooted libraries stay whole either way.
+
+Serve `.wasm` compressed. Chromium's HTTP cache won't keep an entry the size of the uncompressed runtime.
+From a host that sends `.wasm` as it is, as IIS does unless `application/wasm` is among its compression
+types, the browser downloads all 41 MB on every visit, even though the runtime's fingerprinted URL hasn't
+changed. Compressed, the browser stores it as it arrives: 12.6 MB gzip, 8.1 MB brotli. The limit is a
+share of each browser's cache size, so it varies by machine. GitHub Pages serves gzip, so morph.papyrine.org
+isn't affected. Where the host can't compress, keep the runtime in Cache Storage yourself. Start Blazor
+with `autostart="false"` and return the runtime from `loadBootResource` for `dotnetwasm`;
+[dotnet/runtime#138636](https://github.com/dotnet/runtime/issues/138636) has the script. (.NET 10 removed
+the cache the runtime used to keep there.)
 
 ## Backends
 

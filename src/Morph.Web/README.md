@@ -148,13 +148,20 @@ What it buys and costs, measured 2026-10-23 with pages drawn as SVG:
 | a visit with everything cached | 0.6 s | 1.3 s |
 | publish | ~1 min | 15–25 min |
 
-AOT compiles all of the app's code into `dotnet.native.wasm`, so any change to it gives that file a new
-fingerprint and a returning visitor downloads it again after each deploy. Interpreting only the
-libraries the editor does not need (ImageSharp, AngleSharp) was tried: it saved 4 MB of the 23 and made
-everything ImageSharp draws 2.7x slower than the interpreted build, so all of the app is compiled. The
-workaround AOT needs (SixLabors.Fonts' calling-convention attributes
-trimmed for a Mono compiler bug) lives in `Morph.Blazor/build/Morph.Blazor.targets`, where it also reaches
-any other app that AOT-compiles the package. Turning AOT off is deleting the property from the publish line.
+The table was measured with all of the app compiled. Since 2026-10-25 it is not (see below), so the AOT
+download is smaller than shown. Of the AOT timings, only the edit has been measured since: it matches.
+
+AOT compiles the app's code into `dotnet.native.wasm`, so any change to it gives that file a new fingerprint
+and a returning visitor downloads it again after each deploy. Compiled whole, the file was 113 MB (28 MB
+gzip), and WebKit's page process peaked at about 1 GB booting it, so on an iPhone the app never started.
+`Morph.Blazor/build/Morph.Blazor.targets` now leaves the rooted libraries interpreted, except
+DocumentFormat.OpenXml.Framework and SixLabors.Fonts, which an edit spends its time in. That gives 41 MB
+(12.6 MB gzip), booting at about 530 MB. Interpreted code is slower where it is hot. Interpreting ImageSharp
+made everything it draws 2.7x slower than the interpreted build, so the sample now hands in an edit in
+440 ms rather than 265. The business plan's edits match the all-compiled build. The workaround AOT needs
+(SixLabors.Fonts' calling-convention attributes trimmed for a Mono compiler bug) lives in the same targets.
+Like the interpreted list, it reaches any other app that AOT-compiles the package. Turning AOT off is
+deleting the property from the publish line.
 
 An AOT publish run locally leaves its assemblies, IL stripped, in `obj/Release`, and the next interpreted
 publish (`dotnet build src/Morph.Web.Tests -c Release`) reuses them: the app it serves then never starts.
