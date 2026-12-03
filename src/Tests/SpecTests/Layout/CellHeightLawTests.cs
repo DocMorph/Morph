@@ -6,7 +6,7 @@
 /// </summary>
 public class CellHeightLawTests
 {
-    static readonly PageSettings page = new() { WidthPoints = 400, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new() {WidthPoints = 400, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20};
 
     [Test]
     public async Task An_at_least_floor_is_the_content_box_with_both_margins_outside_it()
@@ -135,13 +135,13 @@ public class CellHeightLawTests
             .Layout([table], page).Pages[0].Items.OfType<PlacedTableRow>().ToList();
 
     static TableElement Table(List<TableRow> rows, List<double> widths) =>
-        new() { Rows = rows, Properties = new() { GridColumnWidths = widths } };
+        new() {Rows = rows, Properties = new() {GridColumnWidths = widths}};
 
     static TableRow Row(List<TableCell> cells, double? height = null, bool exact = false) =>
-        new() { HeightPoints = height, IsExactHeight = exact, Cells = cells };
+        new() {HeightPoints = height, IsExactHeight = exact, Cells = cells};
 
     static TableCell Cell(List<DocumentElement> content, CellSpacing? padding, CellVerticalAlignment alignment = CellVerticalAlignment.Top, double top = 0, double bottom = 0, VerticalMergeType merge = VerticalMergeType.None) =>
-        new() { Properties = new() { Padding = padding, VerticalAlignment = alignment, Borders = Edges(top, bottom), VerticalMerge = merge }, Content = content };
+        new() {Properties = new() {Padding = padding, VerticalAlignment = alignment, Borders = Edges(top, bottom), VerticalMerge = merge}, Content = content};
 
     // A w:tcBorders declaring only the given top and bottom edges, or none.
     static CellBorders? Edges(double top, double bottom)
@@ -154,8 +154,8 @@ public class CellHeightLawTests
 
         return new()
         {
-            Top = top > 0 ? new() { IsVisible = true, WidthPoints = top } : BorderEdge.None,
-            Bottom = bottom > 0 ? new() { IsVisible = true, WidthPoints = bottom } : BorderEdge.None,
+            Top = top > 0 ? new() {IsVisible = true, WidthPoints = top} : BorderEdge.None,
+            Bottom = bottom > 0 ? new() {IsVisible = true, WidthPoints = bottom} : BorderEdge.None,
             Declared = (top > 0 ? BorderSides.Top : 0) | (bottom > 0 ? BorderSides.Bottom : 0)
         };
     }
@@ -170,12 +170,27 @@ public class CellHeightLawTests
     {
         Runs = [],
         IsCollapsedCellMark = true,
-        Properties = new() { SpacingBeforePoints = 30, SpacingAfterPoints = 40, LineSpacingMultiplier = 1 }
+        Properties = new() {SpacingBeforePoints = 30, SpacingAfterPoints = 40, LineSpacingMultiplier = 1}
     };
 
     static ParagraphElement Paragraph(string text) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
-        Properties = new() { SpacingAfterPoints = 0, LineSpacingMultiplier = 1 }
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
+        Properties = new()
+        {
+            SpacingAfterPoints = 0,
+            LineSpacingMultiplier = 1
+        }
     };
 }

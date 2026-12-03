@@ -16,25 +16,22 @@
 /// </summary>
 sealed class ConditionalFormats
 {
-    readonly List<(SheetRange Range, List<Rule> Rules)> blocks = [];
-    readonly S.Stylesheet? stylesheet;
-    readonly ThemeColors? themeColors;
-    readonly DateSystem dateSystem;
-    readonly Func<(FormulaWorkbook Book, int Sheet)?>? formulas;
+    List<(SheetRange Range, List<Rule> Rules)> blocks = [];
+    S.Stylesheet? stylesheet;
+    ThemeColors? themeColors;
+    Func<(FormulaWorkbook Book, int Sheet)?>? formulas;
     (FormulaWorkbook Book, int Sheet)? context;
     bool contextRead;
 
     /// <param name="worksheet">The sheet whose rules and cached values are read.</param>
     /// <param name="stylesheet">The workbook's styles, for the rules' differential formats.</param>
     /// <param name="themeColors">The theme, for the rules' theme colours.</param>
-    /// <param name="dateSystem">The workbook's date system, for the serial of a <c>t="d"</c> cell's date.</param>
     /// <param name="formulas">The workbook's formula engine and this sheet's index in it, asked for
     /// only when a cell is under an expression rule; null leaves expression rules unapplied.</param>
-    public ConditionalFormats(S.Worksheet worksheet, S.Stylesheet? stylesheet, ThemeColors? themeColors, DateSystem dateSystem, Func<(FormulaWorkbook Book, int Sheet)?>? formulas = null)
+    public ConditionalFormats(S.Worksheet worksheet, S.Stylesheet? stylesheet, ThemeColors? themeColors, Func<(FormulaWorkbook Book, int Sheet)?>? formulas = null)
     {
         this.stylesheet = stylesheet;
         this.themeColors = themeColors;
-        this.dateSystem = dateSystem;
         this.formulas = formulas;
         ParseIconSets(worksheet);
 
@@ -137,7 +134,7 @@ sealed class ConditionalFormats
                 ? length
                 : fallback;
 
-        var numbers = Numbers(worksheet, ranges, dateSystem);
+        var numbers = Numbers(worksheet, ranges);
         var low = End(ends[0], numbers, true);
         var high = End(ends[1], numbers, false);
         if (low is not { } min || high is not { } max)
@@ -165,7 +162,7 @@ sealed class ConditionalFormats
     }
 
     /// <summary>The cached numbers of the cells in <paramref name="ranges"/>.</summary>
-    static List<double> Numbers(S.Worksheet worksheet, SheetRange[] ranges, DateSystem dateSystem)
+    static List<double> Numbers(S.Worksheet worksheet, SheetRange[] ranges)
     {
         List<double> numbers = [];
         foreach (var row in worksheet.GetFirstChild<S.SheetData>()?.Elements<S.Row>() ?? [])
@@ -253,7 +250,7 @@ sealed class ConditionalFormats
             }
 
             var name = Attribute(set, "iconSet") ?? "3TrafficLights1";
-            var numbers = Numbers(worksheet, ranges, dateSystem);
+            var numbers = Numbers(worksheet, ranges);
             List<(double, bool)> thresholds = [];
             foreach (var end in set.ChildElements.Where(_ => _.LocalName == "cfvo"))
             {
@@ -504,7 +501,7 @@ sealed class ConditionalFormats
         }
 
         var colors = scale.Elements<S.Color>().Select(Resolve).ToArray();
-        var numbers = Numbers(worksheet, ranges, dateSystem);
+        var numbers = Numbers(worksheet, ranges);
         numbers.Sort();
         var values = scale.Elements<S.ConditionalFormatValueObject>()
             .Select(_ =>

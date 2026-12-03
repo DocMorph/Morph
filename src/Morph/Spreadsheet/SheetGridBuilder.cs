@@ -703,13 +703,23 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         }
         else
         {
-            runs = [new() { Text = text, Properties = properties }];
+            runs =
+            [
+                new()
+                {
+                    Text = text,
+                    Properties = properties
+                }
+            ];
         }
 
         // shrinkToFit: Excel sets text wider than the cell smaller until it fits, rather than running it
         // on or filling it with #. Wrapping, where both are set, wins.
-        if (style.ShrinkToFit &&
-            !style.WrapText)
+        if (style is
+            {
+                ShrinkToFit: true,
+                WrapText: false
+            })
         {
             runs = Shrunk(runs, ownWidthPoints, scale);
         }

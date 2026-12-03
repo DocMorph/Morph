@@ -436,7 +436,7 @@ public class SheetFidelityTests
             {
                 SequenceOfReferences = new() { InnerText = "A1:A3" }
             });
-        var formats = new ConditionalFormats(worksheet, null, null, DateSystem.From1900);
+        var formats = new ConditionalFormats(worksheet, null, null);
 
         await Assert.That(formats.For(1, 1, "0", 0)?.BackgroundColorHex).IsEqualTo("FF0000");
         await Assert.That(formats.For(2, 1, "10", 10)?.BackgroundColorHex).IsEqualTo("FFFF00");

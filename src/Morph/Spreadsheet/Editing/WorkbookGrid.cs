@@ -72,7 +72,7 @@ sealed class WorkbookGrid
             ReadLayout(sheet, worksheet, digit);
             var tables = new TableStyles(part, stylesheet, styles);
             var sheetIndex = index;
-            var conditional = new ConditionalFormats(worksheet, stylesheet, themeColors, book.DateSystem, () => (book, sheetIndex));
+            var conditional = new ConditionalFormats(worksheet, stylesheet, themeColors, () => (book, sheetIndex));
 
             GridLook LookOf(uint style, int row, int column, string text, double? number)
             {

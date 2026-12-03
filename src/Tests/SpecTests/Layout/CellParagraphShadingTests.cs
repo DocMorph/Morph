@@ -5,7 +5,7 @@
 /// </summary>
 public class CellParagraphShadingTests
 {
-    static readonly PageSettings page = new() { WidthPoints = 400, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20 };
+    static readonly PageSettings page = new() {WidthPoints = 400, HeightPoints = 600, MarginTop = 20, MarginBottom = 20, MarginLeft = 20, MarginRight = 20};
 
     [Test]
     public async Task A_bordered_run_of_shaded_paragraphs_fills_its_whole_box_behind_the_lines()
@@ -13,7 +13,7 @@ public class CellParagraphShadingTests
         var shaded = new ParagraphProperties
         {
             BackgroundColorHex = "454C02",
-            Borders = CellBorders.Uniform(new() { IsVisible = true, WidthPoints = 0.25 }),
+            Borders = CellBorders.Uniform(new() {IsVisible = true, WidthPoints = 0.25}),
             BorderTopSpacePoints = 10,
             BorderBottomSpacePoints = 10,
             SpacingAfterPoints = 0,
@@ -51,8 +51,8 @@ public class CellParagraphShadingTests
     {
         var table = new TableElement
         {
-            Properties = new() { GridColumnWidths = [300] },
-            Rows = [new() { Cells = [new() { Content = content }] }]
+            Properties = new() {GridColumnWidths = [300]},
+            Rows = [new() {Cells = [new() {Content = content}]}]
         };
         return new Fragmenter(LayoutTestFonts.Measurer)
             .Layout([table], page).Pages[0].Items
@@ -61,7 +61,18 @@ public class CellParagraphShadingTests
 
     static ParagraphElement Paragraph(string text, ParagraphProperties properties) => new()
     {
-        Runs = [new() { Text = text, Properties = new() { FontFamily = "Aptos", FontSizePoints = 11 } }],
+        Runs =
+        [
+            new()
+            {
+                Text = text,
+                Properties = new()
+                {
+                    FontFamily = "Aptos",
+                    FontSizePoints = 11
+                }
+            }
+        ],
         Properties = properties
     };
 }

@@ -143,7 +143,7 @@ sealed class SpreadsheetParser(
             AssignImpliedReferences(worksheet);
 
             var name = sheet.Name?.Value ?? string.Empty;
-            var conditional = new ConditionalFormats(worksheet, workbookPart.WorkbookStylesPart?.Stylesheet, themeColors, ExcelSerials.Read(workbookPart), () =>
+            var conditional = new ConditionalFormats(worksheet, workbookPart.WorkbookStylesPart?.Stylesheet, themeColors, () =>
             {
                 formulaBook ??= FormulaWorkbook.Read(workbookPart, printTime ?? DateTime.Now, culture);
                 return formulaBook.SheetIndex(name) is >= 0 and var index ? (formulaBook, index) : null;
