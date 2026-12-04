@@ -248,15 +248,29 @@ jobs:
       # job ending without one is a failed publish, and this job fails with it rather than waiting out
       # its timeout. The artifacts are looked at again after the job is seen to end, since the upload
       # can land between the two reads.
+      #
+      # A read that fails is asked again rather than taken for an answer: on an HTTP error gh api skips
+      # --jq and writes the error's body to stdout, so a 502 from GitHub's API read as the build job's
+      # conclusion and failed this job while the build was still running. Ten failures in a row are
+      # not a passing outage, and fail it.
       - name: Wait for the build job's AOT app
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $run = "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          function Uploaded { (gh api "$run/artifacts" --jq '.artifacts[].name') -contains 'web-aot' }
+          function Ask($path, $jq) {
+            foreach ($try in 1..10) {
+              $answer = gh api $path --jq $jq
+              if ($LASTEXITCODE -eq 0) { return $answer }
+              Write-Host "Reading $path failed; asking again."
+              Start-Sleep -Seconds 20
+            }
+            throw "GitHub's API failed ten times in a row reading $path."
+          }
+          function Uploaded { (Ask "$run/artifacts" '.artifacts[].name') -contains 'web-aot' }
           while (-not (Uploaded)) {
-            $build = gh api "$run/attempts/${{ github.run_attempt }}/jobs" --jq '.jobs[] | select(.name == "build") | .conclusion // empty'
+            $build = Ask "$run/attempts/${{ github.run_attempt }}/jobs" '.jobs[] | select(.name == "build") | .conclusion // empty'
             if ($build) {
               if (Uploaded) { break }
               throw "The build job ended ($build) without uploading web-aot."
