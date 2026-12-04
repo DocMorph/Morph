@@ -192,7 +192,8 @@ static partial class NumberFormat
     {
         var scale = Scale(fractionDigits);
         var unitsPerDay = 86_400 * scale;
-        var units = (long) Math.Round(serial * unitsPerDay);
+        // A half rounds up, as Excel's does: half a second shown to the second is 00:00:01
+        var units = (long) Math.Round(serial * unitsPerDay, MidpointRounding.AwayFromZero);
         var day = ExcelSerials.Day(units / unitsPerDay, dateSystem);
         var time = units % unitsPerDay;
         var seconds = time / scale;
@@ -274,7 +275,7 @@ static partial class NumberFormat
         // Whole seconds of the time rounded as the clock components are, so "[h]:mm:ss.0" and
         // "h:mm:ss.0" carry over at the same tenth.
         var scale = Scale(fractionDigits);
-        var totalSeconds = Math.Floor(Math.Round(serial * 86_400 * scale) / scale);
+        var totalSeconds = Math.Floor(Math.Round(serial * 86_400 * scale, MidpointRounding.AwayFromZero) / scale);
 
         var value = lower[0] switch
         {

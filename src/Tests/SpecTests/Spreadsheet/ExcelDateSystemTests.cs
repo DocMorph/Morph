@@ -46,6 +46,13 @@ class ExcelDateSystemTests
         ("yyyy-mm-dd", 2_957_003, DateSystem.From1904, "9999-12-31"),
         ("yyyy-mm-dd", 2_957_004, DateSystem.From1904, "########"),
 
+        // Whichever section takes it: a negative section of a date or time cannot show one either,
+        // where one of text alone is only text.
+        ("yyyy-mm-dd;yyyy-mm-dd", -1, DateSystem.From1900, "########"),
+        ("h:mm;-h:mm", -1, DateSystem.From1900, "########"),
+        ("yyyy-mm-dd;\"neg\"", -1, DateSystem.From1900, "neg"),
+        ("h:mm;-h:mm", -0.25, DateSystem.From1904, "-6:00"),
+
         // The 1904 system shows a negative time with a minus sign, which is why a sheet that has
         // to show one is switched to it.
         ("h:mm", -0.25, DateSystem.From1904, "-6:00"),
@@ -65,7 +72,12 @@ class ExcelDateSystemTests
         ("hh:mm:ss.000", 0.5 + 0.123 / 86_400, DateSystem.From1900, "12:00:00.123"),
         ("mm:ss.00", 59.996 / 86_400, DateSystem.From1900, "01:00.00"),
         ("[ss].0", 90.44 / 86_400, DateSystem.From1900, "90.4"),
-        ("ss", 1.6 / 86_400, DateSystem.From1900, "02")
+        ("ss", 1.6 / 86_400, DateSystem.From1900, "02"),
+
+        // A half rounds up: half a second shown to the second is the next second.
+        ("hh:mm:ss", 0.5 / 86_400, DateSystem.From1900, "00:00:01"),
+        ("hh:mm:ss", 1.5 / 86_400, DateSystem.From1900, "00:00:02"),
+        ("[s]", 0.5 / 86_400, DateSystem.From1900, "1")
     ];
 
     [Test]
@@ -122,6 +134,10 @@ class ExcelDateSystemTests
     [Arguments("DATEVALUE(\"1899-12-31\")", DateSystem.From1900, "#VALUE!")]
     [Arguments("DATEVALUE(\"10:30\")", DateSystem.From1904, "#VALUE!")]
     [Arguments("DATEVALUE(\"10:30\")", DateSystem.From1900, "#VALUE!")]
+    // TEXT of a date Excel cannot show, which a cell would fill with #
+    [Arguments("TEXT(-1,\"yyyy-mm-dd\")", DateSystem.From1900, "#VALUE!")]
+    [Arguments("TEXT(3000000,\"yyyy-mm-dd\")", DateSystem.From1900, "#VALUE!")]
+    [Arguments("TEXT(-0.25,\"h:mm\")", DateSystem.From1900, "#VALUE!")]
     public async Task OutsideTheSystem_IsAnError(string formula, DateSystem system, string expected)
     {
         var value = Evaluate(formula, system);

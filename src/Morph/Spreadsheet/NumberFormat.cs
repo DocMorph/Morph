@@ -103,8 +103,19 @@ static partial class NumberFormat
             return new(General(negated ? Math.Abs(value) : value), section.Value.ColorHex);
         }
 
+        // A negative date or time cannot be shown in the 1900 system whichever section takes it: Excel
+        // fills the cell with # under yyyy-mm-dd;yyyy-mm-dd and h:mm;-h:mm alike, where a negative
+        // section of text alone (yyyy-mm-dd;"neg") is only text, and shows
+        var isDateTime = IsDateTime(body);
+        if (isDateTime &&
+            value < 0 &&
+            dateSystem == DateSystem.From1900)
+        {
+            return new(HashFill, section.Value.ColorHex);
+        }
+
         var magnitude = negated ? Math.Abs(value) : value;
-        var text = IsDateTime(body) ? FormatDateTime(magnitude, body, dateSystem) : FormatNumber(magnitude, body);
+        var text = isDateTime ? FormatDateTime(magnitude, body, dateSystem) : FormatNumber(magnitude, body);
         return new(text, section.Value.ColorHex);
     }
 
@@ -262,22 +273,89 @@ static partial class NumberFormat
         return false;
     }
 
+    // The characters General shows a number in, its minus sign aside, however wide the cell.
+    const int generalWidth = 11;
+
+    /// <summary>
+    /// Excel's General: at most eleven characters, a minus sign aside, in fixed notation rounded to the
+    /// decimals that leaves room for, or in scientific notation where that shows more of the number.
+    /// Probed 2026-12-04 over COM (<c>Range.Text</c>, a column 60 characters wide): 99999999999 is
+    /// itself and 999999999999 1E+12, 123456.789012345 is 123456.789, 0.000012345 stays fixed and
+    /// 0.0000001234 is 1.234E-07, which fixed notation would cut to 0.000000123.
+    /// </summary>
     static string General(double value)
     {
-        if (value == Math.Floor(value) &&
-            Math.Abs(value) < 1e15)
+        if (value == 0)
         {
-            return ((long) value).ToString(CultureInfo.InvariantCulture);
+            return "0";
         }
 
-        // Excel's General shows up to 11 significant digits, trimming trailing zeros.
-        var text = value.ToString("G11", CultureInfo.InvariantCulture);
-        if (text.Contains('E', StringComparison.Ordinal))
+        var sign = value < 0 ? "-" : string.Empty;
+        var magnitude = Math.Abs(value);
+        var scientific = GeneralScientific(magnitude);
+        if (GeneralFixed(magnitude) is { } fixedText &&
+            SignificantDigits(fixedText) >= SignificantDigits(scientific))
         {
-            return value.ToString("G6", CultureInfo.InvariantCulture).Replace("E+", "E+", StringComparison.Ordinal);
+            return sign + fixedText;
+        }
+
+        return sign + scientific;
+    }
+
+    // Fixed notation in General's eleven characters, the trailing zeros trimmed; null where the whole
+    // number, rounded, is wider than that.
+    static string? GeneralFixed(double magnitude)
+    {
+        var integerDigits = Math.Floor(magnitude).ToString("F0", CultureInfo.InvariantCulture).Length;
+        if (integerDigits > generalWidth)
+        {
+            return null;
+        }
+
+        var decimals = Math.Max(0, generalWidth - integerDigits - 1);
+        var text = magnitude.ToString("F" + decimals, CultureInfo.InvariantCulture);
+        if (text.Contains('.'))
+        {
+            text = text.TrimEnd('0').TrimEnd('.');
+        }
+
+        // 99999999999.9 rounds to twelve digits
+        if (text.Length > generalWidth)
+        {
+            return null;
         }
 
         return text;
+    }
+
+    // Scientific notation in General's eleven characters: 1.23457E+20, 1.5E-100.
+    static string GeneralScientific(double magnitude)
+    {
+        for (var places = 5; places > 0; places--)
+        {
+            var text = Scientific(magnitude, places);
+            if (text.Length <= generalWidth)
+            {
+                return text;
+            }
+        }
+
+        return Scientific(magnitude, 0);
+    }
+
+    // The significant digits a General text shows: 0.000000123 three, 1.234E-07 four.
+    public static int SignificantDigits(string text)
+    {
+        var exponent = text.IndexOf('E');
+        if (exponent >= 0)
+        {
+            text = text[..exponent];
+        }
+
+        return text
+            .Where(char.IsAsciiDigit)
+            .SkipWhile(_ => _ == '0')
+            .Count();
     }
 
     /// <summary>

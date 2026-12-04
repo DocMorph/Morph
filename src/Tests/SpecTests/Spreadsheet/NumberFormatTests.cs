@@ -16,6 +16,28 @@ public class NumberFormatTests
         ("General", 42, "42"),
         ("General", -7, "-7"),
 
+        // General is eleven characters at most, a minus sign aside, however wide the cell: fixed,
+        // rounded to the decimals that leaves, or scientific where that shows more of the number.
+        ("General", 99999999999, "99999999999"),
+        ("General", -99999999999, "-99999999999"),
+        ("General", 999999999999, "1E+12"),
+        ("General", 123456789012, "1.23457E+11"),
+        ("General", 12345678901.5, "12345678902"),
+        ("General", 99999999999.9, "1E+11"),
+        ("General", 123456.789012345, "123456.789"),
+        ("General", -1234.5678901234, "-1234.56789"),
+        ("General", 0.12345678901234, "0.123456789"),
+        ("General", 0.000123456789, "0.000123457"),
+        ("General", 0.000012345, "0.000012345"),
+        ("General", 0.00001, "0.00001"),
+        ("General", 0.0000001234, "1.234E-07"),
+        ("General", 0.30000000000000004, "0.3"),
+        ("General", 0.99999999999, "1"),
+        ("General", 1e15, "1E+15"),
+        ("General", 1.23456789012345e20, "1.23457E+20"),
+        ("General", -1.23456789012345e-20, "-1.23457E-20"),
+        ("General", 1.5e-100, "1.5E-100"),
+
         // Builtin shapes
         ("0", 42.6, "43"),
         ("0", -42.6, "-43"),

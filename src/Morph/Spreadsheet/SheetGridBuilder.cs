@@ -1242,8 +1242,9 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
 
     /// <summary>
     /// A number as its cell shows it: its text when that fits the cell's text area (<see cref="TextArea"/>),
-    /// else, under General, the first of its shorter forms that does
-    /// (<see cref="NumberFormat.GeneralShortenings"/>), else <see cref="NumberFormat.HashFill"/>. Probed
+    /// else, under General, the one of its shorter forms that fits and shows the most significant digits,
+    /// the first of those that tie (<see cref="NumberFormat.GeneralShortenings"/>): 0.000012345 in 7
+    /// characters is 1.2E-05, not 0.00001. Else <see cref="NumberFormat.HashFill"/>. Probed
     /// 2026-12-03 over COM (<c>Range.Text</c>, a Calibri 11 body, nine widths): a number fits when its
     /// advances in the cell's font come to no more than the area's digits of the body font — 1234567
     /// fits 7 characters and 12345678 does not, 1,234,567 fits 8.43 and 2023-03-15 does not.
@@ -1262,12 +1263,22 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
         if (string.IsNullOrEmpty(code) ||
             code.Equals("General", StringComparison.OrdinalIgnoreCase))
         {
+            string? best = null;
+            var bestDigits = -1;
             foreach (var shorter in NumberFormat.GeneralShortenings(number))
             {
-                if (TextPoints(shorter, properties, scale) <= room)
+                var significant = NumberFormat.SignificantDigits(shorter);
+                if (significant > bestDigits &&
+                    TextPoints(shorter, properties, scale) <= room)
                 {
-                    return shorter;
+                    best = shorter;
+                    bestDigits = significant;
                 }
+            }
+
+            if (best != null)
+            {
+                return best;
             }
         }
 

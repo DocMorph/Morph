@@ -261,8 +261,15 @@ static partial class FormulaFunctions
             return FormulaValue.EmptyText;
         }
 
+        // A date Excel cannot show, which a cell fills with #, is #VALUE! here: TEXT(-1,"yyyy-mm-dd")
         var culture = args.Evaluator.Book.Culture;
-        return FormulaValue.FromText(NumberFormat.Format(number.Number, NumberFormat.Localize(code, culture), args.DateSystem).Text);
+        var formatted = NumberFormat.FormatWithFill(number.Number, NumberFormat.Localize(code, culture), args.DateSystem).Text;
+        if (formatted == NumberFormat.HashFill)
+        {
+            return Error(FormulaError.Value);
+        }
+
+        return FormulaValue.FromText(formatted.Replace(NumberFormat.FillMark.ToString(), string.Empty, StringComparison.Ordinal));
     }
 
     static FormulaValue Value(FunctionArguments args)
