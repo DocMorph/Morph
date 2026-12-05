@@ -160,10 +160,14 @@ Morph.ImageSharp, beside `ImageSharpPainter`) writes the laid-out page as SVG in
 draws it — at any zoom, so a page is never asked for twice. Writing a page takes tens of milliseconds where
 painting it took most of a second. Pagination and positions are still Morph's: every glyph carries its own
 `x`, taken from the layout the PNG painter draws, and the text is set in the text layer's Aptos faces
-(`Morph Text`). Rules, shading, borders, shapes, gradients and pictures are SVG elements; a picture the
-browser cannot take as it is (stored as SVG, tiled, recoloured, a format no browser decodes) and warped
-WordArt are embedded as the bitmap the PNG painter draws of them. Thumbnails and printed pages are SVG too.
-A page the SVG cannot carry whole (`SvgPage.Complete`) is painted as a PNG.
+(`Morph Text`). Rules, shading, borders, shapes, gradients and pictures are SVG elements. A picture stored
+as SVG is written as the paths Morph reads it into (`SvgDrawing`), the very paths the PNG painter fills,
+so the browser draws it recoloured, cropped and clipped as the PNG painter does. Rasterising one in .NET
+instead made it most of an edit: on the app's sample, whose illustration is 1,330 paths, an edit went from
+240 ms to 96 ms from hand-in to page redrawn on the AOT build, and opening it from 1.6 s to 0.8 s to the
+first page (2026-12-05). A raster picture the browser cannot take as it is (tiled, recoloured, a format no
+browser decodes) and warped WordArt are embedded as the bitmap the PNG painter draws of them. Thumbnails and
+printed pages are SVG too. A page the SVG cannot carry whole (`SvgPage.Complete`) is painted as a PNG.
 
 The SVG stands in an `inert`, `aria-hidden` holder that draws no box (`display: contents`): its text is
 the text layer's to select, copy and find, and it leaves out spaces, which draw nothing. The holder is
@@ -619,7 +623,8 @@ The same targets also decide what AOT leaves interpreted. Compiled whole, `dotne
 the two an edit spends its time in, DocumentFormat.OpenXml.Framework and SixLabors.Fonts. That gives 41 MB
 (12.6 MB gzip), with an 18-page document's edits as fast as compiling everything. Interpreted code is
 slower where it is hot: calls between compiled and interpreted code make ImageSharp 2.7x slower than an
-interpreted build, so a document with pictures hands in an edit in 440 ms rather than 265. The list and
+interpreted build. A picture stored as SVG no longer goes through it on an SVG page (see
+[Pages drawn as SVG](#pages-drawn-as-svg)); a recoloured or tiled raster picture still does. The list and
 its measurements are in `build/Morph.Blazor.targets`; see also `src/Morph.Web/README.md`.
 
 That size is the compiled code, and the SDK's size settings barely move it. Measured on an editing app's

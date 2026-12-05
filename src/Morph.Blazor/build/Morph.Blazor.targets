@@ -37,7 +37,9 @@
     plan and the app's sample; with them compiled, the business plan matches the all-AOT build and the
     sample (pictures, through ImageSharp) hands in in 440 ms rather than 265. Typing is unchanged in all
     three: it never crosses to .NET. Measured with Benchmark_Editor, and the memory with Playwright's
-    WebKit, 2026-10-25.
+    WebKit, 2026-10-25. The sample's cost was its SVG illustration, rasterised through ImageSharp.Drawing
+    on every edit; since 2026-12-05 SvgPainter writes such a picture as paths the browser draws, and the
+    sample hands in in 96 ms. ImageSharp is still what draws a recoloured or tiled raster picture.
   -->
   <ItemGroup Condition="'$(RunAOTCompilation)' == 'true'">
     <_AOT_InternalForceInterpretAssemblies Include="DocumentFormat.OpenXml.dll" />

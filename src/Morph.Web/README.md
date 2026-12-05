@@ -157,8 +157,10 @@ gzip), and WebKit's page process peaked at about 1 GB booting it, so on an iPhon
 `Morph.Blazor/build/Morph.Blazor.targets` now leaves the conversion libraries interpreted, except
 DocumentFormat.OpenXml.Framework and SixLabors.Fonts, which an edit spends its time in. That gives 41 MB
 (12.6 MB gzip), booting at about 530 MB. Interpreted code is slower where it is hot. Interpreting ImageSharp
-made everything it draws 2.7x slower than the interpreted build, so the sample now hands in an edit in
-440 ms rather than 265. The business plan's edits match the all-compiled build. The workaround AOT needs
+made everything it draws 2.7x slower than the interpreted build, so the sample handed in an edit in
+440 ms rather than 265. That was its SVG illustration, rasterised through ImageSharp on every edit; pages
+drawn as SVG now write such a picture as paths the browser draws, and the sample hands in in 96 ms
+(2026-12-05). The business plan's edits match the all-compiled build. The workaround AOT needs
 (SixLabors.Fonts' calling-convention attributes trimmed for a Mono compiler bug) lives in the same targets.
 Like the interpreted list, it reaches any other app that AOT-compiles the package. Turning AOT off is
 deleting the property from the publish line.
