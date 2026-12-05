@@ -84,8 +84,8 @@ one converter trio per input:
   that references only `Morph.Blazor` links nothing native.
 - `DocumentConverter` / `ExcelConverter` / `PowerPointConverter`'s static `ConvertToMarkdown` /
   `ConvertToHtml` (in core `Morph`) produce the text outputs (HTML ships as a self-contained document —
-  styles inline, images embedded as data URIs); plain text is derived from the HTML by
-  [`TextExtraction`](../Morph.Blazor/Services/TextExtraction.cs) (Morph has no text exporter).
+  styles inline, images embedded as data URIs); plain text is written from the parsed document by
+  core's internal `TextExporter`, through `ConversionService.ToText`.
 
 ## Fonts
 
@@ -216,7 +216,7 @@ they also drive the published app end to end.
 - **bUnit** component/markup snapshots (deterministic; committed `.verified.html`/`.txt`), including the
   package's own `MorphConverter`, `ExportOptionsPanel`, `FormatSelector`, `ConversionProgress` and
   `ErrorPanel`.
-- **Service** tests over `ConversionService` / `TextExtraction`, parameterised across all three inputs
+- **Service** tests over `ConversionService`, parameterised across all three inputs
   (each of DOCX/XLSX/PPTX → each format) against the bundled samples in
   [`Sample`](../Morph.Web.Tests/Sample.cs).
 - **Playwright** end-to-end snapshots that boot the real WASM runtime (single-threaded, per the section

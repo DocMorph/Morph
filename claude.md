@@ -265,9 +265,7 @@ selectable text layer (`wwwroot/morph-text.js`) that the converter's preview car
 internals: `Morph` and `Morph.ImageSharp` grant `Morph.Blazor` `InternalsVisibleTo`, so a change to the
 layout tree (`PlacedItem` kinds, `PlacedRun`) can break the Blazor build — and
 `TextLayerBuilderTests.EveryPlacedItemKind_IsAccountedFor` fails on a new item kind, so the layer never
-silently drops its text. The same grant makes Morph's global-namespace internals visible there, which is
-why `TextExtraction` names `AngleSharp.Html.Parser.HtmlParser` in full (core's own `HtmlParser` would
-otherwise win lookup). The viewer's page geometry, zoom and render queue live in `wwwroot/morph-viewer.js`;
+silently drops its text. The viewer's page geometry, zoom and render queue live in `wwwroot/morph-viewer.js`;
 .NET renders the pages the script asks for.
 
 The viewer also **reviews** a Word document: a pane lists its comments and tracked changes, and edits them
