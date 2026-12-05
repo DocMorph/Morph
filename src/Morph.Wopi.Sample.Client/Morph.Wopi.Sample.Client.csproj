@@ -12,7 +12,7 @@
          its own at the root serves an editor: the server finds the page at morph/index.html (MorphWopi:Page in
          appsettings.json), and serves Morph.Blazor's assets under /morph as the app asks for them. -->
     <StaticWebAssetBasePath>morph</StaticWebAssetBasePath>
-    <!-- As Morph.Web: trimmed, with the conversion libraries rooted by Morph.Blazor.targets, single-threaded. -->
+    <!-- As Morph.Web: trimmed throughout, single-threaded. -->
     <PublishTrimmed>true</PublishTrimmed>
     <InvariantGlobalization>true</InvariantGlobalization>
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>

@@ -258,7 +258,9 @@ the tests (`ModuleInitializer`) add it; `Morph.Wopi.Sample.Client` is the app th
 at any DPI through `ImageSharpPainter`. `SvgPainter` reads the same tree in the same order as
 `ImageSharpPainter`, with each glyph at the x the layout gives it (`PlacedRun.GlyphX`, where Word's pen
 draws it) or else the x SixLabors.Fonts lays it at, so a drawing change made to one
-painter belongs in the other too. It also rests on `TextLayerBuilder`, which reads each page's runs off the laid-out tree into the
+painter belongs in the other too. That holds for a picture stored as SVG as well: `SvgPainter.Drawing`
+writes the paths of its `SvgDrawing` that `ImageSharpVectorDrawing` fills, rather than embedding a
+bitmap, since rasterising one in .NET was most of an edit (the sample's: 240 ms to 96 ms on AOT). It also rests on `TextLayerBuilder`, which reads each page's runs off the laid-out tree into the
 selectable text layer (`wwwroot/morph-text.js`) that the converter's preview carries too. Both use Morph
 internals: `Morph` and `Morph.ImageSharp` grant `Morph.Blazor` `InternalsVisibleTo`, so a change to the
 layout tree (`PlacedItem` kinds, `PlacedRun`) can break the Blazor build — and

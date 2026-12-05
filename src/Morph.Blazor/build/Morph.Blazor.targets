@@ -12,37 +12,24 @@
           Condition="Exists('$(MSBuildThisFileDirectory)..\build\Microsoft.AspNetCore.StaticWebAssets.targets')" />
 
   <!--
-    Trimming roots for a Blazor WebAssembly app that publishes trimmed.
-
-    Trimming the BCL, the Components framework and Morph's own assemblies (verified reflection-free) is
-    safe and worth a lot of payload. The conversion pipeline's reflection-heavy dependencies are not:
-    DocumentFormat.OpenXml, AngleSharp, and ImageSharp (+ Drawing/Fonts) resolve types by name at
-    runtime, so full-trim silently strips types they need and the failure surfaces only as a browser-side
-    crash part-way through a conversion. Rooting each keeps it whole.
-
-    Every assembly named here is guaranteed present: Morph.Blazor references Morph and Morph.ImageSharp,
-    which drag the rest. An unresolvable TrimmerRootAssembly is a hard ILLink error, so this
-    list must not name anything optional. PDF is (Morph.Blazor.Pdf), and nothing it brings needs rooting.
-
-    Residual risk: a rooted library reflecting into a *framework* type the trimmer removed. Validate a
-    change here by running a real document through every output format on the published build.
+    No trimmer roots. DocumentFormat.OpenXml (3.5), AngleSharp (1.9+), and ImageSharp, Drawing and Fonts
+    all declare themselves trimmable, and a trimmed publish of Morph.Web raises no trim warning over them.
+    They were once rooted whole, on the belief that they resolve types by name at runtime; with the roots
+    dropped (2026-12-04) all 739 Morph.Web.Tests passed against the trimmed app, the WOPI sample's client
+    included, and the seven assemblies' download fell from 3,086 KB to 2,161 KB (Brotli). Should a library
+    turn out to need a type the trimmer removed, root that one (TrimmerRootAssembly) rather than all of
+    them, and only a library every consuming app is sure to have: an unresolvable root is an ILLink error.
   -->
-  <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
-    <TrimmerRootAssembly Include="DocumentFormat.OpenXml" />
-    <TrimmerRootAssembly Include="DocumentFormat.OpenXml.Framework" />
-    <TrimmerRootAssembly Include="AngleSharp" />
-    <TrimmerRootAssembly Include="SixLabors.ImageSharp" />
-    <TrimmerRootAssembly Include="SixLabors.ImageSharp.Drawing" />
-    <TrimmerRootAssembly Include="SixLabors.Fonts" />
-    <TrimmerRootAssembly Include="SixLabors.PolygonClipper" />
-  </ItemGroup>
 
   <!--
     What an AOT publish leaves interpreted, so that the app can start on an iPhone. AOT compiles every
-    method of an assembly rooted whole above, and compiling all of them made dotnet.native.wasm 113 MB
-    (28 MB gzip); WebKit's page process then peaked at ~1 GB while booting it, and on iOS, where every
-    browser is WebKit, the page never got past "Loading Morph..." in Safari or Firefox. Interpreted, the
-    rooted libraries below give a 41 MB .wasm (12.6 MB gzip) that boots at ~530 MB.
+    method the trimmer keeps, and when these libraries were rooted whole, compiling all of them made
+    dotnet.native.wasm 113 MB (28 MB gzip); WebKit's page process then peaked at ~1 GB while booting it,
+    and on iOS, where every browser is WebKit, the page never got past "Loading Morph..." in Safari or
+    Firefox. Interpreted, the libraries below gave a 41 MB .wasm (12.6 MB gzip) that boots at ~530 MB.
+    With the roots dropped (2026-12-04) the .wasm went from 45.6 MB to 43.7 MB (14.4 to 13.9 MB gzip),
+    and the whole of _framework from 23.4 to 21.6 MB gzip. Whether the libraries could now be compiled
+    without breaking the iPhone has not been measured.
 
     The two libraries an edit spends its time in stay compiled: DocumentFormat.OpenXml.Framework (the
     element tree every parse and edit walks) and SixLabors.Fonts (glyph layout, for every page drawn).
@@ -50,7 +37,9 @@
     plan and the app's sample; with them compiled, the business plan matches the all-AOT build and the
     sample (pictures, through ImageSharp) hands in in 440 ms rather than 265. Typing is unchanged in all
     three: it never crosses to .NET. Measured with Benchmark_Editor, and the memory with Playwright's
-    WebKit, 2026-10-25.
+    WebKit, 2026-10-25. The sample's cost was its SVG illustration, rasterised through ImageSharp.Drawing
+    on every edit; since 2026-12-05 SvgPainter writes such a picture as paths the browser draws, and the
+    sample hands in in 96 ms. ImageSharp is still what draws a recoloured or tiled raster picture.
   -->
   <ItemGroup Condition="'$(RunAOTCompilation)' == 'true'">
     <_AOT_InternalForceInterpretAssemblies Include="DocumentFormat.OpenXml.dll" />

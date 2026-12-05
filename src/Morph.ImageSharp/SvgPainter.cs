@@ -10,10 +10,13 @@
 /// advances and kerning never move a glyph. The browser only rasterises, in the face
 /// <c>fontFamily</c> names, which must be the face the context resolved (the viewer's Aptos).</para>
 ///
-/// <para>A spike (the Morph.Blazor README, "Pages drawn as SVG"). A picture the browser cannot be handed
-/// as it is — stored as SVG, tiled, recoloured, in a format no browser decodes — and warped WordArt are
-/// embedded as the bitmap the raster painter draws of them. A placed item it does not know is listed in
-/// <see cref="SvgPage.Unsupported"/>, and the caller paints that page as a PNG instead.</para>
+/// <para>A spike (the Morph.Blazor README, "Pages drawn as SVG"). A picture stored as SVG is written as the
+/// paths <see cref="SvgDrawing"/> reads it into — the very paths <c>ImageSharpVectorDrawing</c> fills for
+/// the raster painter — so the browser draws it, recoloured, cropped and cut as that painter does. A
+/// raster picture the browser cannot be handed as it is — tiled, recoloured, in a format no browser
+/// decodes — and warped WordArt are embedded as the bitmap the raster painter draws of them. A placed
+/// item it does not know is listed in <see cref="SvgPage.Unsupported"/>, and the caller paints that page
+/// as a PNG instead.</para>
 /// </summary>
 static class SvgPainter
 {
@@ -35,6 +38,11 @@ static class SvgPainter
     {
         readonly StringBuilder svg = new(16384);
         readonly Dictionary<byte[], int> imageIndex = new(ReferenceEqualityComparer.Instance);
+
+        // Each drawing written on this page, by its recolour and the scale it is drawn at: the id of its
+        // first copy's paths and where that copy was placed. SvgDrawing.For hands out one instance per
+        // picture part, as stable a key as the part's bytes.
+        readonly Dictionary<(SvgDrawing Drawing, ImageRecolor? Recolor, double ScaleX, double ScaleY), (string Id, double OffsetX, double OffsetY)> drawings = [];
         int ids;
 
         public List<byte[]> Images { get; } = [];
@@ -504,22 +512,29 @@ static class SvgPainter
                 return;
             }
 
-            if (image.Vector != null ||
-                image.Tile != null ||
-                image.Recolor != null ||
-                image.Data is { } raw &&
-                !Decodable(raw))
+            var vector = image.Vector;
+            if (vector == null &&
+                (image.Tile != null ||
+                 image.Recolor != null ||
+                 image.Data is { } raw &&
+                 !Decodable(raw)))
             {
                 RasterPicture(image);
                 return;
             }
 
-            if (image.Data is not { } data)
+            // A drawing ignores a tile, as the raster painter's GetVectorImage does.
+            var index = -1;
+            if (vector == null)
             {
-                return;
+                if (image.Data is not { } data)
+                {
+                    return;
+                }
+
+                index = AddImage(data);
             }
 
-            var index = AddImage(data);
             var centreX = image.X + image.Width / 2;
             var centreY = image.Y + image.Height / 2;
             var rotated = Math.Abs(image.RotationDegrees) > 0.01;
@@ -585,7 +600,11 @@ static class SvgPainter
                 svg.Append(")\">");
             }
 
-            if (image.Crop is {IsCropped: true} crop)
+            if (vector != null)
+            {
+                Drawing(vector, image.Recolor, image.X, image.Y, image.Width, image.Height, image.Crop, image.Opacity);
+            }
+            else if (image.Crop is {IsCropped: true} crop)
             {
                 var (expandedX, expandedY, expandedWidth, expandedHeight) = crop.Expand(image.X, image.Y, image.Width, image.Height);
                 OpenClip(image.X, image.Y, image.Width, image.Height);
@@ -610,19 +629,15 @@ static class SvgPainter
             Outline(image, cut);
         }
 
-        // A picture the browser cannot be handed as it is — an SVG one, a tiled or recoloured one, a format
-        // no browser decodes: the bitmap ImageSharpPainter.PaintImage draws of it, at the context's DPI and
-        // at the same pixel position, as a PNG of its own.
+        // A raster picture the browser cannot be handed as it is — a tiled or recoloured one, a format no
+        // browser decodes: the bitmap ImageSharpPainter.PaintImage draws of it, at the context's DPI and at
+        // the same pixel position, as a PNG of its own.
         void RasterPicture(PlacedImage image)
         {
             var width = (int) Math.Round(Pixels(image.Width));
             var height = (int) Math.Round(Pixels(image.Height));
             Image<Rgba32>? processed = null;
-            if (image.Vector is { } vector)
-            {
-                processed = context.GetVectorImage(vector, width, height, image.Crop, image.Recolor, (float) image.RotationDegrees, image.FlipHorizontal, image.FlipVertical, image.Opacity);
-            }
-            else if (image.Data is { } data)
+            if (image.Data is { } data)
             {
                 processed = image.Tile is { } tile &&
                             Math.Abs(image.RotationDegrees) <= 0.01
@@ -770,8 +785,8 @@ static class SvgPainter
         }
 
         // A group's pic:pic in its child rectangle, cut to the shape's outline when that is an ellipse
-        // (ImageSharpShapeDrawing.RenderGroupPicture): the picture's own bytes where the browser can take
-        // them, otherwise the bitmap the raster painter draws.
+        // (ImageSharpShapeDrawing.RenderGroupPicture): an SVG picture's drawing, the picture's own bytes
+        // where the browser can take them, otherwise the bitmap the raster painter draws.
         void GroupPicture(GroupShape shape, double x, double y, double width, double height, bool isEllipse)
         {
             var vector = SvgDrawing.For(shape.ImageData, shape.ImageContentType);
@@ -797,8 +812,11 @@ static class SvgPainter
                 svg.Append(")\">");
             }
 
-            if (vector == null &&
-                Decodable(bytes!))
+            if (vector != null)
+            {
+                Drawing(vector, recolor: null, x, y, width, height, shape.ImageCrop, 1);
+            }
+            else if (Decodable(bytes!))
             {
                 var index = AddImage(bytes!);
                 if (shape.ImageCrop is {IsCropped: true} crop)
@@ -817,9 +835,7 @@ static class SvgPainter
             {
                 var pixelWidth = (int) Pixels(width);
                 var pixelHeight = (int) Pixels(height);
-                var processed = vector != null
-                    ? context.GetVectorImage(vector, pixelWidth, pixelHeight, shape.ImageCrop, recolor: null, rotationDegrees: 0)
-                    : context.GetProcessedImage(bytes!, pixelWidth, pixelHeight, shape.ImageCrop, recolor: null, rotationDegrees: 0);
+                var processed = context.GetProcessedImage(bytes!, pixelWidth, pixelHeight, shape.ImageCrop, recolor: null, rotationDegrees: 0);
                 if (processed != null)
                 {
                     var pixels = new byte[processed.Width * processed.Height * 4];
@@ -1324,6 +1340,205 @@ static class SvgPainter
             Attribute("height", height);
             Paint("fill", color);
             svg.Append("/>");
+        }
+
+        // An SVG picture's drawing as the paths it is, placed, cropped and cut as ImageSharpVectorDrawing
+        // rasterises it for the raster painter: the drawing's frame stretched over the box (or, cropped,
+        // over the larger frame SvgDrawing.Place gives), nothing drawn outside the box or that frame, and
+        // each run of paths under one clip cut to it and every clip it nests in. The opacity is the whole
+        // picture's, laid over once, as the raster painter fades the finished bitmap.
+        //
+        // The paths are written once per page for each size the drawing is drawn at, by its first copy, and
+        // each copy after it is a <use> of them moved by the difference: a sheet of labels repeats one
+        // illustration dozens of times. Only the offset differs from one copy to the next, so a stroke keeps
+        // the width the raster painter gives it. The first copy is drawn where it stands rather than from
+        // <defs>: WebKit keeps the paths of <defs> as well as the copy each <use> makes of them, which held
+        // a picture drawn once on a page twice (35-50 MB more for 24 pages of the app's sample).
+        void Drawing(SvgDrawing drawing, ImageRecolor? recolor, double x, double y, double width, double height, ImageCrop? crop, double opacity)
+        {
+            var placement = drawing.Place(x, y, width, height, crop);
+            if (!placement.IsVisible)
+            {
+                return;
+            }
+
+            OpenClip(placement.Left, placement.Top, placement.Right - placement.Left, placement.Bottom - placement.Top);
+            if (opacity < 1)
+            {
+                svg.Append("<g");
+                Attribute("opacity", opacity);
+                svg.Append('>');
+            }
+
+            var key = (drawing, recolor, placement.ScaleX, placement.ScaleY);
+            if (drawings.TryGetValue(key, out var first))
+            {
+                svg.Append("<use href=\"#");
+                svg.Append(first.Id);
+                svg.Append('"');
+                Attribute("x", placement.OffsetX - first.OffsetX);
+                Attribute("y", placement.OffsetY - first.OffsetY);
+                svg.Append("/>");
+            }
+            else
+            {
+                var id = NextId();
+                drawings[key] = (id, placement.OffsetX, placement.OffsetY);
+                svg.Append("<g id=\"");
+                svg.Append(id);
+                svg.Append("\">");
+                DrawingPaths(drawing.Recolored(recolor), placement);
+                svg.Append("</g>");
+            }
+
+            if (opacity < 1)
+            {
+                svg.Append("</g>");
+            }
+
+            svg.Append("</svg>");
+        }
+
+        // A drawing's paths, run by run under their clips, at the placement given.
+        void DrawingPaths(SvgDrawing drawing, SvgPlacement placement)
+        {
+            var paths = drawing.Paths;
+            var start = 0;
+            while (start < paths.Count)
+            {
+                var clip = paths[start].Clip;
+                var end = start + 1;
+                while (end < paths.Count &&
+                       ReferenceEquals(paths[end].Clip, clip))
+                {
+                    end++;
+                }
+
+                var opened = 0;
+                for (var level = clip; level != null; level = level.Parent)
+                {
+                    var id = NextId();
+                    svg.Append("<clipPath id=\"");
+                    svg.Append(id);
+                    svg.Append("\"><path d=\"");
+                    Figures(level.Figures, placement, closeAll: true);
+                    svg.Append('"');
+                    if (level.EvenOdd)
+                    {
+                        svg.Append(" clip-rule=\"evenodd\"");
+                    }
+
+                    svg.Append("/></clipPath><g clip-path=\"url(#");
+                    svg.Append(id);
+                    svg.Append(")\">");
+                    opened++;
+                }
+
+                for (var index = start; index < end; index++)
+                {
+                    DrawingPath(paths[index], placement);
+                }
+
+                for (var level = 0; level < opened; level++)
+                {
+                    svg.Append("</g>");
+                }
+
+                start = end;
+            }
+        }
+
+        // One path of a drawing, filled and then stroked as ImageSharpVectorDrawing.Paint does it. One
+        // element does both: SVG fills a figure left open as if it were closed, and strokes it open.
+        void DrawingPath(SvgPath path, SvgPlacement placement)
+        {
+            svg.Append("<path d=\"");
+            Figures(path.Figures, placement, closeAll: false);
+            svg.Append('"');
+            if (path.FillColorHex is { } fill)
+            {
+                Paint("fill", ImageSharpShapeDrawing.ParseColor(fill, path.FillAlpha));
+                if (path.EvenOdd)
+                {
+                    svg.Append(" fill-rule=\"evenodd\"");
+                }
+            }
+            else
+            {
+                svg.Append(" fill=\"none\"");
+            }
+
+            if (path.Stroke is { } stroke)
+            {
+                Paint("stroke", ImageSharpShapeDrawing.ParseColor(stroke.ColorHex, stroke.Alpha));
+                Attribute("stroke-width", stroke.Width * placement.StrokeScale);
+                if (stroke.Cap == SvgLineCap.Round)
+                {
+                    svg.Append(" stroke-linecap=\"round\"");
+                }
+                else if (stroke.Cap == SvgLineCap.Square)
+                {
+                    svg.Append(" stroke-linecap=\"square\"");
+                }
+
+                // SVG's own miter gives way to a bevel past the limit, which is the raster painter's
+                // MiterRevert.
+                if (stroke.Join == SvgLineJoin.Round)
+                {
+                    svg.Append(" stroke-linejoin=\"round\"");
+                }
+                else if (stroke.Join == SvgLineJoin.Bevel)
+                {
+                    svg.Append(" stroke-linejoin=\"bevel\"");
+                }
+                else if (Math.Abs(stroke.MiterLimit - 4) > 0.001)
+                {
+                    Attribute("stroke-miterlimit", stroke.MiterLimit);
+                }
+            }
+
+            svg.Append("/>");
+        }
+
+        // A drawing's figures as path data on the page, each point mapped by the placement. A command
+        // letter is written only where it changes, since SVG repeats the last one for the numbers that
+        // follow: a picture can hold thousands of segments.
+        void Figures(IReadOnlyList<SvgFigure> figures, SvgPlacement placement, bool closeAll)
+        {
+            foreach (var figure in figures)
+            {
+                svg.Append('M');
+                Point(figure.StartX, figure.StartY);
+                var command = 'M';
+                foreach (var segment in figure.Segments)
+                {
+                    var next = segment.IsCurve ? 'C' : 'L';
+                    svg.Append(next == command ? ' ' : next);
+                    command = next;
+                    if (segment.IsCurve)
+                    {
+                        Point(segment.Control1X, segment.Control1Y);
+                        svg.Append(' ');
+                        Point(segment.Control2X, segment.Control2Y);
+                        svg.Append(' ');
+                    }
+
+                    Point(segment.X, segment.Y);
+                }
+
+                if (closeAll ||
+                    figure.Closed)
+                {
+                    svg.Append('Z');
+                }
+            }
+
+            void Point(double pointX, double pointY)
+            {
+                Number(pointX * placement.ScaleX + placement.OffsetX);
+                svg.Append(' ');
+                Number(pointY * placement.ScaleY + placement.OffsetY);
+            }
         }
 
         void ImageElement(int index, double x, double y, double width, double height, double opacity)

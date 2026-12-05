@@ -31,8 +31,15 @@ using static EditFixtures;
 //     — before the second opens: the time until it is up;
 //   - twenty characters are typed into the second at once, while the pages the first edit changed are
 //     still being painted;
-//   - the second is handed in with Ctrl+Enter: the time until its page is drawn again, and until the
-//     main thread has been free of long tasks for a second.
+//   - the second is handed in with Escape: the time until its page is drawn again, and until the main
+//     thread has been free of long tasks for a second.
+//
+// The two hand-ins are timed twice: from the test process, across Playwright's waits, and in the page,
+// from the press to the change that ends the step (morphBenchmark.arm). A wait polls in animation
+// frames, which do not come while .NET holds the thread drawing the other pages, then crosses to the
+// test process: on the app's sample the hand-in's ended some 40 ms after its box went, with noise of
+// its own, and over five rounds hid a 9 ms gain the in-page times showed (2026-12-05). Compare builds
+// on the in-page times.
 public partial class SnapshotTests
 {
     const string benchmarkText = "The quick brown fox jumps over the lazy dog. ";
@@ -105,6 +112,46 @@ public partial class SnapshotTests
                     duration: _.duration
                 }))
             }));
+            // Steps timed in the page, from the press that starts them to the change in the page that
+            // ends them. A wait from the test polls in animation frames, which do not come while .NET
+            // holds the thread, and crosses to the test process, so it can end long after the change it
+            // waits for; a mutation observer's callback runs as the page changes. The test arms a step
+            // before it acts: the step starts at the next pointer down or key, and ends when its test
+            // first holds.
+            const steps = benchmark.steps = {};
+            const tests = {
+                // An editor up on a paragraph other than the one open when the step was armed.
+                opened: session => document.querySelector(`.edit-box[contenteditable=true]:not([data-edit-session='${session}'])`) !== null,
+                // The open paragraph handed in: its box gone, which waits for its page to be drawn again,
+                // and the current page's text layer ready.
+                redrawn: () => document.querySelector('.edit-box') === null &&
+                    document.querySelector('.viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]') !== null
+            };
+            benchmark.arm = (name, test, argument) => {
+                steps[name] = { test, argument, start: null, end: null };
+            };
+            const press = event => {
+                for (const step of Object.values(steps)) {
+                    if (step.start === null) {
+                        step.start = event.timeStamp;
+                    }
+                }
+            };
+            addEventListener('pointerdown', press, true);
+            addEventListener('keydown', press, true);
+            new MutationObserver(() => {
+                const now = performance.now();
+                for (const step of Object.values(steps)) {
+                    if (step.start !== null && step.end === null && tests[step.test](step.argument)) {
+                        step.end = now;
+                    }
+                }
+            }).observe(document, {
+                subtree: true,
+                childList: true,
+                attributes: true,
+                attributeFilter: ['contenteditable', 'data-edit-session', 'data-rendered-dpi', 'data-text-state', 'data-current']
+            });
         })();
         """;
 
@@ -333,6 +380,7 @@ public partial class SnapshotTests
 
         // On to the second paragraph, which hands the first in before it opens.
         point = await PointAtAsync(page, document.Second);
+        await page.EvaluateAsync("session => morphBenchmark.arm('next', 'opened', session)", session);
         watch.Restart();
         await page.Mouse.ClickAsync(point[0], point[1]);
         await page.WaitForSelectorAsync(
@@ -342,6 +390,7 @@ public partial class SnapshotTests
                 Timeout = slowStep
             });
         var nextParagraph = watch.Elapsed.TotalMilliseconds;
+        var nextParagraphInPage = await StepAsync(page, "next");
 
         // Typing at once, while the pages the first edit changed are painted again — at the paragraph's
         // end, so that the text it is found by stays whole.
@@ -351,9 +400,11 @@ public partial class SnapshotTests
 
         // Handing the second in.
         var handingFrom = await NowAsync(page);
+        await page.EvaluateAsync("() => morphBenchmark.arm('handIn', 'redrawn')");
         watch.Restart();
         await HandInAsync(page, slowStep);
         var handIn = watch.Elapsed.TotalMilliseconds;
+        var handInInPage = await StepAsync(page, "handIn");
         var idleAt = await QuietAsync(page);
 
         var tasks = await ReadAsync<List<LongTask>>(page, "morphBenchmark.tasks");
@@ -369,8 +420,10 @@ public partial class SnapshotTests
             typing,
             Blocked(tasks, typingFrom, typingTo),
             nextParagraph,
+            nextParagraphInPage,
             hurried,
             handIn,
+            handInInPage,
             Math.Max(0, idleAt - handingFrom),
             Blocked(tasks, handingFrom, idleAt),
             handInTasks);
@@ -493,6 +546,16 @@ public partial class SnapshotTests
     static Task<double> NowAsync(IPage page) =>
         page.EvaluateAsync<double>("() => performance.now()");
 
+    // A step armed in the page (morphBenchmark.arm), from its press to the change that ended it; NaN
+    // when the page saw no press or no end.
+    static async Task<double> StepAsync(IPage page, string name)
+    {
+        var length = await page.EvaluateAsync<double?>(
+            "name => { const step = morphBenchmark.steps[name]; return step && step.start !== null && step.end !== null ? step.end - step.start : null; }",
+            name);
+        return length ?? double.NaN;
+    }
+
     static readonly JsonSerializerOptions pageJson = new(JsonSerializerDefaults.Web);
 
     static readonly JsonSerializerOptions reportJson = new()
@@ -542,7 +605,9 @@ public partial class SnapshotTests
             $"Chromium {browser!.Version}, {Environment.ProcessorCount} logical cores, CPU throttled {throttle}x, " +
             $"{configuration} build, pages {Environment.GetEnvironmentVariable("MORPH_BENCH_PAGES") ?? "svg (the default)"}, {DateTime.Now:yyyy-MM-dd HH:mm}. Milliseconds; a step's time is the median of {Rounds} rounds, " +
             "a key's the percentile over all of them. A key is timed from the browser receiving it to the end of the frame " +
-            "that shows it; its handler is the editor's own beforeinput. A long task is one over 50 ms, during which the page answers nothing.");
+            "that shows it; its handler is the editor's own beforeinput. A long task is one over 50 ms, during which the page answers nothing. " +
+            "A step is timed from the test process, across Playwright's waits, which poll in animation frames that do not come while " +
+            ".NET holds the thread; \"in the page\" times it from the press that starts it to the change in the page that ends it.");
         builder.AppendLine();
         builder.AppendLine("## Typing");
         builder.AppendLine();
@@ -590,13 +655,15 @@ public partial class SnapshotTests
         builder.AppendLine();
         builder.AppendLine("## Edits");
         builder.AppendLine();
-        builder.AppendLine("| Document | Open → first page | Open → idle | Click next paragraph → editor | Hand in → page redrawn | Hand in → idle | Long tasks after hand in | Longest task |");
-        builder.AppendLine("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+        builder.AppendLine("| Document | Open → first page | Open → idle | Click next paragraph → editor | in the page | Hand in → page redrawn | in the page | Hand in → idle | Long tasks after hand in | Longest task |");
+        builder.AppendLine("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
         foreach (var result in results)
         {
             builder.AppendLine(
                 $"| {result.Name} | {Ms(result.Open)} | {Ms(result.OpenIdle)} | {Ms(Median(result.Rounds.Select(_ => _.NextParagraph)))} | " +
-                $"{Ms(Median(result.Rounds.Select(_ => _.HandIn)))} | {Ms(Median(result.Rounds.Select(_ => _.HandInIdle)))} | " +
+                $"{Ms1(Median(result.Rounds.Select(_ => _.NextParagraphInPage)))} | " +
+                $"{Ms(Median(result.Rounds.Select(_ => _.HandIn)))} | {Ms1(Median(result.Rounds.Select(_ => _.HandInInPage)))} | " +
+                $"{Ms(Median(result.Rounds.Select(_ => _.HandInIdle)))} | " +
                 $"{Ms(Median(result.Rounds.Select(_ => _.HandInBlocked)))} | {Ms(Median(result.Rounds.Select(_ => _.HandInLongest)))} |");
         }
 
@@ -605,7 +672,7 @@ public partial class SnapshotTests
         builder.AppendLine();
         builder.AppendLine("## Long tasks after the last hand in");
         builder.AppendLine();
-        builder.AppendLine("Each as its start after Ctrl+Enter, then its length.");
+        builder.AppendLine("Each as its start after Escape, then its length.");
         builder.AppendLine();
         foreach (var result in results.Where(_ => _.Rounds.Count > 0))
         {
@@ -659,6 +726,17 @@ public partial class SnapshotTests
     static string Ms(double value) =>
         double.IsNaN(value) ? "–" : value.ToString("0", CultureInfo.InvariantCulture);
 
+    // To a tenth: a step timed in the page is exact enough for one.
+    static string Ms1(double value)
+    {
+        if (double.IsNaN(value))
+        {
+            return "–";
+        }
+
+        return value.ToString("0.0", CultureInfo.InvariantCulture);
+    }
+
     record BenchmarkDocument(string Name, byte[] Bytes, string First, string Second);
 
     // Every timing is written to the report's JSON, which ReSharper does not see as a read.
@@ -679,8 +757,10 @@ public partial class SnapshotTests
         List<KeyTiming> Typing,
         double BlockedWhileTyping,
         double NextParagraph,
+        double NextParagraphInPage,
         List<KeyTiming> Hurried,
         double HandIn,
+        double HandInInPage,
         double HandInIdle,
         double HandInBlocked,
         List<LongTask> HandInTasks)

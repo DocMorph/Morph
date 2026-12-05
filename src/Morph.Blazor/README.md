@@ -160,10 +160,20 @@ Morph.ImageSharp, beside `ImageSharpPainter`) writes the laid-out page as SVG in
 draws it — at any zoom, so a page is never asked for twice. Writing a page takes tens of milliseconds where
 painting it took most of a second. Pagination and positions are still Morph's: every glyph carries its own
 `x`, taken from the layout the PNG painter draws, and the text is set in the text layer's Aptos faces
-(`Morph Text`). Rules, shading, borders, shapes, gradients and pictures are SVG elements; a picture the
-browser cannot take as it is (stored as SVG, tiled, recoloured, a format no browser decodes) and warped
-WordArt are embedded as the bitmap the PNG painter draws of them. Thumbnails and printed pages are SVG too.
-A page the SVG cannot carry whole (`SvgPage.Complete`) is painted as a PNG.
+(`Morph Text`). Rules, shading, borders, shapes, gradients and pictures are SVG elements. A picture stored
+as SVG is written as the paths Morph reads it into (`SvgDrawing`), the very paths the PNG painter fills,
+so the browser draws it recoloured, cropped and clipped as the PNG painter does. A picture repeated on a
+page at one size is written once, by its first copy, and each copy after it is a `<use>` of that: a sheet
+of 30 labels went from 835k characters to 187k. Not from `<defs>`, which WebKit holds as well as each
+`<use>`'s copy, so a picture drawn once was held twice. Kept in WebKit's web process with the viewer's 24
+pages drawn, a large illustration as paths costs 3–5 MB a page more than its bitmap did (the sample
+repeated over 60 pages: 850 MB to 915 MB), and that sheet of labels repeated 30 times about what its
+bitmaps did (926 MB to 934 MB; 1,061 MB with every copy's paths written out). Rasterising one in .NET
+instead made it most of an edit: on the app's sample, whose illustration is 1,330 paths, an edit went from
+240 ms to 96 ms from hand-in to page redrawn on the AOT build, and opening it from 1.6 s to 0.8 s to the
+first page (2026-12-05). A raster picture the browser cannot take as it is (tiled, recoloured, a format no
+browser decodes) and warped WordArt are embedded as the bitmap the PNG painter draws of them. Thumbnails and
+printed pages are SVG too. A page the SVG cannot carry whole (`SvgPage.Complete`) is painted as a PNG.
 
 The SVG stands in an `inert`, `aria-hidden` holder that draws no box (`display: contents`): its text is
 the text layer's to select, copy and find, and it leaves out spaces, which draw nothing. The holder is
@@ -172,8 +182,9 @@ find bar counted every word three times (the text layer, the page and its thumbn
 drawn again when they come near.
 
 `?pages=png` in Morph.Web paints instead; `?pages=svg-timed` sets `MeasurePaint`. `VectorPageComparison`
-(Morph.Web.Tests, explicit) compares SVG pages with painted ones over the corpus, and
-`SnapshotTests.Benchmark_VectorPages` times both on the real runtime.
+(Morph.Web.Tests, explicit) compares SVG pages with painted ones over the corpus,
+`SnapshotTests.Benchmark_VectorPages` times both on the real runtime, and `SnapshotTests.Benchmark_Memory`
+measures the browser's memory with illustrated pages kept, as the figures above were.
 
 ## Editor
 
@@ -591,11 +602,8 @@ To take the ~940KB off the first render's critical path, preload them during the
 
 ## Trimming
 
-The package ships MSBuild targets that root the reflection-heavy dependencies
-(DocumentFormat.OpenXml, AngleSharp, ImageSharp) when the host app publishes trimmed. They
-resolve types by name at runtime, so a full trim would strip types they need and surface only as a
-browser-side crash part-way through a conversion. Nothing to configure — `PublishTrimmed=true` keeps
-working.
+Nothing to configure: `PublishTrimmed=true` trims Morph and everything it brings, DocumentFormat.OpenXml,
+AngleSharp and ImageSharp included, since all of them declare themselves trimmable.
 
 ## AOT
 
@@ -618,17 +626,19 @@ What it is worth: on morph.papyrine.org an edit to an 18-page document is back i
 every change to the code.
 
 The same targets also decide what AOT leaves interpreted. Compiled whole, `dotnet.native.wasm` was 113 MB
-(28 MB gzip), and WebKit could not boot it on an iPhone. So the rooted libraries stay interpreted, except
+(28 MB gzip), and WebKit could not boot it on an iPhone. So the conversion libraries stay interpreted, except
 the two an edit spends its time in, DocumentFormat.OpenXml.Framework and SixLabors.Fonts. That gives 41 MB
 (12.6 MB gzip), with an 18-page document's edits as fast as compiling everything. Interpreted code is
 slower where it is hot: calls between compiled and interpreted code make ImageSharp 2.7x slower than an
-interpreted build, so a document with pictures hands in an edit in 440 ms rather than 265. The list and
+interpreted build. A picture stored as SVG no longer goes through it on an SVG page (see
+[Pages drawn as SVG](#pages-drawn-as-svg)); a recoloured or tiled raster picture still does. The list and
 its measurements are in `build/Morph.Blazor.targets`; see also `src/Morph.Web/README.md`.
 
 That size is the compiled code, and the SDK's size settings barely move it. Measured on an editing app's
 publish (Release, which already compiles with `-Oz`), `-p:EmccLinkOptimizationFlag=-Oz
 -p:WasmBitcodeCompileOptimizationFlag=-Oz` saved 8.5 KB of the 41 MB, and `TrimMode=full` saved 0.95 MB.
-The rooted libraries stay whole either way.
+Those measurements were taken while the conversion libraries were still rooted whole; trimming them since
+took the `.wasm` from 45.6 MB to 43.7 MB.
 
 Serve `.wasm` compressed. Chromium's HTTP cache won't keep an entry the size of the uncompressed runtime.
 From a host that sends `.wasm` as it is, as IIS does unless `application/wasm` is among its compression

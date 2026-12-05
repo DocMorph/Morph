@@ -81,4 +81,24 @@ public class SvgDrawingTests
         await Assert.That(SvgDrawing.For(null, "image/svg+xml")).IsNull();
         await Assert.That(SvgDrawing.For("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 9\"><text>Hi</text></svg>"u8.ToArray(), "image/svg+xml")).IsNull();
     }
+
+    // Each parse copies a part's bytes out afresh, so the next edit's parse hands the same picture over
+    // as a new array.
+    [Test]
+    public async Task The_same_bytes_in_a_new_array_take_the_reading_already_made()
+    {
+        var first = Encoding.UTF8.GetBytes(markup.Replace("#FF0000", "#FF0001"));
+        var read = SvgDrawing.For(first, "image/svg+xml");
+
+        await Assert.That(read).IsNotNull();
+        await Assert.That(ReferenceEquals(SvgDrawing.For(first.ToArray(), "image/svg+xml"), read)).IsTrue();
+
+        // As long, but not the same bytes: read for itself.
+        var other = Encoding.UTF8.GetBytes(markup.Replace("#FF0000", "#00FF01"));
+        await Assert.That(other.Length).IsEqualTo(first.Length);
+        var otherRead = SvgDrawing.For(other, "image/svg+xml");
+        await Assert.That(ReferenceEquals(otherRead, read)).IsFalse();
+        await Assert.That(otherRead!.Paths.Single().Stroke!.ColorHex).IsEqualTo("00FF01");
+        GC.KeepAlive(first);
+    }
 }
