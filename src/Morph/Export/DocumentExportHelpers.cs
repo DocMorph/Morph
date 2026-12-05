@@ -471,4 +471,32 @@ static class DocumentExportHelpers
 
         return $"#{hex.ToLowerInvariant()}";
     }
+
+    /// <summary>
+    /// A spreadsheet icon set's icon as a character in its colour: the flags, the checks and the
+    /// arrows the page renderers draw (Fragmenter.IconParts); null for an icon they do not draw.
+    /// </summary>
+    public static (string Glyph, string Color)? IconGlyph(CellIcon icon)
+    {
+        var color = icon.Id switch
+        {
+            0 => "D45431",
+            1 => "FFC000",
+            _ => "4F9A43"
+        };
+        var arrow = icon.Id switch
+        {
+            0 => "↓",
+            1 => "→",
+            _ => "↑"
+        };
+        return icon.Set switch
+        {
+            "3Flags" or "4Flags" => ("⚑", color),
+            "3Arrows" => (arrow, color),
+            "3ArrowsGray" => (arrow, "808080"),
+            "3Symbols2" when icon.Id == 2 => ("✔", "447E6B"),
+            _ => null
+        };
+    }
 }

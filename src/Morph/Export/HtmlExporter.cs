@@ -224,7 +224,7 @@ static class HtmlExporter
     // The export is one page, and under w:titlePg its one page is a first page: it shows the
     // first-page header or footer, or none. letters/11 drew its default header's 7.5pt navy rule
     // at the head of the export, a rule Word never reaches on that one-page letter.
-    static HeaderFooterContent? PickHeaderFooter(HeaderFooterContent? standard, HeaderFooterContent? firstPage, bool firstPageOnly)
+    internal static HeaderFooterContent? PickHeaderFooter(HeaderFooterContent? standard, HeaderFooterContent? firstPage, bool firstPageOnly)
     {
         if (firstPageOnly)
         {
@@ -2699,7 +2699,7 @@ static class HtmlExporter
                 builder.Append('>');
                 AppendCellFloats(cell);
                 if (properties.Icon is { } icon &&
-                    IconGlyph(icon) is var (glyph, glyphColor))
+                    DocumentExportHelpers.IconGlyph(icon) is var (glyph, glyphColor))
                 {
                     builder.Append("<span style=\"color: #").Append(glyphColor).Append("\">").Append(glyph).Append("</span>");
                 }
@@ -2716,32 +2716,6 @@ static class HtmlExporter
         // a non-default vertical alignment, declared cell margins, text direction, diagonals, and
         // resolved borders. Top alignment is the td/th stylesheet default, so only middle/bottom
         // are emitted.
-        // A spreadsheet icon set's icon as a character in its colour: the flags, the checks and the
-        // arrows the page renderers draw (Fragmenter.IconParts); null for an icon they do not draw
-        static (string Glyph, string Color)? IconGlyph(CellIcon icon)
-        {
-            var color = icon.Id switch
-            {
-                0 => "D45431",
-                1 => "FFC000",
-                _ => "4F9A43"
-            };
-            var arrow = icon.Id switch
-            {
-                0 => "\u2193",
-                1 => "\u2192",
-                _ => "\u2191"
-            };
-            return icon.Set switch
-            {
-                "3Flags" or "4Flags" => ("\u2691", color),
-                "3Arrows" => (arrow, color),
-                "3ArrowsGray" => (arrow, "808080"),
-                "3Symbols2" when icon.Id == 2 => ("\u2714", "447E6B"),
-                _ => null
-            };
-        }
-
         static string? CellStyle(TableCellProperties properties, CellBorders? borders, TableProperties tableProperties, TableRow row)
         {
             var parts = new List<string>();

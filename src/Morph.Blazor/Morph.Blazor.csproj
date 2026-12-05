@@ -40,9 +40,7 @@
 
   <ItemGroup>
     <!-- ImageSharp renders PNG (pure-managed, so it runs in WebAssembly — Skia would need a native
-         browser-wasm build the NuGet assets don't ship). AngleSharp flattens
-         Morph's HTML export into plain text; it arrives transitively via Morph, and the explicit
-         reference makes the dependency intentional rather than incidental. -->
+         browser-wasm build the NuGet assets don't ship). -->
     <!-- Nothing native, so that an app that references this package needs no native build of its own.
          Morph.Pdf in particular is NOT referenced: it brings Krilla, whose targets add a browser-wasm
          archive to link into the app's .wasm (4.7 MB of it). Morph.Blazor.Pdf references it instead, for
@@ -52,7 +50,6 @@
          layer is read from — so the dependency is a first-class one. -->
     <ProjectReference Include="..\Morph\Morph.csproj" />
     <ProjectReference Include="..\Morph.ImageSharp\Morph.ImageSharp.csproj" />
-    <PackageReference Include="AngleSharp" />
     <!-- IconifyBundle is build-time only: with no IconifyBundle assembly referenced, its generator embeds
          Icon and the Lucide icons this library names into Morph.Blazor.dll as internal types, so the package
          has no IconifyBundle dependency and an app gets none from it. Only the build assets flow (the

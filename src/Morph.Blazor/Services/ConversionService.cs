@@ -215,22 +215,25 @@ public static class ConversionService
             });
 
     /// <summary>
-    /// Exports the source as plain text. Morph has no text exporter, so this renders the semantic HTML
-    /// fragment (no document wrapper, image references dropped) and flattens it via <see cref="TextExtraction"/>.
+    /// Exports the source as plain text: what the HTML export reads as, written straight from the
+    /// parsed document (<see cref="TextExporter"/>).
     /// </summary>
     public static string ToText(byte[] bytes, InputFormat source, string fontDirectory)
     {
-        var html = ExportHtml(
-            bytes,
-            source,
-            new()
-            {
-                FontDirectory = fontDirectory,
-                FontFallback = _ => fallbackFont,
-                EmitDocument = false,
-                EmbedImagesAsBase64 = false,
-            });
-        return TextExtraction.FromHtml(html);
+        TextExportOptions options = new()
+        {
+            FontDirectory = fontDirectory,
+            FontFallback = _ => fallbackFont,
+        };
+        using var stream = new MemoryStream(bytes);
+        var document = source switch
+        {
+            InputFormat.Docx => DocumentConverter.Parse(stream, options.DefaultFont, options.UseLetterPageSize, culture: options.Culture),
+            InputFormat.Xlsx => ExcelConverter.Parse(stream, options),
+            InputFormat.Pptx => PowerPointConverter.Parse(stream, options.DefaultFont, options.Culture),
+            _ => throw UnknownSource(source),
+        };
+        return TextExporter.Export(document, options);
     }
 
     static string ExportHtml(byte[] bytes, InputFormat source, HtmlExportOptions options)
