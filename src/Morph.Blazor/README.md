@@ -163,8 +163,12 @@ painting it took most of a second. Pagination and positions are still Morph's: e
 (`Morph Text`). Rules, shading, borders, shapes, gradients and pictures are SVG elements. A picture stored
 as SVG is written as the paths Morph reads it into (`SvgDrawing`), the very paths the PNG painter fills,
 so the browser draws it recoloured, cropped and clipped as the PNG painter does. A picture repeated on a
-page at one size is written once, in `<defs>`, and each copy is a `<use>` of it: a sheet of 30 labels went
-from 835k characters to 172k. Rasterising one in .NET
+page at one size is written once, by its first copy, and each copy after it is a `<use>` of that: a sheet
+of 30 labels went from 835k characters to 187k. Not from `<defs>`, which WebKit holds as well as each
+`<use>`'s copy, so a picture drawn once was held twice. Kept in WebKit's web process with the viewer's 24
+pages drawn, a large illustration as paths costs 3–5 MB a page more than its bitmap did (the sample
+repeated over 60 pages: 850 MB to 915 MB), and that sheet of labels repeated 30 times about what its
+bitmaps did (926 MB to 934 MB; 1,061 MB with every copy's paths written out). Rasterising one in .NET
 instead made it most of an edit: on the app's sample, whose illustration is 1,330 paths, an edit went from
 240 ms to 96 ms from hand-in to page redrawn on the AOT build, and opening it from 1.6 s to 0.8 s to the
 first page (2026-12-05). A raster picture the browser cannot take as it is (tiled, recoloured, a format no

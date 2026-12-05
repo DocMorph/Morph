@@ -40,9 +40,9 @@ static class SvgPainter
         readonly Dictionary<byte[], int> imageIndex = new(ReferenceEqualityComparer.Instance);
 
         // Each drawing written on this page, by its recolour and the scale it is drawn at: the id of its
-        // paths in <defs>. SvgDrawing.For hands out one instance per picture part, as stable a key as the
-        // part's bytes.
-        readonly Dictionary<(SvgDrawing Drawing, ImageRecolor? Recolor, double ScaleX, double ScaleY), string> drawings = [];
+        // first copy's paths and where that copy was placed. SvgDrawing.For hands out one instance per
+        // picture part, as stable a key as the part's bytes.
+        readonly Dictionary<(SvgDrawing Drawing, ImageRecolor? Recolor, double ScaleX, double ScaleY), (string Id, double OffsetX, double OffsetY)> drawings = [];
         int ids;
 
         public List<byte[]> Images { get; } = [];
@@ -1348,34 +1348,18 @@ static class SvgPainter
         // each run of paths under one clip cut to it and every clip it nests in. The opacity is the whole
         // picture's, laid over once, as the raster painter fades the finished bitmap.
         //
-        // The paths are written once per page for each size the drawing is drawn at, in <defs>, and each
-        // picture is a <use> of them moved into place: a sheet of labels repeats one illustration dozens
-        // of times. They are in the box's own scale, so a stroke keeps the width the raster painter gives
-        // it and only the offset differs from one picture to the next.
+        // The paths are written once per page for each size the drawing is drawn at, by its first copy, and
+        // each copy after it is a <use> of them moved by the difference: a sheet of labels repeats one
+        // illustration dozens of times. Only the offset differs from one copy to the next, so a stroke keeps
+        // the width the raster painter gives it. The first copy is drawn where it stands rather than from
+        // <defs>: WebKit keeps the paths of <defs> as well as the copy each <use> makes of them, which held
+        // a picture drawn once on a page twice (35-50 MB more for 24 pages of the app's sample).
         void Drawing(SvgDrawing drawing, ImageRecolor? recolor, double x, double y, double width, double height, ImageCrop? crop, double opacity)
         {
             var placement = drawing.Place(x, y, width, height, crop);
             if (!placement.IsVisible)
             {
                 return;
-            }
-
-            var key = (drawing, recolor, placement.ScaleX, placement.ScaleY);
-            if (!drawings.TryGetValue(key, out var id))
-            {
-                id = NextId();
-                drawings[key] = id;
-                svg.Append("<defs><g id=\"");
-                svg.Append(id);
-                svg.Append("\">");
-                DrawingPaths(
-                    drawing.Recolored(recolor),
-                    placement with
-                    {
-                        OffsetX = 0,
-                        OffsetY = 0
-                    });
-                svg.Append("</g></defs>");
             }
 
             OpenClip(placement.Left, placement.Top, placement.Right - placement.Left, placement.Bottom - placement.Top);
@@ -1386,12 +1370,27 @@ static class SvgPainter
                 svg.Append('>');
             }
 
-            svg.Append("<use href=\"#");
-            svg.Append(id);
-            svg.Append('"');
-            Attribute("x", placement.OffsetX);
-            Attribute("y", placement.OffsetY);
-            svg.Append("/>");
+            var key = (drawing, recolor, placement.ScaleX, placement.ScaleY);
+            if (drawings.TryGetValue(key, out var first))
+            {
+                svg.Append("<use href=\"#");
+                svg.Append(first.Id);
+                svg.Append('"');
+                Attribute("x", placement.OffsetX - first.OffsetX);
+                Attribute("y", placement.OffsetY - first.OffsetY);
+                svg.Append("/>");
+            }
+            else
+            {
+                var id = NextId();
+                drawings[key] = (id, placement.OffsetX, placement.OffsetY);
+                svg.Append("<g id=\"");
+                svg.Append(id);
+                svg.Append("\">");
+                DrawingPaths(drawing.Recolored(recolor), placement);
+                svg.Append("</g>");
+            }
+
             if (opacity < 1)
             {
                 svg.Append("</g>");
