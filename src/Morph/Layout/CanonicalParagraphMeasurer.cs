@@ -1135,6 +1135,25 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             return wrapWidth;
         }
 
+        // The pen at the end of these pieces set as the current line, as the measure is charged for it. A
+        // tab counts nought in its Pixels: where it goes depends on where it stands, so only laying the
+        // line out (BuildLineItems) says how far it moves the pen. Without this a line with a tab was
+        // fitted as if the tab took no room, and ran past the measure by the tab's advance (a justified
+        // "2.1⇥clause text …" in three columns, hanging 705, stood its first lines 25pt into the gap).
+        // Only a tab to a left or default stop is charged: text set against a right, centre or decimal
+        // stop does not wrap the line in Word, which lets it run past the measure (table_of_contents/03's
+        // page numbers, aligned at a stop well outside their cell).
+        double TabbedPixels(List<Piece> sequence) =>
+            BuildLineItems(
+                    sequence,
+                    0,
+                    paragraph.Properties.TabStops,
+                    paragraph.Properties.DefaultTabStopPoints,
+                    paragraph.Properties.LeftIndentPoints,
+                    maxWidth,
+                    lines.Count == 0 ? FirstLineTextStart(paragraph) : 0)
+                .FitPixels;
+
         // The pen (linePixels, gapPixels) is where things are drawn; the fit totals beside it are what a
         // line is charged over and above that when it is tested against the measure (Piece.FitPixels).
         double linePixels = 0, gapPixels = 0;
@@ -1165,6 +1184,10 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             lineSpaces = 0;
             lineHasTab = HasTab(wordPieces);
             lineSqueezed = false;
+            if (lineHasTab)
+            {
+                linePixels = TabbedPixels(linePieces);
+            }
         }
 
         void ClearGap()
@@ -1328,7 +1351,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                 }
             }
 
-            var (segments, images) = BuildLineItems(
+            var (segments, images, _) = BuildLineItems(
                 linePieces,
                 extraGapPixels,
                 paragraph.Properties.TabStops,
@@ -1558,7 +1581,11 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             }
             else
             {
-                var candidatePixels = linePixels + lineFit + gapPixels + gapFit + wordPixels + wordFit + closingReserve;
+                var tabbed = lineHasTab || HasTab(wordPieces);
+                var penPixels = tabbed
+                    ? TabbedPixels([..linePieces, ..gapPieces, ..wordPieces])
+                    : linePixels + gapPixels + wordPixels;
+                var candidatePixels = penPixels + lineFit + gapFit + wordFit + closingReserve;
                 var fits = closesAfterSpaces || LinearPoints(candidatePixels) <= LineWrapWidth() + fitTolerancePoints;
                 var squeezed = !fits &&
                                squeezes &&
@@ -1566,7 +1593,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                 if (fits || squeezed)
                 {
                     var (gapSpaces, gapSpacePixels) = GapSpaces();
-                    linePixels += gapPixels + wordPixels;
+                    linePixels = penPixels;
                     lineFit += gapFit + wordFit;
                     linePitch = Math.Max(linePitch, Math.Max(gapPitch, wordPitch));
                     linePieces.AddRange(gapPieces);
@@ -1668,7 +1695,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
     // it, its Width the pen distance to the next boundary — the same rounding as the line width, so a
     // painter draws each font (and each image) at the right offset and strokes decorations across the
     // right span. An image breaks any running text segment.
-    (List<WrapSegment> Segments, IReadOnlyList<LaidOutImage> Images) BuildLineItems(
+    (List<WrapSegment> Segments, IReadOnlyList<LaidOutImage> Images, double FitPixels) BuildLineItems(
         List<Piece> linePieces,
         double extraGapPixels,
         IReadOnlyList<TabStop> tabStops,
@@ -1680,6 +1707,9 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         var segments = new List<WrapSegment>();
         var images = new List<LaidOutImage>();
         double cursor = 0, segmentStart = 0;
+        // What tabs to right, centre and decimal stops advanced the pen, which the measure is not charged
+        // for (BuildWrap.TabbedPixels)
+        double alignedAdvance = 0;
         // The line's origin from the margin, and the stops on it: a hanging first line starts left of the
         // LeftIndent and has the hanging indent's stop besides its own.
         var lineOrigin = leftIndentPoints + lineStartPoints;
@@ -1781,6 +1811,14 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
                 }
 
                 var advanced = CanonicalTextMeasurer.PixelsFromPoints((float) (destinationFromMargin - lineOrigin));
+                var aligned = piece.Positional is { } ptab
+                    ? ptab.Alignment != TabAlignment.Left
+                    : matchedStop is { Alignment: not TabAlignment.Left };
+                if (aligned)
+                {
+                    alignedAdvance += Math.Max(0, advanced - cursor);
+                }
+
                 cursor = Math.Max(cursor, advanced);
                 lastTabPen = cursor;
                 lastTabDestination = Math.Max(cursorFromMargin, destinationFromMargin);
@@ -1846,7 +1884,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         }
 
         FlushSegment();
-        return (segments, images);
+        return (segments, images, cursor - alignedAdvance);
     }
 
     // Points of text following a tab, up to the next tab or the line end — what a right / centre / decimal
