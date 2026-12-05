@@ -28,7 +28,7 @@ static class Describe
             foreach (var paragraph in observation.Paragraphs)
             {
                 var odd = paragraph.Text.Where(_ => _ is < ' ' or > '~').Select(_ => $"\\u{(int) _:X4}").Distinct().ToList();
-                Console.WriteLine($"   P{paragraph.Index} {paragraph.Start}-{paragraph.End}{(paragraph.Table > 0 ? $" T{paragraph.Table} R{paragraph.Row} C{paragraph.Column}" : "")}{(odd.Count > 0 ? " codes " + string.Join(" ", odd) : "")}");
+                Console.WriteLine($"   P{paragraph.Index} {paragraph.Start}-{paragraph.End}{(paragraph.Table > 0 ? $" T{paragraph.Table} R{paragraph.Row} C{paragraph.Column}" : "")}{(odd.Count > 0 ? " codes " + string.Join(' ', odd) : "")}");
             }
 
             foreach (var remark in remarks)

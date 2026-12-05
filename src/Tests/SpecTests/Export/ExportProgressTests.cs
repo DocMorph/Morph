@@ -123,7 +123,7 @@ public class ExportProgressTests
     }
 
     static string Text(IEnumerable<ExportProgress> reports) =>
-        string.Join(" ", reports.Select(Text));
+        string.Join(' ', reports.Select(Text));
 
     static string Text(ExportProgress report)
     {

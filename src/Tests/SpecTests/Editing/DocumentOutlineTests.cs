@@ -215,11 +215,11 @@ public class DocumentOutlineTests
         var outline = DocumentOutline.Read(docx);
 
         // first, the empty cell's, the link's, the box's two, last
-        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => _.InTable))).IsEqualTo("False True True True True False");
-        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.PreviousInStory}<{_.NextInStory}"))).IsEqualTo("<1 0<2 1<5 <4 3< 2<");
-        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.HasPrevious}/{_.HasNext}"))).IsEqualTo("False/False False/False False/False False/True True/False False/False");
-        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => _.Cell is { } cell ? $"{cell.Table}.{cell.Row}.{cell.Column}" : "-"))).IsEqualTo("- 0.0.0 0.0.1 - - -");
-        await Assert.That(string.Join(" ", outline.Paragraphs.SelectMany(_ => _.Units).Select(_ => $"{_.Text}:{_.Linked}"))).IsEqualTo("first:False :True link:True after:False boxed:True below:True last:False");
+        await Assert.That(string.Join(' ', outline.Paragraphs.Select(_ => _.InTable))).IsEqualTo("False True True True True False");
+        await Assert.That(string.Join(' ', outline.Paragraphs.Select(_ => $"{_.PreviousInStory}<{_.NextInStory}"))).IsEqualTo("<1 0<2 1<5 <4 3< 2<");
+        await Assert.That(string.Join(' ', outline.Paragraphs.Select(_ => $"{_.HasPrevious}/{_.HasNext}"))).IsEqualTo("False/False False/False False/False False/True True/False False/False");
+        await Assert.That(string.Join(' ', outline.Paragraphs.Select(_ => _.Cell is { } cell ? $"{cell.Table}.{cell.Row}.{cell.Column}" : "-"))).IsEqualTo("- 0.0.0 0.0.1 - - -");
+        await Assert.That(string.Join(' ', outline.Paragraphs.SelectMany(_ => _.Units).Select(_ => $"{_.Text}:{_.Linked}"))).IsEqualTo("first:False :True link:True after:False boxed:True below:True last:False");
         await Assert.That(outline.Bookmarks.Select(_ => _.Paragraph)).Contains(3);
     }
 
@@ -232,7 +232,7 @@ public class DocumentOutlineTests
 
         var outline = DocumentOutline.Read(docx);
 
-        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.HasPrevious}/{_.HasNext}"))).IsEqualTo("False/True True/False False/False False/False");
+        await Assert.That(string.Join(' ', outline.Paragraphs.Select(_ => $"{_.HasPrevious}/{_.HasNext}"))).IsEqualTo("False/True True/False False/False False/False");
     }
 
     // A style's list and indent are asked once, and a paragraph's own say over them.
@@ -248,6 +248,6 @@ public class DocumentOutlineTests
 
         var outline = DocumentOutline.Read(docx);
 
-        await Assert.That(string.Join(" ", outline.Paragraphs.Select(_ => $"{_.Indented}{_.ListLevel}"))).IsEqualTo("False True False True1 False");
+        await Assert.That(string.Join(' ', outline.Paragraphs.Select(_ => $"{_.Indented}{_.ListLevel}"))).IsEqualTo("False True False True1 False");
     }
 }

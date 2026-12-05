@@ -44,6 +44,6 @@ public class StyleVerticalAlignmentTests
     {
         using var stream = new MemoryStream(docx);
         var paragraph = (ParagraphElement) DocumentConverter.Parse(stream, null).Elements[0];
-        return string.Join(" ", paragraph.Runs.Select(_ => $"{_.Text}:{_.Properties.VerticalAlignment}"));
+        return string.Join(' ', paragraph.Runs.Select(_ => $"{_.Text}:{_.Properties.VerticalAlignment}"));
     }
 }
