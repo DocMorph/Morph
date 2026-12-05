@@ -25,9 +25,9 @@ sealed class SvgDrawing(double x, double y, double width, double height, IReadOn
     // each picture part is a new array of the bytes read before, which would be read again: the app's
     // sample's illustration (1,330 paths, 324 KB) took about 9 ms of every edit on the AOT build (20 ms
     // the first time, when the document opens; 8 ms on the host), where comparing the bytes takes a
-    // fraction of a millisecond. An array whose bytes match
-    // one still read takes that one's reading; the edited document's are, while the next parse runs. The
-    // references are weak, so the list holds no document's pictures alive.
+    // fraction of a millisecond. An array whose bytes match one still read takes that one's reading; the
+    // edited document's are, while the next parse runs. The references are weak, so the list holds no
+    // document's pictures alive.
     static readonly Dictionary<int, List<WeakReference<byte[]>>> earlier = [];
     static readonly System.Threading.Lock earlierLock = new();
 
