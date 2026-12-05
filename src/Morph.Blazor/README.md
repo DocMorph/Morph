@@ -182,8 +182,9 @@ find bar counted every word three times (the text layer, the page and its thumbn
 drawn again when they come near.
 
 `?pages=png` in Morph.Web paints instead; `?pages=svg-timed` sets `MeasurePaint`. `VectorPageComparison`
-(Morph.Web.Tests, explicit) compares SVG pages with painted ones over the corpus, and
-`SnapshotTests.Benchmark_VectorPages` times both on the real runtime.
+(Morph.Web.Tests, explicit) compares SVG pages with painted ones over the corpus,
+`SnapshotTests.Benchmark_VectorPages` times both on the real runtime, and `SnapshotTests.Benchmark_Memory`
+measures the browser's memory with illustrated pages kept, as the figures above were.
 
 ## Editor
 
