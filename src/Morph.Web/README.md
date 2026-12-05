@@ -122,13 +122,13 @@ Each conversion is still wrapped in `Task.Run`, which yields once so the "Render
 the compute begins — the spinner shows, then a short freeze, then the result. For 1–3 page documents
 that's a blink.
 
-Trimming is **on** (`PublishTrimmed=true`), but selective: the BCL, the Components framework and Morph's
-own assemblies (verified reflection-free) shrink to what's reached, while the reflection-heavy
-libraries — DocumentFormat.OpenXml, AngleSharp and ImageSharp — are rooted whole, since
-full-trim silently strips types they resolve by name and it surfaces only as a browser-side crash
-mid-conversion. Those roots live in `Morph.Blazor/build/Morph.Blazor.targets` and ship inside that
-package, so every consuming app gets them; this app imports the file by path, because a `ProjectReference`
-doesn't pick up a referenced project's MSBuild assets the way a `PackageReference` does.
+Trimming is **on** (`PublishTrimmed=true`) for everything: the BCL, the Components framework, Morph's own
+assemblies and the conversion libraries (DocumentFormat.OpenXml, AngleSharp, ImageSharp), which all
+declare themselves trimmable. They were once rooted whole; dropping the roots took 926 KB (Brotli) off the
+download with every browser test still passing. What a publish of the package needs (for AOT) lives in
+`Morph.Blazor/build/Morph.Blazor.targets` and ships inside that package, so every consuming app gets it;
+this app imports the file by path, because a `ProjectReference` doesn't pick up a referenced project's
+MSBuild assets the way a `PackageReference` does.
 
 ## Deployed AOT-compiled
 
@@ -154,7 +154,7 @@ download is smaller than shown. Of the AOT timings, only the edit has been measu
 AOT compiles the app's code into `dotnet.native.wasm`, so any change to it gives that file a new fingerprint
 and a returning visitor downloads it again after each deploy. Compiled whole, the file was 113 MB (28 MB
 gzip), and WebKit's page process peaked at about 1 GB booting it, so on an iPhone the app never started.
-`Morph.Blazor/build/Morph.Blazor.targets` now leaves the rooted libraries interpreted, except
+`Morph.Blazor/build/Morph.Blazor.targets` now leaves the conversion libraries interpreted, except
 DocumentFormat.OpenXml.Framework and SixLabors.Fonts, which an edit spends its time in. That gives 41 MB
 (12.6 MB gzip), booting at about 530 MB. Interpreted code is slower where it is hot. Interpreting ImageSharp
 made everything it draws 2.7x slower than the interpreted build, so the sample now hands in an edit in

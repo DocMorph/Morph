@@ -9,12 +9,12 @@
          guards against is Blazor Server's, and this app runs in WebAssembly. -->
     <NoWarn>$(NoWarn);CS1591;BL0016</NoWarn>
     <!--
-      Selective trim. Trimming is ON so the BCL, the ASP.NET Components framework and Morph's own
-      assemblies (verified reflection-free) shrink to what's actually reached. The conversion pipeline's
-      reflection-heavy libraries are rooted (kept whole) instead — those TrimmerRootAssembly items live in
-      Morph.Blazor's build/Morph.Blazor.targets, which is shipped in its NuGet package so every consuming
-      app gets the same protection. This app picks the file up by path, since a ProjectReference doesn't
-      import a referenced project's MSBuild assets the way a PackageReference does.
+      Trimming is ON, for everything: the BCL, the ASP.NET Components framework, Morph's own assemblies
+      and the conversion libraries (OpenXml, AngleSharp, ImageSharp) all shrink to what's actually
+      reached. What a trimmed or AOT publish needs from Morph lives in Morph.Blazor's
+      build/Morph.Blazor.targets, which is shipped in its NuGet package so every consuming app gets it.
+      This app picks the file up by path, since a ProjectReference doesn't import a referenced project's
+      MSBuild assets the way a PackageReference does.
     -->
     <PublishTrimmed>true</PublishTrimmed>
     <InvariantGlobalization>true</InvariantGlobalization>

@@ -591,11 +591,8 @@ To take the ~940KB off the first render's critical path, preload them during the
 
 ## Trimming
 
-The package ships MSBuild targets that root the reflection-heavy dependencies
-(DocumentFormat.OpenXml, AngleSharp, ImageSharp) when the host app publishes trimmed. They
-resolve types by name at runtime, so a full trim would strip types they need and surface only as a
-browser-side crash part-way through a conversion. Nothing to configure — `PublishTrimmed=true` keeps
-working.
+Nothing to configure: `PublishTrimmed=true` trims Morph and everything it brings, DocumentFormat.OpenXml,
+AngleSharp and ImageSharp included, since all of them declare themselves trimmable.
 
 ## AOT
 
@@ -618,7 +615,7 @@ What it is worth: on morph.papyrine.org an edit to an 18-page document is back i
 every change to the code.
 
 The same targets also decide what AOT leaves interpreted. Compiled whole, `dotnet.native.wasm` was 113 MB
-(28 MB gzip), and WebKit could not boot it on an iPhone. So the rooted libraries stay interpreted, except
+(28 MB gzip), and WebKit could not boot it on an iPhone. So the conversion libraries stay interpreted, except
 the two an edit spends its time in, DocumentFormat.OpenXml.Framework and SixLabors.Fonts. That gives 41 MB
 (12.6 MB gzip), with an 18-page document's edits as fast as compiling everything. Interpreted code is
 slower where it is hot: calls between compiled and interpreted code make ImageSharp 2.7x slower than an
@@ -628,7 +625,8 @@ its measurements are in `build/Morph.Blazor.targets`; see also `src/Morph.Web/RE
 That size is the compiled code, and the SDK's size settings barely move it. Measured on an editing app's
 publish (Release, which already compiles with `-Oz`), `-p:EmccLinkOptimizationFlag=-Oz
 -p:WasmBitcodeCompileOptimizationFlag=-Oz` saved 8.5 KB of the 41 MB, and `TrimMode=full` saved 0.95 MB.
-The rooted libraries stay whole either way.
+Those measurements were taken while the conversion libraries were still rooted whole; trimming them since
+took the `.wasm` from 45.6 MB to 43.7 MB.
 
 Serve `.wasm` compressed. Chromium's HTTP cache won't keep an entry the size of the uncompressed runtime.
 From a host that sends `.wasm` as it is, as IIS does unless `application/wasm` is among its compression
