@@ -162,7 +162,9 @@ painting it took most of a second. Pagination and positions are still Morph's: e
 `x`, taken from the layout the PNG painter draws, and the text is set in the text layer's Aptos faces
 (`Morph Text`). Rules, shading, borders, shapes, gradients and pictures are SVG elements. A picture stored
 as SVG is written as the paths Morph reads it into (`SvgDrawing`), the very paths the PNG painter fills,
-so the browser draws it recoloured, cropped and clipped as the PNG painter does. Rasterising one in .NET
+so the browser draws it recoloured, cropped and clipped as the PNG painter does. A picture repeated on a
+page at one size is written once, in `<defs>`, and each copy is a `<use>` of it: a sheet of 30 labels went
+from 835k characters to 172k. Rasterising one in .NET
 instead made it most of an edit: on the app's sample, whose illustration is 1,330 paths, an edit went from
 240 ms to 96 ms from hand-in to page redrawn on the AOT build, and opening it from 1.6 s to 0.8 s to the
 first page (2026-12-05). A raster picture the browser cannot take as it is (tiled, recoloured, a format no

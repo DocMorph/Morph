@@ -38,6 +38,11 @@ static class SvgPainter
     {
         readonly StringBuilder svg = new(16384);
         readonly Dictionary<byte[], int> imageIndex = new(ReferenceEqualityComparer.Instance);
+
+        // Each drawing written on this page, by its recolour and the scale it is drawn at: the id of its
+        // paths in <defs>. SvgDrawing.For hands out one instance per picture part, as stable a key as the
+        // part's bytes.
+        readonly Dictionary<(SvgDrawing Drawing, ImageRecolor? Recolor, double ScaleX, double ScaleY), string> drawings = [];
         int ids;
 
         public List<byte[]> Images { get; } = [];
@@ -597,7 +602,7 @@ static class SvgPainter
 
             if (vector != null)
             {
-                Drawing(vector.Recolored(image.Recolor), image.X, image.Y, image.Width, image.Height, image.Crop, image.Opacity);
+                Drawing(vector, image.Recolor, image.X, image.Y, image.Width, image.Height, image.Crop, image.Opacity);
             }
             else if (image.Crop is {IsCropped: true} crop)
             {
@@ -809,7 +814,7 @@ static class SvgPainter
 
             if (vector != null)
             {
-                Drawing(vector, x, y, width, height, shape.ImageCrop, 1);
+                Drawing(vector, recolor: null, x, y, width, height, shape.ImageCrop, 1);
             }
             else if (Decodable(bytes!))
             {
@@ -1342,12 +1347,35 @@ static class SvgPainter
         // over the larger frame SvgDrawing.Place gives), nothing drawn outside the box or that frame, and
         // each run of paths under one clip cut to it and every clip it nests in. The opacity is the whole
         // picture's, laid over once, as the raster painter fades the finished bitmap.
-        void Drawing(SvgDrawing drawing, double x, double y, double width, double height, ImageCrop? crop, double opacity)
+        //
+        // The paths are written once per page for each size the drawing is drawn at, in <defs>, and each
+        // picture is a <use> of them moved into place: a sheet of labels repeats one illustration dozens
+        // of times. They are in the box's own scale, so a stroke keeps the width the raster painter gives
+        // it and only the offset differs from one picture to the next.
+        void Drawing(SvgDrawing drawing, ImageRecolor? recolor, double x, double y, double width, double height, ImageCrop? crop, double opacity)
         {
             var placement = drawing.Place(x, y, width, height, crop);
             if (!placement.IsVisible)
             {
                 return;
+            }
+
+            var key = (drawing, recolor, placement.ScaleX, placement.ScaleY);
+            if (!drawings.TryGetValue(key, out var id))
+            {
+                id = NextId();
+                drawings[key] = id;
+                svg.Append("<defs><g id=\"");
+                svg.Append(id);
+                svg.Append("\">");
+                DrawingPaths(
+                    drawing.Recolored(recolor),
+                    placement with
+                    {
+                        OffsetX = 0,
+                        OffsetY = 0
+                    });
+                svg.Append("</g></defs>");
             }
 
             OpenClip(placement.Left, placement.Top, placement.Right - placement.Left, placement.Bottom - placement.Top);
@@ -1358,6 +1386,23 @@ static class SvgPainter
                 svg.Append('>');
             }
 
+            svg.Append("<use href=\"#");
+            svg.Append(id);
+            svg.Append('"');
+            Attribute("x", placement.OffsetX);
+            Attribute("y", placement.OffsetY);
+            svg.Append("/>");
+            if (opacity < 1)
+            {
+                svg.Append("</g>");
+            }
+
+            svg.Append("</svg>");
+        }
+
+        // A drawing's paths, run by run under their clips, at the placement given.
+        void DrawingPaths(SvgDrawing drawing, SvgPlacement placement)
+        {
             var paths = drawing.Paths;
             var start = 0;
             while (start < paths.Count)
@@ -1402,13 +1447,6 @@ static class SvgPainter
 
                 start = end;
             }
-
-            if (opacity < 1)
-            {
-                svg.Append("</g>");
-            }
-
-            svg.Append("</svg>");
         }
 
         // One path of a drawing, filled and then stroked as ImageSharpVectorDrawing.Paint does it. One
