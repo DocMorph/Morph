@@ -127,7 +127,7 @@ static class OlePreviewParser
     // fillcolor, else its v:shapetype's (the picture frame Word writes for an object, _x0000_t75, says
     // filled="f"), else VML's defaults of filled and white. A v:fill with on="f" turns it off; a
     // gradient or picture fill is taken as its colour.
-    static string? Fill(OpenXmlElement shape)
+    internal static string? Fill(OpenXmlElement shape)
     {
         var typeId = shape.AttributeValue("type")?.TrimStart('#');
         var shapeType = typeId == null
@@ -152,7 +152,7 @@ static class OlePreviewParser
     // mso-position-horizontal-relative and -vertical-relative name, the column and the paragraph when
     // they name nothing, as Word reads them; an mso-position-horizontal or -vertical alignment folded
     // into the offset against the page or its margins, as a DrawingML wp:align is.
-    static OleFloat Float(OpenXmlElement shape, Dictionary<string, string> style, double width, double height, PageSettings? page)
+    internal static OleFloat Float(OpenXmlElement shape, Dictionary<string, string> style, double width, double height, PageSettings? page)
     {
         var horizontalRelative = style.GetValueOrDefault("mso-position-horizontal-relative");
         var verticalRelative = style.GetValueOrDefault("mso-position-vertical-relative");
@@ -251,7 +251,7 @@ static class OlePreviewParser
     }
 
     // A VML style attribute ("position:absolute;width:322.8pt;…") as its properties, keyed in lower case.
-    static Dictionary<string, string> Style(string? style)
+    internal static Dictionary<string, string> Style(string? style)
     {
         var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var declaration in (style ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
@@ -267,7 +267,7 @@ static class OlePreviewParser
     }
 
     // A CSS length in points: pt, in, cm, mm, pc or px, a bare number being pixels.
-    static double? Length(Dictionary<string, string> style, string name)
+    internal static double? Length(Dictionary<string, string> style, string name)
     {
         if (!style.TryGetValue(name, out var value))
         {
