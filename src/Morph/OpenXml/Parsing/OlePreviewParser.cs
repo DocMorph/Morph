@@ -129,10 +129,7 @@ static class OlePreviewParser
     // gradient or picture fill is taken as its colour.
     internal static string? Fill(OpenXmlElement shape)
     {
-        var typeId = shape.AttributeValue("type")?.TrimStart('#');
-        var shapeType = typeId == null
-            ? null
-            : shape.Ancestors().Last().Descendants().FirstOrDefault(_ => _ is {LocalName: "shapetype", NamespaceUri: vml} && _.AttributeValue("id") == typeId);
+        var shapeType = ShapeType(shape);
         var filled = shape.AttributeValue("filled") ?? shapeType?.AttributeValue("filled");
         if (filled is "f" or "false" ||
             shape.Elements().FirstOrDefault(_ => _ is {LocalName: "fill", NamespaceUri: vml})?.AttributeValue("on") is "f" or "false")
@@ -143,6 +140,18 @@ static class OlePreviewParser
         // A colour may carry the palette index Office wrote it from ("#ffc000 [3207]").
         var color = shape.AttributeValue("fillcolor") ?? shapeType?.AttributeValue("fillcolor") ?? "white";
         return HtmlParser.NormalizeColor(color.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "");
+    }
+
+    // The v:shapetype a VML shape's type attribute names, from which it takes what it does not say itself.
+    internal static OpenXmlElement? ShapeType(OpenXmlElement shape)
+    {
+        var typeId = shape.AttributeValue("type")?.TrimStart('#');
+        if (typeId == null)
+        {
+            return null;
+        }
+
+        return shape.Ancestors().Last().Descendants().FirstOrDefault(_ => _ is {LocalName: "shapetype", NamespaceUri: vml} && _.AttributeValue("id") == typeId);
     }
 
     static bool IsMetafile(string contentType) =>

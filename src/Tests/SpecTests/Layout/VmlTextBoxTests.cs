@@ -16,7 +16,13 @@ public class VmlTextBoxTests
 
     static List<FloatingTextBoxElement> TextBoxes(string body)
     {
-        using var stream = new MemoryStream();
+        using var stream = Package(body);
+        return [.. new DocumentParser().Parse(stream).Elements.OfType<FloatingTextBoxElement>()];
+    }
+
+    static MemoryStream Package(string body)
+    {
+        var stream = new MemoryStream();
         using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
@@ -30,7 +36,7 @@ public class VmlTextBoxTests
         }
 
         stream.Position = 0;
-        return [.. new DocumentParser().Parse(stream).Elements.OfType<FloatingTextBoxElement>()];
+        return stream;
     }
 
     static string Text(FloatingTextBoxElement box) =>
@@ -84,12 +90,88 @@ public class VmlTextBoxTests
             <a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2540000" cy="508000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr>
             <wps:txbx><w:txbxContent><w:p><w:r><w:t>Once</w:t></w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing>
             """;
-        var boxes = TextBoxes(
+        var body =
             $"""
              <w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps">{drawing}</mc:Choice><mc:Fallback><w:pict>{Box("width:200pt;height:40pt", "Once")}</w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>
+             """;
+
+        // The drawing (an inline one-line box, which the parser reads as WordArt) carries the text, once.
+        await Assert.That(TextBoxes(body).Count(_ => Text(_) == "Once")).IsEqualTo(0);
+        using var stream = Package(body);
+        var markdown = DocumentConverter.ConvertToMarkdown(stream);
+        await Assert.That(markdown.Split("Once").Length - 1).IsEqualTo(1);
+    }
+
+    // v-text-anchor is written in the shape's style, not the v:textbox's.
+    [Test]
+    public async Task The_shapes_text_anchor_aligns_the_text()
+    {
+        var boxes = TextBoxes(
+            $"""
+             <w:p><w:r><w:pict>{Box("width:200pt;height:100pt;v-text-anchor:middle", "Middle")}{Box("width:200pt;height:100pt;v-text-anchor:bottom-center", "Bottom")}</w:pict></w:r></w:p>
              """);
 
-        await Assert.That(boxes.Count(_ => Text(_) == "Once")).IsLessThanOrEqualTo(1);
+        await Assert.That(boxes.Count).IsEqualTo(2);
+        await Assert.That(boxes[0].VerticalAlignment).IsEqualTo(CellVerticalAlignment.Center);
+        await Assert.That(boxes[1].VerticalAlignment).IsEqualTo(CellVerticalAlignment.Bottom);
+    }
+
+    // A VML box keeps its size unless its v:textbox says mso-fit-shape-to-text.
+    [Test]
+    public async Task Only_a_box_that_says_so_fits_its_text()
+    {
+        var boxes = TextBoxes(
+            $"""
+             <w:p><w:r><w:pict>{Box("width:200pt;height:40pt", "Fixed")}{Box("width:200pt;height:40pt", "Fits", textBoxAttributes: " style=\"mso-fit-shape-to-text:t\"")}</w:pict></w:r></w:p>
+             """);
+
+        await Assert.That(boxes.Count).IsEqualTo(2);
+        await Assert.That(boxes[0].FitsText).IsFalse();
+        await Assert.That(boxes[1].FitsText).IsTrue();
+    }
+
+    // The outline comes from v:stroke, then the shape, then its v:shapetype.
+    [Test]
+    public async Task The_outline_follows_the_stroke_and_the_shapetype()
+    {
+        var boxes = TextBoxes(
+            $"""
+             <w:p><w:r><w:pict><v:shapetype id="_x0000_t202" coordsize="21600,21600" stroked="f" path="m,l,21600r21600,l21600,xe"/>{Box("width:200pt;height:40pt", "Unstroked")}</w:pict></w:r></w:p>
+             <w:p><w:r><w:pict><v:shape id="s2" style="width:200pt;height:40pt"><v:stroke color="#ff0000" weight="3pt"/><v:textbox><w:txbxContent><w:p><w:r><w:t>Stroked</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>
+             """);
+
+        await Assert.That(boxes.Count).IsEqualTo(2);
+        await Assert.That(boxes[0].LineColorHex).IsNull();
+        await Assert.That(boxes[0].LineWidthPoints).IsEqualTo(0);
+        await Assert.That(boxes[1].LineColorHex).IsEqualTo(HtmlParser.NormalizeColor("#ff0000"));
+        await Assert.That(boxes[1].LineWidthPoints).IsEqualTo(3);
+    }
+
+    // Word draws neither a hidden shape nor its text, nor anything in a hidden group.
+    [Test]
+    public async Task A_hidden_box_is_not_read()
+    {
+        var boxes = TextBoxes(
+            $"""
+             <w:p><w:r><w:pict>{Box("width:200pt;height:40pt;visibility:hidden", "Hidden")}</w:pict></w:r></w:p>
+             <w:p><w:r><w:pict><v:group style="position:absolute;width:400pt;height:100pt;visibility:hidden" coordsize="4000,1000">{Box("position:absolute;left:0;top:0;width:2000;height:500", "InHiddenGroup")}</v:group></w:pict></w:r></w:p>
+             """);
+
+        await Assert.That(boxes.Count).IsEqualTo(0);
+    }
+
+    // A centred group is centred by its own width, and the box then placed inside it: a 400pt group in
+    // the 468pt column (12240 twips less two 1440 margins) starts 34pt in, so the box 100pt into it at 134pt.
+    [Test]
+    public async Task An_aligned_group_is_aligned_by_the_groups_size()
+    {
+        var boxes = TextBoxes(
+            $"""
+             <w:p><w:r><w:pict><v:group style="position:absolute;width:400pt;height:100pt;mso-position-horizontal:center;z-index:1" coordorigin="0,0" coordsize="4000,1000">{Box("position:absolute;left:1000;top:0;width:2000;height:500", "Centred")}</v:group></w:pict></w:r></w:p>
+             """);
+
+        await Assert.That(boxes.Count).IsEqualTo(1);
+        await Assert.That(boxes[0].HorizontalPositionPoints).IsEqualTo(134);
     }
 
     // A box in a v:group is placed in the group's coordinate space: the group is 400pt wide over 4000
