@@ -58,6 +58,14 @@ sealed class CompatibilitySettings
     public bool UsesFixedAutoSpacing { get; init; }
 
     /// <summary>
+    /// <c>w:noTabHangInd</c>, Word's "Don't add automatic tab stop for hanging indent": a tab on a
+    /// hanging first line does not stop at the LeftIndent, and goes on to the paragraph's own stops or
+    /// the default ones. Without it the hanging indent is a Left stop
+    /// (<c>CanonicalParagraphMeasurer.WithHangingStop</c>).
+    /// </summary>
+    public bool NoHangingIndentTabStop { get; init; }
+
+    /// <summary>
     /// PowerPoint's single line: a slide's text sets its single-spaced line at 1.2 times its size,
     /// whatever the face, where Word's is the face's own line box (ascent, descent and gap). Measured
     /// off PowerPoint's own export of Basic.pptx (2026-11-03): 36pt Arial Black — whose box is 1.41
@@ -84,6 +92,7 @@ sealed class CompatibilitySettings
     public bool Same(CompatibilitySettings other) =>
         CompatibilityMode == other.CompatibilityMode &&
         UsesFixedAutoSpacing == other.UsesFixedAutoSpacing &&
+        NoHangingIndentTabStop == other.NoHangingIndentTabStop &&
         UsesSlideLinePitch == other.UsesSlideLinePitch &&
         DrawsAtLinearAdvances == other.DrawsAtLinearAdvances;
 }

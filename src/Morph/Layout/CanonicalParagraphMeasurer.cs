@@ -18,6 +18,7 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
 {
     readonly bool squeezeJustifiedLines = compatibility?.SqueezesJustifiedLines == true;
     readonly bool clampsTabStops = compatibility?.ClampsTabStops ?? true;
+    readonly bool hangingIndentTabStop = compatibility?.NoHangingIndentTabStop != true;
     readonly bool slideLinePitch = compatibility?.UsesSlideLinePitch == true;
 
     // The single-spaced pitch a run of this face and size sets its line on: the face's own line box,
@@ -1633,9 +1634,12 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             return 0;
         }
 
-        return properties.Numbering is { Text.Length: > 0 }
-            ? MarkerTextShift(paragraph)
-            : (float) (properties.FirstLineIndentPoints - properties.HangingIndentPoints);
+        if (properties.Numbering is {Text.Length: > 0})
+        {
+            return MarkerTextShift(paragraph);
+        }
+
+        return (float) (properties.FirstLineIndentPoints - properties.HangingIndentPoints);
     }
 
     // Word stops a tab on a hanging first line at the LeftIndent, the hanging indent's own stop, as it
@@ -1683,7 +1687,8 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
         // The line's origin from the margin, and the stops on it: a hanging first line starts left of the
         // LeftIndent and has the hanging indent's stop besides its own.
         var lineOrigin = leftIndentPoints + lineStartPoints;
-        if (lineStartPoints < -0.01)
+        if (lineStartPoints < -0.01 &&
+            hangingIndentTabStop)
         {
             tabStops = WithHangingStop(tabStops, leftIndentPoints);
         }
