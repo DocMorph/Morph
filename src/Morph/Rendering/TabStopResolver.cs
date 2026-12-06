@@ -54,6 +54,12 @@ static class TabStopResolver
         // measured following text is too wide — in that case skip to the next stop.
         foreach (var stop in tabStops)
         {
+            // A bar stop draws a rule and is no stop: Word sends a tab past it (IsStop).
+            if (!IsStop(stop))
+            {
+                continue;
+            }
+
             var stopPosition = stop.PositionPoints;
 
             // Word CLAMPS a Right/Center/Decimal stop past the paragraph's wrap width to the wrap
@@ -100,7 +106,15 @@ static class TabStopResolver
             return (cursorX, null, false);
         }
 
-        var lastExplicit = tabStops.Count > 0 ? tabStops[^1].PositionPoints : leftIndentPoints;
+        var lastExplicit = leftIndentPoints;
+        foreach (var stop in tabStops)
+        {
+            if (IsStop(stop))
+            {
+                lastExplicit = stop.PositionPoints;
+            }
+        }
+
         var basePosition = Math.Max(leftIndentPoints, lastExplicit);
 
         // Snap to the next multiple of defaultTabStopPoints past cursorX, measured from basePosition.
@@ -118,4 +132,14 @@ static class TabStopResolver
 
         return (destinationX, null, false);
     }
+
+    /// <summary>
+    /// Whether a tab can stop at <paramref name="stop"/>. A bar stop cannot: it only draws a rule, and
+    /// Word neither stops a tab at it nor counts the default stops from it. Word-probed over COM (Word 16,
+    /// modes 14 and 15, 2026-12-06): with a bar stop at 100pt and a left stop at 200pt, "A⇥TARGET" set
+    /// TARGET at 199.8pt; with the bar stop alone it went to the 36pt default, and from text ending near
+    /// 136pt to 144pt, the next 36pt multiple from the margin rather than from the bar.
+    /// </summary>
+    public static bool IsStop(TabStop stop) =>
+        stop.Alignment is not (TabAlignment.Bar or TabAlignment.Clear);
 }

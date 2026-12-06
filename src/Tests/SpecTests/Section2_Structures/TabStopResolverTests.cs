@@ -365,4 +365,53 @@ public class TabStopResolverTests
         await Assert.That(dest).IsEqualTo(124.0);
         await Assert.That(stop!.PositionPoints).IsEqualTo(144.0);
     }
+
+    // === Bar stops ===
+    // Word-probed over COM (Word 16, modes 14 and 15, 2026-12-06): a bar stop draws a rule and is no stop.
+
+    // A bar stop at 100pt and a left stop at 200pt: "A⇥TARGET" set TARGET at 199.8pt.
+    [Test]
+    public async Task Bar_IsPassedOver()
+    {
+        List<TabStop> stops =
+        [
+            new()
+            {
+                PositionPoints = 100,
+                Alignment = TabAlignment.Bar
+            },
+            new()
+            {
+                PositionPoints = 200,
+                Alignment = TabAlignment.Left
+            }
+        ];
+
+        var (dest, stop, _) = TabStopResolver.Resolve(cursorX: 8, measureFollowingWidth: () => 0, stops, defaultTabStopPoints: 36, leftIndentPoints: 0);
+
+        await Assert.That(dest).IsEqualTo(200.0);
+        await Assert.That(stop!.Alignment).IsEqualTo(TabAlignment.Left);
+    }
+
+    // A bar stop at 100pt alone: the default stops still run from the margin, 36pt and, from text ending
+    // near 136pt, 144pt, not from the bar.
+    [Test]
+    [Arguments(8.0, 36.0)]
+    [Arguments(136.0, 144.0)]
+    public async Task Bar_DoesNotMoveTheDefaultStops(double cursor, double expected)
+    {
+        List<TabStop> stops =
+        [
+            new()
+            {
+                PositionPoints = 100,
+                Alignment = TabAlignment.Bar
+            }
+        ];
+
+        var (dest, stop, _) = TabStopResolver.Resolve(cursorX: cursor, measureFollowingWidth: () => 0, stops, defaultTabStopPoints: 36, leftIndentPoints: 0);
+
+        await Assert.That(dest).IsEqualTo(expected);
+        await Assert.That(stop).IsNull();
+    }
 }

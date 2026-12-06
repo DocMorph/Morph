@@ -74,4 +74,62 @@ public class TabAdvanceWrapTests
 
         await Assert.That(overflows).IsEmpty();
     }
+
+    static readonly RunProperties arial12 = new()
+    {
+        FontFamily = "Arial",
+        FontSizePoints = 12
+    };
+
+    static Run Text(string text) =>
+        new()
+        {
+            Text = text,
+            Properties = arial12
+        };
+
+    static Run Tab() =>
+        new()
+        {
+            Text = "\t",
+            IsTab = true,
+            Properties = arial12
+        };
+
+    // Word-probed (COM, Word 16, modes 14 and 15, 2026-12-06): "Name⇥Value⇥word1 word2 …" in Arial 12, with a
+    // right stop at 200pt and a left stop at 250pt, puts word5 at 394.2pt and word6 at 430.2pt, and wraps
+    // after word6 on a 468pt measure (Letter) and after word5 on a 451.3pt one (A4). The right tab's advance
+    // is not charged, but the left tab after it lands at 250pt wherever the pen was, so everything from
+    // there on is.
+    [Test]
+    [Arguments(468f, "word6")]
+    [Arguments(451.3f, "word5")]
+    public async Task A_left_tab_after_a_right_tab_is_charged_from_its_stop(float measure, string lastWord)
+    {
+        var words = string.Join(' ', Enumerable.Range(1, 30).Select(_ => $"word{_}"));
+        var paragraph = new ParagraphElement
+        {
+            Properties = new()
+            {
+                TabStops =
+                [
+                    new()
+                    {
+                        PositionPoints = 200,
+                        Alignment = TabAlignment.Right
+                    },
+                    new()
+                    {
+                        PositionPoints = 250
+                    }
+                ]
+            },
+            Runs = [Text("Name"), Tab(), Text("Value"), Tab(), Text(words)]
+        };
+
+        var lines = measurer.LayoutLineContents(paragraph, measure);
+        var firstLine = string.Concat(lines[0].Runs.Select(_ => _.Text));
+        await Assert.That(firstLine.TrimEnd()).EndsWith(lastWord);
+        await Assert.That(lines[0].Runs.Max(_ => _.X + _.Width)).IsLessThanOrEqualTo(measure);
+    }
 }
