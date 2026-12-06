@@ -65,6 +65,7 @@ public class WopiConnectionTests : BunitTestContext
         public Queue<WopiReply> PutReplies { get; } = new();
         public byte[]? Saved { get; private set; }
         public Exception? Failure { get; init; }
+        public int UnansweredRefreshes { get; set; }
         public int Leaves { get; private set; }
 
         public WopiFileInfo Info { get; init; } = new(
@@ -109,6 +110,12 @@ public class WopiConnectionTests : BunitTestContext
         public Task<WopiReply> RefreshLockAsync(string id, Cancel cancel = default)
         {
             Asked.Add("RefreshLock");
+            if (UnansweredRefreshes > 0)
+            {
+                UnansweredRefreshes--;
+                return Task.FromException<WopiReply>(new HttpRequestException("The host did not answer."));
+            }
+
             return Task.FromResult(Next(RefreshReplies));
         }
 
@@ -316,6 +323,28 @@ public class WopiConnectionTests : BunitTestContext
         await Assert.That(host.Locks.Distinct().Count()).IsEqualTo(1);
         var headers = (IReadOnlyDictionary<string, string>) module.Invocations["unlockOnLeave"][^1].Arguments[2]!;
         await Assert.That(headers["X-RequestDigest"]).IsEqualTo("digest 2");
+    }
+
+    // A refresh the host does not answer is tried again at the next tick rather than ending the refreshes,
+    // and the bar says the host could not be reached until one is answered.
+    [Test]
+    public async Task ARefreshTheHostDoesNotAnswer_IsTriedAgain()
+    {
+        var host = new Host
+        {
+            UnansweredRefreshes = 1
+        };
+        var cut = await OpenAsync(host);
+
+        clock.Advance(TimeSpan.FromMinutes(10));
+        await cut.WaitForStateAsync(() => cut.Find(".wopi-status").TextContent.Length > 0);
+        await Assert.That(cut.Find(".wopi-status").TextContent).IsEqualTo("The host of the file could not be reached.");
+
+        clock.Advance(TimeSpan.FromMinutes(10));
+        await UntilAsync(() => module.Invocations["unlockOnLeave"].Count == 2);
+        await cut.WaitForStateAsync(() => cut.Find(".wopi-status").TextContent.Length == 0);
+
+        await Assert.That(host.Asked.Count(_ => _ == "RefreshLock")).IsEqualTo(2);
     }
 
     // A lock someone else holds now is not the page's to let go as it goes, and the bar says it is lost.

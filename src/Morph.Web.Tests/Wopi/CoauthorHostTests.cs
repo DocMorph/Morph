@@ -19,10 +19,62 @@ public class CoauthorHostTests
     static FakeTimeProvider Clock() =>
         new(DateTimeOffset.UtcNow);
 
-    static Task<Server> StartAsync(FakeTimeProvider clock, List<FileSavedContext>? saves = null, int autosave = 10) =>
+    // A host that names no version of a file, as many hosts for Collabora Online do: the session has only the
+    // times the file was last changed to go by.
+    sealed class WithoutVersions : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            var response = await base.SendAsync(request, cancel);
+            response.Headers.Remove("X-WOPI-ItemVersion");
+            if (response.Content.Headers.ContentType?.MediaType == "application/json" &&
+                System.Text.Json.Nodes.JsonNode.Parse(await response.Content.ReadAsStringAsync(cancel)) is System.Text.Json.Nodes.JsonObject json)
+            {
+                json.Remove("Version");
+                response.Content = new StringContent(json.ToJsonString(), Encoding.UTF8, "application/json");
+            }
+
+            return response;
+        }
+    }
+
+    // Whether the host refuses saves, and how many it refused.
+    sealed class Puts
+    {
+        public volatile bool Failing;
+        public int Refused;
+    }
+
+    sealed class RefusingPuts(Puts puts) : DelegatingHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            if (puts.Failing &&
+                request.Headers.TryGetValues("X-WOPI-Override", out var values) &&
+                values.Contains("PUT"))
+            {
+                Interlocked.Increment(ref puts.Refused);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+            }
+
+            return base.SendAsync(request, cancel);
+        }
+    }
+
+    static Task<Server> StartAsync(FakeTimeProvider clock, List<FileSavedContext>? saves = null, int autosave = 10, bool versions = true, Puts? puts = null) =>
         WopiHostTests.StartAsync(
             configure: services =>
             {
+                if (!versions)
+                {
+                    services.AddHttpClient(WopiProxy.ClientName).AddHttpMessageHandler(() => new WithoutVersions());
+                }
+
+                if (puts != null)
+                {
+                    services.AddHttpClient(WopiProxy.ClientName).AddHttpMessageHandler(() => new RefusingPuts(puts));
+                }
+
                 services.AddSingleton<TimeProvider>(clock);
                 services.Configure<MorphWopiOptions>(_ => _.AutosaveDelay = TimeSpan.FromSeconds(autosave));
                 services.Configure<OfficeHostOptions>(_ => _.OnFileSaved = context =>
@@ -88,6 +140,19 @@ public class CoauthorHostTests
         }
 
         return reply;
+    }
+
+    // The file in storage as text, or nothing while it is being written.
+    static async Task<string> StoredTextAsync(string path)
+    {
+        try
+        {
+            return Text(await File.ReadAllBytesAsync(path));
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or DocumentFormat.OpenXml.Packaging.OpenXmlPackageException)
+        {
+            return "";
+        }
     }
 
     static string Text(byte[] document) =>
@@ -344,6 +409,91 @@ public class CoauthorHostTests
         await Assert.That(stored).Contains(" — Ann");
         var (_, latest) = await ann.Client.DocumentAsync();
         await Assert.That(Text(latest)).IsEqualTo(stored);
+    }
+
+    // As above, with a host that names no version: the 1010 is taken at its word, and the file fetched and
+    // merged, rather than the save sent again with the changed file's time and put over the change.
+    [Test]
+    public async Task AFileChangedInStorage_OfAHostWithoutVersions_IsMergedWithTheEdits_BeforeTheSave()
+    {
+        var clock = Clock();
+        await using var server = await StartAsync(clock, versions: false);
+        var ann = await JoinAsync(server, "ann");
+        var paragraphs = Editable(ann.Document);
+        var path = Path.Combine(server.Storage.Root, "Report.docx");
+        await File.WriteAllBytesAsync(path, Typed(ann.Document, paragraphs[^1], " — Storage"));
+        await CommitAsync(ann, Typed(ann.Document, paragraphs[0], " — Ann"));
+
+        var saved = await ann.Client.SaveAsync();
+
+        await Assert.That(saved.Saved).IsTrue();
+        var stored = Text(await File.ReadAllBytesAsync(path));
+        await Assert.That(stored).Contains(" — Storage");
+        await Assert.That(stored).Contains(" — Ann");
+    }
+
+    // A page whose events stopped longer than the grace has left: its connection names nothing after, so the
+    // page joins again rather than editing as a page the session no longer counts.
+    [Test]
+    public async Task APageGoneLongerThanTheGrace_HasLeft_AndItsConnectionNamesNothing()
+    {
+        var clock = Clock();
+        await using var server = await StartAsync(clock);
+        var ann = await JoinAsync(server, "ann");
+        // Someone stays, so the session does.
+        await JoinAsync(server, "bob");
+        await foreach (var _ in ann.Client.EventsAsync())
+        {
+            break;
+        }
+
+        HttpStatusCode? status = null;
+        for (var tries = 0; tries < 100 && status != HttpStatusCode.NotFound; tries++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(30));
+            await Task.Delay(50);
+            try
+            {
+                await ann.Client.PatchAsync(ann.Version);
+                status = HttpStatusCode.OK;
+            }
+            catch (HttpRequestException exception)
+            {
+                status = exception.StatusCode;
+            }
+        }
+
+        await Assert.That(status).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert.That(() => CommitAsync(ann, Typed(ann.Document, Editable(ann.Document)[0], " — Ann"))).Throws<HttpRequestException>();
+    }
+
+    // The save as the last page leaves fails: the session keeps the edits it took, which the page counts as
+    // saved, and tries again a while later rather than closing without them.
+    [Test]
+    public async Task ASaveThatFails_AsTheLastPageLeaves_IsTriedAgain()
+    {
+        var clock = Clock();
+        var puts = new Puts();
+        await using var server = await StartAsync(clock, autosave: 600, puts: puts);
+        var ann = await JoinAsync(server, "ann");
+        await CommitAsync(ann, Typed(ann.Document, Editable(ann.Document)[0], " — Ann"));
+        puts.Failing = true;
+
+        await ann.Client.LeaveAsync();
+        clock.Advance(TimeSpan.FromSeconds(30));
+        await Eventually(() => Volatile.Read(ref puts.Refused) > 0);
+        puts.Failing = false;
+        var path = Path.Combine(server.Storage.Root, "Report.docx");
+        var stored = "";
+        for (var tries = 0; tries < 100 && !stored.Contains(" — Ann"); tries++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(30));
+            await Task.Delay(50);
+            stored = await StoredTextAsync(path);
+        }
+
+        await Assert.That(Volatile.Read(ref puts.Refused)).IsGreaterThan(0);
+        await Assert.That(stored).Contains(" — Ann");
     }
 
     // A change in storage to the paragraph the session's edits changed too cannot be merged: the edits are

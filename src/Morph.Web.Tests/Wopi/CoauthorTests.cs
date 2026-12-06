@@ -244,6 +244,41 @@ public class CoauthorTests
         await Assert.That(Text(ann.Editor.Current!)).IsEqualTo(text);
     }
 
+    // The session lost the page, as when the server restarted or the page was away longer than the session
+    // waits: the page joins again, under a new connection, and the edit it made meanwhile reaches the session.
+    [Test]
+    public async Task APageTheSessionLost_JoinsAgain_AndItsEditReachesIt()
+    {
+        await using var server = await StartAsync();
+        var (_, launch) = await PostAsync(server.Client(), await server.LaunchAsync(user: "ann"));
+        var client = new CoauthorClient(server.Client(), launch!);
+        var coauthor = new Coauthor(client, TimeProvider.System);
+        var editor = new Editor
+        {
+            Current = await coauthor.StartAsync()
+        };
+        coauthor.Attach(editor);
+        await using var ann = new Page(coauthor, editor);
+        var first = coauthor.Joined!.Connection;
+        await client.LeaveAsync();
+
+        await ann.EditAsync(Typing(0, " — Ann"));
+        var stored = "";
+        for (var tries = 0; tries < 200 && !stored.Contains(" — Ann"); tries++)
+        {
+            await Task.Delay(50);
+            if (coauthor.Joined!.Connection != first)
+            {
+                stored = Text((await client.DocumentAsync()).Document);
+            }
+        }
+
+        await Assert.That(coauthor.Joined!.Connection).IsNotEqualTo(first);
+        await Assert.That(stored).Contains(" — Ann");
+        await Eventually(() => editor.Notes.Any(_ => _.StartsWith("Connected again")));
+        await Assert.That(editor.Notes.Any(_ => _.StartsWith("Connected again"))).IsTrue();
+    }
+
     [Test]
     public async Task Save_CommitsThenSaves()
     {

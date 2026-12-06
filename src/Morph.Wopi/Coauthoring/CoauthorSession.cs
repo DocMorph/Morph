@@ -41,6 +41,9 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
     // How often an event stream says it is still there, which keeps proxies from closing it.
     static readonly TimeSpan heartbeat = TimeSpan.FromSeconds(20);
 
+    // How many times a session whose last page left tries to save before it closes unsaved: an hour.
+    const int closeAttempts = 120;
+
     // The versions an edit may be made against: the most recent, within a budget.
     const int keptVersions = 64;
     const long keptBytes = 64L * 1024 * 1024;
@@ -58,6 +61,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
     string? saved;
 
     bool dirty;
+    int failedCloses;
 
     // The file as the session last read or saved it: the document it was, the host's version of it, and when
     // the host says it was last changed. Either of the last two may be unknown.
@@ -112,6 +116,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
             connections[connection.Id] = connection;
             closing?.Dispose();
             closing = null;
+            failedCloses = 0;
             logger.LogInformation("{User} joined {File} at version {Version}, {Access}", user.Name, file, version, canWrite ? "editing" : "read only");
             Broadcast();
             return connection;
@@ -187,7 +192,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
     /// and the pages are told of the new version. Null once caught up, else why not: until then nothing is
     /// saved, and the next save tries again.
     /// </summary>
-    async Task<string?> CatchUpAsync(string token, Cancel cancel)
+    async Task<string?> CatchUpAsync(string token, Cancel cancel, bool refused = false)
     {
         try
         {
@@ -196,13 +201,14 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
                 return "the host did not say what the file is now.";
             }
 
-            hostModified = info.LastModifiedTime;
-            // Unknown on either side: nothing to compare, as before the session took the lock.
-            if (info.Version == null ||
-                hostVersion == null ||
-                info.Version == hostVersion)
+            // A host that refused a save because the file changed (refused) is taken at its word: its
+            // CheckFileInfo may name no version to compare, and the time it gives is the changed file's,
+            // which a save carrying it would put over the change.
+            if (!refused &&
+                Unchanged(info))
             {
                 hostVersion ??= info.Version;
+                hostModified = info.LastModifiedTime ?? hostModified;
                 behind = false;
                 return null;
             }
@@ -250,6 +256,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
 
             hostDocument = theirs;
             hostVersion = theirVersion;
+            hostModified = info.LastModifiedTime;
             behind = false;
             logger.LogInformation("{File} was changed elsewhere: taken in as version {Version}", file, version);
             Broadcast();
@@ -259,6 +266,26 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
         {
             return "the host of the file could not be reached.";
         }
+    }
+
+    // Whether the file is the one the session last read or saved: by its version where both are known, else
+    // by when it was last changed; where neither is known on both sides there is nothing to compare, as
+    // before the session took the lock.
+    bool Unchanged(HostFile info)
+    {
+        if (info.Version != null &&
+            hostVersion != null)
+        {
+            return info.Version == hostVersion;
+        }
+
+        if (info.LastModifiedTime != null &&
+            hostModified != null)
+        {
+            return info.LastModifiedTime == hostModified;
+        }
+
+        return true;
     }
 
     async Task<HostFile?> FileInfoAsync(string token, Cancel cancel)
@@ -492,6 +519,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
             return;
         }
 
+        connection.Left = true;
         connection.Leaving?.Dispose();
         connection.Events.Writer.TryComplete();
         logger.LogInformation("{User} left {File}", connection.UserName, file);
@@ -519,9 +547,26 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
                 return;
             }
 
+            // Edits the session took are the pages' as saved, which close without them once the session has
+            // them: a save that fails keeps the session open with them, trying again after a while, rather
+            // than dropping them with it. Only the application stopping, or an hour of failing, closes it
+            // unsaved.
+            if (await PutAsync(exit: true, cancel) is { } notSaved)
+            {
+                if (!force &&
+                    ++failedCloses < closeAttempts)
+                {
+                    logger.LogWarning("{File} could not be saved as its last page left, and stays open to try again: {Reason}", file, notSaved);
+                    closing?.Dispose();
+                    closing = time.CreateTimer(_ => Later(() => CloseAsync(force: false, Cancel.None)), null, Grace, Timeout.InfiniteTimeSpan);
+                    return;
+                }
+
+                logger.LogError("{File} closed with edits not saved: {Reason}", file, notSaved);
+            }
+
             IsClosed = true;
             closedNow = true;
-            await PutAsync(exit: true, cancel);
             if (lockId != null &&
                 Token() is { } token)
             {
@@ -690,7 +735,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
             {
                 // The host says the file changed since the session read or saved it.
                 behind = true;
-                if (await CatchUpAsync(token, cancel) is { } changed)
+                if (await CatchUpAsync(token, cancel, refused: true) is { } changed)
                 {
                     return NotSaved(changed);
                 }
@@ -732,6 +777,11 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
         catch (HttpRequestException)
         {
             saved = "Not saved: the host of the file could not be reached.";
+        }
+        catch (TaskCanceledException) when (!cancel.IsCancellationRequested)
+        {
+            // The HttpClient's own timeout.
+            saved = "Not saved: the host of the file did not answer in time.";
         }
 
         Broadcast();

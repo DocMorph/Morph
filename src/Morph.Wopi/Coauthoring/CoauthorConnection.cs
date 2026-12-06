@@ -4,7 +4,19 @@
 /// </summary>
 sealed class CoauthorConnection(string id, string userId, string userName, string token, bool canWrite, int color)
 {
+    volatile bool left;
+
     public string Id => id;
+
+    /// <summary>
+    /// Whether it has left its session, by its own leave or by being gone longer than the grace: its id names
+    /// nothing after, and a page that comes back with it has to join again.
+    /// </summary>
+    public bool Left
+    {
+        get => left;
+        set => left = value;
+    }
 
     public string UserId => userId;
 

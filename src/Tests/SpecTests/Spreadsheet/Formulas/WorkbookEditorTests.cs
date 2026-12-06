@@ -249,6 +249,178 @@ public class WorkbookEditorTests
         await Assert.That(formulas.Any(_ => _.Contains("[Qty]"))).IsFalse();
     }
 
+    // A sheet as Excel saves a filled-down column: B1:B3 one shared formula, written in B1 alone.
+    static byte[] SharedColumn()
+    {
+        using var stream = new MemoryStream();
+        stream.Write(Blank());
+        using (var document = SpreadsheetDocument.Open(stream, true))
+        {
+            var data = document.WorkbookPart!.WorksheetParts.First().Worksheet!.GetFirstChild<S.SheetData>()!;
+            for (var row = 1u; row <= 3; row++)
+            {
+                var formula = new S.CellFormula
+                {
+                    FormulaType = S.CellFormulaValues.Shared,
+                    SharedIndex = 0
+                };
+                if (row == 1)
+                {
+                    formula.Reference = "B1:B3";
+                    formula.Text = "A1*2";
+                }
+
+                data.AppendChild(
+                    new S.Row(
+                        new S.Cell
+                        {
+                            CellReference = $"A{row}",
+                            CellValue = new(row.ToString(CultureInfo.InvariantCulture))
+                        },
+                        new S.Cell(formula)
+                        {
+                            CellReference = $"B{row}",
+                            CellValue = new((row * 2).ToString(CultureInfo.InvariantCulture))
+                        })
+                    {
+                        RowIndex = row
+                    });
+            }
+        }
+
+        return stream.ToArray();
+    }
+
+    // Typed over one cell of a shared formula, the others keep theirs: each is written out first, from the
+    // cell the formula is written in, before that cell stops being shared.
+    [Test]
+    public async Task EditingASharedFormulasCell_KeepsTheOthersFormulas()
+    {
+        var xlsx = Type(SharedColumn(), ("B2", "5"), ("A3", "10"));
+        var book = Read(xlsx);
+
+        await Assert.That(book.Cell(0, 1, 2)!.Formula).IsEqualTo("A1*2");
+        await Assert.That(book.Cell(0, 2, 2)!.Formula).IsNull();
+        await Assert.That(book.Cell(0, 3, 2)!.Formula).IsEqualTo("A3*2");
+        await Assert.That(Cached(xlsx, 3, 2).Number).IsEqualTo(20);
+    }
+
+    // Two tables with a Price column each, and each a formula of its own row's price.
+    static byte[] TwoTables()
+    {
+        using var stream = new MemoryStream();
+        stream.Write(Blank());
+        using (var document = SpreadsheetDocument.Open(stream, true))
+        {
+            var part = document.WorkbookPart!.WorksheetParts.First();
+            var data = part.Worksheet!.GetFirstChild<S.SheetData>()!;
+
+            static S.Cell Text(string reference, string text) =>
+                new(new S.InlineString(new S.Text(text)))
+                {
+                    CellReference = reference,
+                    DataType = S.CellValues.InlineString
+                };
+
+            data.Append(
+                new S.Row(Text("A1", "Item"), Text("B1", "Price"), Text("C1", "Double"), Text("E1", "Item"), Text("F1", "Price"), Text("G1", "Double"))
+                {
+                    RowIndex = 1
+                },
+                new S.Row(
+                    Text("A2", "x"),
+                    new S.Cell
+                    {
+                        CellReference = "B2",
+                        CellValue = new("2")
+                    },
+                    new S.Cell(new S.CellFormula("[@Price]*2"))
+                    {
+                        CellReference = "C2"
+                    },
+                    Text("E2", "y"),
+                    new S.Cell
+                    {
+                        CellReference = "F2",
+                        CellValue = new("3")
+                    },
+                    new S.Cell(new S.CellFormula("[@Price]*2"))
+                    {
+                        CellReference = "G2"
+                    })
+                {
+                    RowIndex = 2
+                });
+
+            var tableParts = new S.TableParts();
+            uint id = 1;
+            foreach (var (name, reference) in new[] {("Orders", "A1:C2"), ("Quotes", "E1:G2")})
+            {
+                var tablePart = part.AddNewPart<TableDefinitionPart>();
+                tablePart.Table = new(
+                    new S.AutoFilter
+                    {
+                        Reference = reference
+                    },
+                    new S.TableColumns(
+                        new S.TableColumn
+                        {
+                            Id = 1,
+                            Name = "Item"
+                        },
+                        new S.TableColumn
+                        {
+                            Id = 2,
+                            Name = "Price"
+                        },
+                        new S.TableColumn(new S.CalculatedColumnFormula("[@Price]*2"))
+                        {
+                            Id = 3,
+                            Name = "Double"
+                        })
+                    {
+                        Count = 3
+                    })
+                {
+                    Id = id,
+                    Name = name,
+                    DisplayName = name,
+                    Reference = reference
+                };
+                tableParts.AppendChild(
+                    new S.TablePart
+                    {
+                        Id = part.GetIdOfPart(tablePart)
+                    });
+                id++;
+            }
+
+            part.Worksheet.AppendChild(tableParts);
+            tableParts.Count = 2;
+        }
+
+        return stream.ToArray();
+    }
+
+    // A reference without a table's name is to its own table's column: renaming Orders' Price leaves
+    // Quotes' [@Price] as it is.
+    [Test]
+    public async Task AHeader_RenamesOnlyItsOwnTablesColumn()
+    {
+        var xlsx = Type(TwoTables(), ("B1", "Cost"));
+        var book = Read(xlsx);
+
+        await Assert.That(book.Cell(0, 2, 3)!.Formula).IsEqualTo("[@Cost]*2");
+        await Assert.That(book.Cell(0, 2, 7)!.Formula).IsEqualTo("[@Price]*2");
+        await Assert.That(Cached(xlsx, 2, 7).Number).IsEqualTo(6);
+        using var stream = new MemoryStream(xlsx);
+        using var document = SpreadsheetDocument.Open(stream, false);
+        var calculated = document.WorkbookPart!.WorksheetParts.First().TableDefinitionParts
+            .ToDictionary(_ => _.Table!.Name!.Value!, _ => _.Table!.Descendants<S.CalculatedColumnFormula>().Single().Text);
+        await Assert.That(calculated["Orders"]).IsEqualTo("[@Cost]*2");
+        await Assert.That(calculated["Quotes"]).IsEqualTo("[@Price]*2");
+    }
+
     public static IEnumerable<string> Workbooks() =>
         FormulaCorpusTests.Workbooks();
 

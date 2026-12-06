@@ -43,8 +43,14 @@ sealed class CoauthorSessions(WopiRequests requests, TimeProvider time, IOptions
         if (connections.TryGetValue(id, out var found) &&
             !found.Session.IsClosed)
         {
-            (session, connection) = found;
-            return true;
+            if (!found.Connection.Left)
+            {
+                (session, connection) = found;
+                return true;
+            }
+
+            // Left by the session itself, as a page gone longer than the grace does.
+            connections.TryRemove(new(id, found));
         }
 
         session = null!;

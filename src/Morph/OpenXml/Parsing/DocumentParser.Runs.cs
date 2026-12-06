@@ -469,6 +469,34 @@ sealed partial class DocumentParser
         return RevisionMark.None;
     }
 
+    // A paragraph's children, with the runs of a tracked insertion, deletion or move standing among them
+    // as its own runs do, so that each is read as any run is: its pictures, breaks and fields included.
+    //
+    // Tracked changes render as Word PRINTS them, which is the All Markup view: an insertion underlined
+    // and a deletion struck through, both in the revision colour (tracked_changes/01). The revision
+    // metadata stays on ParsedDocument.TrackedChanges.
+    //
+    // A move is a deletion where the text was and an insertion where it went, and is drawn as the two.
+    // (Word's own markup sets a move apart in green with doubled rules; that distinction is not
+    // modelled.) Which mark a run takes is read off the markup around it — see RevisionOf.
+    static IEnumerable<OpenXmlElement> ParagraphChildren(Paragraph paragraph)
+    {
+        foreach (var child in paragraph.ChildElements)
+        {
+            if (child is InsertedRun or DeletedRun or MoveToRun or MoveFromRun)
+            {
+                foreach (var run in RunsWithin(child))
+                {
+                    yield return run;
+                }
+
+                continue;
+            }
+
+            yield return child;
+        }
+    }
+
     // The runs inside a revision or a hyperlink, through any revisions nested in it: a deletion inside
     // an insertion, either inside a link. (The schema puts a revision inside a link, never around one.)
     static IEnumerable<OoxmlRun> RunsWithin(OpenXmlElement container)
@@ -631,7 +659,9 @@ sealed partial class DocumentParser
             or >= '\u00B0' and <= '\u00B4' or >= '\u00B6' and <= '\u00BA' or >= '\u00BC' and <= '\u00BF'
             or '\u00D7' or '\u00F7';
 
-    List<Run> ParseRun(OoxmlRun run, MainDocumentPart mainPart, string? paragraphStyleId = null, string? hyperlinkUrl = null, bool emitLineBreaks = false)
+    // breaksAt, when given, is told of each page or column break among the run's children how many of
+    // the model runs come before it, for the caller to close the paragraph on the text before the break.
+    List<Run> ParseRun(OoxmlRun run, MainDocumentPart mainPart, string? paragraphStyleId = null, string? hyperlinkUrl = null, bool emitLineBreaks = false, Dictionary<Break, int>? breaksAt = null)
     {
         var result = new List<Run>();
         RunProperties? properties = null;
@@ -841,6 +871,11 @@ sealed partial class DocumentParser
                 // either side of it (e.g. <w:r><w:br/><w:t>An</w:t></w:r>) survives in order.
                 // Opt-in: callers that emit their own break runs (the SDT paths) leave this off.
                 // Page/column breaks are structural and stay with the caller's paragraph splitting.
+                case Break structural when breaksAt != null &&
+                                           (structural.Type?.Value == BreakValues.Page || structural.Type?.Value == BreakValues.Column):
+                    FlushText();
+                    breaksAt[structural] = result.Count;
+                    break;
                 case Break breakChild when emitLineBreaks &&
                                            breakChild.Type?.Value != BreakValues.Page &&
                                            breakChild.Type?.Value != BreakValues.Column:

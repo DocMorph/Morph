@@ -556,7 +556,7 @@ sealed partial class DocumentParser
                     if (state.Kind != PageFieldKind.None)
                     {
                         state.CollectingResult = true;
-                        state.SeparateProperties = ParseRunProperties(controlRun.RunProperties, mainPart, paragraphStyleId);
+                        state.SeparateProperties = ApplyRevisionMark(ParseRunProperties(controlRun.RunProperties, mainPart, paragraphStyleId), RevisionOf(controlRun));
                     }
                 }
                 else if (type == FieldCharValues.End &&
@@ -614,7 +614,7 @@ sealed partial class DocumentParser
                 state.ResultText.Append(text.Text.ReplaceSeparatorsWithSpace());
             }
 
-            state.ResultProperties ??= ParseRunProperties(resultRun.RunProperties, mainPart, paragraphStyleId);
+            state.ResultProperties ??= ApplyRevisionMark(ParseRunProperties(resultRun.RunProperties, mainPart, paragraphStyleId), RevisionOf(resultRun));
             return true;
         }
 
@@ -716,7 +716,7 @@ sealed partial class DocumentParser
             };
         }
 
-        foreach (var child in para.ChildElements)
+        foreach (var child in ParagraphChildren(para))
         {
             switch (child)
             {
@@ -1006,22 +1006,6 @@ sealed partial class DocumentParser
                     foreach (var hlRun in RunsWithin(hyperlink))
                     {
                         runs.AddRange(ParseRun(hlRun, mainPart, paragraphStyleId, hyperlinkUrl));
-                    }
-
-                    break;
-
-                // Tracked changes render as Word PRINTS them, which is the All Markup view: an
-                // insertion underlined and a deletion struck through, both in the revision colour
-                // (tracked_changes/01). The revision metadata stays on ParsedDocument.TrackedChanges.
-                //
-                // A move is a deletion where the text was and an insertion where it went, and is
-                // drawn as the two. (Word's own markup sets a move apart in green with doubled
-                // rules; that distinction is not modelled.) Which mark a run takes is read off the
-                // markup around it — see RevisionOf.
-                case InsertedRun or DeletedRun or MoveToRun or MoveFromRun:
-                    foreach (var revisedRun in RunsWithin(child))
-                    {
-                        runs.AddRange(ParseRun(revisedRun, mainPart, paragraphStyleId));
                     }
 
                     break;
@@ -1413,11 +1397,36 @@ sealed partial class DocumentParser
                         result.Add(vmlTextBox);
                     }
 
+                    // The run's own content (text, with line breaks emitted as "\n" runs in document
+                    // order), skipped where the run only holds a drawing. It is read before the breaks
+                    // in it are taken, so that each page or column break closes the paragraph on the
+                    // text ahead of it and the text after it opens the next: python-docx writes
+                    // <w:t>End.</w:t><w:br w:type="page"/> as one run.
+                    List<Run>? parsedRuns = null;
+                    Dictionary<Break, int>? breaksAt = null;
+                    var taken = 0;
+                    if (runDrawings == null)
+                    {
+                        if (hasPageOrColumnBreak)
+                        {
+                            breaksAt = new(ReferenceEqualityComparer.Instance);
+                        }
+
+                        parsedRuns = ParseRun(run, mainPart, paragraphStyleId, emitLineBreaks: true, breaksAt: breaksAt);
+                    }
+
                     // Check for breaks within run
                     foreach (var runChild in run.ChildElements)
                     {
                         if (runChild is Break breakElement)
                         {
+                            if (breaksAt != null &&
+                                breaksAt.TryGetValue(breakElement, out var before))
+                            {
+                                runs.AddRange(parsedRuns!.Skip(taken).Take(before - taken));
+                                taken = before;
+                            }
+
                             var breakType = breakElement.Type?.Value;
 
                             if (breakType == BreakValues.Page)
@@ -1454,12 +1463,13 @@ sealed partial class DocumentParser
                                 result.Add(new ColumnBreakElement());
                             }
                             // Line breaks (no type or TextWrapping) are emitted in document order
-                            // by ParseRun below (emitLineBreaks), so the text on both sides of the
+                            // by ParseRun above (emitLineBreaks), so the text on both sides of the
                             // break is preserved — nothing to do here.
                         }
                         else if (lastRenderedPageBreakCount >= 20 &&
                                  runChild is LastRenderedPageBreak &&
                                  !run.Descendants<Text>().Any() &&
+                                 !run.Descendants<DeletedText>().Any() &&
                                  !run.Descendants<Break>().Any())
                         {
                             // Word caches pagination using lastRenderedPageBreak. Only treat it as a page boundary hint
@@ -1489,18 +1499,10 @@ sealed partial class DocumentParser
                         }
                     }
 
-                    // Parse the run normally (this handles text content, with line breaks emitted as
-                    // "\n" runs in document order). Skip if the run only contains a drawing (no text).
-                    if (runDrawings == null)
+                    // What follows the last break, or the whole run where it has none.
+                    if (parsedRuns != null)
                     {
-                        var parsedRuns = ParseRun(run, mainPart, paragraphStyleId, emitLineBreaks: true);
-                        // A page/column break splits the paragraph above, so its run's content is
-                        // intentionally not appended here; line-break-only (or break-free) runs are.
-                        if (parsedRuns.Count > 0 &&
-                            !hasPageOrColumnBreak)
-                        {
-                            runs.AddRange(parsedRuns);
-                        }
+                        runs.AddRange(parsedRuns.Skip(taken));
                     }
 
                     break;

@@ -147,6 +147,20 @@ public class InsertTests
     static NewPicture Png(double width, double height) =>
         new([0x89, 0x50, 0x4E, 0x47], "image/png", width, height, "A square & a circle");
 
+    // Read back, a picture inserted under tracking is on the page, as an untracked one is: the runs of an
+    // insertion are read as any run.
+    [Test]
+    public async Task APicture_Tracked_IsOnThePage()
+    {
+        var docx = Build(P(R("Picture here")) + section);
+
+        var result = DocumentEditor.InsertPicture(docx, 0, 7, Png(150, 75), Tracked);
+
+        var runs = new DocumentParser().Parse(new MemoryStream(result.Document)).Elements.Paragraph().Runs;
+        await Assert.That(runs.Count(_ => _.InlineImageData != null)).IsEqualTo(1);
+        await Assert.That(runs.Text()).IsEqualTo("Picture here");
+    }
+
     [Test]
     public async Task APicture_GoesInTheLine_AtThePlace()
     {

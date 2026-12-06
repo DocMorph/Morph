@@ -57,6 +57,8 @@ public partial class MorphWopi : IAsyncDisposable
     // A lock lasts 30 minutes unless it is refreshed ([MS-WOPI] 3.3.5.1.3).
     static readonly TimeSpan refreshInterval = TimeSpan.FromMinutes(10);
 
+    const string unreachable = "The host of the file could not be reached.";
+
     readonly CancelSource lifetime = new();
     IWopiConnection? session;
     Coauthor? coauthor;
@@ -73,6 +75,9 @@ public partial class MorphWopi : IAsyncDisposable
 
     // The paragraph open for typing holds typing the file does not have yet (MorphViewer.OnTypingChanged).
     bool typing;
+
+    // The connection the page's leaving beacon names, coauthoring.
+    string? leaveUrl;
 
     // The bar's status: never "Saved" while there is typing that save has not had. The session's state
     // says "Saved" until a handed-in edit reaches it, and a paragraph is handed in only when the reader
@@ -197,7 +202,8 @@ public partial class MorphWopi : IAsyncDisposable
         }
 
         // The page leaving leaves the session at once, rather than once its events have stopped a while.
-        await Interop.UnlockOnLeaveAsync(new(joining.LeaveUrl));
+        leaveUrl = joining.LeaveUrl;
+        await Interop.UnlockOnLeaveAsync(new(leaveUrl));
         return document;
     }
 
@@ -206,6 +212,15 @@ public partial class MorphWopi : IAsyncDisposable
         if (coauthor?.State is { } state)
         {
             status = state.Problem ?? state.Saved;
+        }
+
+        // Joined again under a new connection, as after the session lost the page: the beacon names it.
+        if (coauthor is { } joined &&
+            joined.LeaveUrl != leaveUrl)
+        {
+            leaveUrl = joined.LeaveUrl;
+            var url = leaveUrl;
+            _ = InvokeAsync(() => Interop.UnlockOnLeaveAsync(new(url)));
         }
 
         _ = InvokeAsync(StateHasChanged);
@@ -267,34 +282,44 @@ public partial class MorphWopi : IAsyncDisposable
         {
             while (await timer.WaitForNextTickAsync(cancel))
             {
-                var reply = await opened.RefreshLockAsync(id, cancel);
-                // The lock lapsed, as while the computer slept: take it again.
-                if (reply.Unlocked)
+                try
                 {
-                    reply = await opened.LockAsync(id, cancel);
-                }
+                    var reply = await opened.RefreshLockAsync(id, cancel);
+                    // The lock lapsed, as while the computer slept: take it again.
+                    if (reply.Unlocked)
+                    {
+                        reply = await opened.LockAsync(id, cancel);
+                    }
 
-                if (reply.Succeeded)
-                {
-                    await LeaveAsync(opened, id, cancel);
+                    if (reply.Succeeded)
+                    {
+                        await LeaveAsync(opened, id, cancel);
+                        if (status == unreachable)
+                        {
+                            status = null;
+                            await InvokeAsync(StateHasChanged);
+                        }
+                    }
+                    else
+                    {
+                        // The lock is someone else's now: the page going must not let it go. A host without lock
+                        // ids, as one that locks by checking the file out, could not tell theirs from this page's.
+                        await Interop.ForgetLeaveAsync();
+                        status = $"The file's lock is lost: {Problem(reply)}";
+                        await InvokeAsync(StateHasChanged);
+                    }
                 }
-                else
+                catch (HttpRequestException)
                 {
-                    // The lock is someone else's now: the page going must not let it go. A host without lock
-                    // ids, as one that locks by checking the file out, could not tell theirs from this page's.
-                    await Interop.ForgetLeaveAsync();
-                    status = $"The file's lock is lost: {Problem(reply)}";
+                    // Tried again at the next tick: a lock lasts three of them, and one that lapsed meanwhile
+                    // is taken again then.
+                    status = unreachable;
                     await InvokeAsync(StateHasChanged);
                 }
             }
         }
         catch (OperationCanceledException)
         {
-        }
-        catch (HttpRequestException)
-        {
-            status = "The host of the file could not be reached.";
-            await InvokeAsync(StateHasChanged);
         }
     }
 

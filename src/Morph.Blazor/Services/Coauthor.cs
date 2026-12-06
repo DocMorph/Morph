@@ -55,6 +55,10 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
     ITimer? again;
     bool offline;
 
+    // The session no longer knows the page's connection (the server restarted, or the page was away longer
+    // than the session waits for it): the page joins again before anything else.
+    bool lost;
+
     // A version of the session's to show in place of the editor's document as it was (Expected): the
     // answer to a commit, waiting for the editor to be ready for it. Show is what the editor then shows,
     // and Based the version that leaves it descending from.
@@ -127,8 +131,13 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
 
             wait = TimeSpan.FromSeconds(1);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
+            if (exception.StatusCode == HttpStatusCode.NotFound)
+            {
+                lost = true;
+            }
+
             if (!offline)
             {
                 offline = true;
@@ -156,6 +165,13 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
 
     async Task StepAsync()
     {
+        if (lost &&
+            editor?.Current != null)
+        {
+            await RejoinAsync();
+            lost = false;
+        }
+
         while (editor?.Current is { } current)
         {
             // An answer to show first: until it is shown, what the editor has is not what the session
@@ -255,6 +271,28 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
         }
 
         pending = (local, outcome.Document ?? latestDocument.Document, latestDocument);
+    }
+
+    // Joins the file's session again, under a new connection, and makes the edits made here again to the
+    // document it has, as an edit made to a version no longer kept is (RedoAsync): what the session saved
+    // as it closed is in that document, and what was made here since is merged into it. An answer of the
+    // old session not yet shown is dropped, as its versions mean nothing to the new one; what it answered
+    // is in the editor's document or in the new session's.
+    async Task RejoinAsync()
+    {
+        var joined = await client.JoinAsync(lifetime.Token) ??
+                     throw new HttpRequestException("The server no longer has coauthoring sessions.");
+        Joined = joined;
+        var fresh = await client.DocumentAsync(lifetime.Token);
+        latest = fresh.Version;
+        var current = editor!.Current!;
+        var outcome = DocumentMerge.Merge(based.Document, current, fresh.Document);
+        if (outcome.Refused)
+        {
+            editor.Note(Refusal(outcome.Reason));
+        }
+
+        pending = (current, outcome.Document ?? fresh.Document, fresh);
     }
 
     // Shows an answer where the editor still shows what it answers. Where the editor moved on meanwhile,
@@ -387,7 +425,11 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
             }
             catch (Exception exception) when (exception is HttpRequestException or IOException)
             {
-                // Read again after a while.
+                // Read again after a while, once joined again where the session has lost the page.
+                if (exception is HttpRequestException {StatusCode: HttpStatusCode.NotFound})
+                {
+                    lost = true;
+                }
             }
 
             try

@@ -239,7 +239,83 @@ static class KeyedMerge
             merged.Insert(Place(merged, mineKeys, index), (key, ours));
         }
 
+        // Moved by mine (Alt+Shift+Down, a row moved in its table): what mine shares with the base stands
+        // in another order in it, and a moved element is otherwise unchanged, so taking theirs' order
+        // would undo the move. Mine's order is then the merged one, and what theirs made goes in by its
+        // own neighbours, as mine's does above. Both having moved is refused, unless they moved alike.
+        var baseIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var index = 0; index < baseKeys.Count; index++)
+        {
+            baseIndex[baseKeys[index].Key] = index;
+        }
+
+        if (Moved(mineKeys, baseIndex))
+        {
+            if (!Moved(theirsKeys, baseIndex))
+            {
+                merged = InOrderOf(merged, mineKeys, theirsKeys);
+            }
+            else if (!Shared(mineKeys, baseMap, theirsMap).SequenceEqual(Shared(theirsKeys, baseMap, mineMap)))
+            {
+                throw new MergeConflict($"Both edits moved the same {mine.Name.LocalName}'s children.");
+            }
+        }
+
         return [.. merged.Select(_ => _.Element)];
+    }
+
+    // Whether a side has elements of the base in another order than the base's.
+    static bool Moved(List<(string Key, XElement Element)> side, Dictionary<string, int> baseIndex)
+    {
+        var last = -1;
+        foreach (var (key, _) in side)
+        {
+            if (!baseIndex.TryGetValue(key, out var at))
+            {
+                continue;
+            }
+
+            if (at < last)
+            {
+                return true;
+            }
+
+            last = at;
+        }
+
+        return false;
+    }
+
+    // A side's keys that the base and the other side have too, in the side's order.
+    static IEnumerable<string> Shared(List<(string Key, XElement Element)> side, Dictionary<string, XElement> baseMap, Dictionary<string, XElement> other) =>
+        side.Select(_ => _.Key)
+            .Where(_ => baseMap.ContainsKey(_) && other.ContainsKey(_));
+
+    // The merged children in mine's order, each that only theirs has placed among its neighbours in theirs.
+    static List<(string Key, XElement Element)> InOrderOf(List<(string Key, XElement Element)> merged, List<(string Key, XElement Element)> mine, List<(string Key, XElement Element)> theirs)
+    {
+        var kept = merged.ToDictionary(_ => _.Key, _ => _.Element, StringComparer.Ordinal);
+        var mineKeys = mine.Select(_ => _.Key).ToHashSet(StringComparer.Ordinal);
+        var ordered = new List<(string Key, XElement Element)>(merged.Count);
+        foreach (var (key, _) in mine)
+        {
+            if (kept.TryGetValue(key, out var element))
+            {
+                ordered.Add((key, element));
+            }
+        }
+
+        for (var index = 0; index < theirs.Count; index++)
+        {
+            var key = theirs[index].Key;
+            if (!mineKeys.Contains(key) &&
+                kept.TryGetValue(key, out var element))
+            {
+                ordered.Insert(Place(ordered, theirs, index), (key, element));
+            }
+        }
+
+        return ordered;
     }
 
     // Where an element mine made goes in the merged children.

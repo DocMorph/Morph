@@ -104,6 +104,53 @@ public class MergeTests
         await Assert.That(Texts(await Merged(outcome))).IsEquivalentTo(["A", "B1", "B2", "C theirs", "D"], CollectionOrdering.Matching);
     }
 
+    static byte[] Moved(byte[] docx, int paragraph, bool up) =>
+        Edit(() => DocumentEditor.MoveParagraph(docx, paragraph, 0, up, Plain).Document);
+
+    // Alt+Shift+Down keeps the paragraph as it was and only moves it: the merge keeps mine's order, or
+    // the move would be undone without a word.
+    [Test]
+    public async Task AParagraphMoved_StaysMoved_AlongsideAnEditElsewhere()
+    {
+        var original = Base();
+
+        var outcome = DocumentMerge.Merge(original, Moved(original, 1, up: false), Typed(original, 3, "D theirs"));
+
+        await Assert.That(Texts(await Merged(outcome))).IsEquivalentTo(["A", "C", "B", "D theirs"], CollectionOrdering.Matching);
+    }
+
+    // What theirs made goes in beside what it stands beside in theirs.
+    [Test]
+    public async Task AParagraphMoved_KeepsWhatTheyAdded_InItsPlace()
+    {
+        var original = Base();
+        var theirs = Edit(() => Rewrite(original, 3, Plain, Reads(T(0, "D")), Reads(T(0, "E"))));
+
+        var outcome = DocumentMerge.Merge(original, Moved(original, 1, up: false), theirs);
+
+        await Assert.That(Texts(await Merged(outcome))).IsEquivalentTo(["A", "C", "B", "D", "E"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task ParagraphsMovedOnBothSides_AreRefused()
+    {
+        var original = Base();
+
+        var outcome = DocumentMerge.Merge(original, Moved(original, 1, up: false), Moved(original, 2, up: false));
+
+        await Assert.That(outcome.Refused).IsTrue();
+    }
+
+    [Test]
+    public async Task TheSameMoveOnBothSides_IsKept()
+    {
+        var original = Base();
+
+        var outcome = DocumentMerge.Merge(original, Moved(original, 1, up: false), Moved(original, 1, up: false));
+
+        await Assert.That(Texts(await Merged(outcome))).IsEquivalentTo(["A", "C", "B", "D"], CollectionOrdering.Matching);
+    }
+
     [Test]
     public async Task AParagraphAddedAtTheEnd_GoesBeforeTheSection()
     {

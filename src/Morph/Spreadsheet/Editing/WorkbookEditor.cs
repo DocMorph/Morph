@@ -622,10 +622,19 @@ static partial class WorkbookEditor
                         each == S.CellFormulaValues.Shared &&
                         si == index)
             .ToList();
+        // Read before any member is written out: the others find their formula through the cell it is
+        // written in, which is no longer shared once it has been.
+        var master = SharedMaster(worksheet, index);
         foreach (var member in members)
         {
-            var text = FormulaOf(worksheet, member);
             var own = member.CellFormula!;
+            var text = own.Text;
+            if (string.IsNullOrEmpty(text) &&
+                master is var (written, row, column))
+            {
+                text = FormulaShifter.Shift(written, RowOf(member) - row, ColumnOf(member) - column);
+            }
+
             own.FormulaType = null;
             own.SharedIndex = null;
             own.Reference = null;

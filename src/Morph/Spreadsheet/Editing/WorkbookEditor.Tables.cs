@@ -90,10 +90,16 @@ static partial class WorkbookEditor
             var workbookPart = document.WorkbookPart!;
             foreach (var part in workbookPart.WorksheetParts)
             {
-                foreach (var formula in part.Worksheet?.Descendants<S.CellFormula>() ?? [])
+                if (part.Worksheet is not { } worksheet)
                 {
-                    if (formula.Text is {Length: > 0} text &&
-                        Renamed(text, table, old, name) is { } renamed)
+                    continue;
+                }
+
+                var tables = TablesOf(worksheet);
+                foreach (var cell in worksheet.Descendants<S.Cell>())
+                {
+                    if (cell.CellFormula is {Text: {Length: > 0} text} formula &&
+                        Renamed(text, table, old, name, TableAt(tables, RowOf(cell), ColumnOf(cell))) is { } renamed)
                     {
                         formula.Text = renamed;
                     }
@@ -101,11 +107,12 @@ static partial class WorkbookEditor
 
                 foreach (var tablePart in part.TableDefinitionParts)
                 {
+                    var owner = tablePart.Table?.DisplayName?.Value ?? tablePart.Table?.Name?.Value;
                     foreach (var element in tablePart.Table?.Descendants<OpenXmlLeafTextElement>() ?? [])
                     {
                         if (element is S.CalculatedColumnFormula or S.TotalsRowFormula &&
                             element.Text is {Length: > 0} text &&
-                            Renamed(text, table, old, name) is { } renamed)
+                            Renamed(text, table, old, name, owner) is { } renamed)
                         {
                             element.Text = renamed;
                         }
@@ -115,7 +122,7 @@ static partial class WorkbookEditor
 
             foreach (var defined in workbookPart.Workbook?.DefinedNames?.Elements<S.DefinedName>() ?? [])
             {
-                if (Renamed(defined.Text, table, old, name) is { } renamed)
+                if (Renamed(defined.Text, table, old, name, null) is { } renamed)
                 {
                     defined.Text = renamed;
                 }
@@ -123,7 +130,9 @@ static partial class WorkbookEditor
         }
 
         // A formula with the table's structured references to the old column renamed; null when it has none.
-        static string? Renamed(string formula, string table, string old, string name)
+        // A reference without a table's name stands in the table its formula is in (owner): [@Price] in
+        // another table is that table's own column.
+        static string? Renamed(string formula, string table, string old, string name, string? owner)
         {
             List<FormulaToken> tokens;
             try
@@ -142,8 +151,18 @@ static partial class WorkbookEditor
             var to = "[" + Escape(name) + "]";
             foreach (var token in tokens)
             {
-                if (token.Kind != FormulaTokenKind.Structured ||
-                    (token.Sheet is {Length: > 0} owner && !string.Equals(owner, table, StringComparison.OrdinalIgnoreCase)))
+                if (token.Kind != FormulaTokenKind.Structured)
+                {
+                    continue;
+                }
+
+                var named = owner;
+                if (token.Sheet is {Length: > 0} given)
+                {
+                    named = given;
+                }
+
+                if (!string.Equals(named, table, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
