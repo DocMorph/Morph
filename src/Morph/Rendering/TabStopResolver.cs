@@ -109,15 +109,11 @@ static class TabStopResolver
         var destinationX = basePosition + nextMultipleIndex * defaultTabStopPoints;
 
         // A cursor standing on a default stop goes on to the next one, even where the division above
-        // lands a hair under the multiple it stands on.
+        // lands a hair under the multiple it stands on. So a default tab always moves the pen on: with
+        // defaultTabStopPoints above zero, it never collapses.
         if (destinationX <= cursorX + 1e-6)
         {
             destinationX += defaultTabStopPoints;
-        }
-
-        if (destinationX <= cursorX)
-        {
-            return (cursorX, null, false);
         }
 
         return (destinationX, null, false);

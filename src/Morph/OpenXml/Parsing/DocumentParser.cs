@@ -862,6 +862,10 @@ sealed partial class DocumentParser(string? defaultFont = null, bool? useLetterP
             UsesFixedAutoSpacing = compat
                 .Elements()
                 .Any(_ => _.LocalName == "doNotUseHTMLParagraphAutoSpacing" &&
+                          OnOff(_)),
+            NoHangingIndentTabStop = compat
+                .Elements()
+                .Any(_ => _.LocalName == "noTabHangInd" &&
                           OnOff(_))
         };
 
