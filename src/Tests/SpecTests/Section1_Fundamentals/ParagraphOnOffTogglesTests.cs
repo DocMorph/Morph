@@ -91,6 +91,112 @@ public class ParagraphOnOffTogglesTests
         await Assert.That(properties.KeepLines).IsFalse();
     }
 
+    [Test]
+    public async Task Bare_suppressions_and_mirror_are_on()
+    {
+        var properties = Parse(new W.ParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
+
+        await Assert.That(properties.SuppressLineNumbers).IsTrue();
+        await Assert.That(properties.SuppressAutoHyphens).IsTrue();
+        await Assert.That(properties.MirrorIndents).IsTrue();
+    }
+
+    [Test]
+    public async Task Suppressions_and_mirror_with_val_0_are_off()
+    {
+        var properties = Parse(new W.ParagraphProperties(
+            new SuppressLineNumbers
+            {
+                Val = false
+            },
+            new SuppressAutoHyphens
+            {
+                Val = false
+            },
+            new MirrorIndents
+            {
+                Val = false
+            }));
+
+        await Assert.That(properties.SuppressLineNumbers).IsFalse();
+        await Assert.That(properties.SuppressAutoHyphens).IsFalse();
+        await Assert.That(properties.MirrorIndents).IsFalse();
+    }
+
+    // These were never read from a style at all: a style that turns them on reaches its paragraphs.
+    [Test]
+    public async Task Suppressions_and_mirror_come_from_the_style()
+    {
+        var properties = Parse(
+            new W.ParagraphProperties(
+                new ParagraphStyleId
+                {
+                    Val = "Keep"
+                }),
+            new StyleParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
+
+        await Assert.That(properties.SuppressLineNumbers).IsTrue();
+        await Assert.That(properties.SuppressAutoHyphens).IsTrue();
+        await Assert.That(properties.MirrorIndents).IsTrue();
+    }
+
+    [Test]
+    public async Task Val_0_turns_off_the_suppressions_and_mirror_the_style_turns_on()
+    {
+        var properties = Parse(
+            new W.ParagraphProperties(
+                new ParagraphStyleId
+                {
+                    Val = "Keep"
+                },
+                new SuppressLineNumbers
+                {
+                    Val = false
+                },
+                new SuppressAutoHyphens
+                {
+                    Val = false
+                },
+                new MirrorIndents
+                {
+                    Val = false
+                }),
+            new StyleParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
+
+        await Assert.That(properties.SuppressLineNumbers).IsFalse();
+        await Assert.That(properties.SuppressAutoHyphens).IsFalse();
+        await Assert.That(properties.MirrorIndents).IsFalse();
+    }
+
+    [Test]
+    public async Task Val_0_in_a_style_turns_off_the_suppressions_and_mirror_of_its_base()
+    {
+        var properties = Parse(
+            new W.ParagraphProperties(
+                new ParagraphStyleId
+                {
+                    Val = "Loose"
+                }),
+            new StyleParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()),
+            new StyleParagraphProperties(
+                new SuppressLineNumbers
+                {
+                    Val = false
+                },
+                new SuppressAutoHyphens
+                {
+                    Val = false
+                },
+                new MirrorIndents
+                {
+                    Val = false
+                }));
+
+        await Assert.That(properties.SuppressLineNumbers).IsFalse();
+        await Assert.That(properties.SuppressAutoHyphens).IsFalse();
+        await Assert.That(properties.MirrorIndents).IsFalse();
+    }
+
     // A document with one paragraph carrying paragraphProperties; keepStyle is a paragraph style
     // "Keep", looseStyle one "Loose" based on it.
     static ParagraphProperties Parse(

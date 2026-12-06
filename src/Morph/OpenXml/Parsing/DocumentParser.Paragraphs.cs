@@ -1944,7 +1944,7 @@ sealed partial class DocumentParser
         var rightIndent = styleDefaults?.RightIndentPoints ?? defaultRightIndentPoints;
         var hangingIndent = styleDefaults?.HangingIndentPoints ?? 0;
         var contextualSpacing = styleDefaults?.ContextualSpacing ?? false;
-        var suppressLineNumbers = false;
+        var suppressLineNumbers = styleDefaults?.SuppressLineNumbers ?? false;
 
         // A direct w:numPr/w:numId="0" switches the style's numbering off, and the style's numbering
         // indent goes with it (styleIndentBound) — a paragraph's own w:ind below still overrides.
@@ -1958,7 +1958,7 @@ sealed partial class DocumentParser
             (leftIndent, firstLineIndent, hangingIndent, rightIndent) = unboundIndent;
         }
 
-        var suppressAutoHyphens = false;
+        var suppressAutoHyphens = styleDefaults?.SuppressAutoHyphens ?? false;
 
         // Table-style step of the cascade. The values above resolved the paragraph style chain
         // over the DOCUMENT defaults; inside a table, the table style's own w:pPr sits between
@@ -2203,8 +2203,16 @@ sealed partial class DocumentParser
             rightIndent = indentation.Right.TwipsToPoints() ?? rightIndent;
         }
 
-        suppressLineNumbers = suppressLineNumbersElement != null;
-        suppressAutoHyphens = suppressAutoHyphensElement != null;
+        // On/off toggles over the style value, as the three below are.
+        if (suppressLineNumbersElement != null)
+        {
+            suppressLineNumbers = suppressLineNumbersElement.Val?.Value ?? true;
+        }
+
+        if (suppressAutoHyphensElement != null)
+        {
+            suppressAutoHyphens = suppressAutoHyphensElement.Val?.Value ?? true;
+        }
 
         // Contextual spacing collapses space between paragraphs with matching styles. These are on/off
         // toggles over the style value: bare presence turns them on, w:val="0"/"false" turns them off.
@@ -2244,7 +2252,12 @@ sealed partial class DocumentParser
             pageBreakBefore = pageBreakBeforeElement.Val?.Value ?? true;
         }
 
-        var mirrorIndents = (styleDefaults?.MirrorIndents ?? false) || mirrorIndentsElement != null;
+        var mirrorIndents = styleDefaults?.MirrorIndents ?? false;
+        if (mirrorIndentsElement != null)
+        {
+            mirrorIndents = mirrorIndentsElement.Val?.Value ?? true;
+        }
+
         var snapToGrid = props.GetFirstChild<SnapToGrid>() is { } snapElement ? snapElement.IsOn() : styleDefaults?.SnapToGrid ?? true;
         var fontAlignment = FontAlignmentOf(props.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.TextAlignment>()) ?? styleDefaults?.FontAlignment ?? FontAlignment.Baseline;
 
