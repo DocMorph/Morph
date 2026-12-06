@@ -653,6 +653,9 @@ sealed partial class DocumentParser
                 var rightIndent = baseProps?.RightIndentPoints ?? defaultRightIndentPoints;
                 var hangingIndent = baseProps?.HangingIndentPoints ?? 0;
                 var contextualSpacing = baseProps?.ContextualSpacing ?? false;
+                var suppressLineNumbers = baseProps?.SuppressLineNumbers ?? false;
+                var suppressAutoHyphens = baseProps?.SuppressAutoHyphens ?? false;
+                var mirrorIndents = baseProps?.MirrorIndents ?? false;
 
                 // Pagination properties from base style. pageBreakBefore inherits like the others
                 // (_probe_bp10_nointro/_nokeep, 2026-08-07): a Heading1 whose only pageBreakBefore
@@ -688,6 +691,9 @@ sealed partial class DocumentParser
                         RightIndentPoints = rightIndent,
                         HangingIndentPoints = hangingIndent,
                         ContextualSpacing = contextualSpacing,
+                        SuppressLineNumbers = suppressLineNumbers,
+                        SuppressAutoHyphens = suppressAutoHyphens,
+                        MirrorIndents = mirrorIndents,
                         KeepLines = keepLines,
                         KeepNext = keepNext,
                         WidowControl = widowControl,
@@ -824,6 +830,21 @@ sealed partial class DocumentParser
                     keepLines = styleKeepLines.Val?.Value ?? true;
                 }
 
+                if (paraProps.GetFirstChild<SuppressLineNumbers>() is { } styleSuppressLineNumbers)
+                {
+                    suppressLineNumbers = styleSuppressLineNumbers.Val?.Value ?? true;
+                }
+
+                if (paraProps.GetFirstChild<SuppressAutoHyphens>() is { } styleSuppressAutoHyphens)
+                {
+                    suppressAutoHyphens = styleSuppressAutoHyphens.Val?.Value ?? true;
+                }
+
+                if (paraProps.GetFirstChild<MirrorIndents>() is { } styleMirrorIndents)
+                {
+                    mirrorIndents = styleMirrorIndents.Val?.Value ?? true;
+                }
+
                 var stylePageBreakBefore = paraProps.GetFirstChild<PageBreakBefore>();
                 if (stylePageBreakBefore != null)
                 {
@@ -908,6 +929,9 @@ sealed partial class DocumentParser
                     RightIndentPoints = rightIndent,
                     HangingIndentPoints = hangingIndent,
                     ContextualSpacing = contextualSpacing,
+                    SuppressLineNumbers = suppressLineNumbers,
+                    SuppressAutoHyphens = suppressAutoHyphens,
+                    MirrorIndents = mirrorIndents,
                     KeepLines = keepLines,
                     KeepNext = keepNext,
                     WidowControl = widowControl,
