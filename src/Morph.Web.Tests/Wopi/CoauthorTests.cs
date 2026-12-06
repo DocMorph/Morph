@@ -252,13 +252,20 @@ public class CoauthorTests
         await using var server = await StartAsync();
         var (_, launch) = await PostAsync(server.Client(), await server.LaunchAsync(user: "ann"));
         var client = new CoauthorClient(server.Client(), launch!);
-        var coauthor = new Coauthor(client, TimeProvider.System);
+        // The page's own clock stands still, so its listener, whose stream the leave closes, does not read
+        // again and find the session has lost the page before the edit does: found that way, the page joins
+        // again without ever having been offline, and says nothing.
+        var coauthor = new Coauthor(client, new FakeTimeProvider(DateTimeOffset.UtcNow));
         var editor = new Editor
         {
             Current = await coauthor.StartAsync()
         };
         coauthor.Attach(editor);
         await using var ann = new Page(coauthor, editor);
+        // And its stream is open before it leaves: a first read that reached the session after the leave
+        // would find the page lost too.
+        await Eventually(() => editor.State != null);
+        await Assert.That(editor.State).IsNotNull();
         var first = coauthor.Joined!.Connection;
         await client.LeaveAsync();
 
