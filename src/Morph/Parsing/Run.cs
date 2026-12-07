@@ -151,7 +151,7 @@ sealed class Run
     }
 
     // Every member of source, which each With method then changes one of.
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    [SetsRequiredMembers]
     Run(Run source)
     {
         Text = source.Text;

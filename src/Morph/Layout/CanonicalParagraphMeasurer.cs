@@ -1709,14 +1709,14 @@ sealed class CanonicalParagraphMeasurer(Func<string, bool, bool, FontMetrics?> r
             }
         }
 
-        var stops = new List<TabStop>(tabStops.Count + 1)
-        {
+        List<TabStop> stops =
+        [
             new()
             {
                 PositionPoints = leftIndentPoints
-            }
-        };
-        stops.AddRange(tabStops);
+            },
+            ..tabStops
+        ];
         stops.Sort((a, b) => a.PositionPoints.CompareTo(b.PositionPoints));
         return stops;
     }

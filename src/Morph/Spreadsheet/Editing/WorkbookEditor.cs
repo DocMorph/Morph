@@ -638,7 +638,7 @@ static partial class WorkbookEditor
             own.FormulaType = null;
             own.SharedIndex = null;
             own.Reference = null;
-            own.Text = text ?? string.Empty;
+            own.Text = text;
         }
     }
 
@@ -648,7 +648,10 @@ static partial class WorkbookEditor
         var blocks = new List<SheetRange>();
         foreach (var cell in worksheet.Descendants<S.Cell>())
         {
-            if (cell.CellFormula is {FormulaType.Value: var type} formula &&
+            if (cell.CellFormula is
+                {
+                    FormulaType.Value: var type
+                } formula &&
                 type == S.CellFormulaValues.Array &&
                 CellReference.ParseRange(formula.Reference?.Value) is { } block)
             {

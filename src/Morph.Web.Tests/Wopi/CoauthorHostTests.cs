@@ -23,7 +23,7 @@ public class CoauthorHostTests
     // times the file was last changed to go by.
     sealed class WithoutVersions : DelegatingHandler
     {
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, Cancel cancel)
         {
             var response = await base.SendAsync(request, cancel);
             response.Headers.Remove("X-WOPI-ItemVersion");
@@ -47,7 +47,7 @@ public class CoauthorHostTests
 
     sealed class RefusingPuts(Puts puts) : DelegatingHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, Cancel cancel)
         {
             if (puts.Failing &&
                 request.Headers.TryGetValues("X-WOPI-Override", out var values) &&
