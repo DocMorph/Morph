@@ -46,9 +46,7 @@ public class VmlTextBoxTests
     public async Task An_absolutely_positioned_box_floats_where_its_style_says()
     {
         var boxes = TextBoxes(
-            $"""
-             <w:p><w:r><w:t>Before</w:t></w:r><w:r><w:pict>{Box("position:absolute;margin-left:50pt;margin-top:200pt;width:200pt;height:60pt;z-index:1", "Inside", " strokecolor=\"#ff0000\" strokeweight=\"2pt\" fillcolor=\"#ffff00\"")}</w:pict></w:r></w:p>
-             """);
+            $"<w:p><w:r><w:t>Before</w:t></w:r><w:r><w:pict>{Box("position:absolute;margin-left:50pt;margin-top:200pt;width:200pt;height:60pt;z-index:1", "Inside", " strokecolor=\"#ff0000\" strokeweight=\"2pt\" fillcolor=\"#ffff00\"")}</w:pict></w:r></w:p>");
 
         await Assert.That(boxes.Count).IsEqualTo(1);
         var box = boxes[0];
@@ -69,9 +67,7 @@ public class VmlTextBoxTests
     public async Task A_box_without_absolute_position_stands_in_the_flow()
     {
         var boxes = TextBoxes(
-            $"""
-             <w:p><w:r><w:pict>{Box("width:200pt;height:40pt", "Inline", textBoxAttributes: " inset=\"0,0,0,0\"")}</w:pict></w:r></w:p>
-             """);
+            $"<w:p><w:r><w:pict>{Box("width:200pt;height:40pt", "Inline", textBoxAttributes: " inset=\"0,0,0,0\"")}</w:pict></w:r></w:p>");
 
         await Assert.That(boxes.Count).IsEqualTo(1);
         await Assert.That(boxes[0].WrapType).IsEqualTo(WrapType.TopAndBottom);
@@ -107,9 +103,7 @@ public class VmlTextBoxTests
     public async Task The_shapes_text_anchor_aligns_the_text()
     {
         var boxes = TextBoxes(
-            $"""
-             <w:p><w:r><w:pict>{Box("width:200pt;height:100pt;v-text-anchor:middle", "Middle")}{Box("width:200pt;height:100pt;v-text-anchor:bottom-center", "Bottom")}</w:pict></w:r></w:p>
-             """);
+            $"<w:p><w:r><w:pict>{Box("width:200pt;height:100pt;v-text-anchor:middle", "Middle")}{Box("width:200pt;height:100pt;v-text-anchor:bottom-center", "Bottom")}</w:pict></w:r></w:p>");
 
         await Assert.That(boxes.Count).IsEqualTo(2);
         await Assert.That(boxes[0].VerticalAlignment).IsEqualTo(CellVerticalAlignment.Center);
@@ -121,9 +115,7 @@ public class VmlTextBoxTests
     public async Task Only_a_box_that_says_so_fits_its_text()
     {
         var boxes = TextBoxes(
-            $"""
-             <w:p><w:r><w:pict>{Box("width:200pt;height:40pt", "Fixed")}{Box("width:200pt;height:40pt", "Fits", textBoxAttributes: " style=\"mso-fit-shape-to-text:t\"")}</w:pict></w:r></w:p>
-             """);
+            $"<w:p><w:r><w:pict>{Box("width:200pt;height:40pt", "Fixed")}{Box("width:200pt;height:40pt", "Fits", textBoxAttributes: " style=\"mso-fit-shape-to-text:t\"")}</w:pict></w:r></w:p>");
 
         await Assert.That(boxes.Count).IsEqualTo(2);
         await Assert.That(boxes[0].FitsText).IsFalse();
