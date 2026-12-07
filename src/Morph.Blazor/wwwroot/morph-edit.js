@@ -436,6 +436,45 @@ export class ParagraphEditor {
         this.blocks.forEach((block, index) => fragment.append(this.renderBlock(block, index)));
         this.box.replaceChildren(fragment);
         this.layoutTabs();
+        this.outline(this.lastRange);
+    }
+
+    // Once Enter has split the paragraph, the box's outline would take in every paragraph it now holds,
+    // as if they were still one, until it is handed in and the page draws them apart. So the box gives
+    // its outline up then, and a frame goes round the paragraphs the selection is in (#225): from the
+    // box's top for the first, to its bottom for the last, as the box is drawn round one paragraph.
+    outline(selected) {
+        const split = this.blocks.length > 1 && !this.pending && !this.closed;
+        this.box.classList.toggle('edit-split', split);
+        if (!split || !selected || selected.to.b >= this.blocks.length) {
+            this.current?.remove();
+            this.current = null;
+            return;
+        }
+
+        const first = this.box.querySelector(`.edit-p[data-b="${selected.from.b}"]`);
+        const last = this.box.querySelector(`.edit-p[data-b="${selected.to.b}"]`);
+        if (!first || !last) {
+            return;
+        }
+
+        const layer = this.layer.getBoundingClientRect();
+        const box = this.box.getBoundingClientRect();
+        const top = Math.max(selected.from.b === 0 ? box.top : first.getBoundingClientRect().top, box.top);
+        const bottom = Math.min(
+            selected.to.b === this.blocks.length - 1 ? box.bottom : last.getBoundingClientRect().bottom,
+            box.bottom);
+        if (!this.current) {
+            this.current = document.createElement('div');
+            this.current.className = 'edit-current';
+            this.current.setAttribute('aria-hidden', 'true');
+            this.layer.append(this.current);
+        }
+
+        const scale = 100 / Math.max(1, layer.width);
+        const at = value => `${(value * scale).toFixed(4)}cqw`;
+        this.current.style.cssText = `left:${at(box.left - layer.left)};top:${at(top - layer.top)};` +
+            `width:${at(box.width)};height:${at(Math.max(0, bottom - top))};`;
     }
 
     renderBlock(block, index) {
@@ -2190,6 +2229,7 @@ export class ParagraphEditor {
         }, { signal });
         box.addEventListener('click', event => this.onClickCount(event), { signal });
         box.addEventListener('focusout', () => this.onFocusOut(), { signal });
+        box.addEventListener('scroll', () => this.outline(this.lastRange), { signal });
         document.addEventListener('selectionchange', () => {
             if (!this.closed && !this.pending && this.box.contains(getSelection()?.anchorNode ?? null)) {
                 this.notify();
@@ -3591,6 +3631,7 @@ export class ParagraphEditor {
         }
 
         this.lastRange = selected;
+        this.outline(selected);
 
         let face;
         if (same(selected.from, selected.to)) {
@@ -3739,6 +3780,7 @@ export class ParagraphEditor {
         this.pending = true;
         this.box.contentEditable = 'false';
         this.box.classList.add('edit-pending');
+        this.outline(null);
         this.box.setAttribute('aria-busy', 'true');
         this.callbacks.state(null);
         this.handing = Promise.resolve(this.callbacks.commit(this, payload, then)).then(() => true, () => true);
