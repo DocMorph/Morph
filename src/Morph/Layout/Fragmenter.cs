@@ -405,7 +405,11 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         int borderRunItemsIndex;
 
         // Left edge of the current column, in points from the page's left.
-        float ColumnLeft => fullContentLeft + currentColumn * (columnWidth + columnSpacing);
+        float ColumnLeft => ColumnLeftAt(currentColumn);
+
+        // Left edge of a column of the current section. A column recorded under a section with more
+        // columns stands in the last one.
+        float ColumnLeftAt(int column) => fullContentLeft + Math.Min(column, columnCount - 1) * (columnWidth + columnSpacing);
 
         // Top of a fresh *page* — the first column's region top. Page-level breaks skip when already here.
         bool AtPageTop => atRegionTop &&
@@ -2065,6 +2069,11 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // anchor paragraph laid out before the float resolves from here.
         readonly Dictionary<ParagraphElement, float> paragraphPreSpacingTops = [];
 
+        // The column each flow paragraph's first line is set in, recorded with its pre-spacing top: a
+        // column- or character-anchored float resolves its X against its anchor's column, which is not
+        // the column the flow has reached once the paragraph ran on into the next one.
+        readonly Dictionary<ParagraphElement, int> paragraphColumns = [];
+
         // Non-wrapping floats waiting for their anchor paragraph's first line to place, so a float follows
         // its paragraph when that line page-breaks away (letters/05 page 2). Word never splits a float
         // from its anchor paragraph (_probe_float_push: a 76pt shape anchored at a page's last paragraph
@@ -2152,8 +2161,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 paragraphPreSpacingTops.TryGetValue(anchor, out var placedTop))
             {
                 // The anchor paragraph laid out BEFORE this float reached the flow (a background-shape
-                // drawing flushes the paragraph first) — resolve against its recorded pre-spacing top.
-                EmitBodyFloatAt(element, placedTop);
+                // drawing flushes the paragraph first) — resolve against its recorded pre-spacing top and
+                // the column its first line went to.
+                EmitBodyFloatAt(element, placedTop, paragraphColumns[anchor]);
                 return;
             }
 
@@ -2161,11 +2171,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             // follows the paragraph's text) belongs to the page that paragraph just landed on. Deferring it
             // to the anchor would wait for a first line that has come and gone, stranding the float until
             // the flow's end drained it onto the document's LAST page (_probe_valign's H: a page-anchored
-            // box after its paragraph's text landed eight pages late).
+            // box after its paragraph's text landed eight pages late). Its X still follows the column the
+            // paragraph started in, which the text may since have run on from.
             if (anchor != null &&
-                paragraphPreSpacingTops.ContainsKey(anchor))
+                paragraphColumns.TryGetValue(anchor, out var anchorColumn))
             {
-                EmitBodyFloatAt(element, y);
+                EmitBodyFloatAt(element, y, anchorColumn);
                 ResolvePendingFloats();
                 return;
             }
@@ -2174,7 +2185,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             // paragraph's first-line placement, which pins both the anchor top and the page even when
             // the paragraph breaks to a new region first. A wrapping float emits here and now — its
             // exclusion must be registered before the anchor paragraph resolves its flow band — which
-            // keeps the cursor value; that is exact whenever the anchor does not move.
+            // keeps the cursor value; that is exact whenever the anchor does not move. Its X is the
+            // cursor's column for the same reason: an anchor paragraph that then breaks to the next column
+            // leaves the float and its exclusion in the column before (not modelled).
             if (anchor != null &&
                 !RegistersExclusion(element))
             {
@@ -2204,9 +2217,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         }
 
         // Places one body float, resolving a paragraph-relative Y against anchorTop (page/margin anchors
-        // are absolute and ignore it).
-        void EmitBodyFloatAt(DocumentElement element, float anchorTop)
+        // are absolute and ignore it) and a column- or character-relative X against column, the anchor
+        // paragraph's column where it is known and the flow's current one otherwise.
+        void EmitBodyFloatAt(DocumentElement element, float anchorTop, int? column = null)
         {
+            var anchorColumn = column ?? currentColumn;
+
             float AnchoredY(VerticalAnchor anchor, double offset, double? percent)
             {
                 var baseY = anchor switch
@@ -2227,7 +2243,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             {
                 case FloatingImageElement image when IsDrawable(image):
                 {
-                    var imageX = FloatX(image.HorizontalAnchor, image.HorizontalPositionPoints, image.HorizontalPositionPercent);
+                    var imageX = FloatX(image.HorizontalAnchor, image.HorizontalPositionPoints, image.HorizontalPositionPercent, anchorColumn);
                     var imageY = AnchoredY(image.VerticalAnchor, image.VerticalPositionPoints, image.VerticalPositionPercent);
                     foreach (var item in PlaceImageItems(image, imageX, imageY))
                     {
@@ -2239,20 +2255,20 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 }
 
                 case FloatingShapeElement {ImageData: {Length: > 0} shapeImage} shape when shape.ImageContentType != "image/svg+xml":
-                    AddBodyFloat(ShapeImage(shape, FloatX(shape.HorizontalAnchor, shape.HorizontalPositionPoints, shape.HorizontalPositionPercent), AnchoredY(shape.VerticalAnchor, shape.VerticalPositionPoints, shape.VerticalPositionPercent), shapeImage), shape.BehindText, IsAbsoluteY(shape.VerticalAnchor));
+                    AddBodyFloat(ShapeImage(shape, FloatX(shape.HorizontalAnchor, shape.HorizontalPositionPoints, shape.HorizontalPositionPercent, anchorColumn), AnchoredY(shape.VerticalAnchor, shape.VerticalPositionPoints, shape.VerticalPositionPercent), shapeImage), shape.BehindText, IsAbsoluteY(shape.VerticalAnchor));
                     break;
 
                 case FloatingShapeElement shape:
-                    AddBodyFloat(new PlacedShape(FloatX(shape.HorizontalAnchor, shape.HorizontalPositionPoints, shape.HorizontalPositionPercent), AnchoredY(shape.VerticalAnchor, shape.VerticalPositionPoints, shape.VerticalPositionPercent), (float) shape.WidthPoints, (float) shape.HeightPoints, shape), shape.BehindText, IsAbsoluteY(shape.VerticalAnchor));
+                    AddBodyFloat(new PlacedShape(FloatX(shape.HorizontalAnchor, shape.HorizontalPositionPoints, shape.HorizontalPositionPercent, anchorColumn), AnchoredY(shape.VerticalAnchor, shape.VerticalPositionPoints, shape.VerticalPositionPercent), (float) shape.WidthPoints, (float) shape.HeightPoints, shape), shape.BehindText, IsAbsoluteY(shape.VerticalAnchor));
                     break;
 
                 case FloatingTextBoxElement textBox:
                 {
                     var boxY = AnchoredY(textBox.VerticalAnchor, textBox.VerticalPositionPoints, textBox.VerticalPositionPercent);
-                    PlaceTextBox(textBox, boxY);
+                    PlaceTextBox(textBox, boxY, anchorColumn);
                     if (RegistersExclusion(textBox))
                     {
-                        var boxX = FloatX(textBox.HorizontalAnchor, textBox.HorizontalPositionPoints, textBox.HorizontalPositionPercent);
+                        var boxX = FloatX(textBox.HorizontalAnchor, textBox.HorizontalPositionPoints, textBox.HorizontalPositionPercent, anchorColumn);
                         RegisterFloatExclusion(textBox.WrapType, textBox.WrapTextSide, boxX, boxY, (float) textBox.WidthPoints, (float) textBox.HeightPoints, textBox.WrapDistanceLeftPoints, textBox.WrapDistanceTopPoints, textBox.WrapDistanceRightPoints, textBox.WrapDistanceBottomPoints);
                     }
 
@@ -2260,7 +2276,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 }
 
                 case FloatingChartElement chart:
-                    PlaceChart(chart, FloatX(chart.HorizontalAnchor, chart.HorizontalPositionPoints, null), AnchoredY(chart.VerticalAnchor, chart.VerticalPositionPoints, null));
+                    PlaceChart(chart, FloatX(chart.HorizontalAnchor, chart.HorizontalPositionPoints, null, anchorColumn), AnchoredY(chart.VerticalAnchor, chart.VerticalPositionPoints, null));
                     break;
             }
         }
@@ -2281,17 +2297,17 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
         // Absolute X of a body float: a page-anchored offset is from the page's left, a margin-anchored one
         // from the content's left, and a column- or character-anchored one from the left of the column the
-        // anchor paragraph is laid out in (a character anchor approximated by its column), as Word places
-        // them in a multi-column section. A percentage offset (wp14:pctPosHOffset) resolves as that fraction
-        // of the anchor's reference width: the page, the content box or the column. With one column the
-        // column is the content box. Nested-frame anchors are not modelled.
-        float FloatX(HorizontalAnchor anchor, double offset, double? percent)
+        // anchor paragraph's first line is set in (column; a character anchor approximated by its column), as
+        // Word places them in a multi-column section. A percentage offset (wp14:pctPosHOffset) resolves as
+        // that fraction of the anchor's reference width: the page, the content box or the column. With one
+        // column the column is the content box. Nested-frame anchors are not modelled.
+        float FloatX(HorizontalAnchor anchor, double offset, double? percent, int column)
         {
             var (baseX, width) = anchor switch
             {
                 HorizontalAnchor.Page => (0f, (float) current.WidthPoints),
                 HorizontalAnchor.Margin => (fullContentLeft, fullContentWidth),
-                _ => (ColumnLeft, columnWidth)
+                _ => (ColumnLeftAt(column), columnWidth)
             };
             if (percent is { } fraction)
             {
@@ -2569,9 +2585,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // paints as a shape and its content lays out at the box top-left — Word applies no internal inset,
         // wrapping the content to the full box width. Both are tagged with the page the flow has reached,
         // like the other body floats, and paint behind or in front of the text per BehindText.
-        void PlaceTextBox(FloatingTextBoxElement textBox, float boxY)
+        void PlaceTextBox(FloatingTextBoxElement textBox, float boxY, int column)
         {
-            var boxX = FloatX(textBox.HorizontalAnchor, textBox.HorizontalPositionPoints, textBox.HorizontalPositionPercent);
+            var boxX = FloatX(textBox.HorizontalAnchor, textBox.HorizontalPositionPoints, textBox.HorizontalPositionPercent, column);
             var boxWidth = (float) textBox.WidthPoints;
             var boxHeight = (float) textBox.HeightPoints;
             var absoluteY = IsAbsoluteY(textBox.VerticalAnchor);
@@ -2976,7 +2992,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // figure for the painter to rasterize; an unwarped one is centred text with no box chrome.
         void PlaceFloatingWordArt(FloatingWordArtElement wordArt)
         {
-            var boxX = FloatX(wordArt.HorizontalAnchor, wordArt.HorizontalPositionPoints, wordArt.HorizontalPositionPercent);
+            var boxX = FloatX(wordArt.HorizontalAnchor, wordArt.HorizontalPositionPoints, wordArt.HorizontalPositionPercent, currentColumn);
             var boxY = FloatY(wordArt.VerticalAnchor, wordArt.VerticalPositionPoints, wordArt.VerticalPositionPercent);
             var absoluteY = IsAbsoluteY(wordArt.VerticalAnchor);
             if (wordArt.Transform != WordArtTransform.None)
@@ -3237,6 +3253,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             // Word's paragraph-anchor reference is this pre-spacing position, moved below the previous
             // paragraph's kept space-after once the gap is known (see paragraphPreSpacingTops).
             paragraphPreSpacingTops[paragraph] = y;
+            paragraphColumns[paragraph] = currentColumn;
             paragraphOpen = true;
 
             var atDocumentStart = bodies.Count == 0 &&
@@ -3449,6 +3466,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                         // Word's paragraph-anchor reference — is the new region top, not where the
                         // cursor first sat (spacing-before is dropped at a region top).
                         paragraphPreSpacingTops[paragraph] = y;
+                        paragraphColumns[paragraph] = currentColumn;
 
                         // A box the paragraph opens moves with it, and keeps its place in the flow: the
                         // top rule starts at the region's top and the text sits its width and w:space

@@ -2477,7 +2477,7 @@ Images with absolute positioning and text wrapping behavior.
 - **Model**: `FloatingImageElement` with anchor enums, wrap type, position offsets, and the picture's `a:ln` frame (`Outline`, stroked outside the box exactly as an inline picture's — see Inline Images). The picture's `pic:spPr` geometry crop rides along as `ClipToEllipse`/`ClipSubpaths` — Word's circular picture style (brochures/03) clips the draw in Skia (`ClipPath`), PDF (`IntersectClip`) and ImageSharp (pre-clipped ellipse composite; custGeom unclipped there); rotated pictures exempt.
 - **Test**: `multiple_images/`
 
-> **Contributors**: Horizontal anchors: Page, Margin, Column, Character. Vertical anchors: Page, Margin, Paragraph, Line. Behind-text flag controls rendering layer. Floating images don't advance `CurrentY`.
+> **Contributors**: Horizontal anchors: Page, Margin, Column, Character. Vertical anchors: Page, Margin, Paragraph, Line. Behind-text flag controls rendering layer. Floating images don't advance `CurrentY`. A body float's Column or Character anchor is placed from the left of the column its anchor paragraph's first line is set in (`Fragmenter.FloatX`, the character anchor approximated by its column), and a percentage offset or a `wp:align` against it is a fraction of, or aligned within, that column's width; see `docs/floating-art-pipeline.md`, Anchor resolution (horizontal).
 
 
 #### Text Wrapping `PARTIAL`
