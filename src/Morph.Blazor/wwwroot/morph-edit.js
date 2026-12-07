@@ -448,6 +448,12 @@ export class ParagraphEditor {
             css += `text-indent:${this.cq(this.session.indent)};`;
         }
 
+        // A paragraph Enter split off stands as far below the one before as the page will set it,
+        // so it reads as a paragraph rather than as a line break (Shift+Enter) would.
+        if (index > 0 && this.session.gap > 0) {
+            css += `margin-top:${this.cq(this.session.gap)};`;
+        }
+
         element.style.cssText = css;
         element.dataset.b = String(index);
         block.items.forEach((item, position) => element.append(this.renderItem(item, position)));

@@ -26,7 +26,8 @@
 /// of the link the text is (<see cref="EditMap.Link"/>, "#name" for a bookmark). A drawing in the line
 /// carries its size (<c>w</c>, <c>e</c>) and, where the layout drew a picture, the picture as a data
 /// URL (<c>img</c>). Under tracking, text the tracking author inserted carries <c>o</c>. <c>from</c> and <c>to</c> are where the selection starts and ends, in
-/// places of the paragraph (<see cref="EditParagraph.Length"/>).
+/// places of the paragraph (<see cref="EditParagraph.Length"/>). <c>gap</c>, where there is one, is
+/// the space between this paragraph and one Enter splits from it (<see cref="ParagraphGap"/>).
 ///
 /// <para>From the script, a paragraph to each the one has become:</para>
 /// <code>[{"a":null,"i":[[0,"Hello, ",1],[1],[2,"world",0]]},{"a":2,"i":[[-1,"New",0]]}]</code>
@@ -294,6 +295,13 @@ sealed class EditSession
                 json.WriteBoolean("indented", true);
             }
 
+            // The space the page will leave between this paragraph and one Enter splits from it, which
+            // the box leaves between its own, so a new paragraph reads as one, not as a line break.
+            if (Gap(properties) is > 0f and var gap)
+            {
+                Number(json, "gap", gap);
+            }
+
             json.WriteStartArray("u");
             for (var index = 0; index < Paragraph.Units.Count; index++)
             {
@@ -305,6 +313,19 @@ sealed class EditSession
         }
 
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    // Between two paragraphs of the one's properties, which is what Enter makes of it: its after, and
+    // the excess of its before over that, each dropped under contextual spacing, as the two share a style.
+    static float Gap(ParagraphProperties properties)
+    {
+        var (after, before) = ParagraphGap.Between(
+            (float) properties.SpacingAfterPoints,
+            properties.ContextualSpacing,
+            ParagraphGap.StyleKey(properties),
+            true,
+            properties);
+        return after + before;
     }
 
     // The size of the text around, for what has none of its own to go by.

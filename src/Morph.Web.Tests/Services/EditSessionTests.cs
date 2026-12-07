@@ -34,6 +34,23 @@ public class EditSessionTests
         await Assert.That(string.Join(" | ", units)).IsEqualTo("0 'Second ' 0 | 0 'bold' 1 | 0 ' one.' 0");
     }
 
+    // The script is told the space between the paragraph and one Enter splits from it: the after and
+    // what the before has over it, none under contextual spacing, and nothing said where there is none.
+    [Test]
+    [Arguments("<w:spacing w:before=\"120\" w:after=\"480\"/>", 24d)]
+    [Arguments("<w:spacing w:before=\"720\" w:after=\"240\"/>", 36d)]
+    [Arguments("<w:spacing w:before=\"720\" w:after=\"240\"/><w:contextualSpacing/>", 0d)]
+    [Arguments("<w:spacing w:before=\"0\" w:after=\"0\"/>", 0d)]
+    public async Task TheScript_IsGivenTheGap_EnterLeavesBetweenParagraphs(string spacing, double expected)
+    {
+        var session = Open(Build(P(spacing, R("One"))), 0);
+
+        using var json = JsonDocument.Parse(session.Json(0, 0));
+        var gap = json.RootElement.TryGetProperty("gap", out var value) ? value.GetDouble() : 0;
+
+        await Assert.That(gap).IsEqualTo(expected).Within(0.01);
+    }
+
     // Under tracking the script is told which text the tracking author inserted, which deleting takes
     // out rather than strikes (WordProbe R-R-1, R-R-6): not another author's, and nothing untracked.
     [Test]

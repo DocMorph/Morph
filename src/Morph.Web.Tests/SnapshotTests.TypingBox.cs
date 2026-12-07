@@ -323,6 +323,37 @@ public partial class SnapshotTests
         await Assert.That(await SelectedAsync(page)).IsEqualTo("Third and last.");
     }
 
+    // A paragraph Enter makes stands below the one before it by the paragraph's spacing while it is
+    // still being typed, where a line break (Shift+Enter) puts the next line right under (#225).
+    [Test]
+    public async Task Enter_SetsTheNewParagraphApart_AsALineBreakDoesNot()
+    {
+        var page = await OpenEditAsync(Build(P("<w:spacing w:after=\"480\"/>", R("First line"))));
+
+        await ClickInAsync(page, "First");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Shift+Enter");
+        await page.Keyboard.TypeAsync("Broken");
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.TypeAsync("Split");
+
+        var tops = await page.EvaluateAsync<double[]>(
+            """
+            editor => {
+                const lines = [...document.querySelectorAll(editor + ' .edit-run')].flatMap(run => [...run.getClientRects()]);
+                return [...new Set(lines.map(rect => Math.round(rect.top)))].sort((a, b) => a - b);
+            }
+            """,
+            editor);
+        var paragraphs = await page.Locator($"{editor} .edit-p").CountAsync();
+
+        await Assert.That(paragraphs).IsEqualTo(2);
+        await Assert.That(tops.Length).IsEqualTo(3);
+        var broken = tops[1] - tops[0];
+        var split = tops[2] - tops[1];
+        await Assert.That(split - broken).IsGreaterThan(broken);
+    }
+
     // A look set between spaces (Ctrl+B) is taken by what an input method composes there, as by what
     // is typed.
     [Test]
