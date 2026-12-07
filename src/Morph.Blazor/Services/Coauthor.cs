@@ -369,7 +369,7 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
     // Says the editor's document is saved once the host has every edit made here: none waiting to be
     // committed or shown, and the session saved since the latest was taken. Others' edits in it that the
     // host does not have yet are theirs to wait for.
-    async Task SaidSavedAsync()
+    Task SaidSavedAsync()
     {
         if (editor?.Current is not { } current ||
             !ReferenceEquals(current, based.Document) ||
@@ -378,13 +378,13 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
             State is not { } state ||
             state.SavedVersion < unsaved)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         said = current;
         hostHas = current;
         unsaved = 0;
-        await editor.SavedAsync(current);
+        return editor.SavedAsync(current);
     }
 
     // The latest version, from the version the editor's document descends from.

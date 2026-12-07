@@ -396,7 +396,7 @@ public class CoauthorTests
             }
         }
 
-        await Assert.That(coauthor.Joined!.Session).IsNotEqualTo(first);
+        await Assert.That(coauthor.Joined!.Session)!.IsNotEqualTo(first);
         await Assert.That(stored).Contains(" — Ann");
         await Assert.That(editor.Saved).IsEmpty();
 

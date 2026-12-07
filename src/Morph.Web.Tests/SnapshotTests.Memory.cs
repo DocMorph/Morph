@@ -1,6 +1,3 @@
-using System.Diagnostics;
-using System.IO.Compression;
-
 // How much memory the browser holds while the viewer shows a document: opened, then scrolled through to
 // its last page, which leaves the viewer's 24 pages drawn. The figures are the private bytes of the
 // browser's processes, read by a sampler every 250 ms; WebKit's web process is the page's own, holding
@@ -203,11 +200,11 @@ public partial class SnapshotTests
     // 250 ms, keeping the peak.
     sealed class MemorySampler : IDisposable
     {
-        readonly string kind;
-        readonly HashSet<int> excluded;
-        readonly CancellationTokenSource cancel = new();
-        readonly Task loop;
-        readonly Lock gate = new();
+        string kind;
+        HashSet<int> excluded;
+        CancelSource cancel = new();
+        Task loop;
+        Lock gate = new();
         (long Total, long Web) peak;
 
         public MemorySampler(string kind, HashSet<int> excluded)
