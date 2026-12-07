@@ -393,7 +393,15 @@ export class ParagraphEditor {
         const drawn = Math.max(lineHeight / 2 + (ascent - (ascent + descent) / 2) * size, picture);
         const shift = session.base - drawn;
         const hang = Math.min(session.indent, 0);
-        const top = session.y + Math.min(shift, 0);
+        // Raised above the paragraph's line to put its text on the page's baseline, the box would lay its
+        // paper and its outline over what is above the paragraph — a table's bottom border, the
+        // paragraph before. So the box stays at the line's top and its text is lifted inside it, the
+        // part above cut off by the box's own edge, where its outline is drawn all the way round. Its
+        // text starts lower than that: the page set the line at least its ascent above the baseline. A
+        // picture leading the line stands on the baseline from the box's top, and the box is raised.
+        this.lift = shift < 0 && picture <= ascent * size ? -shift : 0;
+        const raise = Math.min(shift, 0) + this.lift;
+        const top = session.y + raise;
         const left = session.x + hang - gutter;
 
         let css = `left:${this.cq(left)};top:${this.cq(top)};width:${this.cq(session.w - hang + 2 * gutter)};` +
@@ -405,20 +413,11 @@ export class ParagraphEditor {
             // The rest of a paragraph begun on the page before: its own lines, and no more room.
             css += `height:${this.cq(session.h + Math.max(shift, 0))};`;
         } else {
-            css += `min-height:${this.cq(session.h - Math.min(shift, 0))};max-height:${this.cq(room)};`;
+            css += `min-height:${this.cq(session.h - raise)};max-height:${this.cq(room)};`;
         }
 
         if (session.fill) {
             css += `background-color:#${session.fill};`;
-        }
-
-        // Raised above the paragraph's line to put its text on the page's baseline, the box would lay its
-        // paper and its outline over what is above the paragraph — a table's bottom border, the
-        // paragraph before — so nothing of it shows above the line's top. Its text starts lower than
-        // that: the page set the line at least its ascent above the baseline. A picture leading the line
-        // stands on the baseline from the box's top, and is not cut into.
-        if (shift < 0 && picture <= ascent * size) {
-            css += `clip-path:inset(${this.cq(-shift)} -1em -1em -1em);`;
         }
 
         box.style.cssText = css;
@@ -452,6 +451,8 @@ export class ParagraphEditor {
         // so it reads as a paragraph rather than as a line break (Shift+Enter) would.
         if (index > 0 && this.session.gap > 0) {
             css += `margin-top:${this.cq(this.session.gap)};`;
+        } else if (index === 0 && this.lift > 0) {
+            css += `margin-top:${this.cq(-this.lift)};`;
         }
 
         element.style.cssText = css;
