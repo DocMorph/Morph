@@ -188,7 +188,9 @@ static class OlePreviewParser
             double? referenceWidth = horizontalAnchor switch
             {
                 HorizontalAnchor.Page => page.WidthPoints,
-                HorizontalAnchor.Margin or HorizontalAnchor.Column => page.WidthPoints - page.MarginLeft - page.MarginRight,
+                HorizontalAnchor.Margin => page.WidthPoints - page.MarginLeft - page.MarginRight,
+                // Placed from the left of its anchor's column (Fragmenter.FloatX), so aligned within one.
+                HorizontalAnchor.Column => page.ColumnWidth,
                 _ => null
             };
             if (referenceWidth is { } reference)

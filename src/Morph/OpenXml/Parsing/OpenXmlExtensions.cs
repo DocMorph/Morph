@@ -131,9 +131,12 @@ static class OpenXmlExtensions
                 var refWidth = posH.AttributeValue("relativeFrom") switch
                 {
                     "page" => page.WidthPoints,
-                    // Column approximates to the margin box: parse time doesn't know the
-                    // rendered column, and column 1's left edge IS the left margin.
-                    "margin" or "column" or null => page.WidthPoints - page.MarginLeft - page.MarginRight,
+                    "margin" => page.WidthPoints - page.MarginLeft - page.MarginRight,
+                    // The layout places a column-anchored offset from the left of its anchor's
+                    // column, so the alignment is within one column's width (equal columns; with
+                    // one column that is the margin box). Which column is the layout's to know, and
+                    // the columns are the first section's, like the rest of this page.
+                    "column" or null => page.ColumnWidth,
                     // leftMargin/rightMargin/inside/outside reference the margin STRIPS,
                     // and character the anchor run — no parse-time box for those.
                     _ => (double?) null

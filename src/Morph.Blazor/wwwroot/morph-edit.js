@@ -393,7 +393,15 @@ export class ParagraphEditor {
         const drawn = Math.max(lineHeight / 2 + (ascent - (ascent + descent) / 2) * size, picture);
         const shift = session.base - drawn;
         const hang = Math.min(session.indent, 0);
-        const top = session.y + Math.min(shift, 0);
+        // Raised above the paragraph's line to put its text on the page's baseline, the box would lay its
+        // paper and its outline over what is above the paragraph — a table's bottom border, the
+        // paragraph before. So the box stays at the line's top and its text is lifted inside it, the
+        // part above cut off by the box's own edge, where its outline is drawn all the way round. Its
+        // text starts lower than that: the page set the line at least its ascent above the baseline. A
+        // picture leading the line stands on the baseline from the box's top, and the box is raised.
+        this.lift = shift < 0 && picture <= ascent * size ? -shift : 0;
+        const raise = Math.min(shift, 0) + this.lift;
+        const top = session.y + raise;
         const left = session.x + hang - gutter;
 
         let css = `left:${this.cq(left)};top:${this.cq(top)};width:${this.cq(session.w - hang + 2 * gutter)};` +
@@ -405,20 +413,11 @@ export class ParagraphEditor {
             // The rest of a paragraph begun on the page before: its own lines, and no more room.
             css += `height:${this.cq(session.h + Math.max(shift, 0))};`;
         } else {
-            css += `min-height:${this.cq(session.h - Math.min(shift, 0))};max-height:${this.cq(room)};`;
+            css += `min-height:${this.cq(session.h - raise)};max-height:${this.cq(room)};`;
         }
 
         if (session.fill) {
             css += `background-color:#${session.fill};`;
-        }
-
-        // Raised above the paragraph's line to put its text on the page's baseline, the box would lay its
-        // paper and its outline over what is above the paragraph — a table's bottom border, the
-        // paragraph before — so nothing of it shows above the line's top. Its text starts lower than
-        // that: the page set the line at least its ascent above the baseline. A picture leading the line
-        // stands on the baseline from the box's top, and is not cut into.
-        if (shift < 0 && picture <= ascent * size) {
-            css += `clip-path:inset(${this.cq(-shift)} -1em -1em -1em);`;
         }
 
         box.style.cssText = css;
@@ -437,6 +436,45 @@ export class ParagraphEditor {
         this.blocks.forEach((block, index) => fragment.append(this.renderBlock(block, index)));
         this.box.replaceChildren(fragment);
         this.layoutTabs();
+        this.outline(this.lastRange);
+    }
+
+    // Once Enter has split the paragraph, the box's outline would take in every paragraph it now holds,
+    // as if they were still one, until it is handed in and the page draws them apart. So the box gives
+    // its outline up then, and a frame goes round the paragraphs the selection is in (#225): from the
+    // box's top for the first, to its bottom for the last, as the box is drawn round one paragraph.
+    outline(selected) {
+        const split = this.blocks.length > 1 && !this.pending && !this.closed;
+        this.box.classList.toggle('edit-split', split);
+        if (!split || !selected || selected.to.b >= this.blocks.length) {
+            this.current?.remove();
+            this.current = null;
+            return;
+        }
+
+        const first = this.box.querySelector(`.edit-p[data-b="${selected.from.b}"]`);
+        const last = this.box.querySelector(`.edit-p[data-b="${selected.to.b}"]`);
+        if (!first || !last) {
+            return;
+        }
+
+        const layer = this.layer.getBoundingClientRect();
+        const box = this.box.getBoundingClientRect();
+        const top = Math.max(selected.from.b === 0 ? box.top : first.getBoundingClientRect().top, box.top);
+        const bottom = Math.min(
+            selected.to.b === this.blocks.length - 1 ? box.bottom : last.getBoundingClientRect().bottom,
+            box.bottom);
+        if (!this.current) {
+            this.current = document.createElement('div');
+            this.current.className = 'edit-current';
+            this.current.setAttribute('aria-hidden', 'true');
+            this.layer.append(this.current);
+        }
+
+        const scale = 100 / Math.max(1, layer.width);
+        const at = value => `${(value * scale).toFixed(4)}cqw`;
+        this.current.style.cssText = `left:${at(box.left - layer.left)};top:${at(top - layer.top)};` +
+            `width:${at(box.width)};height:${at(Math.max(0, bottom - top))};`;
     }
 
     renderBlock(block, index) {
@@ -446,6 +484,14 @@ export class ParagraphEditor {
         let css = `text-align:${alignments[align] ?? 'left'};`;
         if (this.session.indent !== 0) {
             css += `text-indent:${this.cq(this.session.indent)};`;
+        }
+
+        // A paragraph Enter split off stands as far below the one before as the page will set it,
+        // so it reads as a paragraph rather than as a line break (Shift+Enter) would.
+        if (index > 0 && this.session.gap > 0) {
+            css += `margin-top:${this.cq(this.session.gap)};`;
+        } else if (index === 0 && this.lift > 0) {
+            css += `margin-top:${this.cq(-this.lift)};`;
         }
 
         element.style.cssText = css;
@@ -2183,6 +2229,7 @@ export class ParagraphEditor {
         }, { signal });
         box.addEventListener('click', event => this.onClickCount(event), { signal });
         box.addEventListener('focusout', () => this.onFocusOut(), { signal });
+        box.addEventListener('scroll', () => this.outline(this.lastRange), { signal });
         document.addEventListener('selectionchange', () => {
             if (!this.closed && !this.pending && this.box.contains(getSelection()?.anchorNode ?? null)) {
                 this.notify();
@@ -3584,6 +3631,7 @@ export class ParagraphEditor {
         }
 
         this.lastRange = selected;
+        this.outline(selected);
 
         let face;
         if (same(selected.from, selected.to)) {
@@ -3732,6 +3780,7 @@ export class ParagraphEditor {
         this.pending = true;
         this.box.contentEditable = 'false';
         this.box.classList.add('edit-pending');
+        this.outline(null);
         this.box.setAttribute('aria-busy', 'true');
         this.callbacks.state(null);
         this.handing = Promise.resolve(this.callbacks.commit(this, payload, then)).then(() => true, () => true);

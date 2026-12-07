@@ -310,6 +310,75 @@ public partial class SnapshotTests
         await Assert.That(await SelectedAsync(page)).IsEqualTo("Third and last.");
     }
 
+    // A paragraph Enter makes stands below the one before it by the paragraph's spacing while it is
+    // still being typed, where a line break (Shift+Enter) puts the next line right under (#225).
+    [Test]
+    public async Task Enter_SetsTheNewParagraphApart_AsALineBreakDoesNot()
+    {
+        var page = await OpenEditAsync(Build(P("<w:spacing w:after=\"480\"/>", R("First line"))));
+
+        await ClickInAsync(page, "First");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Shift+Enter");
+        await page.Keyboard.TypeAsync("Broken");
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.TypeAsync("Split");
+
+        var tops = await page.EvaluateAsync<double[]>(
+            """
+            editor => {
+                const lines = [...document.querySelectorAll(editor + ' .edit-run')].flatMap(run => [...run.getClientRects()]);
+                return [...new Set(lines.map(rect => Math.round(rect.top)))].sort((a, b) => a - b);
+            }
+            """,
+            editor);
+        var paragraphs = await page.Locator($"{editor} .edit-p").CountAsync();
+
+        await Assert.That(paragraphs).IsEqualTo(2);
+        await Assert.That(tops.Length).IsEqualTo(3);
+        var broken = tops[1] - tops[0];
+        var split = tops[2] - tops[1];
+        await Assert.That(split - broken).IsGreaterThan(broken);
+    }
+
+    // Once Enter has split the open paragraph, the outline goes round the paragraph the caret is in,
+    // not round all the box holds, and follows the caret from one to the other (#225).
+    [Test]
+    public async Task Enter_OutlinesTheParagraphTheCaretIsIn()
+    {
+        var page = await OpenEditAsync(Build(P("<w:spacing w:after=\"480\"/>", R("First line"))));
+
+        await ClickInAsync(page, "First");
+        await Assert.That(await page.Locator(".edit-current").CountAsync()).IsEqualTo(0);
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Enter");
+        await page.Keyboard.TypeAsync("Split");
+
+        const string framed =
+            """
+            editor => {
+                const frame = document.querySelector('.edit-current').getBoundingClientRect();
+                return [...document.querySelectorAll(editor + ' .edit-p')].map(block => {
+                    const rect = block.getBoundingClientRect();
+                    const middle = (rect.top + rect.bottom) / 2;
+                    return middle > frame.top && middle < frame.bottom;
+                });
+            }
+            """;
+        await Assert.That(await page.Locator($"{editor}.edit-split").CountAsync()).IsEqualTo(1);
+        await Assert.That(string.Join(",", await page.EvaluateAsync<bool[]>(framed, editor))).IsEqualTo("False,True");
+
+        await page.Keyboard.PressAsync("ArrowUp");
+        await page.WaitForFunctionAsync(
+            """
+            () => {
+                const frame = document.querySelector('.edit-current').getBoundingClientRect();
+                return document.querySelector('.edit-p[data-b="1"]').getBoundingClientRect().top > frame.bottom;
+            }
+            """);
+        await Assert.That(string.Join(",", await page.EvaluateAsync<bool[]>(framed, editor))).IsEqualTo("True,False");
+    }
+
     // A look set between spaces (Ctrl+B) is taken by what an input method composes there, as by what
     // is typed.
     [Test]
