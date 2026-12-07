@@ -2,7 +2,7 @@
 | --- | --- | --- | --- | --- |
 |  |  |  |  |  |
 |  |  |  |  |  |
-| **INSIDE** <br>**THIS** <br>**ISSUE** |  |  |  |  |
+| **INSIDE <br>THIS <br>ISSUE** |  |  |  |  |
 | **PG. 2**<br>Give us a blurb about a story on page 2.  Tell us what to expect and what the headline is. |  |  |  | **Industry news**<br>WHAT YOU NEED TO know<br>This is a place to put either a headline story, introduction to your newsletter, or anything else you would like to highlight.  This is a spot for a newsletter top story worthy of the first page.<br>Throughout this template example, you will find various tips about how to make this document your own, from changing images, to updating text and colors.  Create! |
 | **PG. 3**<br>Give us a blurb about a story on page 3.  Give a quote from the story to get interest. |  |  |  |  |
 | **PG. 4**<br>Give us a blurb about a story on page 4.  Make this your own! |  |  |  |  |

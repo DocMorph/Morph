@@ -1,6 +1,6 @@
 ﻿| 4567 Main Street<br>City, State 98052 <br>(718) 555–0100 <br>taylor@example.com  |  |  |  |  |  |
 | --- | --- | --- | --- | --- | --- |
-| **Taylor**<br>**Phillips**  |  |  |  |  |  |
+| **Taylor<br>Phillips**  |  |  |  |  |  |
 | State your career goals and show how they align with the job description you’re targeting. Be brief and keep it from sounding generic. Be yourself.  |  |  |  |  |  |
 | **Design Director**  |  | **Senior Designer**  |  | **Designer**  |  |
 | First Up Consultants <br>20XX - Current |  | Nod Publishing <br>20XX – 20XX |  | Adatum Corporation <br>20XX – 20XX |  |
@@ -14,7 +14,7 @@
 
 | 4567 Main Street<br>City, State 98052 <br>(718) 555–0100 <br>taylor@example.com  |  |  |  |  |  |
 | --- | --- | --- | --- | --- | --- |
-| **Taylor**<br>**Phillips**  |  |  |  |  |  |
+| **Taylor<br>Phillips**  |  |  |  |  |  |
 | State your career goals and show how they align with the job description you’re targeting. Be brief and keep it from sounding generic. Be yourself.  |  |  |  |  |  |
 | **Design Director**  |  | **Senior Designer**  |  | **Designer**  |  |
 | First Up Consultants <br>20XX - Current |  | Nod Publishing <br>20XX – 20XX |  | Adatum Corporation <br>20XX – 20XX |  |
@@ -28,7 +28,7 @@
 
 | 4567 Main Street<br>City, State 98052 <br>(718) 555–0100 <br>taylor@example.com  |  |  |  |  |  |
 | --- | --- | --- | --- | --- | --- |
-| **Taylor**<br>**Phillips**  |  |  |  |  |  |
+| **Taylor<br>Phillips**  |  |  |  |  |  |
 | State your career goals and show how they align with the job description you’re targeting. Be brief and keep it from sounding generic. Be yourself.  |  |  |  |  |  |
 | **Design Director**  |  | **Senior Designer**  |  | **Designer**  |  |
 | First Up Consultants <br>20XX - Current |  | Nod Publishing <br>20XX – 20XX |  | Adatum Corporation <br>20XX – 20XX |  |

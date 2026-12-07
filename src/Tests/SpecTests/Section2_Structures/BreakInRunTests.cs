@@ -108,4 +108,15 @@ public class BreakInRunTests
                 "<w:r><w:t>a</w:t><w:br/><w:t>b</w:t><w:br w:type=\"page\"/><w:t>c</w:t></w:r>" +
                 "</w:sdtContent></w:sdt></w:p>")))
             .IsEqualTo("[a\nb] | page | [c]");
+
+    // A line break in a content control's run stands where it is among the run's text, each of them, rather
+    // than one break ahead of all of it.
+    [Test]
+    public async Task LineBreaks_InAContentControl_StandWhereTheyAre() =>
+        await Assert.That(Describe(Parse(
+                "<w:p><w:sdt><w:sdtPr><w:text/></w:sdtPr><w:sdtContent>" +
+                "<w:r><w:t>a</w:t><w:br/><w:t>b</w:t><w:br/><w:t>c</w:t></w:r>" +
+                "<w:r><w:br/><w:t>Sharma</w:t></w:r>" +
+                "</w:sdtContent></w:sdt></w:p>")))
+            .IsEqualTo("[a\nb\nc\nSharma]");
 }

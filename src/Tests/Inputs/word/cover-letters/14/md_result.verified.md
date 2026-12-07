@@ -1,4 +1,4 @@
-﻿| **Tonnie**<br>**Thomsen** |  |  |  |  |
+﻿| **Tonnie<br>Thomsen** |  |  |  |  |
 | --- | --- | --- | --- | --- |
 |  |  | **June 30, 20XX** |  |  |
 | **ADDRESS** <br>987 6<sup>th</sup> Ave<br>Santa Fe, NM 76543<br>USA<br>**PHONE** <br>706.555.0123<br>**EMAIL** <br>tonnie@example.com<br>**Website** <br>www.interestingsite.com  |  | **Lilli Allik**<br>Principal<br>Emerald View Elementary | 4321 Maplewood Ave<br>Nashville, TN 65432 |  |

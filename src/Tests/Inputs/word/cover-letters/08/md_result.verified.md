@@ -1,4 +1,4 @@
-﻿| **ANGELICA ASTROM**<br>(212) 555-0155<br>angelica@example.com<br>123 South St.<br>Manhattan, NY 76543 |  | **Angelica**<br>**Astrom**<br>**UI/UX Designer**<br>I am passionate about designing digital experiences that are both visually stunning and intuitive, and always strive to create designs that delight and engage users. |
+﻿| **ANGELICA ASTROM**<br>(212) 555-0155<br>angelica@example.com<br>123 South St.<br>Manhattan, NY 76543 |  | **Angelica<br>Astrom**<br>**UI/UX Designer**<br>I am passionate about designing digital experiences that are both visually stunning and intuitive, and always strive to create designs that delight and engage users. |
 | --- | --- | --- |
 |  |  |  |
 |  |  |  |

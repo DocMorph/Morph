@@ -818,22 +818,6 @@ sealed partial class DocumentParser
                                 continue;
                             }
 
-                            var breakElement = sdtChildRun.GetFirstChild<Break>();
-                            if (breakElement != null && !IgnoresBreak(breakElement))
-                            {
-                                // Line break - add newline character. Don't `continue` — the
-                                // run may also have <w:t> text after the break (e.g.
-                                // <w:r><w:br/><w:t>Sharma</w:t></w:r>) and we still need to
-                                // parse it so neither half of the run is dropped.
-                                var runProps = ParseRunProperties(sdtChildRun.RunProperties, mainPart);
-                                runs.Add(
-                                    new()
-                                    {
-                                        Text = "\n",
-                                        Properties = runProps
-                                    });
-                            }
-
                             // Drawings (images/icons) within the SdtRun child, collected once for
                             // the drawing loop and the text-content guard.
                             List<Drawing>? sdtRunDrawings = null;
@@ -842,7 +826,28 @@ sealed partial class DocumentParser
                                 (sdtRunDrawings ??= []).Add(drawing);
                             }
 
-                            foreach (var drawing in sdtRunDrawings ?? (IReadOnlyList<Drawing>) [])
+                            // The text of a run without drawings, its line breaks each where it falls:
+                            // <w:t>A</w:t><w:br/><w:t>B</w:t> is A, a break, B, as the plain run path
+                            // reads it.
+                            if (sdtRunDrawings == null)
+                            {
+                                runs.AddRange(ParseRun(sdtChildRun, mainPart, paragraphStyleId, emitLineBreaks: true));
+                                continue;
+                            }
+
+                            // A run with a drawing keeps its line break ahead of the drawing.
+                            if (sdtChildRun.GetFirstChild<Break>() is { } breakElement &&
+                                !IgnoresBreak(breakElement))
+                            {
+                                runs.Add(
+                                    new()
+                                    {
+                                        Text = "\n",
+                                        Properties = ParseRunProperties(sdtChildRun.RunProperties, mainPart)
+                                    });
+                            }
+
+                            foreach (var drawing in sdtRunDrawings)
                             {
                                 var imageElements = ParseDrawingElements(drawing, mainPart);
                                 if (imageElements.Count > 0)
@@ -861,12 +866,6 @@ sealed partial class DocumentParser
 
                                     result.AddRange(imageElements);
                                 }
-                            }
-
-                            // Parse the run for text content (skip if it only contains a drawing)
-                            if (sdtRunDrawings == null)
-                            {
-                                runs.AddRange(ParseRun(sdtChildRun, mainPart, paragraphStyleId));
                             }
                         }
                     }
