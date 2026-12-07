@@ -168,15 +168,29 @@ static partial class WorkbookEditor
                 }
 
                 var text = token.Text;
-                var replaced = text.Replace(from, to, StringComparison.OrdinalIgnoreCase);
-                // [@Price], the shorthand for this row.
-                replaced = replaced.Replace("[@" + Escape(old) + "]", "[@" + Escape(name) + "]", StringComparison.OrdinalIgnoreCase);
-                // Table1[Price] has its column's name in the outer brackets alone.
                 var brackets = (token.Sheet ?? string.Empty).Length;
-                if (replaced.Length > brackets &&
-                    replaced.AsSpan(brackets).Equals(from, StringComparison.OrdinalIgnoreCase))
+                string replaced;
+                if (text.AsSpan(brackets + 1).TrimStart().StartsWith('@'))
                 {
-                    replaced = replaced[..brackets] + to;
+                    // [@Price], the shorthand for this row, which another program may have written but no
+                    // Excel reads in a file: written as Excel writes it, [[#This Row],[Cost]], which also
+                    // spells a name such as Unit Price as Excel would read it.
+                    if (Shorthand(text[brackets..], old, name) is not { } stored)
+                    {
+                        continue;
+                    }
+
+                    replaced = text[..brackets] + stored;
+                }
+                else
+                {
+                    replaced = text.Replace(from, to, StringComparison.OrdinalIgnoreCase);
+                    // Table1[Price] has its column's name in the outer brackets alone.
+                    if (replaced.Length > brackets &&
+                        replaced.AsSpan(brackets).Equals(from, StringComparison.OrdinalIgnoreCase))
+                    {
+                        replaced = replaced[..brackets] + to;
+                    }
                 }
 
                 if (replaced == text)
@@ -199,22 +213,41 @@ static partial class WorkbookEditor
             return builder.ToString();
         }
 
-        // A column's name as a structured reference spells it: ' before [ ] # and '.
-        static string Escape(string name)
+        // The brackets of a [@...] reference to the old column, for one row, as the file stores them with the
+        // column renamed; null where it names another column, or cannot be read.
+        static string? Shorthand(string brackets, string old, string name)
         {
-            var builder = new StringBuilder(name.Length);
-            foreach (var ch in name)
+            StructuredSpecifier specifier;
+            try
             {
-                if (ch is '[' or ']' or '#' or '\'')
-                {
-                    builder.Append('\'');
-                }
-
-                builder.Append(ch);
+                specifier = StructuredSpecifier.Parse(brackets);
+            }
+            catch (FormulaSyntaxException)
+            {
+                return null;
             }
 
-            return builder.ToString();
+            if (!string.Equals(specifier.FirstColumn, old, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(specifier.LastColumn, old, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            return FormulaText.ThisRow(Swap(specifier.FirstColumn), Swap(specifier.LastColumn));
+
+            string? Swap(string? column)
+            {
+                if (string.Equals(column, old, StringComparison.OrdinalIgnoreCase))
+                {
+                    return name;
+                }
+
+                return column;
+            }
         }
+
+        static string Escape(string name) =>
+            FormulaText.StoredName(name);
 
         static readonly Regex escaped = new("_x([0-9A-Fa-f]{4})_", RegexOptions.CultureInvariant);
 

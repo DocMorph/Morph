@@ -82,4 +82,30 @@ public class BreakInRunTests
         await Assert.That(paragraph.Runs.Text()).IsEqualTo("a\nb");
         await Assert.That(paragraph.Runs.All(_ => _.Properties.IsRevisionMark)).IsTrue();
     }
+
+    // A content control's runs are read the same way: a plain text control printing its cached runs.
+    [Test]
+    public async Task APageBreak_InAContentControl_KeepsTheTextOnEitherSideOfIt() =>
+        await Assert.That(Describe(Parse(
+                "<w:p><w:r><w:t xml:space=\"preserve\">Before </w:t></w:r><w:sdt><w:sdtPr><w:text/></w:sdtPr><w:sdtContent>" +
+                "<w:r><w:t>End.</w:t><w:br w:type=\"page\"/><w:t>Next</w:t></w:r>" +
+                "</w:sdtContent></w:sdt><w:r><w:t xml:space=\"preserve\"> after</w:t></w:r></w:p>")))
+            .IsEqualTo("[Before End.] | page | [Next after]");
+
+    [Test]
+    public async Task AColumnBreak_InAContentControl_KeepsTheTextOnEitherSideOfIt() =>
+        await Assert.That(Describe(Parse(
+                "<w:p><w:sdt><w:sdtPr><w:text/></w:sdtPr><w:sdtContent>" +
+                "<w:r><w:t>Left</w:t><w:br w:type=\"column\"/><w:t>Right</w:t></w:r>" +
+                "</w:sdtContent></w:sdt></w:p>")))
+            .IsEqualTo("[Left] | column | [Right]");
+
+    // Each break in the run is taken, not just its first: a line break ahead of a page break.
+    [Test]
+    public async Task ALineBreak_AheadOfAPageBreak_InAContentControl_IsKept() =>
+        await Assert.That(Describe(Parse(
+                "<w:p><w:sdt><w:sdtPr><w:text/></w:sdtPr><w:sdtContent>" +
+                "<w:r><w:t>a</w:t><w:br/><w:t>b</w:t><w:br w:type=\"page\"/><w:t>c</w:t></w:r>" +
+                "</w:sdtContent></w:sdt></w:p>")))
+            .IsEqualTo("[a\nb] | page | [c]");
 }

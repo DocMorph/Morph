@@ -608,7 +608,11 @@ a grid rather than on pages. Three layers, as for Word documents:
   header renames its column and the structured references to it (`WorkbookEditor.Tables`) — Excel repairs a
   file whose header cell and `tableColumn` disagree. Shared formulas are written out per cell before their
   first cell is overwritten. `FormulaText` adds `_xlfn.` to the functions newer than 2007 (without it Excel
-  shows `#NAME?`) and takes it off for display. `WorkbookGrid` reads the file for the grid: display text
+  shows `#NAME?`) and takes it off for display. It also stores a table's row typed with `@` (`[@Price]`) as
+  `[[#This Row],[Price]]` and shows it with `@` again, because **Excel reads no `@` in a file**: one holding
+  `[@Price]` opens with `#REF!` there, and one holding `[@[Price]]` does not open at all (probed over COM).
+  The two spell names differently: typed, `@` in a column's name takes a `'` as `[ ] # '` do, and stored, it
+  does not. `WorkbookGrid` reads the file for the grid: display text
   (`NumberFormat`), formula-bar text, the look (the cell's style over its table's, a conditional format over
   both, as `SheetGridBuilder` composes them), Excel's pixel geometry. `WorkbookEditorTests` includes an
   `OpenXmlValidator` check over every corpus workbook edited.

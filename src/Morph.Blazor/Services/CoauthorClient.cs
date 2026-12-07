@@ -1,7 +1,7 @@
 namespace Morph;
 
 /// <summary>A page's place in a coauthoring session, as joining gave it.</summary>
-sealed record CoauthorJoined(string Connection, string Name, int Color, bool CanWrite, long Version);
+sealed record CoauthorJoined(string Connection, string Name, int Color, bool CanWrite, long Version, string? Session = null);
 
 /// <summary>What a commit came to: accepted, rebased (with the patch from what was sent to the merged version), refused or stale.</summary>
 sealed record CoauthorCommit(string Result, long Version, string? Patch, string? Reason, string? Paragraph, string? By);
@@ -12,8 +12,8 @@ sealed record CoauthorEnter(string Result, long Version, string? By);
 /// <summary>What changed from a version to the latest: a patch, or the whole document.</summary>
 sealed record CoauthorPatch(long Version, string? Patch, string? Document);
 
-/// <summary>Who is in the session and where, the latest version, and whether the document is saved.</summary>
-sealed record CoauthorState(long Version, IReadOnlyList<CoauthorPresence> Users, bool Editable, string? Problem, string? Saved);
+/// <summary>Who is in the session and where, the latest version, whether the document is saved, and the latest version the host has.</summary>
+sealed record CoauthorState(long Version, IReadOnlyList<CoauthorPresence> Users, bool Editable, string? Problem, string? Saved, long SavedVersion = 0);
 
 /// <summary>A page in the session: its connection, its user's name, its colour and the paragraph it has open.</summary>
 sealed record CoauthorPresence(string Connection, string Name, int Color, string? Paragraph, bool CanWrite);

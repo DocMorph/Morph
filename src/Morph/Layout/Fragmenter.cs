@@ -174,6 +174,10 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
     // The least a split row's fragment takes at the foot of a region: one generous line.
     const float minFragmentHeight = 24f;
 
+    // The rule Word strikes a deleted picture in the line through with: 1.8pt for every size of picture
+    // and of run probed (Flow.RevisionRules).
+    const float pictureStrike = 1.8f;
+
     // A picture-filled shape paints as the picture cut to the shape: the part of it the fill shows
     // (a:srcRect and a:stretch/a:fillRect, folded by the parser) stretched over the box, and the
     // shape's own outline - its contours, or its ellipse - as the clip. brochures/04's brick wall is
@@ -3525,9 +3529,10 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                     var (drawnY, drawnHeight, drawnBaseline) = DrawnLine(line, y, baseline, ref drawShift);
                     var placedLine = new PlacedLine(lineLeft, drawnY, line.Width, drawnHeight, drawnBaseline, paragraph, placedIndex, lineRuns, MapImages(line, lineLeft, drawnBaseline))
                     {
-                        ChangeBar = ChangeBar(paragraph, placedIndex, paragraphLines.Count, lineRuns, drawnY, drawnHeight, paragraphPreSpacingTops[paragraph], properties.SpacingAfterPoints)
+                        ChangeBar = ChangeBar(paragraph, placedIndex, paragraphLines.Count, lineRuns, line.Images, drawnY, drawnHeight, paragraphPreSpacingTops[paragraph], properties.SpacingAfterPoints)
                     };
                     items.Add(placedLine);
+                    items.AddRange(RevisionRules(line, placedLine));
 
                     // The line is down: its footnotes open the column's area under it, its endnotes
                     // join the document-end list.
@@ -5295,10 +5300,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
                     var (drawnY, drawnHeight, drawnBaseline) = DrawnLine(line, cellY, baseline, ref drawShift);
                     var runs = LineRuns(paragraph, line, lineIndex, lineLeft);
-                    lines.Add(new PlacedLine(lineLeft, drawnY, line.Width, drawnHeight, drawnBaseline, paragraph, lineIndex, runs, MapImages(line, lineLeft, drawnBaseline))
+                    var cellLine = new PlacedLine(lineLeft, drawnY, line.Width, drawnHeight, drawnBaseline, paragraph, lineIndex, runs, MapImages(line, lineLeft, drawnBaseline))
                     {
-                        ChangeBar = ChangeBar(paragraph, lineIndex, paragraphLines.Count, runs, drawnY, drawnHeight, spaceTop, properties.SpacingAfterPoints)
-                    });
+                        ChangeBar = ChangeBar(paragraph, lineIndex, paragraphLines.Count, runs, line.Images, drawnY, drawnHeight, spaceTop, properties.SpacingAfterPoints)
+                    };
+                    lines.Add(cellLine);
+                    lines.AddRange(RevisionRules(line, cellLine));
                     cellY += line.Height;
                 }
 
@@ -5518,10 +5525,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
                     var (drawnY, drawnHeight, drawnBaseline) = DrawnLine(line, bandY, baseline, ref drawShift);
                     var runs = LineRuns(paragraph, line, lineIndex, lineLeft);
-                    result.Add(new PlacedLine(lineLeft, drawnY, line.Width, drawnHeight, drawnBaseline, paragraph, lineIndex, runs, MapImages(line, lineLeft, drawnBaseline))
+                    var bandLine = new PlacedLine(lineLeft, drawnY, line.Width, drawnHeight, drawnBaseline, paragraph, lineIndex, runs, MapImages(line, lineLeft, drawnBaseline))
                     {
-                        ChangeBar = ChangeBar(paragraph, lineIndex, paragraphLines.Count, runs, drawnY, drawnHeight, spaceTop, properties.SpacingAfterPoints)
-                    });
+                        ChangeBar = ChangeBar(paragraph, lineIndex, paragraphLines.Count, runs, line.Images, drawnY, drawnHeight, spaceTop, properties.SpacingAfterPoints)
+                    };
+                    result.Add(bandLine);
+                    result.AddRange(RevisionRules(line, bandLine));
                     bandY += line.Height;
                 }
 
@@ -6639,11 +6648,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // first line and its revised mark its last. A first-line bar takes in the space the paragraph keeps
         // before it, from spaceTop (the excess over the previous after, ParagraphGap; none at a page top),
         // and a last-line bar the paragraph's space after.
-        static (float Top, float Bottom)? ChangeBar(ParagraphElement paragraph, int lineIndex, int lineCount, IReadOnlyList<PlacedRun> runs, float top, float height, float? spaceTop, double after)
+        static (float Top, float Bottom)? ChangeBar(ParagraphElement paragraph, int lineIndex, int lineCount, IReadOnlyList<PlacedRun> runs, IReadOnlyList<LaidOutImage> images, float top, float height, float? spaceTop, double after)
         {
             var first = lineIndex == 0;
             var last = lineIndex == lineCount - 1;
             if (!runs.Any(_ => _.Properties.IsRevisionMark) &&
+                !images.Any(_ => _.Revision != null) &&
                 !(first && paragraph.PropertiesRevised) &&
                 !(last && paragraph.MarkRevised))
             {
@@ -6652,6 +6662,46 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
             var barTop = first && spaceTop is { } space && space < top ? space : top;
             return (barTop, top + height + (last ? (float) after : 0));
+        }
+
+        // What Word draws over a picture in the line that a tracked change inserted or deleted, in the
+        // revision colour and over the picture: an inserted one is underlined as its run's text would be,
+        // and a deleted one struck through its middle, across its width, by a rule of pictureStrike points
+        // whatever the picture's size or its run's (_probe_tracked_pictures: pictures 40 to 150pt tall in
+        // 8, 12 and 24pt runs, read from Word's XPS, 2026-12-06). A floating picture is drawn as it is.
+        static IEnumerable<PlacedShading> RevisionRules(LaidOutLine line, PlacedLine placed)
+        {
+            for (var index = 0; index < line.Images.Count; index++)
+            {
+                if (line.Images[index].Revision is not { } revision)
+                {
+                    continue;
+                }
+
+                var image = placed.Images[index];
+                var color = revision.ColorHex ?? "000000";
+                if (revision.Strikethrough)
+                {
+                    yield return new(image.X, image.Y + image.Height / 2 - pictureStrike / 2, image.Width, pictureStrike, color);
+                }
+
+                if (!revision.Underline)
+                {
+                    continue;
+                }
+
+                var underline = revision with
+                {
+                    Strikethrough = false,
+                    DoubleStrikethrough = false
+                };
+                var rules = new List<TextDecorations.Rule>();
+                TextDecorations.Collect(underline, "", image.X, image.Width, placed.Baseline, placed.Baseline - placed.Y, _ => 0, rules, []);
+                foreach (var rule in rules)
+                {
+                    yield return new(rule.X0, rule.Y - rule.Thickness / 2, rule.X1 - rule.X0, rule.Thickness, revision.UnderlineColorHex ?? color);
+                }
+            }
         }
 
         // Where a line is drawn, against where the flow lays it (y and baseline): a line Word lays out

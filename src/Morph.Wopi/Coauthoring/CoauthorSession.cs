@@ -8,7 +8,7 @@ sealed record EnterReply(string Result, long Version, string? By = null);
 sealed record PatchReply(long Version, string? Patch = null, string? Document = null);
 
 /// <summary>Who is in a session and where, as each page's event stream sends it.</summary>
-sealed record SessionState(long Version, IReadOnlyList<SessionPresence> Users, bool Editable, string? Problem, string? Saved);
+sealed record SessionState(long Version, IReadOnlyList<SessionPresence> Users, bool Editable, string? Problem, string? Saved, long SavedVersion);
 
 sealed record SessionPresence(string Connection, string Name, int Color, string? Paragraph, bool CanWrite);
 
@@ -55,6 +55,10 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
     readonly HashSet<string> editors = new(StringComparer.Ordinal);
     byte[]? document;
     long version;
+
+    // The latest version the host has: the one read, or the last one saved. A page's edits are on the host
+    // once this reaches the version they were made in.
+    long savedVersion;
     bool editable;
     string? lockId;
     string? problem;
@@ -78,6 +82,12 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
     ITimer? closing;
 
     public Uri File => file;
+
+    /// <summary>
+    /// Which session this is: a page that joins again after the session lost it finds the same one, or, once
+    /// it closed, a new one for the same file whose versions are numbered afresh from the file as saved.
+    /// </summary>
+    public string Id { get; } = Guid.NewGuid().ToString("N");
 
     public bool IsClosed { get; private set; }
 
@@ -148,6 +158,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
 
         document = bytes;
         version = 1;
+        savedVersion = version;
         history.Add((version, bytes));
         // The version of what GetFile sent; CheckFileInfo's, from before it, where the host sends none.
         hostDocument = bytes;
@@ -258,6 +269,12 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
             hostVersion = theirVersion;
             hostModified = info.LastModifiedTime;
             behind = false;
+            // Nothing was waiting to be saved: the document is the host's.
+            if (!dirty)
+            {
+                savedVersion = version;
+            }
+
             logger.LogInformation("{File} was changed elsewhere: taken in as version {Version}", file, version);
             Broadcast();
             return null;
@@ -763,6 +780,7 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
                 dirty = false;
                 editors.Clear();
                 saved = "Saved";
+                savedVersion = version;
                 if (hostVersion == null)
                 {
                     await SavedVersionAsync(token, cancel);
@@ -948,7 +966,8 @@ sealed class CoauthorSession(Uri file, WopiRequests requests, TimeProvider time,
                 [.. connections.Values.Select(_ => new SessionPresence(_.Id, _.UserName, _.Color, _.Paragraph, _.CanWrite))],
                 editable && lockId != null,
                 problem,
-                saved),
+                saved,
+                savedVersion),
             CoauthorEndpoints.Json);
 
     static string Reason(HttpResponseMessage answer, string fallback)

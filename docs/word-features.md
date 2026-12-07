@@ -2236,9 +2236,11 @@ Explicit break forcing content to the next page.
 
 - **OOXML**: `w:br` with `w:type="page"`
 - **Model**: `PageBreakElement`
-- **Test**: `page_breaks/`, `explicit_break_blank_page/`, `mixed_breaks/`
+- **Test**: `page_breaks/`, `explicit_break_blank_page/`, `mixed_breaks/`, spec tests `BreakInRunTests`
 
 > **Contributors**: Blank trailing pages (created by trailing breaks with no significant content) are automatically removed via `RemoveBlankTrailingPage()`.
+>
+> A page or column break that shares a run with text closes the paragraph on the text ahead of it, and the text after it opens the next (python-docx writes `<w:t>End.</w:t><w:br w:type="page"/>` as one run): `ParseRun` records where each such break falls among the runs it makes (`breaksAt`), and the paragraph splits them there. The runs of a tracked change and of an inline content control are read the same way, so a break never takes its run's text with it.
 
 
 #### Line Breaks `DONE`
@@ -3492,8 +3494,8 @@ Clickable links to external URLs or internal bookmarks. Rendered as styled text 
 
 - **OOXML**: `w:hyperlink` with `r:id` (external) or `w:anchor` (internal)
 - **Spec**: [Hyperlinks](http://officeopenxml.com/WPhyperlink.php)
-- **Model**: Parsed as styled runs within `ParagraphElement`; the resolved target is captured on each run as `Run.HyperlinkUrl` (`r:id` → relationship URI, `w:anchor` → `#anchor`)
-- **Test**: `hyperlinks/`
+- **Model**: Parsed as styled runs within `ParagraphElement`; the resolved target is captured on each run as `Run.HyperlinkUrl` (`r:id` → relationship URI, `w:anchor` → `#anchor`). A picture inside a link (a logo, a social icon) is drawn as anywhere else: an inline one is a picture run carrying the link (`Run.WithHyperlink`), a floating one a floating element. The link's runs stay out of the plain run path, whose field handling would turn a table of contents' PAGEREF results into live page numbers.
+- **Test**: `hyperlinks/`, spec tests `LinkedPictureTests`
 
 > **Consumers**: Hyperlink text renders with its styled formatting. Links are visual only in the raster (PNG/PDF) output — the page does not contain clickable regions — but the HTML and Markdown exporters emit real `<a href>` / `[text](url)` links from `Run.HyperlinkUrl`. The HTML anchor carries `color: inherit; text-decoration: inherit`: the link's LOOK comes from the document's own resolved runs (a Hyperlink-styled run emits its blue and underline itself), so a plain-styled link — resumes/03's black bare email — no longer picks up the browser's default blue underline on top.
 
@@ -3553,10 +3555,10 @@ Insertions, deletions, and formatting changes tracked with author/date metadata.
 - **Model**: `TrackedChange` record (id, author, date, type, text); `ParsedDocument.TrackedChanges`
 - **OOXML (moves)**: `w:moveFrom` / `w:moveTo`, tied by the `w:name` of the `w:moveFromRangeStart` / `w:moveToRangeStart` each sits in
 - **Parse**: `DocumentParser.ExtractTrackedChanges()` walks `w:ins` and `w:del` descendants for the model record. `ParseRun` reads each run's `RevisionMark` off the markup around it (`RevisionOf`: the nearest `w:ins` / `w:del` / `w:moveTo` / `w:moveFrom` between the run and its paragraph) and layers it onto the resolved run properties, so a revision is drawn wherever the run was reached from — the paragraph, a content control, a hyperlink.
-- **Render**: **markup view**, which is what Word PRINTS — an insertion underlined, a deletion struck through, both in the revision colour. `w:delText` is read alongside `w:t` (it is a sibling type, not a subclass, so a deleted run yielded no text at all before it was handled). Moved text is drawn as a deletion where it was and an insertion where it went.
+- **Render**: **markup view**, which is what Word PRINTS — an insertion underlined, a deletion struck through, both in the revision colour. `w:delText` is read alongside `w:t` (it is a sibling type, not a subclass, so a deleted run yielded no text at all before it was handled). Moved text is drawn as a deletion where it was and an insertion where it went. A picture in the line takes its run's mark (`LaidOutImage.Revision`) and the layout draws Word's rules over it as `PlacedShading` after its line (`Flow.RevisionRules`): an inserted picture is underlined as its run's text would be, a deleted one struck through its vertical middle, across its width, by a 1.8pt rule drawn over it, and either bars its line. Word-probed 2026-12-06 (`_probe_tracked_pictures`, read from the XPS): the strike was 1.8pt for pictures 40, 50, 100 and 150pt tall in 8, 12 and 24pt runs, centred on the middle to within Word's pixel snapping (≤0.35pt), while the underline followed the run's font (0.6pt at 12pt, 1.8pt at 24pt). A floating picture is drawn plainly, with only a bar beside the line holding its anchor, which is **not modelled**: the layout does not know which line an anchor falls on.
 - **Review**: the Blazor viewer lists tracked changes and accepts or rejects them, singly or all at once. `DocumentReview` gathers the elements of one edit into one `ReviewChange` (adjacent revisions of one kind by one author, the paragraph marks between them included), and `ReviewEditor` settles them — both in `src/Morph/OpenXml/Review/`.
 - **Editing**: the Blazor viewer also WRITES tracked changes. With the document's `w:trackRevisions` on (the viewer's Track changes button sets it), or its protection enforcing tracked changes, text typed into a paragraph is a `w:ins`, text deleted a `w:del`, a paragraph split an inserted mark, a join a deleted one, and a formatting or alignment change a `w:rPrChange` / `w:pPrChange` holding what was there. `DocumentEditor` in `src/Morph/OpenXml/Editing/`.
-- **Test**: `tracked_changes/`, spec tests `TrackedChangesTests`, `RevisionMarkTests`, `ChangeBarTests`, `DocumentReviewTests`, `FormatWordsTests`, `ReviewEditorTests`, `DocumentEditorTests`, `TrackedHandInTests`, `EditCorpusTests`
+- **Test**: `tracked_changes/`, spec tests `TrackedChangesTests`, `RevisionMarkTests`, `ChangeBarTests`, `TrackedPictureTests`, `BreakInRunTests`, `DocumentReviewTests`, `FormatWordsTests`, `ReviewEditorTests`, `DocumentEditorTests`, `TrackedHandInTests`, `EditCorpusTests`
 
 > **Contributors**: Rendering "as accepted" (dropping deletions) was the original choice and it is **wrong against Word**: Word's own render of `tracked_changes/01` shows "removed." struck through in red on the page, so accepting the change silently deleted ink Word draws. The revision colour is `D13438`, sampled from that render at 150 DPI; Word cycles a palette per author and only the first entry is modelled, which covers the whole corpus (exactly one document carries tracked changes). The model record on `ParsedDocument.TrackedChanges` is unaffected either way, so a consumer that wants the accepted text still has it.
 >

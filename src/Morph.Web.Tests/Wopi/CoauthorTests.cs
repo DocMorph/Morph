@@ -17,6 +17,8 @@ public class CoauthorTests
 
         public List<byte[]> Accepted { get; } = [];
 
+        public List<byte[]> Saved { get; } = [];
+
         public CoauthorState? State { get; private set; }
 
         // An edit made just as a version is shown: the editor's document changes, and the version is not shown.
@@ -43,6 +45,12 @@ public class CoauthorTests
         public Task AcceptedAsync(byte[] document)
         {
             Accepted.Add(document);
+            return Task.CompletedTask;
+        }
+
+        public Task SavedAsync(byte[] document)
+        {
+            Saved.Add(document);
             return Task.CompletedTask;
         }
 
@@ -76,6 +84,27 @@ public class CoauthorTests
             coauthor.DisposeAsync();
     }
 
+    // Fails the session's saves while On, as a host that is down does.
+    sealed class Refusal
+    {
+        public bool On { get; set; }
+    }
+
+    sealed class RefusingSaves(Refusal refusal) : DelegatingHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, Cancel cancel)
+        {
+            if (refusal.On &&
+                request.Headers.TryGetValues("X-WOPI-Override", out var values) &&
+                values.Contains("PUT"))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            }
+
+            return base.SendAsync(request, cancel);
+        }
+    }
+
     static async Task<Page> JoinAsync(Server server, string user)
     {
         var (_, launch) = await PostAsync(server.Client(), await server.LaunchAsync(user: user));
@@ -88,8 +117,16 @@ public class CoauthorTests
         return new(coauthor, editor);
     }
 
-    static Task<Server> StartAsync() =>
-        WopiHostTests.StartAsync(configure: services => services.AddSingleton<TimeProvider>(new FakeTimeProvider(DateTimeOffset.UtcNow)));
+    // The session's own timers never fire: it autosaves only when asked to save.
+    static Task<Server> StartAsync(Refusal? refusal = null) =>
+        WopiHostTests.StartAsync(configure: services =>
+        {
+            services.AddSingleton<TimeProvider>(new FakeTimeProvider(DateTimeOffset.UtcNow));
+            if (refusal != null)
+            {
+                services.AddHttpClient(WopiProxy.ClientName).AddHttpMessageHandler(() => new RefusingSaves(refusal));
+            }
+        });
 
     static List<EditParagraph> Editable(byte[] document) =>
         [.. DocumentOutline.Read(document).Paragraphs.Where(_ => _.Part == ReviewPart.Body && _.Units.Any(unit => unit.Editable))];
@@ -284,6 +321,91 @@ public class CoauthorTests
         await Assert.That(stored).Contains(" — Ann");
         await Eventually(() => editor.Notes.Any(_ => _.StartsWith("Connected again")));
         await Assert.That(editor.Notes.Any(_ => _.StartsWith("Connected again"))).IsTrue();
+    }
+
+    // The session has the edit as soon as it takes it, but only the host keeps it: until the session saves,
+    // the edit is unsaved on the page that made it.
+    [Test]
+    public async Task AnEdit_IsSaved_OnceTheHostHasIt()
+    {
+        await using var server = await StartAsync();
+        await using var ann = await JoinAsync(server, "ann");
+
+        await ann.EditAsync(Typing(0, " — Ann"));
+        await Eventually(() => ann.Editor.State?.Version == ann.Coauthor.Version);
+        await ann.Coauthor.SyncAsync();
+        await Assert.That(ann.Editor.Accepted.Last()).IsSameReferenceAs(ann.Editor.Current);
+        await Assert.That(ann.Editor.Saved).IsEmpty();
+
+        await Assert.That(await ann.Coauthor.SaveAsync()).IsNull();
+        await Eventually(() => ann.Editor.Saved.Count > 0);
+
+        await Assert.That(ann.Editor.Saved.Single()).IsSameReferenceAs(ann.Editor.Current);
+    }
+
+    // Another's edit saved is not this page's to wait for: its own, made before, is saved with it.
+    [Test]
+    public async Task AnotherPagesEdit_IsSavedWithThisPagesOwn()
+    {
+        await using var server = await StartAsync();
+        await using var ann = await JoinAsync(server, "ann");
+        await using var bob = await JoinAsync(server, "bob");
+
+        await ann.EditAsync(Typing(0, " — Ann"));
+        // Bob types once Ann's edit is shown to him: this editor's edits are not ordered with the versions
+        // shown to it, as MorphViewer's are.
+        await Eventually(() => Text(bob.Editor.Current!).Contains(" — Ann"));
+        await bob.EditAsync(Typing(-1, " — Bob"));
+        await Assert.That(await bob.Coauthor.SaveAsync()).IsNull();
+        await Eventually(() => ann.Editor.Saved.Count > 0 && Text(ann.Editor.Current!).Contains(" — Bob"));
+
+        await Assert.That(Text(ann.Editor.Saved.Last())).Contains(" — Ann");
+        await Assert.That(ann.Editor.Saved.Last()).IsSameReferenceAs(ann.Editor.Current);
+    }
+
+    // The session closed without saving, as when the server stopped while the host was down: the page joins
+    // the session opened in its place, which has the file as the host has it, and the edit the old session
+    // took and never saved is made again to that, and saved.
+    [Test]
+    public async Task AnEditTheSessionClosedWithoutSaving_ReachesTheNextSession()
+    {
+        var refusal = new Refusal();
+        await using var server = await StartAsync(refusal);
+        var (_, launch) = await PostAsync(server.Client(), await server.LaunchAsync(user: "ann"));
+        var client = new CoauthorClient(server.Client(), launch!);
+        var coauthor = new Coauthor(client, TimeProvider.System);
+        var editor = new Editor
+        {
+            Current = await coauthor.StartAsync()
+        };
+        coauthor.Attach(editor);
+        await using var ann = new Page(coauthor, editor);
+        var first = coauthor.Joined!.Session;
+        await ann.EditAsync(Typing(0, " — Ann"));
+        await Assert.That(editor.Accepted.Last()).IsSameReferenceAs(editor.Current);
+
+        refusal.On = true;
+        await server.App.Services.GetRequiredService<CoauthorSessions>().CloseAllAsync(Cancel.None);
+        var stored = "";
+        for (var tries = 0; tries < 200 && !stored.Contains(" — Ann"); tries++)
+        {
+            await Task.Delay(50);
+            if (coauthor.Joined!.Session != first)
+            {
+                stored = Text((await client.DocumentAsync()).Document);
+            }
+        }
+
+        await Assert.That(coauthor.Joined!.Session).IsNotEqualTo(first);
+        await Assert.That(stored).Contains(" — Ann");
+        await Assert.That(editor.Saved).IsEmpty();
+
+        refusal.On = false;
+        await Assert.That(await coauthor.SaveAsync()).IsNull();
+        var file = await File.ReadAllBytesAsync(Path.Combine(server.Storage.Root, "Report.docx"));
+        await Assert.That(Text(file)).Contains(" — Ann");
+        await Eventually(() => editor.Saved.Count > 0);
+        await Assert.That(editor.Saved.Last()).IsSameReferenceAs(editor.Current);
     }
 
     [Test]

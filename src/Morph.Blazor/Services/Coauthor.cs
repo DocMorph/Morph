@@ -13,8 +13,14 @@ interface ICoauthorEditor
     /// </summary>
     Task<bool> AdoptAsync(byte[] expected, byte[] next);
 
-    /// <summary>The document is on the server: nothing in it is unsaved here.</summary>
+    /// <summary>
+    /// The document is the session's version: nothing in it is still to be sent, and a paragraph waiting to be
+    /// opened again opens.
+    /// </summary>
     Task AcceptedAsync(byte[] document);
+
+    /// <summary>The host has the reader's edits in the document: nothing in it is unsaved here.</summary>
+    Task SavedAsync(byte[] document);
 
     /// <summary>
     /// Whether the editor can take a version from the session now: with no paragraph open, or once one
@@ -59,6 +65,17 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
     // than the session waits for it): the page joins again before anything else.
     bool lost;
 
+    // The version of the session's that holds this page's latest edit, until the host has it (the state's
+    // SavedVersion): only then are the edits made here saved. Zero where nothing made here waits for a save.
+    long unsaved;
+
+    // The document last said to be saved, so it is said once.
+    byte[]? said;
+
+    // The document as the host last had it, as far as this page knows: what the edits made here since are
+    // the change from, should the session close without saving them.
+    byte[] hostHas = [];
+
     // A version of the session's to show in place of the editor's document as it was (Expected): the
     // answer to a commit, waiting for the editor to be ready for it. Show is what the editor then shows,
     // and Based the version that leaves it descending from.
@@ -91,6 +108,8 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
         var (version, document) = await client.DocumentAsync(cancel);
         based = (version, document);
         latest = version;
+        hostHas = document;
+        said = document;
         return document;
     }
 
@@ -123,10 +142,11 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
         try
         {
             await StepAsync();
+            await SaidSavedAsync();
             if (offline)
             {
                 offline = false;
-                editor?.Note("Connected again: your edits are saved.");
+                editor?.Note("Connected again: your edits are shared.");
             }
 
             wait = TimeSpan.FromSeconds(1);
@@ -242,11 +262,13 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
         {
             case "accepted":
                 based = (reply.Version, local);
+                unsaved = reply.Version;
                 await editor!.AcceptedAsync(local);
                 return;
             case "rebased":
             {
                 var merged = DocumentPatch.FromBytes(Convert.FromBase64String(reply.Patch!)).Apply(local);
+                unsaved = reply.Version;
                 pending = (local, merged, (reply.Version, merged));
                 return;
             }
@@ -273,20 +295,32 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
         pending = (local, outcome.Document ?? latestDocument.Document, latestDocument);
     }
 
-    // Joins the file's session again, under a new connection, and makes the edits made here again to the
-    // document it has, as an edit made to a version no longer kept is (RedoAsync): what the session saved
-    // as it closed is in that document, and what was made here since is merged into it. An answer of the
-    // old session not yet shown is dropped, as its versions mean nothing to the new one; what it answered
-    // is in the editor's document or in the new session's.
+    // Joins the file's session again, under a new connection. The same session, which only let the page go,
+    // still has its versions: an answer of its not yet shown stands, and what was made here since is
+    // committed as ever. A new one, the old having closed, has the file as the host has it, and the edits
+    // made here are made again to that (as RedoAsync makes an edit to a version no longer kept): the old
+    // session's saves are in it, and edits it took but never saved are not, so what is merged in is
+    // everything made here since the host last had it — those edits too, which only the old session's
+    // versions held. An answer of the old session not yet shown is dropped, as its versions mean nothing
+    // to the new one; what it answered is in the editor's document or in the new session's.
     async Task RejoinAsync()
     {
+        var previous = Joined;
         var joined = await client.JoinAsync(lifetime.Token) ??
                      throw new HttpRequestException("The server no longer has coauthoring sessions.");
         Joined = joined;
+        if (joined.Session != null &&
+            joined.Session == previous?.Session)
+        {
+            return;
+        }
+
         var fresh = await client.DocumentAsync(lifetime.Token);
         latest = fresh.Version;
+        unsaved = 0;
+        State = null;
         var current = editor!.Current!;
-        var outcome = DocumentMerge.Merge(based.Document, current, fresh.Document);
+        var outcome = DocumentMerge.Merge(hostHas, current, fresh.Document);
         if (outcome.Refused)
         {
             editor.Note(Refusal(outcome.Reason));
@@ -330,6 +364,27 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
         }
 
         return true;
+    }
+
+    // Says the editor's document is saved once the host has every edit made here: none waiting to be
+    // committed or shown, and the session saved since the latest was taken. Others' edits in it that the
+    // host does not have yet are theirs to wait for.
+    async Task SaidSavedAsync()
+    {
+        if (editor?.Current is not { } current ||
+            !ReferenceEquals(current, based.Document) ||
+            pending != null ||
+            ReferenceEquals(current, said) ||
+            State is not { } state ||
+            state.SavedVersion < unsaved)
+        {
+            return;
+        }
+
+        said = current;
+        hostHas = current;
+        unsaved = 0;
+        await editor.SavedAsync(current);
     }
 
     // The latest version, from the version the editor's document descends from.
@@ -409,12 +464,18 @@ sealed class Coauthor(CoauthorClient client, TimeProvider time) : IAsyncDisposab
                 await foreach (var state in client.EventsAsync(cancel))
                 {
                     retry = TimeSpan.FromSeconds(1);
+                    var savedBefore = State?.SavedVersion;
                     State = state;
                     StateChanged?.Invoke();
                     await editor!.PresenceAsync(state, Joined!.Connection);
                     if (state.Version > latest)
                     {
                         latest = state.Version;
+                        Kick();
+                    }
+                    else if (state.SavedVersion != savedBefore)
+                    {
+                        // Saved: the edits made here may now all be on the host.
                         Kick();
                     }
                 }

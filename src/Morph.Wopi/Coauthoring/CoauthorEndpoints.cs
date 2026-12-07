@@ -11,7 +11,7 @@ static class CoauthorEndpoints
 
     /// <summary>The reply to a join: the page's connection, who it is, and whether its edits are taken.</summary>
     // ReSharper disable NotAccessedPositionalProperty.Local
-    sealed record JoinReply(string Connection, string Name, int Color, bool CanWrite, long Version);
+    sealed record JoinReply(string Connection, string Name, int Color, bool CanWrite, long Version, string Session);
     // ReSharper restore NotAccessedPositionalProperty.Local
 
     public static void Map(IEndpointRouteBuilder endpoints)
@@ -57,8 +57,8 @@ static class CoauthorEndpoints
                 info = HostFile.Parse(json);
             }
 
-            var (_, connection) = await sessions.JoinAsync(file, token, user, info, cancel);
-            return Results.Json(new JoinReply(connection.Id, connection.UserName, connection.Color, connection.CanWrite, connection.Version), Json);
+            var (session, connection) = await sessions.JoinAsync(file, token, user, info, cancel);
+            return Results.Json(new JoinReply(connection.Id, connection.UserName, connection.Color, connection.CanWrite, connection.Version, session.Id), Json);
         }
         catch (HttpRequestException exception)
         {

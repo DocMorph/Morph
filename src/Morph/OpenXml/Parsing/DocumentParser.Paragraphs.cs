@@ -716,6 +716,60 @@ sealed partial class DocumentParser
             };
         }
 
+        // Whether a run holds a page break, or a column break that is not ignored in a table.
+        bool BreaksTheFlow(OoxmlRun breaking) =>
+            breaking.ChildElements
+                .OfType<Break>()
+                .Any(_ => _.Type?.Value == BreakValues.Page ||
+                          (_.Type?.Value == BreakValues.Column && !IgnoresBreak(_)));
+
+        // A run of a content control read as the plain run path below reads one: its text, with its line
+        // breaks in place, and each page or column break in it closing the paragraph on the text ahead of
+        // it, the text after it opening the next.
+        void AddBrokenRun(OoxmlRun brokenRun)
+        {
+            var breaksAt = new Dictionary<Break, int>(ReferenceEqualityComparer.Instance);
+            var parsed = ParseRun(brokenRun, mainPart, paragraphStyleId, emitLineBreaks: true, breaksAt: breaksAt);
+            var taken = 0;
+            foreach (var breakElement in brokenRun.ChildElements.OfType<Break>())
+            {
+                if (breaksAt.TryGetValue(breakElement, out var before))
+                {
+                    runs.AddRange(parsed.Skip(taken).Take(before - taken));
+                    taken = before;
+                }
+
+                var breakType = breakElement.Type?.Value;
+                if (breakType != BreakValues.Page &&
+                    (breakType != BreakValues.Column || IgnoresBreak(breakElement)))
+                {
+                    continue;
+                }
+
+                if (runs.Count > 0)
+                {
+                    result.Add(
+                        new ParagraphElement
+                        {
+                            Runs = new List<Run>(runs),
+                            Properties = props
+                        });
+                    runs.Clear();
+                }
+
+                if (breakType == BreakValues.Page)
+                {
+                    result.Add(new PageBreakElement());
+                }
+                else
+                {
+                    result.Add(new ColumnBreakElement());
+                }
+            }
+
+            runs.AddRange(parsed.Skip(taken));
+        }
+
         foreach (var child in ParagraphChildren(para))
         {
             switch (child)
@@ -757,44 +811,16 @@ sealed partial class DocumentParser
                                 continue;
                             }
 
+                            // A page or column break keeps the text either side of it in the run.
+                            if (BreaksTheFlow(sdtChildRun))
+                            {
+                                AddBrokenRun(sdtChildRun);
+                                continue;
+                            }
+
                             var breakElement = sdtChildRun.GetFirstChild<Break>();
                             if (breakElement != null && !IgnoresBreak(breakElement))
                             {
-                                var breakType = breakElement.Type?.Value;
-                                if (breakType == BreakValues.Page)
-                                {
-                                    if (runs.Count > 0)
-                                    {
-                                        result.Add(
-                                            new ParagraphElement
-                                            {
-                                                Runs = new List<Run>(runs),
-                                                Properties = props
-                                            });
-                                        runs.Clear();
-                                    }
-
-                                    result.Add(new PageBreakElement());
-                                    continue;
-                                }
-
-                                if (breakType == BreakValues.Column)
-                                {
-                                    if (runs.Count > 0)
-                                    {
-                                        result.Add(
-                                            new ParagraphElement
-                                            {
-                                                Runs = new List<Run>(runs),
-                                                Properties = props
-                                            });
-                                        runs.Clear();
-                                    }
-
-                                    result.Add(new ColumnBreakElement());
-                                    continue;
-                                }
-
                                 // Line break - add newline character. Don't `continue` — the
                                 // run may also have <w:t> text after the break (e.g.
                                 // <w:r><w:br/><w:t>Sharma</w:t></w:r>) and we still need to
@@ -847,116 +873,20 @@ sealed partial class DocumentParser
 
                     break;
 
+                // A cell- or block-level content control met among a paragraph's children: its runs
+                // read in order, each with its breaks, so a break never takes its run's text with it.
                 case SdtCell sdtCell:
-                    // Cell-level content control - extract runs from its content
                     foreach (var sdtCellRun in sdtCell.Descendants<OoxmlRun>())
                     {
-                        var cellBreakElement = sdtCellRun.GetFirstChild<Break>();
-                        if (cellBreakElement != null && !IgnoresBreak(cellBreakElement))
-                        {
-                            var breakType = cellBreakElement.Type?.Value;
-                            if (breakType == BreakValues.Page)
-                            {
-                                if (runs.Count > 0)
-                                {
-                                    result.Add(
-                                        new ParagraphElement
-                                        {
-                                            Runs = new List<Run>(runs),
-                                            Properties = props
-                                        });
-                                    runs.Clear();
-                                }
-
-                                result.Add(new PageBreakElement());
-                                continue;
-                            }
-
-                            if (breakType == BreakValues.Column)
-                            {
-                                if (runs.Count > 0)
-                                {
-                                    result.Add(
-                                        new ParagraphElement
-                                        {
-                                            Runs = new List<Run>(runs),
-                                            Properties = props
-                                        });
-                                    runs.Clear();
-                                }
-
-                                result.Add(new ColumnBreakElement());
-                                continue;
-                            }
-
-                            var runProps = ParseRunProperties(sdtCellRun.RunProperties, mainPart);
-                            runs.Add(
-                                new()
-                                {
-                                    Text = "\n",
-                                    Properties = runProps
-                                });
-                            continue;
-                        }
-
-                        runs.AddRange(ParseRun(sdtCellRun, mainPart, paragraphStyleId));
+                        AddBrokenRun(sdtCellRun);
                     }
 
                     break;
 
                 case SdtBlock sdtBlock:
-                    // Block-level content control - extract runs from its content
                     foreach (var sdtBlockRun in sdtBlock.Descendants<OoxmlRun>())
                     {
-                        var blockBreakElement = sdtBlockRun.GetFirstChild<Break>();
-                        if (blockBreakElement != null && !IgnoresBreak(blockBreakElement))
-                        {
-                            var breakType = blockBreakElement.Type?.Value;
-                            if (breakType == BreakValues.Page)
-                            {
-                                if (runs.Count > 0)
-                                {
-                                    result.Add(
-                                        new ParagraphElement
-                                        {
-                                            Runs = new List<Run>(runs),
-                                            Properties = props
-                                        });
-                                    runs.Clear();
-                                }
-
-                                result.Add(new PageBreakElement());
-                                continue;
-                            }
-
-                            if (breakType == BreakValues.Column)
-                            {
-                                if (runs.Count > 0)
-                                {
-                                    result.Add(
-                                        new ParagraphElement
-                                        {
-                                            Runs = new List<Run>(runs),
-                                            Properties = props
-                                        });
-                                    runs.Clear();
-                                }
-
-                                result.Add(new ColumnBreakElement());
-                                continue;
-                            }
-
-                            var runProps = ParseRunProperties(sdtBlockRun.RunProperties, mainPart);
-                            runs.Add(
-                                new()
-                                {
-                                    Text = "\n",
-                                    Properties = runProps
-                                });
-                            continue;
-                        }
-
-                        runs.AddRange(ParseRun(sdtBlockRun, mainPart, paragraphStyleId));
+                        AddBrokenRun(sdtBlockRun);
                     }
 
                     break;
@@ -1002,9 +932,38 @@ sealed partial class DocumentParser
                     // w:hyperlink wraps runs that point at an external URL or internal anchor. The
                     // visible content is the inner runs; the link target is captured on each run so
                     // the HTML/Markdown exporters can emit links (raster rendering ignores it).
+                    //
+                    // A picture in a link (a logo, a social icon) is drawn as it is anywhere else: an
+                    // inline one carries the link as text does, and a floating one is lifted out of the
+                    // line. The link's runs stay out of the plain run path below, whose field handling
+                    // would turn a table of contents' PAGEREF results into live page numbers.
                     var hyperlinkUrl = ResolveHyperlinkUrl(hyperlink, mainPart);
                     foreach (var hlRun in RunsWithin(hyperlink))
                     {
+                        foreach (var linkedDrawing in hlRun.Descendants<Drawing>())
+                        {
+                            if (TryParseInlineImageRun(linkedDrawing, mainPart, ApplyRevisionMark(ParseRunProperties(hlRun.RunProperties, mainPart, paragraphStyleId), RevisionOf(hlRun))) is { } linkedPicture)
+                            {
+                                runs.Add(linkedPicture.WithHyperlink(hyperlinkUrl));
+                                continue;
+                            }
+
+                            var linkedElements = ParseDrawingElements(linkedDrawing, mainPart);
+                            if (runs.Count > 0 &&
+                                linkedElements.Any(_ => _ is not FloatingImageElement))
+                            {
+                                result.Add(
+                                    new ParagraphElement
+                                    {
+                                        Runs = new List<Run>(runs),
+                                        Properties = props
+                                    });
+                                runs.Clear();
+                            }
+
+                            result.AddRange(linkedElements);
+                        }
+
                         runs.AddRange(ParseRun(hlRun, mainPart, paragraphStyleId, hyperlinkUrl));
                     }
 
@@ -1318,8 +1277,9 @@ sealed partial class DocumentParser
                                         // The picture's run is set in the run's own font like any other:
                                         // what a line keeps under a picture, and the pitch of a line a
                                         // thin rule stands alone on, are that font's (resumes/09's sidebar
-                                        // rules: a 0.7pt rectangle in a 9.5pt heading style).
-                                        var inlineRun = TryParseInlineImageRun(drawing, mainPart, ParseRunProperties(run.RunProperties, mainPart, paragraphStyleId));
+                                        // rules: a 0.7pt rectangle in a 9.5pt heading style). A picture a tracked
+                                        // change inserted or deleted carries its mark, which the layout draws.
+                                        var inlineRun = TryParseInlineImageRun(drawing, mainPart, ApplyRevisionMark(ParseRunProperties(run.RunProperties, mainPart, paragraphStyleId), RevisionOf(run)));
                                         if (inlineRun != null)
                                         {
                                             runs.Add(inlineRun);

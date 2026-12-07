@@ -146,90 +146,80 @@ sealed class Run
     /// </summary>
     public RunSource? Source { get; init; }
 
-    /// <summary>
-    /// Returns a copy of this run with <see cref="Text"/> replaced and the page-field marker
-    /// cleared (the text is now the resolved literal value). Used by the renderers to substitute
-    /// a live page number in place of a <see cref="PageField"/> run's cached text.
-    /// </summary>
+    public Run()
+    {
+    }
+
+    // Every member of source, which each With method then changes one of.
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    Run(Run source)
+    {
+        Text = source.Text;
+        Properties = source.Properties;
+        InlineImageData = source.InlineImageData;
+        InlineImageWidthPoints = source.InlineImageWidthPoints;
+        InlineImageHeightPoints = source.InlineImageHeightPoints;
+        InlineImageContentType = source.InlineImageContentType;
+        InlineImageDescription = source.InlineImageDescription;
+        InlineImageRasterFallbackData = source.InlineImageRasterFallbackData;
+        InlineImageRasterFallbackContentType = source.InlineImageRasterFallbackContentType;
+        InlineImageRotationDegrees = source.InlineImageRotationDegrees;
+        InlineImageFlipHorizontal = source.InlineImageFlipHorizontal;
+        InlineImageFlipVertical = source.InlineImageFlipVertical;
+        InlineImageCrop = source.InlineImageCrop;
+        InlineImageColorEffect = source.InlineImageColorEffect;
+        InlineImageDuotoneColorHex = source.InlineImageDuotoneColorHex;
+        InlineImageDuotoneLightColorHex = source.InlineImageDuotoneLightColorHex;
+        InlineImageOpacity = source.InlineImageOpacity;
+        InlineImageOutline = source.InlineImageOutline;
+        InlineImageEffectExtent = source.InlineImageEffectExtent;
+        InlineImageClipToEllipse = source.InlineImageClipToEllipse;
+        InlineImageClipSubpaths = source.InlineImageClipSubpaths;
+        IsTab = source.IsTab;
+        PositionalTab = source.PositionalTab;
+        Symbol = source.Symbol;
+        FootnoteReferenceId = source.FootnoteReferenceId;
+        EndnoteReferenceId = source.EndnoteReferenceId;
+        HyperlinkUrl = source.HyperlinkUrl;
+        InlineShapeGroup = source.InlineShapeGroup;
+        InlineChart = source.InlineChart;
+        InlineFraction = source.InlineFraction;
+        InlineMetafile = source.InlineMetafile;
+        PageField = source.PageField;
+        PageFieldNumberFormat = source.PageFieldNumberFormat;
+        PageFieldBookmark = source.PageFieldBookmark;
+        Source = source.Source;
+    }
+
     /// <summary>
     /// Returns a copy of this run with <see cref="Properties"/> replaced and every other member —
     /// including the page-field marker and note/hyperlink linkage — preserved. Used by the
     /// table-style conditional-formatting cascade, which must not strip a run's identity.
     /// </summary>
     public Run WithProperties(RunProperties properties) =>
-        new()
+        new(this)
         {
-            Text = Text,
-            Properties = properties,
-            InlineImageData = InlineImageData,
-            InlineImageWidthPoints = InlineImageWidthPoints,
-            InlineImageHeightPoints = InlineImageHeightPoints,
-            InlineImageContentType = InlineImageContentType,
-            InlineImageDescription = InlineImageDescription,
-            InlineImageRasterFallbackData = InlineImageRasterFallbackData,
-            InlineImageRasterFallbackContentType = InlineImageRasterFallbackContentType,
-            InlineImageRotationDegrees = InlineImageRotationDegrees,
-            InlineImageFlipHorizontal = InlineImageFlipHorizontal,
-            InlineImageFlipVertical = InlineImageFlipVertical,
-            InlineImageCrop = InlineImageCrop,
-            InlineImageColorEffect = InlineImageColorEffect,
-            InlineImageDuotoneColorHex = InlineImageDuotoneColorHex,
-            InlineImageDuotoneLightColorHex = InlineImageDuotoneLightColorHex,
-            InlineImageOpacity = InlineImageOpacity,
-            InlineImageOutline = InlineImageOutline,
-            InlineImageEffectExtent = InlineImageEffectExtent,
-            InlineImageClipToEllipse = InlineImageClipToEllipse,
-            InlineImageClipSubpaths = InlineImageClipSubpaths,
-            IsTab = IsTab,
-            PositionalTab = PositionalTab,
-            Symbol = Symbol,
-            FootnoteReferenceId = FootnoteReferenceId,
-            EndnoteReferenceId = EndnoteReferenceId,
-            HyperlinkUrl = HyperlinkUrl,
-            InlineShapeGroup = InlineShapeGroup,
-            InlineChart = InlineChart,
-            InlineFraction = InlineFraction,
-            InlineMetafile = InlineMetafile,
-            PageField = PageField,
-            PageFieldNumberFormat = PageFieldNumberFormat,
-            PageFieldBookmark = PageFieldBookmark,
-            Source = Source
+            Properties = properties
         };
 
+    /// <summary>
+    /// Returns a copy of this run with <see cref="Text"/> replaced and the page-field marker
+    /// cleared (the text is now the resolved literal value). Used by the renderers to substitute
+    /// a live page number in place of a <see cref="PageField"/> run's cached text.
+    /// </summary>
     public Run WithText(string text) =>
-        new()
+        new(this)
         {
             Text = text,
-            Properties = Properties,
-            InlineImageData = InlineImageData,
-            InlineImageWidthPoints = InlineImageWidthPoints,
-            InlineImageHeightPoints = InlineImageHeightPoints,
-            InlineImageContentType = InlineImageContentType,
-            InlineImageDescription = InlineImageDescription,
-            InlineImageRasterFallbackData = InlineImageRasterFallbackData,
-            InlineImageRasterFallbackContentType = InlineImageRasterFallbackContentType,
-            InlineImageRotationDegrees = InlineImageRotationDegrees,
-            InlineImageFlipHorizontal = InlineImageFlipHorizontal,
-            InlineImageFlipVertical = InlineImageFlipVertical,
-            InlineImageCrop = InlineImageCrop,
-            InlineImageColorEffect = InlineImageColorEffect,
-            InlineImageDuotoneColorHex = InlineImageDuotoneColorHex,
-            InlineImageDuotoneLightColorHex = InlineImageDuotoneLightColorHex,
-            InlineImageOpacity = InlineImageOpacity,
-            InlineImageOutline = InlineImageOutline,
-            InlineImageEffectExtent = InlineImageEffectExtent,
-            InlineImageClipToEllipse = InlineImageClipToEllipse,
-            InlineImageClipSubpaths = InlineImageClipSubpaths,
-            IsTab = IsTab,
-            PositionalTab = PositionalTab,
-            Symbol = Symbol,
-            FootnoteReferenceId = FootnoteReferenceId,
-            EndnoteReferenceId = EndnoteReferenceId,
-            HyperlinkUrl = HyperlinkUrl,
-            InlineShapeGroup = InlineShapeGroup,
-            InlineChart = InlineChart,
-            InlineFraction = InlineFraction,
-            InlineMetafile = InlineMetafile,
-            Source = Source
+            PageField = PageFieldKind.None,
+            PageFieldNumberFormat = null,
+            PageFieldBookmark = null
+        };
+
+    /// <summary>A copy of this run linked to <paramref name="url"/>, as a picture inside a <c>w:hyperlink</c> is.</summary>
+    public Run WithHyperlink(string? url) =>
+        new(this)
+        {
+            HyperlinkUrl = url
         };
 }

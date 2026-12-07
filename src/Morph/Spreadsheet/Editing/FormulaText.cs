@@ -3,6 +3,12 @@
 /// added since 2007 with a prefix — <c>_xlfn.IFS</c>, <c>_xlfn.XLOOKUP</c> — and an Excel that finds
 /// one without it shows <c>#NAME?</c>; it shows them without. It writes a function's name and a cell's
 /// reference in capitals, however they were typed.
+///
+/// A table's row is typed and shown with <c>@</c> — <c>[@Price]</c>, <c>Table1[@[Unit Price]]</c> — and
+/// stored as <c>[[#This Row],[Price]]</c>: Excel reads no <c>@</c> in a file, opening <c>[@Price]</c> as
+/// <c>#REF!</c> and refusing to open a file with <c>[@[Price]]</c> at all (probed over COM, Excel 16,
+/// 2026-12-06). The two escape differently: typed, <c>@</c> in a column's name takes a <c>'</c> like
+/// <c>[ ] # '</c>; stored, it does not.
 /// </summary>
 static class FormulaText
 {
@@ -20,15 +26,113 @@ static class FormulaText
         // Read first, so a formula that cannot be read is refused rather than saved — and one whose
         // function has too few or too many arguments, which Excel refuses as it is typed (=SUM()).
         Arguments(FormulaParser.Parse(typed));
-        return Rewrite(typed, _ =>
-        {
-            if (prefixed.Contains(_))
+        return Rewrite(
+            typed,
+            _ =>
             {
-                return "_xlfn." + _;
+                if (prefixed.Contains(_))
+                {
+                    return "_xlfn." + _;
+                }
+
+                return _;
+            },
+            Stored);
+    }
+
+    // [@Price] as the file has it, [[#This Row],[Price]]; null for a reference already spelt so.
+    static string? Stored(FormulaToken token)
+    {
+        var table = (token.Sheet ?? string.Empty).Length;
+        var brackets = token.Text[table..];
+        if (!brackets.AsSpan(1).TrimStart().StartsWith('@'))
+        {
+            return null;
+        }
+
+        var specifier = StructuredSpecifier.Parse(brackets);
+        return token.Text[..table] + ThisRow(specifier.FirstColumn, specifier.LastColumn);
+    }
+
+    /// <summary>
+    /// The brackets of a reference to one row of a table, its columns <paramref name="first"/> to
+    /// <paramref name="last"/> (every column where null), as the file stores them.
+    /// </summary>
+    public static string ThisRow(string? first, string? last)
+    {
+        if (first == null)
+        {
+            return "[#This Row]";
+        }
+
+        var columns = "[" + StoredName(first) + "]";
+        if (last != null &&
+            !string.Equals(first, last, StringComparison.OrdinalIgnoreCase))
+        {
+            columns += ":[" + StoredName(last) + "]";
+        }
+
+        return "[[#This Row]," + columns + "]";
+    }
+
+    /// <summary>A column's name as the file spells it in a structured reference: ' before [ ] # and '.</summary>
+    public static string StoredName(string name) =>
+        Escaped(name, "[]#'");
+
+    // [[#This Row],[Price]] as Excel shows it, [@Price]: a name of letters and digits alone, and any other
+    // in brackets of its own, [@[Unit Price]]; null for any other reference.
+    static string? Shown(FormulaToken token)
+    {
+        var table = (token.Sheet ?? string.Empty).Length;
+        var brackets = token.Text[table..];
+        if (brackets.AsSpan(1).TrimStart().StartsWith('@'))
+        {
+            return null;
+        }
+
+        var specifier = StructuredSpecifier.Parse(brackets);
+        if (specifier.Items != StructuredItems.ThisRow)
+        {
+            return null;
+        }
+
+        var shown = token.Text[..table] + "[@";
+        if (specifier.FirstColumn is not { } first)
+        {
+            return shown + "]";
+        }
+
+        if (specifier.LastColumn is { } last &&
+            !string.Equals(first, last, StringComparison.OrdinalIgnoreCase))
+        {
+            return shown + "[" + ShownName(first) + "]:[" + ShownName(last) + "]]";
+        }
+
+        if (first.All(char.IsLetterOrDigit))
+        {
+            return shown + first + "]";
+        }
+
+        return shown + "[" + ShownName(first) + "]]";
+    }
+
+    static string ShownName(string name) =>
+        Escaped(name, "[]#'@");
+
+    static string Escaped(string name, string special)
+    {
+        var builder = new StringBuilder(name.Length);
+        foreach (var ch in name)
+        {
+            if (special.Contains(ch))
+            {
+                builder.Append('\'');
             }
 
-            return _;
-        });
+            builder.Append(ch);
+        }
+
+        return builder.ToString();
     }
 
     // Every call in the tree, walked with a stack rather than by recursion, as the engine walks it.
@@ -79,7 +183,7 @@ static class FormulaText
     {
         try
         {
-            return "=" + Rewrite(stored, _ => _);
+            return "=" + Rewrite(stored, _ => _, Shown);
         }
         catch (FormulaSyntaxException)
         {
@@ -87,7 +191,7 @@ static class FormulaText
         }
     }
 
-    static string Rewrite(string formula, Func<string, string> function)
+    static string Rewrite(string formula, Func<string, string> function, Func<FormulaToken, string?> structured)
     {
         var builder = new StringBuilder(formula.Length + 8);
         var copied = 0;
@@ -107,6 +211,10 @@ static class FormulaText
             else if (token.Kind == FormulaTokenKind.Boolean)
             {
                 replacement = token.Text.ToUpperInvariant();
+            }
+            else if (token.Kind == FormulaTokenKind.Structured)
+            {
+                replacement = structured(token);
             }
 
             if (replacement == null)

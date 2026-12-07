@@ -403,22 +403,75 @@ public class WorkbookEditorTests
     }
 
     // A reference without a table's name is to its own table's column: renaming Orders' Price leaves
-    // Quotes' [@Price] as it is.
+    // Quotes' [@Price] as it is. Orders' own is written as Excel writes it, since no Excel reads [@...] in
+    // a file.
     [Test]
     public async Task AHeader_RenamesOnlyItsOwnTablesColumn()
     {
         var xlsx = Type(TwoTables(), ("B1", "Cost"));
         var book = Read(xlsx);
 
-        await Assert.That(book.Cell(0, 2, 3)!.Formula).IsEqualTo("[@Cost]*2");
+        await Assert.That(book.Cell(0, 2, 3)!.Formula).IsEqualTo("[[#This Row],[Cost]]*2");
+        await Assert.That(Cached(xlsx, 2, 3).Number).IsEqualTo(4);
         await Assert.That(book.Cell(0, 2, 7)!.Formula).IsEqualTo("[@Price]*2");
         await Assert.That(Cached(xlsx, 2, 7).Number).IsEqualTo(6);
+        var calculated = CalculatedColumns(xlsx);
+        await Assert.That(calculated["Orders"]).IsEqualTo("[[#This Row],[Cost]]*2");
+        await Assert.That(calculated["Quotes"]).IsEqualTo("[@Price]*2");
+    }
+
+    static Dictionary<string, string> CalculatedColumns(byte[] xlsx)
+    {
         using var stream = new MemoryStream(xlsx);
         using var document = SpreadsheetDocument.Open(stream, false);
-        var calculated = document.WorkbookPart!.WorksheetParts.First().TableDefinitionParts
+        return document.WorkbookPart!.WorksheetParts.First().TableDefinitionParts
             .ToDictionary(_ => _.Table!.Name!.Value!, _ => _.Table!.Descendants<S.CalculatedColumnFormula>().Single().Text);
-        await Assert.That(calculated["Orders"]).IsEqualTo("[@Cost]*2");
-        await Assert.That(calculated["Quotes"]).IsEqualTo("[@Price]*2");
+    }
+
+    // A table's row typed with @, as Excel has it typed, is stored as Excel stores it: Excel opens a file
+    // holding [@Price] with #REF! in its place, and refuses one holding [@[Price]]. The formula bar shows it
+    // as typed (probed over COM, Excel 16, 2026-12-06).
+    [Test]
+    public async Task ATableRowTypedWithAt_IsStoredAsExcelStoresIt()
+    {
+        var xlsx = Type(TwoTables(), ("C2", "=[@Price]*3"), ("I2", "=Orders[@[Price]]+1"), ("I3", "=SUM(Orders[@])"), ("I4", "=SUM(Orders[@[Item]:[Price]])"));
+        var book = Read(xlsx);
+
+        await Assert.That(book.Cell(0, 2, 3)!.Formula).IsEqualTo("[[#This Row],[Price]]*3");
+        await Assert.That(Cached(xlsx, 2, 3).Number).IsEqualTo(6);
+        await Assert.That(FormulaText.ForDisplay(book.Cell(0, 2, 3)!.Formula!)).IsEqualTo("=[@Price]*3");
+        await Assert.That(book.Cell(0, 2, 9)!.Formula).IsEqualTo("Orders[[#This Row],[Price]]+1");
+        await Assert.That(Cached(xlsx, 2, 9).Number).IsEqualTo(3);
+        await Assert.That(FormulaText.ForDisplay(book.Cell(0, 2, 9)!.Formula!)).IsEqualTo("=Orders[@Price]+1");
+        await Assert.That(book.Cell(0, 3, 9)!.Formula).IsEqualTo("SUM(Orders[#This Row])");
+        await Assert.That(FormulaText.ForDisplay(book.Cell(0, 3, 9)!.Formula!)).IsEqualTo("=SUM(Orders[@])");
+        await Assert.That(book.Cell(0, 4, 9)!.Formula).IsEqualTo("SUM(Orders[[#This Row],[Item]:[Price]])");
+        await Assert.That(FormulaText.ForDisplay(book.Cell(0, 4, 9)!.Formula!)).IsEqualTo("=SUM(Orders[@[Item]:[Price]])");
+    }
+
+    // A column's name as Excel spells it, typed and stored: a name that is not letters and digits alone
+    // takes brackets of its own after @, and ' escapes [ ] # and ' in both, and @ only where typed.
+    [Test]
+    [Arguments("Unit Price", "=[@[Unit Price]]*2", "Orders[[#This Row],[Unit Price]]", "=Orders[@[Unit Price]]", "SUM(Orders[Unit Price])")]
+    [Arguments("a#b", "=[@[a'#b]]*2", "Orders[[#This Row],[a'#b]]", "=Orders[@[a'#b]]", "SUM(Orders[a'#b])")]
+    [Arguments("a@b", "=[@[a'@b]]*2", "Orders[[#This Row],[a@b]]", "=Orders[@[a'@b]]", "SUM(Orders[a@b])")]
+    [Arguments("a'b", "=[@[a''b]]*2", "Orders[[#This Row],[a''b]]", "=Orders[@[a''b]]", "SUM(Orders[a''b])")]
+    public async Task AColumnRenamed_IsSpeltAsExcelSpellsIt(string name, string shown, string row, string rowShown, string sum)
+    {
+        var xlsx = Type(TwoTables(), ("I1", "=SUM(Orders[Price])"), ("I2", "=Orders[@Price]"));
+        xlsx = Type(xlsx, ("B1", name));
+        var book = Read(xlsx);
+
+        await Assert.That(FormulaText.ForDisplay(book.Cell(0, 2, 3)!.Formula!)).IsEqualTo(shown);
+        await Assert.That(Cached(xlsx, 2, 3).Number).IsEqualTo(4);
+        await Assert.That(book.Cell(0, 2, 9)!.Formula).IsEqualTo(row);
+        await Assert.That(FormulaText.ForDisplay(row)).IsEqualTo(rowShown);
+        await Assert.That(Cached(xlsx, 2, 9).Number).IsEqualTo(2);
+        await Assert.That(book.Cell(0, 1, 9)!.Formula).IsEqualTo(sum);
+        await Assert.That(Cached(xlsx, 1, 9).Number).IsEqualTo(2);
+        // What the formula bar shows is read back as what is stored.
+        var retyped = Type(xlsx, ("I2", rowShown));
+        await Assert.That(Read(retyped).Cell(0, 2, 9)!.Formula).IsEqualTo(row);
     }
 
     public static IEnumerable<string> Workbooks() =>

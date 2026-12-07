@@ -85,7 +85,10 @@ public partial class MorphViewer : ICoauthorEditor
         OnRenderer(() => AdoptAsync(expected, next));
 
     Task ICoauthorEditor.AcceptedAsync(byte[] document) =>
-        InvokeAsync(() => AcceptedAsync(document));
+        InvokeAsync(AcceptedAsync);
+
+    Task ICoauthorEditor.SavedAsync(byte[] document) =>
+        InvokeAsync(() => SavedAsync(document));
 
     Task<bool> ICoauthorEditor.ReadyAsync() =>
         OnRenderer(ReadyAsync);
@@ -219,8 +222,16 @@ public partial class MorphViewer : ICoauthorEditor
         return Task.CompletedTask;
     }
 
-    // The file is on the server: nothing in it is unsaved here.
-    async Task AcceptedAsync(byte[] document)
+    // The file is the session's version: a paragraph waiting to be opened again opens. It is saved only once
+    // the host has it (SavedAsync), since a session that closes before it saves never puts it there.
+    async Task AcceptedAsync()
+    {
+        await ResumeWhereAsync();
+        StateHasChanged();
+    }
+
+    // The host has the reader's edits in the file: nothing in it is unsaved here.
+    async Task SavedAsync(byte[] document)
     {
         savedBytes = document;
         if (ReferenceEquals(sourceBytes, document))
@@ -228,7 +239,6 @@ public partial class MorphViewer : ICoauthorEditor
             await DocumentSavedAsync();
         }
 
-        await ResumeWhereAsync();
         StateHasChanged();
     }
 
