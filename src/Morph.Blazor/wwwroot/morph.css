@@ -876,6 +876,25 @@
     cursor: progress;
 }
 
+/* Split by Enter: the outline goes round the paragraph the selection is in (.edit-current), not all of
+   them, and the box's own edge is drawn no more than the page's paper is. */
+.edit-box.edit-split {
+    outline-color: transparent;
+    box-shadow: none;
+}
+
+.edit-current {
+    position: absolute;
+    outline: 1px solid #e3e3e3;
+    outline-offset: 1px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+}
+
+.edit-box.edit-split:focus-visible ~ .edit-current {
+    outline-width: 2px;
+}
+
 .edit-p {
     margin: 0;
     padding: 0;
