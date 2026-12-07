@@ -2279,16 +2279,23 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             }
         }
 
-        // Absolute X of a body float: a page-anchored offset is from the page's left; anything else (margin,
-        // column, character) is from the content's left. A percentage offset (wp14:pctPosHOffset) resolves as
-        // that fraction of the anchor's reference width — the page for a page anchor, else the content box.
-        // Nested-frame anchors are not modelled.
+        // Absolute X of a body float: a page-anchored offset is from the page's left, a margin-anchored one
+        // from the content's left, and a column- or character-anchored one from the left of the column the
+        // anchor paragraph is laid out in (a character anchor approximated by its column), as Word places
+        // them in a multi-column section. A percentage offset (wp14:pctPosHOffset) resolves as that fraction
+        // of the anchor's reference width: the page, the content box or the column. With one column the
+        // column is the content box. Nested-frame anchors are not modelled.
         float FloatX(HorizontalAnchor anchor, double offset, double? percent)
         {
-            var baseX = anchor == HorizontalAnchor.Page ? 0f : fullContentLeft;
+            var (baseX, width) = anchor switch
+            {
+                HorizontalAnchor.Page => (0f, (float) current.WidthPoints),
+                HorizontalAnchor.Margin => (fullContentLeft, fullContentWidth),
+                _ => (ColumnLeft, columnWidth)
+            };
             if (percent is { } fraction)
             {
-                return baseX + (float) (fraction * (anchor == HorizontalAnchor.Page ? current.WidthPoints : fullContentWidth));
+                return baseX + (float) (fraction * width);
             }
 
             return baseX + (float) offset;

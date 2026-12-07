@@ -3315,6 +3315,33 @@ public class CanonicalFragmenterTests
         await Assert.That(items.FindIndex(_ => _ is PlacedImage) < items.FindIndex(_ => _ is PlacedLine)).IsTrue();
     }
 
+    // ECMA-376 relativeFrom="column": the offset is from the left of the column the anchor paragraph is in. A
+    // float anchored in the second column was placed from the page margin, in the first column.
+    [Test]
+    public async Task A_column_anchored_body_float_is_placed_from_the_column_of_its_anchor()
+    {
+        static FloatingImageElement Image(double? percent = null) =>
+            new()
+            {
+                ImageData = "PNG"u8.ToArray(),
+                WidthPoints = 50,
+                HeightPoints = 30,
+                HorizontalPositionPoints = 10,
+                HorizontalPositionPercent = percent,
+                VerticalPositionPoints = 15,
+                HorizontalAnchor = HorizontalAnchor.Column,
+                VerticalAnchor = VerticalAnchor.Margin,
+                BehindText = true
+            };
+
+        // Column 1's left edge sits at 160pt (see ColumnPage); a column is 120pt wide.
+        var offset = fragmenter.Layout([P("left"), new ColumnBreakElement(), Image(), P("right")], ColumnPage(400, 2)).Pages[0].Items.OfType<PlacedImage>().Single();
+        await Assert.That(offset.X).IsEqualTo(170f).Within(0.5f);
+
+        var percentage = fragmenter.Layout([P("left"), new ColumnBreakElement(), Image(0.5), P("right")], ColumnPage(400, 2)).Pages[0].Items.OfType<PlacedImage>().Single();
+        await Assert.That(percentage.X).IsEqualTo(220f).Within(0.5f);
+    }
+
     [Test]
     public async Task An_svg_body_float_image_paints_its_raster_fallback()
     {

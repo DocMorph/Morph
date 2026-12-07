@@ -151,7 +151,7 @@ sealed class FloatingImageElement : DocumentElement
     /// <summary>
     /// Horizontal position as a fraction (0..1) of the anchor reference frame, parsed from
     /// <c>wp14:pctPosHOffset</c>. When set, overrides <see cref="HorizontalPositionPoints"/>;
-    /// the renderer multiplies it by the page or content-area width based on
+    /// the renderer multiplies it by the page, content-area or column width based on
     /// <see cref="HorizontalAnchor"/>.
     /// </summary>
     public double? HorizontalPositionPercent { get; init; }
