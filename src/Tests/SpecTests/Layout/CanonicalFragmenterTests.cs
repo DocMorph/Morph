@@ -3315,6 +3315,70 @@ public class CanonicalFragmenterTests
         await Assert.That(items.FindIndex(_ => _ is PlacedImage) < items.FindIndex(_ => _ is PlacedLine)).IsTrue();
     }
 
+    // ECMA-376 relativeFrom="column": the offset is from the left of the column the anchor paragraph is in. A
+    // float anchored in the second column was placed from the page margin, in the first column.
+    [Test]
+    public async Task A_column_anchored_body_float_is_placed_from_the_column_of_its_anchor()
+    {
+        static FloatingImageElement Image(double? percent = null) =>
+            new()
+            {
+                ImageData = "PNG"u8.ToArray(),
+                WidthPoints = 50,
+                HeightPoints = 30,
+                HorizontalPositionPoints = 10,
+                HorizontalPositionPercent = percent,
+                VerticalPositionPoints = 15,
+                HorizontalAnchor = HorizontalAnchor.Column,
+                VerticalAnchor = VerticalAnchor.Margin,
+                BehindText = true
+            };
+
+        // Column 1's left edge sits at 160pt (see ColumnPage); a column is 120pt wide.
+        var offset = fragmenter.Layout([P("left"), new ColumnBreakElement(), Image(), P("right")], ColumnPage(400, 2)).Pages[0].Items.OfType<PlacedImage>().Single();
+        await Assert.That(offset.X).IsEqualTo(170f).Within(0.5f);
+
+        var percentage = fragmenter.Layout([P("left"), new ColumnBreakElement(), Image(0.5), P("right")], ColumnPage(400, 2)).Pages[0].Items.OfType<PlacedImage>().Single();
+        await Assert.That(percentage.X).IsEqualTo(220f).Within(0.5f);
+    }
+
+    // The column is the anchor PARAGRAPH's, the one its first line is set in, not the column the flow has
+    // reached when the float is placed: a float deferred to an anchor that a column break moves on, and floats
+    // whose drawing follows an anchor paragraph that ran on from column 0 into column 1.
+    [Test]
+    public async Task A_column_anchored_body_float_follows_the_column_its_anchor_paragraph_starts_in()
+    {
+        static FloatingImageElement Image(ParagraphElement anchor, VerticalAnchor vertical) =>
+            new()
+            {
+                ImageData = "PNG"u8.ToArray(),
+                WidthPoints = 50,
+                HeightPoints = 30,
+                HorizontalPositionPoints = 10,
+                VerticalPositionPoints = 15,
+                HorizontalAnchor = HorizontalAnchor.Column,
+                VerticalAnchor = vertical,
+                BehindText = true,
+                AnchorParagraph = anchor
+            };
+
+        // Deferred to an anchor still ahead, which the column break sets in column 1 (left 160pt).
+        var right = P("right");
+        var deferred = fragmenter.Layout([P("left"), Image(right, VerticalAnchor.Paragraph), new ColumnBreakElement(), right], ColumnPage(400, 2)).Pages[0].Items.OfType<PlacedImage>().Single();
+        await Assert.That(deferred.X).IsEqualTo(170f).Within(0.5f);
+
+        // Placed after an anchor that starts in column 0 (left 20pt) and runs on into column 1, with a
+        // margin-relative Y and with a paragraph-relative one.
+        foreach (var vertical in new[] {VerticalAnchor.Margin, VerticalAnchor.Paragraph})
+        {
+            var paragraph = P(string.Join(' ', Enumerable.Repeat("lorem", 300)));
+            var document = fragmenter.Layout([paragraph, Image(paragraph, vertical)], ColumnPage(200, 2));
+            await Assert.That(document.Pages[0].Items.OfType<PlacedLine>().Any(_ => _.X > 150f)).IsTrue();
+            var image = document.Pages.SelectMany(_ => _.Items).OfType<PlacedImage>().Single();
+            await Assert.That(image.X).IsEqualTo(30f).Within(0.5f);
+        }
+    }
+
     [Test]
     public async Task An_svg_body_float_image_paints_its_raster_fallback()
     {

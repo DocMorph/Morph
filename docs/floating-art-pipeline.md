@@ -154,7 +154,9 @@ board on a 468pt margin area starts 50pt LEFT of the margin; unfolded it sat AT 
 txbx-nested anchors skip the fold (cell floats re-base against the CELL box at render);
 margin-strip references (`leftMargin` etc.) and paragraph/line-relative vertical alignment
 have no parse-time box and don't fold; `inside`/`outside` approximate as odd-page
-left/right; later sections reuse section 1's page box. A fold of zero is common — full-page
+left/right; later sections reuse section 1's page box. A `column`-relative alignment folds
+within one column's width (`PageSettings.ColumnWidth`, section 1's columns), since the layout
+places a column-relative offset from its anchor's column (below). A fold of zero is common — full-page
 centred backgrounds have extent == reference box, which is why only 4 of the corpus's 9
 align-carrying scenarios moved when this landed (−0.10..−0.11/backend on the three
 board-menu scenarios, zero regressions).
@@ -173,6 +175,23 @@ Word-probed (`docs/word-features.md`, Percentage-Sized Drawings). The fields
 them against its own page box and arrives at the same size. Before 2026-10-11 the engine read
 the extent alone: a Letter-size sidebar group declared 100% of the page's height stopped 50pt
 short of an A4 page's foot (cover-letters/09, resumes/04).
+
+## Anchor resolution (horizontal, body floats)
+
+`Fragmenter.FloatX`: `page` → the page's left edge, `margin` → the content's left, and
+`column` or `character` → the left of the column the anchor paragraph's FIRST line is set in
+(a character anchor approximated by its column). A `wp14:pctPosHOffset` is a fraction of the
+same box's width: the page, the content area or the column. With one column the column is the
+content area, so only multi-column sections see the difference. Before this rule a float
+anchored in a second column was placed from the page margin, inside the first column.
+
+The column is recorded per paragraph (`paragraphColumns`, beside `paragraphPreSpacingTops`), so
+a float whose drawing follows an anchor paragraph that has run on into the next column still
+takes the column the paragraph started in, and a float deferred to its anchor takes the column
+that paragraph's first line moved to. One case is not modelled: a WRAPPING float of a paragraph
+still ahead is placed before its anchor, so that its exclusion exists when the paragraph
+resolves its band, and takes the flow's current column — an anchor that then breaks to the next
+column leaves the float, and its exclusion, in the column before. Its Y has the same limit.
 
 ## Anchor resolution (vertical, shapes)
 
