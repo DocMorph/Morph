@@ -1,5 +1,3 @@
-using System.IO.Compression;
-
 /// <summary>
 /// Documents hundreds of pages long, for timing what an edit costs. The corpus's longest is eighteen
 /// pages, and an edit lays the whole document out again, so what that costs shows only where there is

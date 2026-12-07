@@ -56,17 +56,11 @@ public partial class SnapshotTests
 
         await page.WaitForSelectorAsync(
             ".review-empty",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.WaitForFunctionAsync(
             "() => { const drawn = document.querySelector('.viewer-page[data-current][data-rendered-dpi] .viewer-sheet > :first-child'); return drawn && drawn !== window.drawnBefore; }",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.WaitForSelectorAsync(".viewer-page[data-current] .text-layer[data-text-state=ready]");
         await Assert.That(await LayerTextAsync(page)).IsEqualTo("Hello inserted world");
         await Assert.That(await page.Locator(".viewer-badge").CountAsync()).IsEqualTo(0);
@@ -79,10 +73,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelectorAll('.review-change').length === 2",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.WaitForSelectorAsync(".viewer-page[data-current] .text-layer[data-text-state=ready]");
         await Assert.That(await LayerTextAsync(page)).IsEqualTo("Hello inserted world removed.");
     }
@@ -106,10 +97,7 @@ public partial class SnapshotTests
 
         await page.WaitForSelectorAsync(
             ".review-comment.review-active",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.WaitForSelectorAsync(".viewer-page[data-current] .text-layer[data-text-state=ready]");
         await Assert.That(await page.InnerTextAsync(".review-comment .review-name")).IsEqualTo("Ann Lee");
         await Assert.That(await page.InnerTextAsync(".review-comment .review-quote")).IsEqualTo("lo ins");
@@ -139,10 +127,7 @@ public partial class SnapshotTests
         await page.ClickAsync(".review-new .review-button-primary");
         await page.WaitForSelectorAsync(
             ".review-comment.review-active",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         var comment = DocumentReview.Read(await DownloadAsync(page)).Comments.Single();
         await Assert.That((comment.Date!.Value - posted).Duration()).IsLessThan(TimeSpan.FromMinutes(2));
@@ -168,18 +153,12 @@ public partial class SnapshotTests
     static async Task<IPage> OpenReviewAsync(byte[] docx, string? timeZone = null)
     {
         var page = await browser!.NewPageAsync(
-            new()
-            {
-                TimezoneId = timeZone
-            });
+            timezoneId: timeZone);
         await page.GotoAsync($"http://localhost:{port}/view");
         await page.WaitForSelectorAsync(
             ".viewer-open input[type=file]",
-            new()
-            {
-                State = WaitForSelectorState.Attached,
-                Timeout = 120000
-            });
+            state: WaitForSelectorState.Attached,
+            timeout: 120000);
         await page.SetInputFilesAsync(
             ".viewer-open input[type=file]",
             new FilePayload
@@ -190,10 +169,7 @@ public partial class SnapshotTests
             });
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = 120000
-            });
+            timeout: 120000);
         await page.ClickAsync(".viewer-review-toggle");
         await page.WaitForSelectorAsync(".viewer-review");
         return page;
@@ -203,10 +179,7 @@ public partial class SnapshotTests
     {
         var download = await page.RunAndWaitForDownloadAsync(
             () => page.ClickAsync("button[aria-label='Save a copy']"),
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
         return await File.ReadAllBytesAsync(await download.PathAsync());
     }
 
@@ -220,10 +193,7 @@ public partial class SnapshotTests
             await page.WaitForFunctionAsync(
                 $"name => ({read})(name).length > 0",
                 name,
-                new()
-                {
-                    Timeout = 30000
-                });
+                timeout: 30000);
         }
 
         return await page.EvaluateAsync<string>(read, name);
@@ -309,9 +279,6 @@ public partial class SnapshotTests
         await page.Mouse.ClickAsync(
             (float) box[0],
             (float) box[1],
-            new()
-            {
-                Button = button
-            });
+            button: button);
     }
 }

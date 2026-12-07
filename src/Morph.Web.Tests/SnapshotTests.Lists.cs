@@ -81,13 +81,10 @@ public partial class SnapshotTests
         await page.ClickAsync(".editor-tool:has-text('Format Painter')");
         await page.WaitForSelectorAsync(".viewer[data-painting=on]");
         await SelectOnPagesAsync(page, "and", "last");
-        await page.Locator(".viewer-page[data-page-number='1'] .text-layer").ClickAsync(new()
+        await page.Locator(".viewer-page[data-page-number='1'] .text-layer").ClickAsync(position: new()
         {
-            Position = new()
-            {
-                X = 5,
-                Y = 5
-            }
+            X = 5,
+            Y = 5
         });
         await WaitForBodyAsync(page, _ => _.Split("<w:b />").Length == 3);
 

@@ -131,10 +131,7 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForSelectorAsync(
             ".editor-group[data-open]",
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
         await Assert.That(await page.Locator(editor).CountAsync()).IsEqualTo(1);
 
         await page.ClickAsync($"{styles} > .editor-fold");

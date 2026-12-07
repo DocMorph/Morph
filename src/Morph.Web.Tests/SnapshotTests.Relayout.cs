@@ -32,16 +32,10 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => !document.querySelector('.viewer-page[data-page-number=\"1\"] .text-layer')?.textContent.includes('Gone line')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         await ChooseTabAsync(page, "Home");
         await page.ClickAsync(".editor-style-button");
@@ -65,10 +59,7 @@ public partial class SnapshotTests
         await ClickInAsync(page, "paragraph here");
         await Assert.That(await page.Locator(".viewer-picture-frame").CountAsync()).IsEqualTo(0);
         await page.Keyboard.PressAsync("Escape");
-        await page.WaitForSelectorAsync(editor, new()
-        {
-            State = WaitForSelectorState.Detached
-        });
+        await page.WaitForSelectorAsync(editor, state: WaitForSelectorState.Detached);
 
         var box = await page.EvaluateAsync<double[]>(
             """
@@ -94,35 +85,23 @@ public partial class SnapshotTests
             P("", R("cat two.")) +
             P("", R("cat three."))));
 
-        await page.Locator(".viewer-pages").ClickAsync(new()
+        await page.Locator(".viewer-pages").ClickAsync(position: new()
         {
-            Position = new()
-            {
-                X = 5,
-                Y = 5
-            }
+            X = 5,
+            Y = 5
         });
         await page.Keyboard.PressAsync("Control+h");
         await page.FillAsync(".viewer-findbar input[type=search]", "cat");
-        await page.WaitForSelectorAsync(".viewer-find-status:has-text('1 of 3')", new()
-        {
-            Timeout = 30000
-        });
+        await page.WaitForSelectorAsync(".viewer-find-status:has-text('1 of 3')", timeout: 30000);
         await page.FillAsync(".viewer-replace input", "dog");
         await page.ClickAsync("[aria-label='Next match']");
         await page.WaitForSelectorAsync(".viewer-find-status:has-text('2 of 3')");
 
         await ClickBeforeAsync(page, "one.");
-        await page.WaitForSelectorAsync(editor, new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync(editor, timeout: 60000);
         await page.Keyboard.TypeAsync("big ");
         await page.ClickAsync(".viewer-replace .viewer-text-button:text-is('Replace')");
-        await page.WaitForSelectorAsync(".viewer-find-status:has-text('of 2')", new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync(".viewer-find-status:has-text('of 2')", timeout: 60000);
 
         var saved = Read(await SaveAsync(page)).Select(_ => string.Concat(_.Split('[', ']'))).ToList();
         await Assert.That(string.Join(" / ", saved)).IsEqualTo("cat big one. / dog two. / cat three.");

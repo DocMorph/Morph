@@ -24,10 +24,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'paragraph '",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await WaitForTextsAsync(page, ["First here.", "Second bold one.", "Third paragraph and last."]);
 
         // Undo says what it would take back, as Word's does (WordProbe U-02g).
@@ -45,20 +42,14 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'paragraph '",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         await page.Keyboard.PressAsync("Control+z");
 
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'paragraph'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await WaitForTextsAsync(page, ["First paragraph here.", "Second bold one.", "Third and last."]);
     }
 
@@ -153,13 +144,10 @@ public partial class SnapshotTests
         await page.Keyboard.DownAsync("Shift");
         await page.Mouse.MoveAsync(x, y);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(x + (float) (60 * scale), y + (float) (10 * scale), new()
-        {
-            Steps = 8
-        });
+        await page.Mouse.MoveAsync(x + (float) (60 * scale), y + (float) (10 * scale), steps: 8);
         await page.Mouse.UpAsync();
         await page.Keyboard.UpAsync("Shift");
-        await WaitForBodyAsync(page, _ => PictureOffsets(_) is [(var right, var down)] && Math.Abs(right - 60) < 1 && Math.Abs(down) < 0.1);
+        await WaitForBodyAsync(page, _ => PictureOffsets(_) is [var (right, down)] && Math.Abs(right - 60) < 1 && Math.Abs(down) < 0.1);
 
         // Ctrl: a copy 40pt further down, the picture where it was.
         x += (float) (60 * scale);
@@ -167,14 +155,11 @@ public partial class SnapshotTests
         await page.WaitForSelectorAsync(".viewer-picture-frame");
         await page.Mouse.MoveAsync(x, y);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(x, y + (float) (40 * scale), new()
-        {
-            Steps = 8
-        });
+        await page.Mouse.MoveAsync(x, y + (float) (40 * scale), steps: 8);
         await page.Keyboard.DownAsync("Control");
         await page.Mouse.UpAsync();
         await page.Keyboard.UpAsync("Control");
-        await WaitForBodyAsync(page, _ => PictureOffsets(_) is [(var copyRight, var copyDown), (var right, var down)] &&
+        await WaitForBodyAsync(page, _ => PictureOffsets(_) is [var (copyRight, copyDown), var (right, down)] &&
                                           Math.Abs(copyRight - 60) < 1 && Math.Abs(copyDown - 40) < 1 &&
                                           Math.Abs(right - 60) < 1 && Math.Abs(down) < 0.1);
     }
@@ -191,10 +176,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'Dropped '",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await WaitForTextsAsync(page, ["First paragraph here.", "Second bold one.", "Third Dropped and last."]);
     }
 
@@ -548,14 +530,8 @@ public partial class SnapshotTests
         await Assert.That(points.Length).IsEqualTo(4);
         await page.Mouse.MoveAsync((float) points[0], (float) points[1]);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync((float) points[0] + 8, (float) points[1], new()
-        {
-            Steps = 4
-        });
-        await page.Mouse.MoveAsync((float) points[2], (float) points[3], new()
-        {
-            Steps = 20
-        });
+        await page.Mouse.MoveAsync((float) points[0] + 8, (float) points[1], steps: 4);
+        await page.Mouse.MoveAsync((float) points[2], (float) points[3], steps: 20);
         if (copy)
         {
             await page.Keyboard.DownAsync("Control");

@@ -258,11 +258,8 @@ public partial class SnapshotTests
             await page.GotoAsync(string.IsNullOrEmpty(pagesMode) ? $"http://localhost:{port}/edit" : $"http://localhost:{port}/edit?pages={pagesMode}");
             await page.WaitForSelectorAsync(
                 ".viewer-open input[type=file]",
-                new()
-                {
-                    State = WaitForSelectorState.Attached,
-                    Timeout = 120000
-                });
+                state: WaitForSelectorState.Attached,
+                timeout: 120000);
             await QuietAsync(page);
 
             var opening = await NowAsync(page);
@@ -279,10 +276,7 @@ public partial class SnapshotTests
             // opened, or a page could not be painted.
             await page.WaitForSelectorAsync(
                 ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready], .error, .viewer-page-message",
-                new()
-                {
-                    Timeout = 600000
-                });
+                timeout: 600000);
             var opened = watch.Elapsed.TotalMilliseconds;
             var shown = await NowAsync(page);
             if (await page.QuerySelectorAsync(".error, .viewer-page-message") is { } error)
@@ -364,10 +358,7 @@ public partial class SnapshotTests
         await page.Mouse.ClickAsync(point[0], point[1]);
         var first = await page.WaitForSelectorAsync(
             editor,
-            new()
-            {
-                Timeout = slowStep
-            });
+            timeout: slowStep);
         var openParagraph = watch.Elapsed.TotalMilliseconds;
         var session = await first!.GetAttributeAsync("data-edit-session");
         await page.Keyboard.PressAsync("Control+End");
@@ -385,10 +376,7 @@ public partial class SnapshotTests
         await page.Mouse.ClickAsync(point[0], point[1]);
         await page.WaitForSelectorAsync(
             $".edit-box[contenteditable=true]:not([data-edit-session='{session}'])",
-            new()
-            {
-                Timeout = slowStep
-            });
+            timeout: slowStep);
         var nextParagraph = watch.Elapsed.TotalMilliseconds;
         var nextParagraphInPage = await StepAsync(page, "next");
 
@@ -435,17 +423,11 @@ public partial class SnapshotTests
         var from = await page.EvaluateAsync<int>("() => morphBenchmark.keys.length");
         await page.Keyboard.TypeAsync(
             text,
-            new()
-            {
-                Delay = 30
-            });
+            delay: 30);
         await page.WaitForFunctionAsync(
             "count => morphBenchmark.keys.length >= count",
             from + text.Length,
-            new()
-            {
-                Timeout = slowStep
-            });
+            timeout: slowStep);
         return await ReadAsync<List<KeyTiming>>(page, $"morphBenchmark.keys.slice({from})");
     }
 
@@ -505,10 +487,7 @@ public partial class SnapshotTests
             }
             """,
             text,
-            new()
-            {
-                Timeout = slowStep
-            });
+            timeout: slowStep);
         var point = await found.JsonValueAsync<JsonElement>();
         if (point.ValueKind != JsonValueKind.Array)
         {

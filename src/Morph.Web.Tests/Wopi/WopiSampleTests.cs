@@ -233,10 +233,7 @@ public class WopiSampleTests
         var frame = (await element!.ContentFrameAsync())!;
         await frame.WaitForSelectorAsync(
             ".viewer-page[data-page-number='1'][data-rendered-dpi] .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = 90000
-            });
+            timeout: 90000);
         return frame;
     }
 
@@ -247,16 +244,10 @@ public class WopiSampleTests
         var frame = await OpenAsync(page);
         await Assert.That(await frame.InnerTextAsync(".wopi-crumbs")).Contains("Report.docx");
 
-        await frame.Locator(".text-layer span", new()
-        {
-            HasTextString = "MINUTES"
-        }).First.ClickAsync();
+        await frame.Locator(".text-layer span", hasTextString: "MINUTES").First.ClickAsync();
         await frame.WaitForSelectorAsync(
             ".edit-box[contenteditable=true]",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.Keyboard.PressAsync("End");
         await page.Keyboard.TypeAsync(" over WOPI");
         await page.Keyboard.PressAsync("Control+s");
@@ -267,43 +258,28 @@ public class WopiSampleTests
         await UntilSavedAsync(path, "over WOPI");
         await frame.WaitForSelectorAsync(
             ".wopi-status:text-is('Saved')",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await Assert.That(await frame.InnerTextAsync(".editor-name")).DoesNotContain("edited");
 
         // Typed into again, the bar stops saying "Saved" at the first key, though what is typed reaches
         // the file only when the paragraph is handed in (MorphWopi.ShownStatus) — within 1.5s, before the
         // hand-in a coauthoring page makes after 2s idle could clear it for another reason.
         await page.Keyboard.PressAsync("Escape");
-        await frame.Locator(".text-layer span", new()
-        {
-            HasTextString = "MINUTES"
-        }).First.ClickAsync();
+        await frame.Locator(".text-layer span", hasTextString: "MINUTES").First.ClickAsync();
         await frame.WaitForSelectorAsync(
             ".edit-box[contenteditable=true]",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.Keyboard.PressAsync("End");
         await page.Keyboard.TypeAsync(" again");
         await frame.WaitForFunctionAsync(
             "() => document.querySelector('.wopi-status')?.textContent !== 'Saved'",
             null,
-            new()
-            {
-                Timeout = 1500
-            });
+            timeout: 1500);
         await page.Keyboard.PressAsync("Control+s");
         await UntilSavedAsync(path, "again");
         await frame.WaitForSelectorAsync(
             ".wopi-status:text-is('Saved')",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         // Close goes back to the host, and the file is unlocked: it opens to edit again.
         await CloseAsync(page, frame);
@@ -338,10 +314,7 @@ public class WopiSampleTests
     }
 
     static Task OpenParagraphAsync(IFrame frame, string text) =>
-        frame.Locator(".text-layer span", new()
-        {
-            HasTextString = text
-        }).First.ClickAsync();
+        frame.Locator(".text-layer span", hasTextString: text).First.ClickAsync();
 
     // Waits until the text of the pages' text layers, which are built again after each layout, says so: the
     // whole of it, since what is typed into a line may be drawn in more than one span.
@@ -369,10 +342,7 @@ public class WopiSampleTests
         {
             await frame.WaitForSelectorAsync(
                 selector,
-                new()
-                {
-                    Timeout = 60000
-                });
+                timeout: 60000);
         }
         catch (TimeoutException exception)
         {

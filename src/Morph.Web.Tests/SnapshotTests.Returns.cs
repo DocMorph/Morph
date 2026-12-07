@@ -23,10 +23,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             $"() => !document.querySelector('.editor-dialog') && Number(document.querySelector('{editor}')?.dataset.editSession) > Number('{session}') && document.activeElement?.matches('{editor}')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.Keyboard.TypeAsync("!");
         await HandInAsync(page);
 
@@ -50,10 +47,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.viewer-find-status')?.textContent.includes('1 of 1')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForFunctionAsync("() => getSelection().toString() === 'paragraph'");
         await page.Keyboard.TypeAsync("line");
@@ -107,10 +101,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.startsWith('First paragraph here.Z')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await HandInAsync(page);
 
         var paragraphs = Read(await SaveAsync(page));
@@ -194,10 +185,7 @@ public partial class SnapshotTests
     public async Task Return_ACopyPastedBack_KeepsItsLook()
     {
         await using var context = await browser!.NewContextAsync(
-            new()
-            {
-                Permissions = ["clipboard-read", "clipboard-write"]
-            });
+            permissions: ["clipboard-read", "clipboard-write"]);
         var page = await context.NewPageAsync();
         await page.GotoAsync($"http://localhost:{port}/edit");
         await LoadIntoAsync(page, Build(P("", R("big", "<w:sz w:val=\"40\"/>"), R(" small")) + P("", R("Target"))), "edit.docx");
@@ -256,10 +244,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.includes('Xand last.')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await HandInAsync(page);
 
         var saved = await SaveAsync(page);
@@ -280,10 +265,7 @@ public partial class SnapshotTests
         await first.ReloadAsync();
         await first.WaitForSelectorAsync(
             ".editor-recover",
-            new()
-            {
-                Timeout = 120000
-            });
+            timeout: 120000);
         await Assert.That(await first.InnerTextAsync(".editor-recover-text")).StartsWith("first.docx was edited on");
     }
 

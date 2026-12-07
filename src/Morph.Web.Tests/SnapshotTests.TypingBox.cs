@@ -29,30 +29,21 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("F8");
         await Assert.That(await SelectedAsync(page)).IsEqualTo("quick ");
         await page.Keyboard.PressAsync("Delete");
-        await page.WaitForSelectorAsync(extendShown, new()
-        {
-            State = WaitForSelectorState.Hidden
-        });
+        await page.WaitForSelectorAsync(extendShown, state: WaitForSelectorState.Hidden);
         await page.Keyboard.TypeAsync("x");
         await Assert.That(await page.InnerTextAsync(editor)).IsEqualTo("One two. The xfox jumps. Last one.");
 
         await page.Keyboard.PressAsync("F8");
         await page.WaitForSelectorAsync(extendShown);
-        await page.Locator($"{editor} .edit-p").ClickAsync(new()
+        await page.Locator($"{editor} .edit-p").ClickAsync(position: new()
         {
-            Position = new()
-            {
-                X = 2,
-                Y = 5
-            }
+            X = 2,
+            Y = 5
         });
         await Assert.That(await SelectedAsync(page)).IsEqualTo("One two. The x");
         await page.WaitForSelectorAsync(extendShown);
         await page.Keyboard.PressAsync("Escape");
-        await page.WaitForSelectorAsync(extendShown, new()
-        {
-            State = WaitForSelectorState.Hidden
-        });
+        await page.WaitForSelectorAsync(extendShown, state: WaitForSelectorState.Hidden);
         await Assert.That(await SelectedAsync(page)).IsEqualTo("One two. The x");
         await Assert.That(await page.InnerTextAsync(editor)).IsEqualTo("One two. The xfox jumps. Last one.");
     }
@@ -310,14 +301,10 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("End");
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.TypeAsync("New block");
-        await page.Locator($"{editor} .edit-p").First.ClickAsync(new()
+        await page.Locator($"{editor} .edit-p").First.ClickAsync(clickCount: 3, position: new()
         {
-            ClickCount = 3,
-            Position = new()
-            {
-                X = 10,
-                Y = 5
-            }
+            X = 10,
+            Y = 5
         });
 
         await Assert.That(await SelectedAsync(page)).IsEqualTo("Third and last.");

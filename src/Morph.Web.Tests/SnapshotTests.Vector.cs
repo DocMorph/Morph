@@ -27,10 +27,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-thumb')].every(_ => _.querySelector('svg.viewer-thumb-vector text'))",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 
     // The browser's own find has to find a page's words in the text layer only. A page's SVG and its
@@ -45,10 +42,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-thumb')].every(_ => _.querySelector('svg.viewer-thumb-vector'))",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         var held = await page.EvaluateAsync<bool[]>(
             """
             () => [...document.querySelectorAll('svg.viewer-vector, svg.viewer-thumb-vector')]
@@ -70,10 +64,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => window.printed",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         using var printed = JsonDocument.Parse(await page.EvaluateAsync<string>("() => window.printed"));
         var vectors = printed.RootElement.GetProperty("vectors").EnumerateArray().Select(_ => _.GetString()).ToList();
@@ -84,10 +75,7 @@ public partial class SnapshotTests
 
         await page.WaitForSelectorAsync(
             ".print-container",
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
     }
 
     // A long document read to its end keeps no more drawn pages than painted ones: the far pages go back
@@ -108,10 +96,7 @@ public partial class SnapshotTests
             await page.EvaluateAsync($"() => document.querySelector('.viewer-page[data-page-number=\"{number}\"]').scrollIntoView({{ block: 'center' }})");
             await page.WaitForSelectorAsync(
                 $".viewer-page[data-page-number=\"{number}\"] svg.viewer-vector",
-                new()
-                {
-                    Timeout = 60000
-                });
+                timeout: 60000);
         }
 
         await Assert.That(await page.Locator("svg.viewer-vector").CountAsync()).IsLessThanOrEqualTo(24);
@@ -120,9 +105,6 @@ public partial class SnapshotTests
         await page.EvaluateAsync("() => document.querySelector('.viewer-page[data-page-number=\"1\"]').scrollIntoView()");
         await page.WaitForSelectorAsync(
             ".viewer-page[data-page-number=\"1\"] svg.viewer-vector",
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 }

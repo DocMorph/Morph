@@ -58,10 +58,7 @@ public partial class SnapshotTests
 
         await page.WaitForSelectorAsync(
             ".edit-box",
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
         await WaitForBodyAsync(page, _ => _.Contains("short"));
         await Assert.That(string.Concat(Read(await SaveAsync(page))[0].Split('[', ']'))).IsEqualTo("First short paragraph here.");
 
@@ -93,10 +90,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Third Fourth, and last.'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.Keyboard.TypeAsync("and ");
         await HandInAsync(page);
 
@@ -264,10 +258,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             $"() => document.querySelector('{editor}')?.dataset.editSession !== '{session}' && getSelection().toString() === 'paragraph'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         // The word is still selected, so typing replaces it.
         await page.Keyboard.TypeAsync("text");
@@ -322,19 +313,13 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Second bold one.'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         await page.Keyboard.PressAsync("ArrowUp");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'First paragraph here.'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 
     [Test]
@@ -363,10 +348,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Third and last. Really'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.Keyboard.TypeAsync("!");
         await HandInAsync(page);
 
@@ -391,10 +373,7 @@ public partial class SnapshotTests
         await Assert.That(await LayerTextAsync(page)).DoesNotContain("¶");
 
         await page.ClickAsync("[aria-label='Show/Hide formatting marks']");
-        await page.WaitForSelectorAsync(".text-mark", new()
-        {
-            State = WaitForSelectorState.Detached
-        });
+        await page.WaitForSelectorAsync(".text-mark", state: WaitForSelectorState.Detached);
     }
 
     // The ribbon's Clipboard group, in a browser that lets the page at the clipboard: Copy takes what is
@@ -403,10 +382,7 @@ public partial class SnapshotTests
     public async Task Edit_CopyAndPaste_FromTheRibbon()
     {
         await using var context = await browser!.NewContextAsync(
-            new()
-            {
-                Permissions = ["clipboard-read", "clipboard-write"]
-            });
+            permissions: ["clipboard-read", "clipboard-write"]);
         var page = await context.NewPageAsync();
         await page.GotoAsync($"http://localhost:{port}/edit");
         await LoadIntoAsync(page, Paragraphs, "edit.docx");
@@ -422,10 +398,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box')?.innerText.includes('Third and last. Third and last.')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await HandInAsync(page);
 
         await Assert.That(string.Concat(Read(await SaveAsync(page))[2].Split('[', ']'))).StartsWith("Third and last. Third and last.");
@@ -438,24 +411,15 @@ public partial class SnapshotTests
 
         await ClickInAsync(page, "and last");
         await page.ClickAsync("[aria-label=Numbering]");
-        await page.WaitForSelectorAsync("[aria-label=Numbering][aria-pressed=true]", new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync("[aria-label=Numbering][aria-pressed=true]", timeout: 60000);
         await ClickBeforeAsync(page, "Second");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Second bold one.'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await ChooseTabAsync(page, "Insert");
         await page.ClickAsync(".editor-tool:has-text('Page break')");
-        await page.WaitForSelectorAsync(".viewer-page[data-page-number='2']", new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync(".viewer-page[data-page-number='2']", timeout: 60000);
 
         var saved = Read(await SaveAsync(page));
         await Assert.That(string.Join(" / ", saved))
@@ -472,14 +436,8 @@ public partial class SnapshotTests
         await ChooseTabAsync(page, "Insert");
         await page.ClickAsync(".editor-tool:has-text('Table')");
         await page.ClickAsync(".editor-grid-cell[aria-label='2 by 2']");
-        await page.WaitForSelectorAsync(".editor-tab:text-is('Table')", new()
-        {
-            Timeout = 60000
-        });
-        await page.WaitForSelectorAsync(editor, new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync(".editor-tab:text-is('Table')", timeout: 60000);
+        await page.WaitForSelectorAsync(editor, timeout: 60000);
         await page.Keyboard.TypeAsync("Cell one");
         await HandInAsync(page);
 
@@ -492,26 +450,17 @@ public partial class SnapshotTests
     {
         var page = await OpenEditAsync(Paragraphs);
 
-        await page.Locator(".viewer-pages").ClickAsync(new()
+        await page.Locator(".viewer-pages").ClickAsync(position: new()
         {
-            Position = new()
-            {
-                X = 5,
-                Y = 5
-            }
+            X = 5,
+            Y = 5
         });
         await page.Keyboard.PressAsync("Control+h");
         await page.FillAsync(".viewer-findbar input[type=search]", "and");
-        await page.WaitForSelectorAsync(".viewer-find-status:has-text('1 of 1')", new()
-        {
-            Timeout = 30000
-        });
+        await page.WaitForSelectorAsync(".viewer-find-status:has-text('1 of 1')", timeout: 30000);
         await page.FillAsync(".viewer-replace input", "or");
         await page.ClickAsync(".viewer-text-button:has-text('Replace all')");
-        await page.WaitForSelectorAsync(".viewer-replace:has-text('Replaced 1')", new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync(".viewer-replace:has-text('Replaced 1')", timeout: 60000);
 
         await Assert.That(Read(await SaveAsync(page))[2]).IsEqualTo("[Third or last.]");
     }
@@ -522,14 +471,8 @@ public partial class SnapshotTests
     {
         var page = await browser!.NewPageAsync();
         await page.GotoAsync($"http://localhost:{port}/edit");
-        await page.ClickAsync(".editor-start-new", new()
-        {
-            Timeout = 120000
-        });
-        await page.WaitForSelectorAsync(editor, new()
-        {
-            Timeout = 120000
-        });
+        await page.ClickAsync(".editor-start-new", timeout: 120000);
+        await page.WaitForSelectorAsync(editor, timeout: 120000);
         await page.Keyboard.TypeAsync("A fresh start");
         await HandInAsync(page);
 
@@ -549,10 +492,7 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Enter");
         await page.Keyboard.TypeAsync("A new one");
         await page.ClickAsync("[aria-label=Bullets]");
-        await page.WaitForSelectorAsync("[aria-label=Bullets][aria-pressed=true]", new()
-        {
-            Timeout = 60000
-        });
+        await page.WaitForSelectorAsync("[aria-label=Bullets][aria-pressed=true]", timeout: 60000);
         await page.Keyboard.TypeAsync(".");
         await HandInAsync(page);
 
@@ -579,10 +519,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true] .edit-atom') !== null",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await HandInAsync(page);
 
         var saved = await SaveAsync(page);
@@ -604,10 +541,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-page .text-layer, .viewer-page [class*=layer]')].some(_ => _.textContent.includes('Quarterly report'))",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         await ClickInAsync(page, "Quarterly report");
         await page.Keyboard.PressAsync("End");
@@ -642,10 +576,7 @@ public partial class SnapshotTests
         var handle = (await page.Locator(".edit-handle-se").BoundingBoxAsync())!;
         await page.Mouse.MoveAsync(handle.X + handle.Width / 2, handle.Y + handle.Height / 2);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(handle.X + handle.Width / 2 + 120, handle.Y + handle.Height / 2 + 10, new()
-        {
-            Steps = 6
-        });
+        await page.Mouse.MoveAsync(handle.X + handle.Width / 2 + 120, handle.Y + handle.Height / 2 + 10, steps: 6);
         await ReopenedAsync(page, () => page.Mouse.UpAsync());
         await HandInAsync(page);
 
@@ -785,20 +716,14 @@ public partial class SnapshotTests
             }
             """,
             null,
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
 
         await page.ReloadAsync();
         await Assert.That(asked).IsEquivalentTo(["beforeunload"]);
 
         await page.WaitForSelectorAsync(
             ".editor-recover",
-            new()
-            {
-                Timeout = 120000
-            });
+            timeout: 120000);
         await Assert.That(await page.InnerTextAsync(".editor-recover-text")).StartsWith("edit.docx was edited on");
         await page.ClickAsync(".editor-recover .editor-button:text-is('Recover')");
         await page.WaitForSelectorAsync(".viewer[data-edit=on]");
@@ -876,10 +801,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             $"() => Number(document.querySelector('{editor}')?.dataset.editSession) > Number('{session}') && document.activeElement?.matches('{editor}')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 
     // What the editor looks like with a document open: the ribbon, the page, the status bar — on a
@@ -1003,10 +925,7 @@ public partial class SnapshotTests
     {
         var download = await page.RunAndWaitForDownloadAsync(
             () => page.ClickAsync("button[aria-label='Save a copy']"),
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
         return await File.ReadAllBytesAsync(await download.PathAsync());
     }
 
@@ -1023,11 +942,8 @@ public partial class SnapshotTests
     {
         await page.WaitForSelectorAsync(
             ".viewer-open input[type=file]",
-            new()
-            {
-                State = WaitForSelectorState.Attached,
-                Timeout = 120000
-            });
+            state: WaitForSelectorState.Attached,
+            timeout: 120000);
         await page.SetInputFilesAsync(
             ".viewer-open input[type=file]",
             new FilePayload
@@ -1038,10 +954,7 @@ public partial class SnapshotTests
             });
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = 120000
-            });
+            timeout: 120000);
     }
 
     // Clicks the first character of some text of the first page, and waits for the editor that
@@ -1056,20 +969,14 @@ public partial class SnapshotTests
         {
             await page.WaitForSelectorAsync(
                 editor,
-                new()
-                {
-                    Timeout = 60000
-                });
+                timeout: 60000);
             return;
         }
 
         await page.WaitForFunctionAsync(
             "text => document.querySelector('.edit-box[contenteditable=true]')?.innerText.startsWith(text)",
             paragraph[..5],
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 
     // Clicks the left edge of the first character of some text: the caret goes before it.
@@ -1122,17 +1029,11 @@ public partial class SnapshotTests
 
         await page.WaitForSelectorAsync(
             ".edit-box",
-            new()
-            {
-                State = WaitForSelectorState.Detached,
-                Timeout = timeout
-            });
+            state: WaitForSelectorState.Detached,
+            timeout: timeout);
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = timeout
-            });
+            timeout: timeout);
     }
 
     static Task WaitForTextAsync(IPage page, string text) =>
@@ -1146,8 +1047,5 @@ public partial class SnapshotTests
             }
             """,
             text,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 }

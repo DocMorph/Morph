@@ -186,10 +186,7 @@ public partial class SnapshotTests
         await page.ClickAsync(".editor-file");
         var download = await page.RunAndWaitForDownloadAsync(
             () => page.ClickAsync($".editor-file-menu .editor-menu-item:has-text('{item}')"),
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         await Assert.That(download.SuggestedFilename).EndsWith(extension);
         var bytes = await File.ReadAllBytesAsync(await download.PathAsync());
@@ -221,10 +218,7 @@ public partial class SnapshotTests
         await page.ClickAsync(".editor-file-menu .editor-menu-item:has-text('New blank document')");
         await page.WaitForSelectorAsync("#editor-discard-title");
         await page.ClickAsync(".editor-dialog .editor-button:text-is('Cancel')");
-        await page.WaitForSelectorAsync("#editor-discard-title", new()
-        {
-            State = WaitForSelectorState.Detached
-        });
+        await page.WaitForSelectorAsync("#editor-discard-title", state: WaitForSelectorState.Detached);
         await Assert.That(await LayerTextAsync(page)).Contains("Third and last.!");
 
         await page.ClickAsync(".editor-file");
@@ -233,10 +227,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => !document.querySelector('.editor-dirty') && !document.querySelector('.viewer-page .text-layer')?.textContent.includes('Third')",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await Assert.That(Read(await SaveAsync(page)).All(_ => !_.Contains("Third"))).IsTrue();
     }
 
@@ -255,21 +246,12 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             $"async () => ({draftKept})",
             null,
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
 
         await page.ReloadAsync();
-        await page.WaitForSelectorAsync(".editor-recover", new()
-        {
-            Timeout = 120000
-        });
+        await page.WaitForSelectorAsync(".editor-recover", timeout: 120000);
         await page.ClickAsync(".editor-recover .editor-button:text-is('Discard')");
-        await page.WaitForSelectorAsync(".editor-recover", new()
-        {
-            State = WaitForSelectorState.Detached
-        });
+        await page.WaitForSelectorAsync(".editor-recover", state: WaitForSelectorState.Detached);
         await page.WaitForFunctionAsync($"async () => !({draftKept})");
 
         await page.ReloadAsync();
@@ -332,10 +314,7 @@ public partial class SnapshotTests
             await page.Keyboard.PressAsync("Escape");
         }
 
-        await page.WaitForSelectorAsync(".viewer[data-presenting]", new()
-        {
-            State = WaitForSelectorState.Detached
-        });
+        await page.WaitForSelectorAsync(".viewer[data-presenting]", state: WaitForSelectorState.Detached);
     }
 
     // Whether the editor's draft is in IndexedDB, as an expression for an async function.

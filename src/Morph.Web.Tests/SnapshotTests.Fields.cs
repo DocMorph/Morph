@@ -36,10 +36,7 @@ public partial class SnapshotTests
     public async Task Fields_DateDialog_OffersTheBrowsersDatesFirst()
     {
         var page = await browser!.NewPageAsync(
-            new()
-            {
-                Locale = "fr-FR"
-            });
+            locale: "fr-FR");
         await page.GotoAsync($"http://localhost:{port}/edit");
         await LoadIntoAsync(page, Paragraphs, "edit.docx");
         await page.WaitForSelectorAsync(".viewer[data-edit=on]");

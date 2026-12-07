@@ -15,10 +15,7 @@ public partial class SnapshotTests
         await UploadSampleAsync(page);
         await page.WaitForSelectorAsync(
             ".preview-sheet .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = 90000
-            });
+            timeout: 90000);
 
         var copied = await page.EvaluateAsync<string?>(copyLayer, ".preview-sheet .text-layer");
 
@@ -52,10 +49,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "before => Number(document.querySelector('.viewer-page[data-current]').dataset.renderedDpi) > before",
             dpi,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         await page.ClickAsync("button[aria-label='Next page']");
         await page.WaitForSelectorAsync(".viewer[data-current-page='2']");
@@ -72,10 +66,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-thumb img')].every(_ => _.naturalWidth > 0)",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await page.ClickAsync(".viewer-thumb[data-page-index='0']");
         await page.WaitForSelectorAsync(".viewer[data-current-page='1']");
     }
@@ -92,10 +83,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.viewer-find-status')?.textContent === '1 of 2'",
             null,
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
 
         var current = await page.EvaluateAsync<string?>("() => [...(CSS.highlights.get('morph-find-current') ?? [])][0]?.toString()");
         await Assert.That(current).IsEqualTo("the new Secretary");
@@ -126,10 +114,7 @@ public partial class SnapshotTests
 
         var download = await page.RunAndWaitForDownloadAsync(
             () => page.ClickAsync("button[aria-label='Save a copy']"),
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
 
         await Assert.That(download.SuggestedFilename).IsEqualTo("sample.docx");
         var saved = await File.ReadAllBytesAsync(await download.PathAsync());
@@ -149,10 +134,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => window.printed",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 
         using var printed = JsonDocument.Parse(await page.EvaluateAsync<string>("() => window.printed"));
         var widths = printed.RootElement.GetProperty("widths").EnumerateArray().Select(_ => _.GetInt32()).ToList();
@@ -162,10 +144,7 @@ public partial class SnapshotTests
 
         await page.WaitForSelectorAsync(
             ".print-container",
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
         await Assert.That(await page.EvaluateAsync<bool>("() => document.documentElement.hasAttribute('data-morph-printing')")).IsFalse();
     }
 
@@ -210,16 +189,10 @@ public partial class SnapshotTests
         var index = ConversionService.ReadableFormats.ToList().FindIndex(_ => _.Format == source) + 1;
         await page.ClickAsync(
             $".viewer-empty .sample-btn:nth-of-type({index})",
-            new()
-            {
-                Timeout = 120000
-            });
+            timeout: 120000);
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",
-            new()
-            {
-                Timeout = 90000
-            });
+            timeout: 90000);
         return page;
     }
 

@@ -122,10 +122,7 @@ public partial class SnapshotTests
         await DragAsync(page, ".viewer-page[data-page-number=\"1\"] .text-layer", start, start + paragraph.Length, path, flick);
         await page.WaitForSelectorAsync(
             editor,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 
     // The same in the paragraph open in the editor, whose text is its own. What the last drag selected
@@ -189,33 +186,18 @@ public partial class SnapshotTests
         await page.Mouse.MoveAsync((float) points[0], (float) points[1]);
         for (var click = 1; click < clicks; click++)
         {
-            await page.Mouse.DownAsync(new()
-            {
-                ClickCount = click
-            });
-            await page.Mouse.UpAsync(new()
-            {
-                ClickCount = click
-            });
+            await page.Mouse.DownAsync(clickCount: click);
+            await page.Mouse.UpAsync(clickCount: click);
         }
 
-        await page.Mouse.DownAsync(new()
-        {
-            ClickCount = clicks
-        });
+        await page.Mouse.DownAsync(clickCount: clicks);
         for (var index = 2; index < points.Length; index += 2)
         {
             var leap = flick && index == points.Length - 2;
-            await page.Mouse.MoveAsync((float) points[index], (float) points[index + 1], new()
-            {
-                Steps = leap ? 1 : 20
-            });
+            await page.Mouse.MoveAsync((float) points[index], (float) points[index + 1], steps: leap ? 1 : 20);
         }
 
-        await page.Mouse.UpAsync(new()
-        {
-            ClickCount = clicks
-        });
+        await page.Mouse.UpAsync(clickCount: clicks);
     }
 
     // What is selected once the drag has settled: the editor opens on a drag let go on the pages.

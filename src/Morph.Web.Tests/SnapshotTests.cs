@@ -141,10 +141,7 @@ public partial class SnapshotTests
 
         var image = await page.WaitForSelectorAsync(
             renderedPreview,
-            new()
-            {
-                Timeout = 90000
-            });
+            timeout: 90000);
         var url = await image!.GetAttributeAsync("src");
 
         await Assert.That(url).StartsWith("data:image/png");
@@ -165,10 +162,7 @@ public partial class SnapshotTests
 
         var download = await page.RunAndWaitForDownloadAsync(
             () => page.ClickAsync(".convert-btn"),
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
 
         await Assert.That(download.SuggestedFilename).EndsWith(".md");
     }
@@ -189,10 +183,7 @@ public partial class SnapshotTests
 
         var download = await page.RunAndWaitForDownloadAsync(
             () => page.ClickAsync(".convert-btn"),
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
 
         await Assert.That(download.SuggestedFilename).EndsWith(".pdf");
     }
@@ -212,39 +203,27 @@ public partial class SnapshotTests
         await page.SelectOptionAsync(".convert-panel .format-select", "Markdown");
         var text = await page.WaitForSelectorAsync(
             ".result-text",
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
         // The sample document embeds images; the pane view swaps their base64 payloads for size notes.
         await Assert.That(await text!.TextContentAsync()).Contains("KB elided");
         // ...and captions that swap under the header.
         var note = await page.WaitForSelectorAsync(
             ".result-note",
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
         await Assert.That(await note!.TextContentAsync()).Contains("omitted for brevity");
 
         await page.SelectOptionAsync(".convert-panel .format-select", "Html");
         var frame = await page.WaitForSelectorAsync(
             ".result-frame",
-            new()
-            {
-                Timeout = 30000
-            });
+            timeout: 30000);
         var source = await frame!.GetAttributeAsync("src");
         await Assert.That(source).StartsWith("blob:");
 
         await page.SelectOptionAsync(".convert-panel .format-select", "Png");
         await page.WaitForSelectorAsync(
             ".result-pane",
-            new()
-            {
-                State = WaitForSelectorState.Detached,
-                Timeout = 30000
-            });
+            state: WaitForSelectorState.Detached,
+            timeout: 30000);
     }
 
     [Test]
@@ -326,12 +305,9 @@ public partial class SnapshotTests
                 var response = await route.FetchAsync();
                 var css = await response.TextAsync();
                 await route.FulfillAsync(
-                    new()
-                    {
-                        Response = response,
-                        Body = css + fontPin,
-                        ContentType = "text/css"
-                    });
+                    response: response,
+                    body: css + fontPin,
+                    contentType: "text/css");
             });
         return page;
     }
@@ -398,10 +374,7 @@ public partial class SnapshotTests
             });
         await page.WaitForSelectorAsync(
             renderedPreview,
-            new()
-            {
-                Timeout = 90000
-            });
+            timeout: 90000);
     }
 
     // The preview's pages arrive one at a time, so the first page alone does not mean it is done: the
@@ -423,10 +396,7 @@ public partial class SnapshotTests
         // a reload sometimes never let the network quiet, and the wait timed out on a settled page.
         await page.WaitForLoadStateAsync(
             LoadState.Load,
-            new()
-            {
-                Timeout = 120000
-            });
+            timeout: 120000);
         await page.WaitForFunctionAsync(
             "() => Array.from(document.images).every(_ => _.complete)");
         // The theme toggle's label is driven by MainLayout.OnInitializedAsync (an async preference
@@ -447,16 +417,10 @@ public partial class SnapshotTests
         // mobile viewport — it's still in the DOM, which is all we need to know the interop has completed.
         await page.WaitForSelectorAsync(
             ".footer-size",
-            new()
-            {
-                State = WaitForSelectorState.Attached
-            });
+            state: WaitForSelectorState.Attached);
         await page.WaitForSelectorAsync(
             ".footer-ram",
-            new()
-            {
-                State = WaitForSelectorState.Attached
-            });
+            state: WaitForSelectorState.Attached);
     }
 
     static int GetAvailablePort()

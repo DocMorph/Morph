@@ -39,10 +39,7 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForSelectorAsync(
             ".editor-dialog",
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
     }
 
     // In a table the menu offers its rows and columns, and a submenu's line runs its command.
@@ -107,20 +104,14 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForSelectorAsync(
             ".editor-menu",
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
         await Assert.That(await page.InnerTextAsync(editor)).IsEqualTo("Third and last. More");
 
         await RightClickInAsync(page, "and last");
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForSelectorAsync(
             contextMenu,
-            new()
-            {
-                State = WaitForSelectorState.Detached
-            });
+            state: WaitForSelectorState.Detached);
         await Assert.That(await page.InnerTextAsync(editor)).IsEqualTo("Third and last. More");
 
         await HandInAsync(page);
@@ -134,10 +125,7 @@ public partial class SnapshotTests
     public async Task ContextMenu_CopyAndPaste_GoThroughTheClipboard()
     {
         await using var context = await browser!.NewContextAsync(
-            new()
-            {
-                Permissions = ["clipboard-read", "clipboard-write"]
-            });
+            permissions: ["clipboard-read", "clipboard-write"]);
         var page = await context.NewPageAsync();
         await page.GotoAsync($"http://localhost:{port}/edit");
         await LoadIntoAsync(page, Paragraphs, "edit.docx");
@@ -155,10 +143,7 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Third and and.'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
         await HandInAsync(page);
         await Assert.That(Read(await SaveAsync(page))[2]).IsEqualTo("[Third and and.]");
     }

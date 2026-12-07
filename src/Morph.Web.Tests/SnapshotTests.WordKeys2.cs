@@ -77,10 +77,7 @@ public partial class SnapshotTests
         await page.Mouse.DblClickAsync((float) word[0], (float) word[1]);
         await Assert.That(await SelectedAsync(page)).IsEqualTo("quick ");
 
-        await page.Mouse.ClickAsync((float) word[0], (float) word[1], new()
-        {
-            ClickCount = 3
-        });
+        await page.Mouse.ClickAsync((float) word[0], (float) word[1], clickCount: 3);
         await Assert.That(await SelectedAsync(page)).IsEqualTo("One two. The quick fox jumps. Last one.");
 
         await page.Mouse.ClickAsync((float) word[0], (float) word[1]);
@@ -228,18 +225,12 @@ public partial class SnapshotTests
         await page.WaitForFunctionAsync(
             "() => getSelection().toString().replace(/\\s+/g, ' ').trim() === 'Cell two and more'",
             null,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
     }
 
     static Task WaitForEditorAsync(IPage page, string text) =>
         page.WaitForFunctionAsync(
             "text => document.querySelector('.edit-box[contenteditable=true]')?.innerText.startsWith(text)",
             text,
-            new()
-            {
-                Timeout = 60000
-            });
+            timeout: 60000);
 }

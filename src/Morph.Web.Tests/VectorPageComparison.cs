@@ -84,10 +84,7 @@ public class VectorPageComparison
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync();
         var page = await browser.NewPageAsync(
-            new()
-            {
-                DeviceScaleFactor = 1
-            });
+            deviceScaleFactor: 1);
         await page.RouteAsync(
             "http://morph.test/**",
             async route =>
@@ -96,20 +93,14 @@ public class VectorPageComparison
                 if (path.StartsWith("/fonts/"))
                 {
                     await route.FulfillAsync(
-                        new()
-                        {
-                            BodyBytes = await File.ReadAllBytesAsync(Path.Combine(fonts, Path.GetFileName(path))),
-                            ContentType = "font/ttf"
-                        });
+                        bodyBytes: await File.ReadAllBytesAsync(Path.Combine(fonts, Path.GetFileName(path))),
+                        contentType: "font/ttf");
                     return;
                 }
 
                 await route.FulfillAsync(
-                    new()
-                    {
-                        Body = shell,
-                        ContentType = "text/html"
-                    });
+                    body: shell,
+                    contentType: "text/html");
             });
         await page.GotoAsync("http://morph.test/");
         await page.EvaluateAsync("() => Promise.all(['normal 400', 'italic 400', 'normal 700', 'italic 700'].map(_ => document.fonts.load(`${_} 16px 'Morph Text'`)))");
@@ -175,15 +166,12 @@ public class VectorPageComparison
                     images
                 });
             var shot = await page.ScreenshotAsync(
-                new()
+                clip: new()
                 {
-                    Clip = new()
-                    {
-                        X = 0,
-                        Y = 0,
-                        Width = painted.Width,
-                        Height = painted.Height
-                    }
+                    X = 0,
+                    Y = 0,
+                    Width = painted.Width,
+                    Height = painted.Height
                 });
             using var drawn = Image.Load<Rgba32>(shot);
 

@@ -100,11 +100,8 @@ public partial class SnapshotTests
             await page.GotoAsync($"http://localhost:{port}/view");
             await page.WaitForSelectorAsync(
                 ".viewer-open input[type=file]",
-                new()
-                {
-                    State = WaitForSelectorState.Attached,
-                    Timeout = 120000
-                });
+                state: WaitForSelectorState.Attached,
+                timeout: 120000);
             await page.WaitForTimeoutAsync(1500);
             var booted = sampler.Now();
             await page.SetInputFilesAsync(
@@ -117,10 +114,7 @@ public partial class SnapshotTests
                 });
             await page.WaitForSelectorAsync(
                 ".viewer-page[data-current][data-rendered-dpi]",
-                new()
-                {
-                    Timeout = 600000
-                });
+                timeout: 600000);
             await page.WaitForTimeoutAsync(1500);
             var opened = sampler.Now();
             var count = await page.Locator(".viewer-page").CountAsync();
@@ -129,10 +123,7 @@ public partial class SnapshotTests
                 await page.EvaluateAsync($"() => document.querySelector('.viewer-page[data-page-number=\"{index}\"]').scrollIntoView({{ block: 'center' }})");
                 await page.WaitForSelectorAsync(
                     $".viewer-page[data-page-number=\"{index}\"][data-rendered-dpi]",
-                    new()
-                    {
-                        Timeout = 600000
-                    });
+                    timeout: 600000);
             }
 
             await page.WaitForTimeoutAsync(4000);

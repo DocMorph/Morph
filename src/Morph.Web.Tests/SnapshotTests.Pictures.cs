@@ -36,10 +36,7 @@ public partial class SnapshotTests
         var handle = await page.Locator(".viewer-picture-handle[data-corner='ne']").BoundingBoxAsync();
         await page.Mouse.MoveAsync(handle!.X + 5, handle.Y + 5);
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(handle.X + 5 + (float) (100 * scale), handle.Y + 5, new()
-        {
-            Steps = 5
-        });
+        await page.Mouse.MoveAsync(handle.X + 5 + (float) (100 * scale), handle.Y + 5, steps: 5);
         await page.Mouse.UpAsync();
         // Twice as wide, and as high, to within a point of the drag.
         await WaitForBodyAsync(page, _ => Extent(_) is var (width, height) &&
