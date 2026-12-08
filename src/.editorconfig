@@ -1,2 +1,0 @@
-[*.cs]
-dotnet_diagnostic.VPW001.severity = error

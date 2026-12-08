@@ -15,7 +15,7 @@ public class ParagraphOnOffTogglesTests
     [Test]
     public async Task Bare_toggles_are_on()
     {
-        var properties = Parse(new W.ParagraphProperties(new KeepNext(), new KeepLines(), new ContextualSpacing()));
+        var properties = Parse(new(new KeepNext(), new KeepLines(), new ContextualSpacing()));
 
         await Assert.That(properties.KeepNext).IsTrue();
         await Assert.That(properties.KeepLines).IsTrue();
@@ -25,7 +25,7 @@ public class ParagraphOnOffTogglesTests
     [Test]
     public async Task Toggles_with_val_0_are_off()
     {
-        var properties = Parse(new W.ParagraphProperties(
+        var properties = Parse(new(
             new KeepNext
             {
                 Val = false
@@ -48,7 +48,7 @@ public class ParagraphOnOffTogglesTests
     public async Task Val_0_turns_off_what_the_style_turns_on()
     {
         var properties = Parse(
-            new W.ParagraphProperties(
+            new(
                 new ParagraphStyleId
                 {
                     Val = "Keep"
@@ -61,7 +61,7 @@ public class ParagraphOnOffTogglesTests
                 {
                     Val = false
                 }),
-            new StyleParagraphProperties(new KeepNext(), new KeepLines()));
+            new(new KeepNext(), new KeepLines()));
 
         await Assert.That(properties.KeepNext).IsFalse();
         await Assert.That(properties.KeepLines).IsFalse();
@@ -71,13 +71,13 @@ public class ParagraphOnOffTogglesTests
     public async Task Val_0_in_a_style_turns_off_what_its_base_turns_on()
     {
         var properties = Parse(
-            new W.ParagraphProperties(
+            new(
                 new ParagraphStyleId
                 {
                     Val = "Loose"
                 }),
-            new StyleParagraphProperties(new KeepNext(), new KeepLines()),
-            new StyleParagraphProperties(
+            new(new KeepNext(), new KeepLines()),
+            new(
                 new KeepNext
                 {
                     Val = false
@@ -94,7 +94,7 @@ public class ParagraphOnOffTogglesTests
     [Test]
     public async Task Bare_suppressions_and_mirror_are_on()
     {
-        var properties = Parse(new W.ParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
+        var properties = Parse(new(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
 
         await Assert.That(properties.SuppressLineNumbers).IsTrue();
         await Assert.That(properties.SuppressAutoHyphens).IsTrue();
@@ -104,7 +104,7 @@ public class ParagraphOnOffTogglesTests
     [Test]
     public async Task Suppressions_and_mirror_with_val_0_are_off()
     {
-        var properties = Parse(new W.ParagraphProperties(
+        var properties = Parse(new(
             new SuppressLineNumbers
             {
                 Val = false
@@ -128,12 +128,12 @@ public class ParagraphOnOffTogglesTests
     public async Task Suppressions_and_mirror_come_from_the_style()
     {
         var properties = Parse(
-            new W.ParagraphProperties(
+            new(
                 new ParagraphStyleId
                 {
                     Val = "Keep"
                 }),
-            new StyleParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
+            new(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
 
         await Assert.That(properties.SuppressLineNumbers).IsTrue();
         await Assert.That(properties.SuppressAutoHyphens).IsTrue();
@@ -144,7 +144,7 @@ public class ParagraphOnOffTogglesTests
     public async Task Val_0_turns_off_the_suppressions_and_mirror_the_style_turns_on()
     {
         var properties = Parse(
-            new W.ParagraphProperties(
+            new(
                 new ParagraphStyleId
                 {
                     Val = "Keep"
@@ -161,7 +161,7 @@ public class ParagraphOnOffTogglesTests
                 {
                     Val = false
                 }),
-            new StyleParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
+            new(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()));
 
         await Assert.That(properties.SuppressLineNumbers).IsFalse();
         await Assert.That(properties.SuppressAutoHyphens).IsFalse();
@@ -172,13 +172,13 @@ public class ParagraphOnOffTogglesTests
     public async Task Val_0_in_a_style_turns_off_the_suppressions_and_mirror_of_its_base()
     {
         var properties = Parse(
-            new W.ParagraphProperties(
+            new(
                 new ParagraphStyleId
                 {
                     Val = "Loose"
                 }),
-            new StyleParagraphProperties(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()),
-            new StyleParagraphProperties(
+            new(new SuppressLineNumbers(), new SuppressAutoHyphens(), new MirrorIndents()),
+            new(
                 new SuppressLineNumbers
                 {
                     Val = false

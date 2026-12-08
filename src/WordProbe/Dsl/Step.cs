@@ -212,12 +212,12 @@ static class StepParser
 
                 var fromRange = PositionParser.ParseRange(arguments[..arrow]);
                 var toPosition = PositionParser.Parse(arguments[(arrow + 2)..]);
-                return new MouseStep(text, mouseAction, null, fromRange, toPosition, modifiers, Side.Centre, Hotspot.None);
+                return new(text, mouseAction, null, fromRange, toPosition, modifiers, Side.Centre, Hotspot.None);
             }
 
             var from = PositionParser.ParseRange(arguments[..arrow]);
             var to = PositionParser.Parse(arguments[(arrow + 1)..]);
-            return new MouseStep(text, mouseAction, null, from, to, modifiers, Side.Centre, Hotspot.None);
+            return new(text, mouseAction, null, from, to, modifiers, Side.Centre, Hotspot.None);
         }
 
         var side = Side.Centre;
@@ -257,7 +257,7 @@ static class StepParser
             }
         }
 
-        return new MouseStep(text, mouseAction, PositionParser.Parse(target), null, null, modifiers, side, hotspot);
+        return new(text, mouseAction, PositionParser.Parse(target), null, null, modifiers, side, hotspot);
     }
 
     static string Unquote(string arguments)

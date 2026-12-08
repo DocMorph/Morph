@@ -183,7 +183,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
 
         var (placed, rotation, flipHorizontal, flipVertical) = Turned(picture.ShapeProperties?.Transform2D, Placement(picture.ShapeProperties?.Transform2D, box, transform, anchorIsRoot), transform, anchorIsRoot);
 
-        return new FloatingImageElement
+        return new()
         {
             RotationDegrees = rotation,
             FlipHorizontal = flipHorizontal,
@@ -244,7 +244,7 @@ sealed class SheetDrawingParser(ThemeColors? themeColors, ThemeFonts? themeFonts
                 transform,
                 anchorIsRoot);
 
-        return new FloatingChartElement
+        return new()
         {
             Chart = chart,
             WidthPoints = placed.Width,

@@ -168,7 +168,7 @@ sealed class FormulaParser
     {
         var table = token.Sheet ?? string.Empty;
         var brackets = token.Text[table.Length..];
-        return new StructuredNode(table, StructuredSpecifier.Parse(brackets));
+        return new(table, StructuredSpecifier.Parse(brackets));
     }
 
     CallNode Call(FormulaToken token)
@@ -178,7 +178,7 @@ sealed class FormulaParser
         if (Peek() is {Kind: FormulaTokenKind.Close})
         {
             position++;
-            return new CallNode(FunctionName(token.Text), arguments);
+            return new(FunctionName(token.Text), arguments);
         }
 
         while (true)
@@ -195,7 +195,7 @@ sealed class FormulaParser
             var next = Take();
             if (next.Kind == FormulaTokenKind.Close)
             {
-                return new CallNode(FunctionName(token.Text), arguments);
+                return new(FunctionName(token.Text), arguments);
             }
 
             if (next.Kind != FormulaTokenKind.Comma)
@@ -252,7 +252,7 @@ sealed class FormulaParser
                         }
                     }
 
-                    return new ArrayNode(values);
+                    return new(values);
                 default:
                     throw new FormulaSyntaxException($"'{next.Text}' is not expected in an array.", next.Start);
             }
