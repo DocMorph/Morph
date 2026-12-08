@@ -16,9 +16,9 @@ public class MorphViewerReviewTests : BunitTestContext
         controller = SetupViewerController();
     }
 
-    static byte[] Tracked { get; } = File.ReadAllBytes(ProjectFiles.corpus.tracked_changes_docx);
+    static byte[] Tracked { get; } = ProjectFiles.corpus.tracked_changes_docx.ReadAllBytes();
 
-    static byte[] Commented { get; } = File.ReadAllBytes(ProjectFiles.corpus.comments_docx);
+    static byte[] Commented { get; } = ProjectFiles.corpus.comments_docx.ReadAllBytes();
 
     async Task<IRenderedComponent<MorphViewer>> Open(byte[] bytes, Action<ComponentParameterCollectionBuilder<MorphViewer>>? parameters = null, string name = "review.docx")
     {

@@ -11,7 +11,7 @@
 /// </summary>
 public class CanonicalWrapAgreementTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(ProjectFiles.ProjectDirectory + ".." + "Fonts");
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
     static readonly string inputsDirectory = ProjectFiles.ProjectDirectory + "Inputs" + "word";
 
     static readonly FontFileCache fonts = new(

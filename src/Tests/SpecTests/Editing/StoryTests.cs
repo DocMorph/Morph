@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Wordprocessing;
 using static EditDocuments;
 using static ReviewDocuments;
 
@@ -91,10 +92,10 @@ public class StoryTests
     }
 
     static string FirstSection(byte[] docx) =>
-        Read(docx, _ => _.MainDocumentPart!.Document!.Body!.Descendants<DocumentFormat.OpenXml.Wordprocessing.SectionProperties>().First().OuterXml);
+        Read(docx, _ => _.MainDocumentPart!.Document!.Body!.Descendants<SectionProperties>().First().OuterXml);
 
     static string LastSection(byte[] docx) =>
-        Read(docx, _ => _.MainDocumentPart!.Document!.Body!.Descendants<DocumentFormat.OpenXml.Wordprocessing.SectionProperties>().Last().OuterXml);
+        Read(docx, _ => _.MainDocumentPart!.Document!.Body!.Descendants<SectionProperties>().Last().OuterXml);
 
     [Test]
     public async Task AFooter_IsMadeAsAHeaderIs()
@@ -213,10 +214,10 @@ public class StoryTests
     {
         using var stream = new MemoryStream();
         stream.Write(docx);
-        using (var package = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(stream, true))
+        using (var package = WordprocessingDocument.Open(stream, true))
         {
-            package.MainDocumentPart!.AddNewPart<DocumentFormat.OpenXml.Packaging.DocumentSettingsPart>().Settings =
-                [with(new DocumentFormat.OpenXml.Wordprocessing.Compatibility())];
+            package.MainDocumentPart!.AddNewPart<DocumentSettingsPart>().Settings =
+                new(new Compatibility());
         }
 
         return stream.ToArray();
@@ -233,5 +234,5 @@ public class StoryTests
     static string StyleIds(byte[] docx) =>
         string.Join(
             ',',
-            Read(docx, _ => _.MainDocumentPart!.StyleDefinitionsPart?.Styles?.Elements<DocumentFormat.OpenXml.Wordprocessing.Style>().Select(style => style.StyleId!.Value).ToList() ?? []));
+            Read(docx, _ => _.MainDocumentPart!.StyleDefinitionsPart?.Styles?.Elements<Style>().Select(style => style.StyleId!.Value).ToList() ?? []));
 }

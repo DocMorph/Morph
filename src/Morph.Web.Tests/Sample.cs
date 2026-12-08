@@ -4,11 +4,11 @@ static class Sample
     // csproj. The DOCX (an agenda/minutes document) is two pages, so it exercises the multi-page PNG
     // (zip) path as well as the single-file formats; the XLSX (an invoice worksheet) is one page, which
     // covers the single-file PNG branch; the PPTX (a two-slide brochure) covers the slide path.
-    public static byte[] DocxBytes { get; } = File.ReadAllBytes(ProjectFiles.sample_docx);
+    public static byte[] DocxBytes { get; } = ProjectFiles.sample_docx.ReadAllBytes();
 
-    public static byte[] XlsxBytes { get; } = File.ReadAllBytes(ProjectFiles.sample_xlsx);
+    public static byte[] XlsxBytes { get; } = ProjectFiles.sample_xlsx.ReadAllBytes();
 
-    public static byte[] PptxBytes { get; } = File.ReadAllBytes(ProjectFiles.sample_pptx);
+    public static byte[] PptxBytes { get; } = ProjectFiles.sample_pptx.ReadAllBytes();
 
     /// <summary>The bytes of the bundled sample for a readable format.</summary>
     public static byte[] BytesFor(InputFormat format) =>

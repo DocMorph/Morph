@@ -25,7 +25,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 /// </remarks>
 public class MalformedMeasureTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(ProjectFiles.ProjectDirectory + ".." + "Fonts");
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     /// <summary>
     /// The fuzzed document, end to end. The assertion is a budget rather than an exact size: what is

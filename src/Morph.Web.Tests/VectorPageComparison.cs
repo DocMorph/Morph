@@ -72,7 +72,7 @@ public class VectorPageComparison
             File.Delete(file);
         }
 
-        var fonts = Path.Combine(AppContext.BaseDirectory, "fonts");
+        var fonts = Path.Combine(AppContext.BaseDirectory, ProjectFiles.fonts);
         var corpus = Path.GetFullPath(Path.Combine(SourceDirectory(), "..", "Tests", "Inputs", "word"));
         var scenarios = Directory.GetFiles(corpus, "input.docx", SearchOption.AllDirectories)
             .Where(_ => !_.Contains("_probe_"))

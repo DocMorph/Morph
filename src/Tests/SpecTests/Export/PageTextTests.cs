@@ -7,7 +7,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 /// </summary>
 public class PageTextTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(ProjectFiles.ProjectDirectory + ".." + "Fonts");
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static ImageExportOptions Options => new()
     {

@@ -127,10 +127,10 @@ public partial class SnapshotTests
     {
         yield return ("The app's sample", Sample.DocxBytes);
         yield return ("60 plain paragraphs", Plain(60));
-        yield return ("Business plan", File.ReadAllBytes(ProjectFiles.corpus.business_plan_docx));
-        yield return ("Table of contents", File.ReadAllBytes(ProjectFiles.corpus.table_of_contents_docx));
-        yield return ("Header and footer", File.ReadAllBytes(ProjectFiles.corpus.header_footer_docx));
-        yield return ("Tracked changes", File.ReadAllBytes(ProjectFiles.corpus.tracked_changes_docx));
+        yield return ("Business plan", ProjectFiles.corpus.business_plan_docx.ReadAllBytes());
+        yield return ("Table of contents", ProjectFiles.corpus.table_of_contents_docx.ReadAllBytes());
+        yield return ("Header and footer", ProjectFiles.corpus.header_footer_docx.ReadAllBytes());
+        yield return ("Tracked changes", ProjectFiles.corpus.tracked_changes_docx.ReadAllBytes());
     }
 
     [GeneratedRegex(@"page=(\d+)")]

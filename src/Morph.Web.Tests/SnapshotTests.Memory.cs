@@ -25,8 +25,8 @@ public partial class SnapshotTests
         (string Name, byte[] Bytes)[] documents =
         [
             ("The app's sample", Sample.DocxBytes),
-            ("One large illustration (resumes/02)", File.ReadAllBytes(ProjectFiles.corpus.resume_illustration_docx)),
-            ("30 illustrated labels (labels/13)", File.ReadAllBytes(ProjectFiles.corpus.labels_illustrated_docx))
+            ("One large illustration (resumes/02)", ProjectFiles.corpus.resume_illustration_docx.ReadAllBytes()),
+            ("30 illustrated labels (labels/13)", ProjectFiles.corpus.labels_illustrated_docx.ReadAllBytes())
         ];
         foreach (var (name, bytes) in documents)
         {

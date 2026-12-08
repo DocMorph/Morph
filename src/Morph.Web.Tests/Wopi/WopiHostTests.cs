@@ -51,8 +51,8 @@ public class WopiHostTests
         var web = Path.Combine(folder, "web");
         Directory.CreateDirectory(files);
         Directory.CreateDirectory(web);
-        File.Copy("sample.docx", Path.Combine(files, "Report.docx"));
-        File.Copy("sample.xlsx", Path.Combine(files, "Workbook.xlsx"));
+        File.Copy(ProjectFiles.sample_docx, Path.Combine(files, "Report.docx"));
+        File.Copy(ProjectFiles.sample_xlsx, Path.Combine(files, "Workbook.xlsx"));
         var editor = web;
         if (pageInBuildOutput)
         {

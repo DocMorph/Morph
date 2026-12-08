@@ -171,7 +171,7 @@ public partial class SnapshotTests
         yield return new("The app's sample", Sample.DocxBytes, "The Board, new", "The minutes were");
         yield return new("60 plain paragraphs", Plain(60), "Paragraph 4 of", "Paragraph 2 of");
         yield return new("300 plain paragraphs", Plain(300), "Paragraph 4 of", "Paragraph 2 of");
-        yield return new("Business plan", File.ReadAllBytes(ProjectFiles.corpus.business_plan_docx), "If capital is", "Creating an extensive");
+        yield return new("Business plan", ProjectFiles.corpus.business_plan_docx.ReadAllBytes(), "If capital is", "Creating an extensive");
 
         // Hundreds of pages each (LongDocuments), where laying the whole document out again is most of
         // what an edit costs. Each opens with the same numbered paragraphs.
