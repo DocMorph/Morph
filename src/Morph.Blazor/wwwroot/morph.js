@@ -101,10 +101,11 @@ export function wopiLaunch() {
 
 // Unlocks the file as the page goes away, when there is no time left to ask .NET: a beacon outlives the
 // page, and sends a form, which the proxy reads in place of its headers. A host that takes the request only
-// with headers of its own (WopiLeave.Headers) gets a fetch kept alive past the page, which can carry them.
+// with headers of its own (WopiLeave.Headers), or only in a body of its own (WopiLeave.Body, sent as it is,
+// its Content-Type among the headers), gets a fetch kept alive past the page, which can carry them.
 let leaving = null;
 
-export function unlockOnLeave(url, fields, headers) {
+export function unlockOnLeave(url, fields, headers, body) {
     forgetLeave();
     leaving = () => {
         const form = new FormData();
@@ -113,11 +114,19 @@ export function unlockOnLeave(url, fields, headers) {
             form.append(name, value);
         }
 
-        if (Object.keys(headers ?? {}).length > 0) {
+        const raw = typeof body === 'string';
+        if (raw || Object.keys(headers ?? {}).length > 0) {
+            let sent;
+            if (raw) {
+                sent = body;
+            } else if (named.length > 0) {
+                sent = form;
+            }
+
             fetch(url, {
                 method: 'POST',
-                headers,
-                body: named.length > 0 ? form : undefined,
+                headers: headers ?? {},
+                body: sent,
                 keepalive: true
             }).catch(() => {});
             return;

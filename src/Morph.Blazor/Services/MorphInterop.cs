@@ -127,7 +127,7 @@ public sealed class MorphInterop(IJSRuntime jsRuntime) : IAsyncDisposable
     internal async Task UnlockOnLeaveAsync(WopiLeave leave)
     {
         var module = await Module;
-        await module.InvokeVoidAsync("unlockOnLeave", leave.Url, leave.Fields, leave.Headers);
+        await module.InvokeVoidAsync("unlockOnLeave", leave.Url, leave.Fields, leave.Headers, leave.Body);
     }
 
     /// <summary>Drops the request of <see cref="UnlockOnLeaveAsync"/>.</summary>

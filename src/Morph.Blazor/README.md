@@ -405,10 +405,46 @@ message is shown in place of the file.
 ```
 
 `LeaveAsync` gives the request the browser sends as the page goes away, to let the lock go. Without
-`Headers` it is a beacon that posts `Fields` as a form. With them it is a fetch kept alive past the page,
-for a host that takes a write only with a header of its own, such as a request digest. It is asked again
-each time the lock is refreshed, so anything it carries that expires is current. A refresh that finds the
-lock lost drops it, so the page going never lets go of a lock that is someone else's now.
+`Headers` or a `Body` it is a beacon that posts `Fields` as a form. With either it is a fetch kept alive
+past the page, for a host that takes a write only with a header of its own, such as a request digest, or
+only in a body of its own. It is asked again each time the lock is refreshed, so anything it carries that
+expires is current. A refresh that finds the lock lost drops it, so the page going never lets go of a lock
+that is someone else's now.
+
+`Body` is posted exactly as given, as UTF-8, and its `Content-Type` is the one in `Headers` (without one,
+the browser sends `text/plain;charset=UTF-8`). A request posts a form or a body, never both: setting
+`Body` on a `WopiLeave` with `Fields`, or `Fields` on one with a `Body`, throws an
+`InvalidOperationException`. A browser sends at most 64 KiB in the bodies of requests kept alive past the
+page. A SOAP request is the case it is for, such as the MS-FSSHTTP `ExitCoauthoring` that lets
+SharePoint's coauthoring lock go, framed as MTOM:
+
+```cs
+public Task<WopiLeave?> LeaveAsync(string id, Cancel cancel = default)
+{
+    var boundary = $"urn:uuid:{Guid.NewGuid()}";
+    var body = $"""
+
+        --{boundary}
+        Content-ID: <http://tempuri.org/xml/0>
+        Content-Transfer-Encoding: 8bit
+        Content-Type: application/xop+xml;charset=utf-8;type="text/xml; charset=utf-8"
+
+        {ExitCoauthoringEnvelope(id)}
+        --{boundary}--
+
+        """.ReplaceLineEndings("\r\n");
+    return Task.FromResult<WopiLeave?>(
+        new($"{web}/_vti_bin/cellstorage.svc/CellStorageService")
+        {
+            Body = body,
+            Headers = new Dictionary<string, string>
+            {
+                ["Content-Type"] = $"multipart/related; type=\"application/xop+xml\"; boundary=\"{boundary}\"; start=\"<http://tempuri.org/xml/0>\"; start-info=\"text/xml; charset=utf-8\"",
+                ["SOAPAction"] = "\"http://schemas.microsoft.com/sharepoint/soap/ICellStorages/ExecuteCellStorageRequest\""
+            }
+        });
+}
+```
 
 ## Review
 

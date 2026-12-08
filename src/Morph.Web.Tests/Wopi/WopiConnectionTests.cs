@@ -68,6 +68,9 @@ public class WopiConnectionTests : BunitTestContext
         public int UnansweredRefreshes { get; set; }
         public int Leaves { get; private set; }
 
+        // The leave request the host gives; when null, a fetch with a request digest that changes each time.
+        public WopiLeave? Leave { get; init; }
+
         public WopiFileInfo Info { get; init; } = new(
             "Report.docx",
             "Ann",
@@ -141,6 +144,11 @@ public class WopiConnectionTests : BunitTestContext
         public Task<WopiLeave?> LeaveAsync(string id, Cancel cancel = default)
         {
             Leaves++;
+            if (Leave != null)
+            {
+                return Task.FromResult<WopiLeave?>(Leave);
+            }
+
             return Task.FromResult<WopiLeave?>(
                 new($"https://host/unlock/{id}")
                 {
@@ -196,6 +204,109 @@ public class WopiConnectionTests : BunitTestContext
         await Assert.That(leave.Arguments[0]).IsEqualTo($"https://host/unlock/{host.Locks.Single()}");
         var headers = (IReadOnlyDictionary<string, string>) leave.Arguments[2]!;
         await Assert.That(headers["X-RequestDigest"]).IsEqualTo("digest 1");
+    }
+
+    // A leave whose body is the whole of the request reaches the page as it is, with the headers that frame
+    // it and no form.
+    [Test]
+    public async Task ALeaveWithABody_ReachesThePage_AsItIs_WithItsHeaders()
+    {
+        var url = "https://host/_vti_bin/cellstorage.svc/CellStorageService";
+        var host = new Host
+        {
+            Leave = SoapLeave.Request(url)
+        };
+
+        await OpenAsync(host);
+
+        var leave = module.Invocations["unlockOnLeave"].Single();
+        await Assert.That(leave.Arguments[0]).IsEqualTo(url);
+        await Assert.That((IReadOnlyDictionary<string, string>) leave.Arguments[1]!).IsEmpty();
+        var headers = (IReadOnlyDictionary<string, string>) leave.Arguments[2]!;
+        await Assert.That(headers).IsEquivalentTo(SoapLeave.Headers);
+        await Assert.That(leave.Arguments[3]).IsEqualTo(SoapLeave.Body);
+    }
+
+    // A leave with a form and no body reaches the page as it did before bodies: a beacon's form.
+    [Test]
+    public async Task ALeaveWithFieldsOnly_ReachesThePage_WithNoBody()
+    {
+        var host = new Host
+        {
+            Leave = new("https://host/unlock")
+            {
+                Fields = new Dictionary<string, string>
+                {
+                    ["lock"] = "mine"
+                }
+            }
+        };
+
+        await OpenAsync(host);
+
+        var leave = module.Invocations["unlockOnLeave"].Single();
+        await Assert.That(leave.Arguments[0]).IsEqualTo("https://host/unlock");
+        var fields = (IReadOnlyDictionary<string, string>) leave.Arguments[1]!;
+        await Assert.That(fields["lock"]).IsEqualTo("mine");
+        await Assert.That((IReadOnlyDictionary<string, string>) leave.Arguments[2]!).IsEmpty();
+        await Assert.That(leave.Arguments[3]).IsNull();
+    }
+
+    // A leave with headers and no body reaches the page as it did before bodies: a fetch with no body.
+    [Test]
+    public async Task ALeaveWithHeadersOnly_ReachesThePage_WithNoBody()
+    {
+        var host = new Host();
+
+        await OpenAsync(host);
+
+        var leave = module.Invocations["unlockOnLeave"].Single();
+        await Assert.That((IReadOnlyDictionary<string, string>) leave.Arguments[1]!).IsEmpty();
+        var headers = (IReadOnlyDictionary<string, string>) leave.Arguments[2]!;
+        await Assert.That(headers["X-RequestDigest"]).IsEqualTo("digest 1");
+        await Assert.That(leave.Arguments[3]).IsNull();
+    }
+
+    // A leave posts a form or a body, never both: whichever is given second is refused, a copy's included.
+    [Test]
+    public async Task ALeave_WithFieldsAndABody_IsRefused()
+    {
+        var fields = new Dictionary<string, string>
+        {
+            ["lock"] = "mine"
+        };
+
+        await Assert.That(
+                () => new WopiLeave("https://host/unlock")
+                {
+                    Fields = fields,
+                    Body = "body"
+                })
+            .Throws<InvalidOperationException>();
+        await Assert.That(
+                () => new WopiLeave("https://host/unlock")
+                {
+                    Body = "body",
+                    Fields = fields
+                })
+            .Throws<InvalidOperationException>();
+        var form = new WopiLeave("https://host/unlock")
+        {
+            Fields = fields
+        };
+        await Assert.That(
+                () => form with
+                {
+                    Body = "body"
+                })
+            .Throws<InvalidOperationException>();
+        // An empty form is no form, and goes with a body.
+        var raw = new WopiLeave("https://host/unlock")
+        {
+            Fields = new Dictionary<string, string>(),
+            Body = "body"
+        };
+        await Assert.That(raw.Body).IsEqualTo("body");
     }
 
     // A file someone else has opens read only, and says who.

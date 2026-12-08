@@ -541,8 +541,11 @@ and joins the file's coauthoring session (below); against a Morph.Wopi without s
 refreshes the lock, saves through the editor's `OnSave` and unlocks with a beacon on `pagehide`. Those
 operations are an `IWopiConnection`: `WopiSession`, the proxy's, unless the page passes one of its own as
 `MorphWopi.Connection` (with `Action`), which reads no launch and joins no session. Its `LeaveAsync`
-(`WopiLeave`) is the `pagehide` request, a beacon, or a keepalive fetch when it carries headers, asked again
-at each refresh and dropped when a refresh finds the lock lost. The refresh runs on the injected
+(`WopiLeave`) is the `pagehide` request, a beacon, or a keepalive fetch when it carries headers or a raw
+`Body` (a SOAP request, as SharePoint's MS-FSSHTTP `ExitCoauthoring` framed as MTOM: posted exactly as given,
+its `Content-Type` in `Headers`, and refused alongside `Fields`), asked again at each refresh and dropped
+when a refresh finds the lock lost. `LeaveRequestTests` drives morph.js's `unlockOnLeave` in Chromium and
+checks what reaches the host on `pagehide`, byte for byte. The refresh runs on the injected
 `TimeProvider` (`AddMorph` adds the system's). `src/Morph.Wopi.Sample` is an OfficeHost host and the editor in one application on two ports;
 `WopiHostTests` run both halves against OfficeHost in a test server with proofs required,
 `WopiConnectionTests` pin `MorphWopi` against a fake connection in bUnit, and `WopiSampleTests` drive the
