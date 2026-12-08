@@ -29,7 +29,7 @@ public class TrackedPictureTests
         {
             using var document = WordprocessingDocument.Open(stream, true);
             var run = document.MainDocumentPart!.Document!.Body!.Descendants<W.Drawing>().Single().Ancestors<W.Run>().First();
-            DocumentFormat.OpenXml.OpenXmlElement wrapper = change == "ins" ? new W.InsertedRun() : new W.DeletedRun();
+            OpenXmlElement wrapper = change == "ins" ? new W.InsertedRun() : new W.DeletedRun();
             const string main = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
             wrapper.SetAttribute(new("w", "id", main, "1"));
             wrapper.SetAttribute(new("w", "author", main, "Ann"));

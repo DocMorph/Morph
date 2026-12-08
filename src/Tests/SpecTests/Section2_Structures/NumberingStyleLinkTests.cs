@@ -59,7 +59,7 @@ public class NumberingStyleLinkTests
 
         var body = string.Concat(numIds.Select(_ => $"<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"{_}\"/></w:numPr></w:pPr><w:r><w:t>Item</w:t></w:r></w:p>"));
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = document.AddMainDocumentPart();
             main.Document = [with($"<w:document {wNs}><w:body>{body}</w:body></w:document>")];

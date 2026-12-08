@@ -20,7 +20,7 @@ public class NumberingOffStyleIndentTests
     static ParagraphProperties Parse(string style)
     {
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = document.AddMainDocumentPart();
             main.Document = [with($"""<w:document {wNs}><w:body><w:p><w:pPr><w:pStyle w:val="Probe"/></w:pPr><w:r><w:t>text</w:t></w:r></w:p></w:body></w:document>""")];

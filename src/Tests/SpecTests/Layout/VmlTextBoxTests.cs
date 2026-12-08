@@ -21,7 +21,7 @@ public class VmlTextBoxTests
     static MemoryStream Package(string body)
     {
         var stream = new MemoryStream();
-        using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             using var writer = new StreamWriter(main.GetStream(FileMode.Create));

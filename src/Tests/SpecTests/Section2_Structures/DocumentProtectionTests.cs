@@ -13,7 +13,7 @@ public class DocumentProtectionTests
     static ParsedDocument Parse(string settings)
     {
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = document.AddMainDocumentPart();
             main.Document = [with($"<w:document {wNs}><w:body><w:p><w:r><w:t>Protected</w:t></w:r></w:p></w:body></w:document>")];

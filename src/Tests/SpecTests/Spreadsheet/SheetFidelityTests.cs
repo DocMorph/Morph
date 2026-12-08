@@ -514,7 +514,7 @@ public class SheetFidelityTests
     public async Task A_hidden_row_takes_no_room()
     {
         using var stream = new MemoryStream();
-        using (var document = DocumentFormat.OpenXml.Packaging.SpreadsheetDocument.Create(stream, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook))
+        using (var document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook))
         {
             var workbookPart = document.AddWorkbookPart();
             workbookPart.Workbook = new(new S.Sheets(new S.Sheet
@@ -523,7 +523,7 @@ public class SheetFidelityTests
                 SheetId = 1,
                 Name = "Sheet1"
             }));
-            var sheetPart = workbookPart.AddNewPart<DocumentFormat.OpenXml.Packaging.WorksheetPart>("rId1");
+            var sheetPart = workbookPart.AddNewPart<WorksheetPart>("rId1");
 
             static S.Row Row(uint index, bool hidden) =>
                 new(new S.Cell(new S.InlineString(new S.Text($"Row{index}")))

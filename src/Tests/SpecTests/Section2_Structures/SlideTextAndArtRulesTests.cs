@@ -144,7 +144,7 @@ public class SlideTextAndArtRulesTests
     public async Task TableStyle_EdgesAndTranslucentBand()
     {
         using var stream = new MemoryStream();
-        using var document = PresentationDocument.Create(stream, DocumentFormat.OpenXml.PresentationDocumentType.Presentation);
+        using var document = PresentationDocument.Create(stream, PresentationDocumentType.Presentation);
         var stylesPart = document.AddPresentationPart().AddNewPart<TableStylesPart>();
         stylesPart.TableStyleList = new(
             $$"""

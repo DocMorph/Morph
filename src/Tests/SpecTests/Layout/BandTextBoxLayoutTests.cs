@@ -28,7 +28,7 @@ public class BandTextBoxLayoutTests
     static ParsedDocument Build(bool inFooter, bool behindDoc)
     {
         using var stream = new MemoryStream();
-        using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             OpenXmlPart band = inFooter ? main.AddNewPart<FooterPart>() : main.AddNewPart<HeaderPart>();

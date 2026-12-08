@@ -36,7 +36,7 @@ public class MultiParagraphTextBoxLayoutTests
     static LaidOutPage Layout(bool inHeader, long heightEmu = 243840, string insets = zeroInsets)
     {
         using var stream = new MemoryStream();
-        using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             var header = main.AddNewPart<HeaderPart>();

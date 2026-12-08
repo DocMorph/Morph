@@ -273,9 +273,9 @@ public class ParagraphFormatTests
         using var stream = new MemoryStream();
         stream.Write(docx);
         stream.Position = 0;
-        using (var package = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(stream, true))
+        using (var package = WordprocessingDocument.Open(stream, true))
         {
-            var part = package.MainDocumentPart!.AddNewPart<DocumentFormat.OpenXml.Packaging.NumberingDefinitionsPart>();
+            var part = package.MainDocumentPart!.AddNewPart<NumberingDefinitionsPart>();
             part.Numbering = [with(numbering.Replace("<w:numbering>", "<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">"))];
         }
 

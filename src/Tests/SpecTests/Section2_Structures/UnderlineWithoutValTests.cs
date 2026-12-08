@@ -17,7 +17,7 @@ public class UnderlineWithoutValTests
     static RunProperties Parse(string styles, string rPr = "", string? paragraphStyle = null)
     {
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = document.AddMainDocumentPart();
             var runProperties = rPr == "" ? "" : $"<w:rPr>{rPr}</w:rPr>";

@@ -395,7 +395,7 @@ public class ReviewEditorTests
         await Assert.That(Read(docx, Dates)).IsEqualTo("2026-09-27T14:30:45Z 2026-09-27T00:30:45Z");
         await Assert.That(Read(docx, DatesUtc)).IsEqualTo("2026-09-27T04:30:45Z 2026-09-27T05:30:45Z");
 
-        static string Dates(DocumentFormat.OpenXml.Packaging.WordprocessingDocument package) =>
+        static string Dates(WordprocessingDocument package) =>
             string.Join(
                 ' ',
                 package.MainDocumentPart!.WordprocessingCommentsPart!.Comments!
@@ -403,7 +403,7 @@ public class ReviewEditorTests
                     .Select(_ => _.Date!.InnerText));
 
         // Each comment's last paragraph is given a durable id, and the durable id its date.
-        static string DatesUtc(DocumentFormat.OpenXml.Packaging.WordprocessingDocument package)
+        static string DatesUtc(WordprocessingDocument package)
         {
             var main = package.MainDocumentPart!;
             var durable = main.WordprocessingCommentsIdsPart!.CommentsIds!
@@ -674,7 +674,7 @@ public class ReviewEditorTests
 
         await Assert.That(Read(first, Parts)).IsEqualTo(Read(second, Parts));
 
-        static string Parts(DocumentFormat.OpenXml.Packaging.WordprocessingDocument package)
+        static string Parts(WordprocessingDocument package)
         {
             var main = package.MainDocumentPart!;
             return main.Document!.OuterXml +

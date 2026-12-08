@@ -11,7 +11,7 @@ public class StylelessDefaultFontTests
     static byte[] Package(string? minorFont)
     {
         using var stream = new MemoryStream();
-        using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             main.Document = [with($"<w:document xmlns:w=\"{wordNamespace}\"><w:body><w:p><w:r><w:t>Plain text.</w:t></w:r></w:p></w:body></w:document>")];

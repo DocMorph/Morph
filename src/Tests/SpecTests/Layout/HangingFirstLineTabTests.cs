@@ -96,18 +96,18 @@ public class HangingFirstLineTabTests
     {
         const string ns = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"";
         using var stream = new MemoryStream();
-        using (var package = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             Write(main, $"<w:document {ns}><w:body><w:p><w:r><w:t>Text</w:t></w:r></w:p></w:body></w:document>");
-            Write(main.AddNewPart<DocumentFormat.OpenXml.Packaging.DocumentSettingsPart>(), $"<w:settings {ns}><w:compat>{compat}</w:compat></w:settings>");
+            Write(main.AddNewPart<DocumentSettingsPart>(), $"<w:settings {ns}><w:compat>{compat}</w:compat></w:settings>");
         }
 
         stream.Position = 0;
         var document = new DocumentParser().Parse(stream);
         await Assert.That(document.Compatibility.NoHangingIndentTabStop).IsEqualTo(expected);
 
-        static void Write(DocumentFormat.OpenXml.Packaging.OpenXmlPart part, string xml)
+        static void Write(OpenXmlPart part, string xml)
         {
             using var writer = new StreamWriter(part.GetStream(FileMode.Create));
             writer.Write(xml);

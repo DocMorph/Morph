@@ -124,7 +124,7 @@ public class BandMarginStripTests
     static LaidOutPage Layout(string header, string footer)
     {
         using var stream = new MemoryStream();
-        using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             var headerPart = main.AddNewPart<HeaderPart>();

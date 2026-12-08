@@ -60,7 +60,7 @@ public class MalformedPackageTests
         var clean = failure is null
             or InvalidDataException
             or System.Xml.XmlException
-            or DocumentFormat.OpenXml.Packaging.OpenXmlPackageException
+            or OpenXmlPackageException
             or FileFormatException
             or FormatException
             or InvalidOperationException;

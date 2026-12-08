@@ -114,7 +114,7 @@ internal class WordArtEnvelopeTests
              """;
 
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var body =
                 Shape(1, """<a:prstTxWarp prst="textWave2"><a:avLst/></a:prstTxWarp>""") +

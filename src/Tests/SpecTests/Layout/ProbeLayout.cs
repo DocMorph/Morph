@@ -45,7 +45,7 @@ static class ProbeLayout
     public static LaidOutDocument Layout(string body, string section, string? header = null, string? footer = null)
     {
         using var stream = new MemoryStream();
-        using (var package = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var package = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var main = package.AddMainDocumentPart();
             if (header != null)

@@ -496,7 +496,7 @@ public class DropTests
 
         foreach (var drop in drops)
         {
-            var errors = Read(drop.Document, _ => new DocumentFormat.OpenXml.Validation.OpenXmlValidator(DocumentFormat.OpenXml.FileFormatVersions.Microsoft365).Validate(_).Select(error => $"{error.Path?.XPath}: {error.Description}").ToList());
+            var errors = Read(drop.Document, _ => new DocumentFormat.OpenXml.Validation.OpenXmlValidator(FileFormatVersions.Microsoft365).Validate(_).Select(error => $"{error.Path?.XPath}: {error.Description}").ToList());
             await Assert.That(errors).IsEmpty();
         }
     }
