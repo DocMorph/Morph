@@ -16,9 +16,9 @@ public class DocumentConverterConcurrencyTests
     [Test]
     public async Task SharedConverterIsByteIdenticalUnderConcurrentRenders()
     {
-        var inputsDir = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word");
-        var inputA = await File.ReadAllBytesAsync(Path.Combine(inputsDir, "complex_tables", "input.docx"));
-        var inputB = await File.ReadAllBytesAsync(Path.Combine(inputsDir, "bullet_list", "input.docx"));
+        var inputsDir = ProjectFiles.ProjectDirectory + "Inputs" + "word";
+        var inputA = await File.ReadAllBytesAsync(inputsDir + "complex_tables" + "input.docx");
+        var inputB = await File.ReadAllBytesAsync(inputsDir + "bullet_list" + "input.docx");
 
         var converter = new SkiaDocumentConverter();
         var baselineA = Render(converter, inputA);
