@@ -5,10 +5,10 @@
 /// </summary>
 public class CancellationAndLimitTests
 {
-    static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static string fonts = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static string Input(string format, string scenario) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", format, scenario, $"input.{(format == "word" ? "docx" : format == "excel" ? "xlsx" : "pptx")}");
+        ProjectFiles.ProjectDirectory + "Inputs" + format + scenario + $"input.{(format == "word" ? "docx" : format == "excel" ? "xlsx" : "pptx")}";
 
     static Cancel Cancelled()
     {
@@ -39,7 +39,7 @@ public class CancellationAndLimitTests
     [Test]
     public async Task A_cancelled_powerpoint_conversion_stops()
     {
-        var deck = Directory.GetFiles(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint"), "input.pptx", SearchOption.AllDirectories).Order().First();
+        var deck = Directory.GetFiles(ProjectFiles.ProjectDirectory + "Inputs" + "powerpoint", "input.pptx", SearchOption.AllDirectories).Order().First();
 
         await Assert.That(() => new SkiaPowerPointConverter().ConvertToImageData(deck, new()
             {
@@ -75,7 +75,7 @@ public class CancellationAndLimitTests
     [Test]
     public async Task A_cancelled_powerpoint_pdf_conversion_stops()
     {
-        var deck = Directory.GetFiles(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint"), "input.pptx", SearchOption.AllDirectories).Order().First();
+        var deck = Directory.GetFiles(ProjectFiles.ProjectDirectory + "Inputs" + "powerpoint", "input.pptx", SearchOption.AllDirectories).Order().First();
 
         await Assert.That(() => PdfPowerPointConverter.ConvertToPdf(deck, new()
             {

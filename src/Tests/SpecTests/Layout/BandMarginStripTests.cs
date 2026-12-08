@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Where Word puts a header or footer float anchored to a margin strip (<c>topMargin</c> / <c>bottomMargin</c>,
 /// <see cref="MarginStrip"/>) or to a paragraph of the band. Word-probed on <c>_probe_bandmargin</c>

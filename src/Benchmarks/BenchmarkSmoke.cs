@@ -12,7 +12,7 @@ static class BenchmarkSmoke
         var outputDir = Path.Combine(Path.GetTempPath(), "morph-benchmark-smoke");
         Directory.CreateDirectory(outputDir);
 
-        var fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Fonts"));
+        var fontsDirectory = (ProjectFiles.SolutionDirectory + "Fonts").FullPath;
         var imageOptions = new ImageExportOptions
         {
             FontDirectory = fontsDirectory

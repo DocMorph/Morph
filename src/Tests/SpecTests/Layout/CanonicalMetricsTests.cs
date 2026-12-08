@@ -8,7 +8,7 @@
 /// </summary>
 public class CanonicalMetricsTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = Path.GetFullPath(ProjectFiles.ProjectDirectory + ".." + "Fonts");
 
     static FontMetrics Read(string file) =>
         FontMetricsReader.Read(Path.Combine(fontsDirectory, file))

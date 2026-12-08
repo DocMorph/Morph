@@ -120,7 +120,7 @@ public class TiledPictureFillTests
     [Test]
     public async Task The_parse_carries_the_tile_at_the_pictures_own_size_to_the_placed_picture()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "brochures", "04", "input.docx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "brochures" + "04" + "input.docx");
         var document = new DocumentParser().Parse(stream);
         var wall = document.Elements.OfType<FloatingShapeElement>().Single(_ => _.ImageTile != null);
 

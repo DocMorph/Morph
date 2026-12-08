@@ -8,10 +8,10 @@ using Morph.PDFium;
 /// </summary>
 public class PdfEmailConverterTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static string Input(string extension) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "SpecTests", "Email", $"quarterly-review{extension}");
+        ProjectFiles.ProjectDirectory + "SpecTests" + "Email" + $"quarterly-review{extension}";
 
     // The document the email is read as: the header block, then the body with its picture inlined.
     [Test]

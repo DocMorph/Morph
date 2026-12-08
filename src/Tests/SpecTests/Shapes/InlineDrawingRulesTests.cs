@@ -7,7 +7,7 @@ public class InlineDrawingRulesTests
 {
     static IEnumerable<Run> Runs(string scenario)
     {
-        var path = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx");
+        var path = ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx";
         using var stream = File.OpenRead(path);
         var document = new DocumentParser().Parse(stream);
         return Paragraphs(document.Elements).SelectMany(_ => _.Runs);

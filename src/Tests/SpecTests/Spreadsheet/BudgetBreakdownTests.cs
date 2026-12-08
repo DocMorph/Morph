@@ -7,7 +7,7 @@ public class BudgetBreakdownTests
 {
     static List<DocumentElement> Sheet()
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "back-to-school-planner", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "back-to-school-planner" + "input.xlsx");
         var elements = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false).Elements.ToList();
         var start = elements.FindIndex(_ => _ is SectionBreakElement) + 1;
         var end = elements.FindIndex(start, _ => _ is SectionBreakElement);
@@ -32,7 +32,7 @@ public class BudgetBreakdownTests
     [Test]
     public async Task Only_the_first_sheet_keeps_a_different_first_page()
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "back-to-school-planner", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "back-to-school-planner" + "input.xlsx");
         var document = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false);
         var later = document.Elements.OfType<SectionBreakElement>().Select(_ => _.NewSectionSettings!.DifferentFirstPage).ToList();
 

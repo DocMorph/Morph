@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 // Morph has its own Run and Paragraph in scope here, so the OOXML ones are qualified.
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
@@ -9,7 +7,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 /// </summary>
 public class BookmarkPageTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static ImageExportOptions Options => new()
     {

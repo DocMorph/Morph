@@ -49,7 +49,7 @@ static class BrowserScreenshot
     static string gpuProcessAtLaunch = "unknown";
 
     static readonly string fontsDirectory =
-        Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+        (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     // Built once on first use: an @font-face rule per bundled face (keyed by every family-name
     // candidate, with its real weight/italic), pointing at the file on disk. Chromium only decodes

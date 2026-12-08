@@ -19,7 +19,7 @@ public class ColumnWidthTests
 {
     static double Measure(string family, double sizePoints, Func<string, string?>? fontFallback = null)
     {
-        var fontDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts");
+        var fontDirectory = ProjectFiles.ProjectDirectory + ".." + "Fonts";
         using var resolver = LayoutFonts.CreateResolver(fontDirectory, fontFallback);
         return SheetGridBuilder.MaxDigitWidth(LayoutFonts.ToDelegate(resolver), family, sizePoints);
     }
@@ -76,7 +76,7 @@ public class ColumnWidthTests
 
     static ColumnUnit Unit(string family, double sizePoints)
     {
-        var fontDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts");
+        var fontDirectory = ProjectFiles.ProjectDirectory + ".." + "Fonts";
         using var resolver = LayoutFonts.CreateResolver(fontDirectory, null);
         return ColumnUnit.Of(LayoutFonts.ToDelegate(resolver), family, sizePoints);
     }
@@ -164,7 +164,7 @@ public class ColumnWidthTests
     [Test]
     public async Task Unit_OfASubstitutedFaceIsRounded()
     {
-        var fontDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts");
+        var fontDirectory = ProjectFiles.ProjectDirectory + ".." + "Fonts";
         using var resolver = LayoutFonts.CreateResolver(fontDirectory, null);
         var georgia = LayoutFonts.ToDelegate(resolver)("Georgia", false, false);
 

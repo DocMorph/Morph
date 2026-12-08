@@ -12,7 +12,7 @@ public class PrintOptionsTests
 {
     static TableElement FirstTable(string scenario)
     {
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", scenario, "input.xlsx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + scenario + "input.xlsx";
         using var stream = File.OpenRead(inputFile);
 
         return ExcelConverter.Parse(stream, defaultFont: null, fontDirectory: null)
@@ -42,7 +42,7 @@ public class PrintOptionsTests
 
     static PageSettings Settings(string scenario)
     {
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", scenario, "input.xlsx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + scenario + "input.xlsx";
         using var stream = File.OpenRead(inputFile);
 
         return ExcelConverter.Parse(stream, defaultFont: null, fontDirectory: null).PageSettings;

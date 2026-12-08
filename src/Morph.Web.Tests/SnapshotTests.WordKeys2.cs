@@ -224,7 +224,6 @@ public partial class SnapshotTests
 
         await page.WaitForFunctionAsync(
             "() => getSelection().toString().replace(/\\s+/g, ' ').trim() === 'Cell two and more'",
-            null,
             timeout: 60000);
     }
 

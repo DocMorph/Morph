@@ -6,7 +6,7 @@
 /// </summary>
 public class ExportApiTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     [Test]
     public async Task HtmlPrettyFormatFalse_DropsIndentation()
@@ -152,7 +152,7 @@ public class ExportApiTests
     [Test]
     public async Task WordDocument_ParseOnceExportMany()
     {
-        var docxPath = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "bold_text", "input.docx");
+        var docxPath = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "bold_text" + "input.docx";
         var document = new WordDocument(docxPath);
 
         // Same source produces consistent output across calls — the point of parse-once.
@@ -168,7 +168,7 @@ public class ExportApiTests
     [Test]
     public async Task PdfPageRange_LimitsOutputToRequestedPages()
     {
-        var inputPath = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "agendas-minutes", "02", "input.docx");
+        var inputPath = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "agendas-minutes" + "02" + "input.docx";
         if (!File.Exists(inputPath))
         {
             return;

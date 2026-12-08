@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// The formula engine against Excel itself: every workbook of the corpus is worked out again, and every
 /// formula's value has to be the one Excel cached for it. The corpus's 757 formulas are mostly table

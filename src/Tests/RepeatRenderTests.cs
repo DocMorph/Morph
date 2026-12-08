@@ -6,16 +6,16 @@
 /// </summary>
 public class RepeatRenderTests
 {
-    static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static string fonts = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static string Input(string format, string scenario, string extension) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", format, scenario, $"input.{extension}");
+        ProjectFiles.ProjectDirectory + "Inputs" + format + scenario + $"input.{extension}";
 
     static readonly string word = Input("word", "complex_tables", "docx");
     static readonly string excel = Input("excel", "personal-budget", "xlsx");
 
     static string Deck() =>
-        Directory.GetFiles(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint"), "input.pptx", SearchOption.AllDirectories).Order().First();
+        Directory.GetFiles(ProjectFiles.ProjectDirectory + "Inputs" + "powerpoint", "input.pptx", SearchOption.AllDirectories).Order().First();
 
     const string html = "<h1>Title</h1><p>Some <b>bold</b> text.</p><table border=\"1\"><tr><td>a</td><td>b</td></tr></table>";
 

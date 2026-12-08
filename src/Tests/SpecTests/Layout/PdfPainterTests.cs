@@ -10,7 +10,7 @@ using Morph.PDFium;
 public class PdfPainterTests
 {
     static readonly Fragmenter fragmenter = new(LayoutTestFonts.Measurer);
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     // US Letter, 1-inch margins.
     static PageSettings LetterPage =>

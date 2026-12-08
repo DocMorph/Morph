@@ -8,10 +8,10 @@ using Morph.PDFium;
 /// </summary>
 public class PngPdfAgreementTests
 {
-    static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static string fonts = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static string Input(string scenario) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx");
+        ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx";
 
     public static IEnumerable<string> Scenarios() =>
         ScenarioInputs.Directories(ScenarioFormat.Word).Select(ScenarioInputs.ScenarioName).Order();

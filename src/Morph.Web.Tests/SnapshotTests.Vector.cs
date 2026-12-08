@@ -26,7 +26,6 @@ public partial class SnapshotTests
         await page.ClickAsync("button[aria-label='Toggle sidebar']");
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-thumb')].every(_ => _.querySelector('svg.viewer-thumb-vector text'))",
-            null,
             timeout: 60000);
     }
 
@@ -41,7 +40,6 @@ public partial class SnapshotTests
         await page.ClickAsync("button[aria-label='Toggle sidebar']");
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-thumb')].every(_ => _.querySelector('svg.viewer-thumb-vector'))",
-            null,
             timeout: 60000);
         var held = await page.EvaluateAsync<bool[]>(
             """
@@ -63,7 +61,6 @@ public partial class SnapshotTests
         await page.ClickAsync("button[aria-label=Print]");
         await page.WaitForFunctionAsync(
             "() => window.printed",
-            null,
             timeout: 60000);
 
         using var printed = JsonDocument.Parse(await page.EvaluateAsync<string>("() => window.printed"));

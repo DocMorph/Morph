@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
 /// <summary>
@@ -8,7 +7,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 /// </summary>
 public class LeaderTilingTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static FontMetrics Read(string file) =>
         FontMetricsReader.Read(Path.Combine(fontsDirectory, file))
@@ -190,9 +189,9 @@ public class LeaderTilingTests
     static MemoryStream BuildCellDocument()
     {
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
-            static W.Run Run(DocumentFormat.OpenXml.OpenXmlElement content) =>
+            static W.Run Run(OpenXmlElement content) =>
                 new(new W.RunProperties(new W.RunFonts
                 {
                     Ascii = "Calibri",

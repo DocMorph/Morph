@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
 /// <summary>
@@ -9,7 +8,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 /// </summary>
 public class SvgLigatureTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     [Test]
     [Arguments(true)]
@@ -40,7 +39,7 @@ public class SvgLigatureTests
     static MemoryStream Build(bool bold)
     {
         var stream = new MemoryStream();
-        using (var document = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
         {
             var properties = new W.RunProperties(new W.RunFonts
             {

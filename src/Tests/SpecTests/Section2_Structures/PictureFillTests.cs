@@ -12,7 +12,7 @@ public class PictureFillTests
         BlipReader.ReadCrop(new A.BlipFill($"<a:blipFill xmlns:a=\"{a}\">{inner}</a:blipFill>"));
 
     static string Scenario(string name) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", name.Replace('/', Path.DirectorySeparatorChar), "input.docx");
+        ProjectFiles.ProjectDirectory + "Inputs" + "word" + name.Replace('/', Path.DirectorySeparatorChar) + "input.docx";
 
     static ParsedDocument Parse(string name)
     {

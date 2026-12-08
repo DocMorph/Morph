@@ -12,7 +12,7 @@ public class SymbolCharTests
     const int dpi = 72;
 
     // A directory holding Wingdings and nothing else: the text's Aptos comes from Morph.dll.
-    static readonly string wingdingsDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "SymbolFonts");
+    static readonly string wingdingsDirectory = ProjectFiles.ProjectDirectory + "SymbolFonts";
 
     // A directory without Wingdings, as on any host that does not have it.
     static readonly string fallbackDirectory = ProjectFonts.Directory;

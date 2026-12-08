@@ -15,7 +15,7 @@ public class TableGridSkipTests
         MarginRight = 20
     };
 
-    static string Fixture => Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "table_grid_before_after", "input.docx");
+    static string Fixture => ProjectFiles.ProjectDirectory + "Inputs" + "word" + "table_grid_before_after" + "input.docx";
 
     [Test]
     public async Task The_parser_reads_the_skips_of_each_row()

@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 using A = DocumentFormat.OpenXml.Drawing;
 
 /// <summary>
@@ -10,7 +8,7 @@ public class SlideFidelityTests
 {
     static List<DocumentElement> Slide(string deck, int number)
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint", deck, "input.pptx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "powerpoint" + deck + "input.pptx");
         var elements = PowerPointConverter.Parse(stream, null).Elements;
         var slides = new List<List<DocumentElement>>
         {

@@ -23,7 +23,6 @@ public partial class SnapshotTests
         // Selected where it went, in the paragraph opened there; saving takes the focus, so first.
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'paragraph '",
-            null,
             timeout: 60000);
         await WaitForTextsAsync(page, ["First here.", "Second bold one.", "Third paragraph and last."]);
 
@@ -41,14 +40,12 @@ public partial class SnapshotTests
         await DragSelectionToAsync(page, "and last", copy: false);
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'paragraph '",
-            null,
             timeout: 60000);
 
         await page.Keyboard.PressAsync("Control+z");
 
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'paragraph'",
-            null,
             timeout: 60000);
         await WaitForTextsAsync(page, ["First paragraph here.", "Second bold one.", "Third and last."]);
     }
@@ -175,7 +172,6 @@ public partial class SnapshotTests
 
         await page.WaitForFunctionAsync(
             "() => getSelection().toString() === 'Dropped '",
-            null,
             timeout: 60000);
         await WaitForTextsAsync(page, ["First paragraph here.", "Second bold one.", "Third Dropped and last."]);
     }
@@ -320,7 +316,7 @@ public partial class SnapshotTests
     // WordProbe's own text-box fixture: a square-wrapped box anchored in the first paragraph, its two
     // paragraphs 1 and 2 (the mc:Choice Word reads; 3 and 4 are its VML fallback), the body's 0, 5 and 6.
     static byte[] TextBoxFixture() =>
-        File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "text-box.docx"));
+        File.ReadAllBytes(ProjectFiles.ProjectDirectory + ".." + "WordProbe" + "Fixtures" + "text-box.docx");
 
     // A click in the box opens its paragraph, and what is typed there is written into it.
     [Test]
@@ -389,7 +385,7 @@ public partial class SnapshotTests
     [Test]
     public async Task DragDrop_CellsOntoACell_ArePastedAsCells()
     {
-        var docx = await File.ReadAllBytesAsync(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "table-3x3.docx"));
+        var docx = await File.ReadAllBytesAsync(ProjectFiles.ProjectDirectory + ".." + "WordProbe" + "Fixtures" + "table-3x3.docx");
         var page = await OpenEditAsync(docx);
         await SelectOnPagesAsync(page, "a1", "b1");
 

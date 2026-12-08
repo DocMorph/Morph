@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// A legacy VML text box: a <c>w:pict</c> holding a <c>v:shape</c> with a <c>v:textbox</c> and no DrawingML
 /// twin in an <c>mc:AlternateContent</c>, as Word 2007 writes it, and later Words saving in Word 97-2003

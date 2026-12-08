@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Rules of the styles part and of run text that Word applies before anything is laid out, each
 /// Word-probed 2026-10-11.

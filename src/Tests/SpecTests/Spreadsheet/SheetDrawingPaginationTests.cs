@@ -7,7 +7,7 @@
 /// </summary>
 public class SheetDrawingPaginationTests
 {
-    static readonly string workbook = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "invoice-accessibility-guide", "input.xlsx");
+    static readonly string workbook = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "invoice-accessibility-guide" + "input.xlsx";
 
     static LaidOutDocument Layout(ParsedDocument document) =>
         new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)

@@ -7,7 +7,7 @@
 public class WordChartTests
 {
     static ParsedDocument Parse(string scenario) =>
-        new DocumentParser().Parse(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx"));
+        new DocumentParser().Parse(ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx");
 
     [Test]
     public async Task An_inline_chart_is_a_run_carrying_its_model()

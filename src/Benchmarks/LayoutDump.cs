@@ -16,8 +16,8 @@
 /// </summary>
 static class LayoutDump
 {
-    static readonly string inputs = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Tests", "Inputs"));
-    static readonly string fontDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Fonts"));
+    static readonly string inputs = Path.GetFullPath(path: ProjectFiles.SolutionDirectory + "Tests" + "Inputs");
+    static readonly string fontDirectory = (ProjectFiles.SolutionDirectory + "Fonts").FullPath;
     static readonly ImageExportOptions options = ConversionService.ImageOptions(96, fontDirectory);
     static readonly Dictionary<Type, PropertyInfo[]> properties = [];
 

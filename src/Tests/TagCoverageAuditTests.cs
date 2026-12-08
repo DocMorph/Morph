@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
 
 /// <summary>
@@ -324,8 +323,8 @@ public partial class TagCoverageAuditTests
         var result = new HashSet<string>(StringComparer.Ordinal);
         var paths = new[]
         {
-            Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "..", "docs", "word-features.md")),
-            Path.Combine(ProjectFiles.SolutionDirectory, "missingTags.md"),
+            (ProjectFiles.SolutionDirectory + ".." + "docs" + "word-features.md").FullPath,
+            ProjectFiles.SolutionDirectory + "missingTags.md",
         };
 
         // Match prefix:localName. Constrain prefixes to the known wordprocessing-doc set so we

@@ -7,7 +7,7 @@
 /// </summary>
 public class NumberingIndentTests
 {
-    static string Fixture => Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "business-plans", "08", "input.docx");
+    static string Fixture => ProjectFiles.ProjectDirectory + "Inputs" + "word" + "business-plans" + "08" + "input.docx";
 
     [Test]
     public async Task A_style_that_switches_numbering_off_sheds_the_base_style_numbering_indent()
@@ -36,7 +36,7 @@ public class NumberingIndentTests
     [Test]
     public async Task A_paragraph_first_line_indent_replaces_its_list_level_hanging_indent()
     {
-        var fixture = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "ole_chart_preview", "input.docx");
+        var fixture = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "ole_chart_preview" + "input.docx";
         var document = new DocumentParser().Parse(fixture);
         var heading = AllParagraphs(document.Elements)
             .First(_ => _.Properties.StyleId == "Heading1" &&

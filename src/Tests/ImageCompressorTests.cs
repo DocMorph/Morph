@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Covers <see cref="ImageCompressor"/>. Most fixtures are hand-built packages rather than corpus
 /// documents, because the questions being asked are about geometry — an image is oversized only
@@ -348,7 +346,7 @@ public class ImageCompressorTests
     public async Task CompressesEveryCorpusDocumentWithoutGrowingAPart()
     {
         var inputs = Directory.EnumerateFiles(
-            Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word"),
+            ProjectFiles.ProjectDirectory + "Inputs" + "word",
             "input.docx",
             SearchOption.AllDirectories);
 
@@ -368,7 +366,7 @@ public class ImageCompressorTests
     }
 
     static string Corpus(string scenario) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx");
+        ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx";
 
     /// <summary>
     /// Strips the base64 payloads out of exported HTML. Recompressed images produce different

@@ -10,7 +10,7 @@
 static class ScenarioRunner
 {
     static readonly string fontsDirectory =
-        Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+        (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     public static async Task Run(
         string directory,

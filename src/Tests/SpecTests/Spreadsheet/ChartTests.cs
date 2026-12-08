@@ -6,7 +6,7 @@
 /// </summary>
 public class ChartTests
 {
-    static readonly string workbook = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "personal-budget", "input.xlsx");
+    static readonly string workbook = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "personal-budget" + "input.xlsx";
 
     static List<FloatingChartElement> Charts()
     {

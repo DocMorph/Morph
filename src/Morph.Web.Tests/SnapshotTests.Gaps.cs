@@ -226,7 +226,6 @@ public partial class SnapshotTests
         await page.ClickAsync(".editor-dialog .editor-button:text-is('Discard edits')");
         await page.WaitForFunctionAsync(
             "() => !document.querySelector('.editor-dirty') && !document.querySelector('.viewer-page .text-layer')?.textContent.includes('Third')",
-            null,
             timeout: 60000);
         await Assert.That(Read(await SaveAsync(page)).All(_ => !_.Contains("Third"))).IsTrue();
     }
@@ -245,7 +244,6 @@ public partial class SnapshotTests
         await page.WaitForSelectorAsync(".editor-dirty");
         await page.WaitForFunctionAsync(
             $"async () => ({draftKept})",
-            null,
             timeout: 30000);
 
         await page.ReloadAsync();

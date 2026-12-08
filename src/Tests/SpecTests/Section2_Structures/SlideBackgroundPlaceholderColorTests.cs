@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
 using A = DocumentFormat.OpenXml.Drawing;
 using P = DocumentFormat.OpenXml.Presentation;
 
@@ -91,7 +90,7 @@ public class SlideBackgroundPlaceholderColorTests
     {
         var stream = new MemoryStream();
         using (var source = File.OpenRead(
-                   Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "powerpoint", "business-cards-horizontal-layout", "input.pptx")))
+                   ProjectFiles.ProjectDirectory + "Inputs" + "powerpoint" + "business-cards-horizontal-layout" + "input.pptx"))
         {
             source.CopyTo(stream);
         }

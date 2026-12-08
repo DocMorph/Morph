@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// The envelope text warps (<see cref="WordArtEnvelope"/>): the preset definitions' guide formulas, and
 /// Word's stretch of the text's ink box onto them. Word-probed 2026-10-11 (<c>_probe_warp_a</c> /

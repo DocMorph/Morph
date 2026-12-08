@@ -8,7 +8,7 @@
 /// </summary>
 public class SectionBandTests
 {
-    static string Fixture(string name) => Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", name, "input.docx");
+    static string Fixture(string name) => ProjectFiles.ProjectDirectory + "Inputs" + "word" + name + "input.docx";
 
     static LaidOutDocument Layout(string name)
     {

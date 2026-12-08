@@ -6,7 +6,7 @@
 /// </summary>
 public class CanonicalParagraphMeasurerTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static readonly FontFileCache fonts = new(
         FontCacheLoader.EnumerateFontFilesInDirectory(fontsDirectory, recursive: true),

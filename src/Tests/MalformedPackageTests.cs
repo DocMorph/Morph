@@ -12,10 +12,10 @@
 /// </summary>
 public class MalformedPackageTests
 {
-    static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static string fonts = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static byte[] Original(string scenario) =>
-        File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx"));
+        File.ReadAllBytes(ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx");
 
     public static IEnumerable<(string Scenario, string Mutation)> Cases()
     {

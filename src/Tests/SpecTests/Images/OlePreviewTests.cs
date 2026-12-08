@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// A Word document's embedded OLE object is drawn from the preview picture it stores
 /// (<see cref="OlePreviewParser"/>). ole_chart_preview is the corpus case: a LibreOffice chart floating

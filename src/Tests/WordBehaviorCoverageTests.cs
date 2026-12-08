@@ -8,7 +8,7 @@
 /// </summary>
 public class WordBehaviorCoverageTests
 {
-    static readonly string solution = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, ".."));
+    static readonly string solution = (ProjectFiles.ProjectDirectory + "..").FullPath;
     static readonly string results = Path.Combine(solution, "WordProbe", "Results");
     static readonly string markdown = Path.Combine(solution, "word-behavior.md");
 

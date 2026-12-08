@@ -10,9 +10,9 @@ using Morph.PDFium;
 /// </summary>
 public class PdfPainterFidelityTests
 {
-    static readonly string inputsDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word");
+    static readonly string inputsDirectory = ProjectFiles.ProjectDirectory + "Inputs" + "word";
     static readonly Fragmenter fragmenter = new(LayoutTestFonts.Measurer);
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = Path.GetFullPath(ProjectFiles.ProjectDirectory + ".." + "Fonts");
 
     [Test]
     public async Task Painter_fidelity_vs_Word_on_block_table_and_column_documents()

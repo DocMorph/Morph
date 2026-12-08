@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Word's "Auto" paragraph spacing (<c>w:beforeAutospacing</c> / <c>w:afterAutospacing</c>), Word-probed
 /// 2026-10-11 (<c>_probe_autospace_a</c> to <c>_d</c>: one-line paragraphs of exact 20pt lines, baselines

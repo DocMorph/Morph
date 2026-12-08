@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// A floating DrawingML text box in a header or footer lays out like a body one (issue #194): the band
 /// float pass placed images and shapes but not the floating WordArt such a box parses as, so it was

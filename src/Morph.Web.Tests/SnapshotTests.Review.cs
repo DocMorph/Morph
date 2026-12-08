@@ -4,9 +4,9 @@
 
 public partial class SnapshotTests
 {
-    static byte[] TrackedChanges { get; } = File.ReadAllBytes(ProjectFiles.corpus.tracked_changes_docx);
+    static byte[] TrackedChanges { get; } = ProjectFiles.corpus.tracked_changes_docx.ReadAllBytes();
 
-    static byte[] Comments { get; } = File.ReadAllBytes(ProjectFiles.corpus.comments_docx);
+    static byte[] Comments { get; } = ProjectFiles.corpus.comments_docx.ReadAllBytes();
 
     // A formatting change says what it changed, as Word's balloon does (FormatWords).
     [Test]
@@ -59,7 +59,6 @@ public partial class SnapshotTests
             timeout: 60000);
         await page.WaitForFunctionAsync(
             "() => { const drawn = document.querySelector('.viewer-page[data-current][data-rendered-dpi] .viewer-sheet > :first-child'); return drawn && drawn !== window.drawnBefore; }",
-            null,
             timeout: 60000);
         await page.WaitForSelectorAsync(".viewer-page[data-current] .text-layer[data-text-state=ready]");
         await Assert.That(await LayerTextAsync(page)).IsEqualTo("Hello inserted world");
@@ -72,7 +71,6 @@ public partial class SnapshotTests
         await page.ClickAsync(".viewer-review button[aria-label=Undo]");
         await page.WaitForFunctionAsync(
             "() => document.querySelectorAll('.review-change').length === 2",
-            null,
             timeout: 60000);
         await page.WaitForSelectorAsync(".viewer-page[data-current] .text-layer[data-text-state=ready]");
         await Assert.That(await LayerTextAsync(page)).IsEqualTo("Hello inserted world removed.");

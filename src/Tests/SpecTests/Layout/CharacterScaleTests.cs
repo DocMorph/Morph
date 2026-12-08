@@ -16,7 +16,7 @@ public class CharacterScaleTests
     [Test]
     public async Task The_parser_reads_each_runs_scale()
     {
-        var document = new DocumentParser().Parse(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "character_scale", "input.docx"));
+        var document = new DocumentParser().Parse(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "character_scale" + "input.docx");
         var scales = document.Elements.Paragraphs().Take(6).Select(_ => _.Runs[0].Properties.CharacterScalePercent).ToList();
 
         await Assert.That(scales).IsEquivalentTo([100.0, 50.0, 66.0, 150.0, 200.0, 300.0]);

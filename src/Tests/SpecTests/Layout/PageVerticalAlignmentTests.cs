@@ -323,7 +323,7 @@ public class PageVerticalAlignmentTests
     [Test]
     public async Task The_parser_reads_each_sections_alignment()
     {
-        var path = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "page_vertical_alignment", "input.docx");
+        var path = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "page_vertical_alignment" + "input.docx";
         var document = new DocumentParser().Parse(path);
 
         var alignments = document.Elements.OfType<SectionBreakElement>()

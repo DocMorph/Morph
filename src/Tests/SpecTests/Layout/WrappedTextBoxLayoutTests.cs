@@ -13,7 +13,7 @@ public class WrappedTextBoxLayoutTests
 
     static LaidOutPage Layout()
     {
-        var fixture = File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "text-box.docx"));
+        var fixture = File.ReadAllBytes(ProjectFiles.ProjectDirectory + ".." + "WordProbe" + "Fixtures" + "text-box.docx");
 
         // The first paragraph is the anchor (unit 0) and its text (unit 1).
         var docx = DocumentEditor.Rewrite(fixture, 0, [Reads(K(0), T(1, string.Concat(Enumerable.Repeat(words, 12))))], Plain).Document;

@@ -44,7 +44,7 @@ static class ScenarioInputs
 
     /// <summary>The corpus root holding the per-format roots.</summary>
     public static string InputsDirectory { get; } =
-        Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs"));
+        (ProjectFiles.ProjectDirectory + "Inputs").FullPath;
 
     /// <summary>The root directory holding <paramref name="format"/>'s scenarios.</summary>
     public static string Root(ScenarioFormat format) =>

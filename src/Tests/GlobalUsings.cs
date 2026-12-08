@@ -6,6 +6,8 @@ global using System.Text.Json;
 global using System.Text.Json.Serialization;
 global using System.Text.RegularExpressions;
 global using System.Xml.Linq;
+global using DocumentFormat.OpenXml;
+global using DocumentFormat.OpenXml.Packaging;
 global using Morph;
 global using ProjectFilesGenerator;
 global using SixLabors.ImageSharp;

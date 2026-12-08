@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// A page or column break that shares a run with text: the break closes the paragraph on the text before
 /// it and the text after it opens the next, rather than taking the run's text with it. python-docx writes

@@ -31,7 +31,6 @@ public partial class SnapshotTests
         await page.ClickAsync(".review-action:has-text('Accept all')");
         await page.WaitForFunctionAsync(
             "() => !document.querySelector('.viewer-page[data-page-number=\"1\"] .text-layer')?.textContent.includes('Gone line')",
-            null,
             timeout: 60000);
         await page.WaitForSelectorAsync(
             ".viewer-page[data-current][data-rendered-dpi] .text-layer[data-text-state=ready]",

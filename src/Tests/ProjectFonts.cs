@@ -7,5 +7,5 @@
 public static class ProjectFonts
 {
     public static readonly string Directory =
-        Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+        (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 }

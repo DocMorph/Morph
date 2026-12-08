@@ -13,7 +13,7 @@ using Morph.PDFium;
 /// </summary>
 public class ExportScenarioTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     public static IEnumerable<string> Scenarios() => ScenarioInputs.AllDirectories();
 

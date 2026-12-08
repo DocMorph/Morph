@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
 using A = DocumentFormat.OpenXml.Drawing;
 
 /// <summary>
@@ -30,7 +29,7 @@ public class DrawingAndTableParseRulesTests
     [Test]
     public async Task Text_either_side_of_a_floating_drawing_is_one_paragraph()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "brochures", "06", "input.docx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "brochures" + "06" + "input.docx");
         var elements = new DocumentParser().Parse(stream).Elements;
         var pageBreak = elements.ToList().FindIndex(_ => _ is PageBreakElement);
         var afterBreak = elements.Skip(pageBreak + 1).TakeWhile(_ => _ is not TableElement).ToList();
@@ -48,7 +47,7 @@ public class DrawingAndTableParseRulesTests
     [Test]
     public async Task Floats_paint_in_the_order_the_document_declares_them()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "page_vertical_alignment", "input.docx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "page_vertical_alignment" + "input.docx");
         var document = new DocumentParser().Parse(stream);
         var laidOut = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings);

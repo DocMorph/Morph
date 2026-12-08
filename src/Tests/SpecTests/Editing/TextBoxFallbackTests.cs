@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml;
 using static EditDocuments;
 using static ReviewDocuments;
 
@@ -8,7 +7,7 @@ using static ReviewDocuments;
 public class TextBoxFallbackTests
 {
     static byte[] Fixture() =>
-        File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "text-box.docx"));
+        File.ReadAllBytes(ProjectFiles.ProjectDirectory + ".." + "WordProbe" + "Fixtures" + "text-box.docx");
 
     static string Reads(byte[] docx, int paragraph) =>
         string.Concat(

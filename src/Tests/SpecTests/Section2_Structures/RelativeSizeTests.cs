@@ -94,7 +94,7 @@ public class RelativeSizeTests
     [Test]
     public async Task A_full_height_group_reaches_the_foot_of_a_taller_page()
     {
-        var path = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "cover-letters", "09", "input.docx");
+        var path = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "cover-letters" + "09" + "input.docx";
         await using var stream = File.OpenRead(path);
         var document = new DocumentParser().Parse(stream);
 

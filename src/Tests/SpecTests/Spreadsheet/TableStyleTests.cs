@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Spec tests for a sheet table's style (<c>tableStyleInfo</c>, ECMA-376 §18.5.1.5), read by
 /// <c>TableStyles</c>. simple-basic-pink-blue-timesheet's three tables name the workbook's own
@@ -10,7 +8,7 @@ public class TableStyleTests
 {
     static TableStyles Labor(out SpreadsheetDocument document)
     {
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "simple-basic-pink-blue-timesheet", "input.xlsx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "simple-basic-pink-blue-timesheet" + "input.xlsx";
         document = SpreadsheetDocument.Open(inputFile, false);
         var workbookPart = document.WorkbookPart!;
         var styles = new CellStyles(workbookPart, ThemeParser.ExtractThemeColors(workbookPart.ThemePart));
@@ -48,7 +46,7 @@ public class TableStyleTests
     {
         // simple-yellow-standard-invoice's InvoiceDetails (C15:F24) names TableStyleLight7, which the
         // workbook does not write out: Excel prints its header bold in accent 6 darkened 25%, ruled below
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "simple-yellow-standard-invoice", "input.xlsx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "simple-yellow-standard-invoice" + "input.xlsx";
         using var document = SpreadsheetDocument.Open(inputFile, false);
         var workbookPart = document.WorkbookPart!;
         var styles = new CellStyles(workbookPart, ThemeParser.ExtractThemeColors(workbookPart.ThemePart));
@@ -67,7 +65,7 @@ public class TableStyleTests
     {
         // simple-blue-timesheet-invoice's InvoiceDetails (C16:G24) names TableStyleLight1, whose whole
         // table rules its bottom thin in the text colour, and its own tableBorderDxfId a medium navy bottom
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "simple-blue-timesheet-invoice", "input.xlsx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "simple-blue-timesheet-invoice" + "input.xlsx";
         using var document = SpreadsheetDocument.Open(inputFile, false);
         var workbookPart = document.WorkbookPart!;
         var styles = new CellStyles(workbookPart, ThemeParser.ExtractThemeColors(workbookPart.ThemePart));

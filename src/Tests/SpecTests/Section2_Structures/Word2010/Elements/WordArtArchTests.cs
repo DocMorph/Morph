@@ -133,7 +133,7 @@ public class WordArtArchTests
     [Test]
     public async Task The_parse_carries_the_insets_the_inner_alignment_and_the_paragraph_spacing()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "wordart", "input.docx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "wordart" + "input.docx");
         var arch = new DocumentParser()
             .Parse(stream)
             .Elements

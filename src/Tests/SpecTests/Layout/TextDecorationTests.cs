@@ -4,7 +4,7 @@
 /// </summary>
 public class TextDecorationTests
 {
-    static string Fixture => Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "underline_styles", "input.docx");
+    static string Fixture => ProjectFiles.ProjectDirectory + "Inputs" + "word" + "underline_styles" + "input.docx";
 
     // 48pt, so the single band is p = 48 * 0.12 - 3 / 2 = 4.26 below the baseline and t = 3 thick.
     const float size = 48;

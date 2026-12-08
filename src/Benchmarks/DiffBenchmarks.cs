@@ -7,7 +7,7 @@
 [MemoryDiagnoser]
 public class DiffBenchmarks
 {
-    static readonly string inputsDir = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Tests", "Inputs", "word"));
+    static readonly string inputsDir = (ProjectFiles.SolutionDirectory + "Tests" + "Inputs" + "word").FullPath;
 
     [Params("newsletter", "business-plan", "long-tables")]
     public string Document { get; set; } = "";

@@ -6,7 +6,7 @@ public class ParagraphBoxFlowTests
 {
     static readonly Lazy<LaidOutDocument> fixture = new(() =>
     {
-        var path = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "border_style_variants", "input.docx");
+        var path = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "border_style_variants" + "input.docx";
         using var stream = File.OpenRead(path);
         var document = new DocumentParser().Parse(stream);
         return new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)

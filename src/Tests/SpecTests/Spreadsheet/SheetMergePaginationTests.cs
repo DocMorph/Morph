@@ -8,7 +8,7 @@ public class SheetMergePaginationTests
 {
     static LaidOutDocument Layout()
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "weekly-lesson-planner", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "weekly-lesson-planner" + "input.xlsx");
         var document = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false);
         return new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings);

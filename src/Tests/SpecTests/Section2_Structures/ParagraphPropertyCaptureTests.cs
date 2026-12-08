@@ -20,7 +20,7 @@ public class ParagraphPropertyCaptureTests
         // feature_capture/01 declares a bare <w:framePr w:dropCap="drop" w:lines="3"/> with no
         // frame anchoring (w:wrap / w:hAnchor / w:vAnchor). Word ignores such a drop cap — its
         // reference renders the paragraph as one normal-size line — so the parser must too.
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "feature_capture", "01", "input.docx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "feature_capture" + "01" + "input.docx";
 
         var parser = new DocumentParser();
         var doc = parser.Parse(inputFile);
@@ -32,7 +32,7 @@ public class ParagraphPropertyCaptureTests
     [Test]
     public async Task DocumentParser_ParsesParagraphRtl()
     {
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "feature_capture", "01", "input.docx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "feature_capture" + "01" + "input.docx";
 
         var parser = new DocumentParser();
         var doc = parser.Parse(inputFile);

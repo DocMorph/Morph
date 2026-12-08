@@ -65,7 +65,6 @@ public partial class SnapshotTests
         await page.WaitForSelectorAsync(".viewer[data-sidebar]");
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-thumb img')].every(_ => _.naturalWidth > 0)",
-            null,
             timeout: 60000);
         await page.ClickAsync(".viewer-thumb[data-page-index='0']");
         await page.WaitForSelectorAsync(".viewer[data-current-page='1']");
@@ -82,7 +81,6 @@ public partial class SnapshotTests
         await page.FillAsync(".viewer-find-input", "the new Secretary");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.viewer-find-status')?.textContent === '1 of 2'",
-            null,
             timeout: 30000);
 
         var current = await page.EvaluateAsync<string?>("() => [...(CSS.highlights.get('morph-find-current') ?? [])][0]?.toString()");
@@ -133,7 +131,6 @@ public partial class SnapshotTests
         await page.ClickAsync("button[aria-label=Print]");
         await page.WaitForFunctionAsync(
             "() => window.printed",
-            null,
             timeout: 60000);
 
         using var printed = JsonDocument.Parse(await page.EvaluateAsync<string>("() => window.printed"));

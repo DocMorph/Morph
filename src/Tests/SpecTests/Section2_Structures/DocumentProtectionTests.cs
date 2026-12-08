@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Tests for w:documentProtection parsing.
 /// </summary>

@@ -10,7 +10,7 @@ public class InlineStrokedFreeformTests
     public async Task An_unfilled_open_freeform_is_kept_as_an_open_round_capped_stroke()
     {
         var parser = new DocumentParser();
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "brochures", "04", "input.docx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "brochures" + "04" + "input.docx");
         var document = parser.Parse(stream);
 
         var chevrons = CollectShapeRuns(document.Elements)

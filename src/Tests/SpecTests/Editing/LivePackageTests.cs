@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using DocumentFormat.OpenXml.Packaging;
 using static EditDocuments;
 
 // The viewer's edits keep the package of the file each returns open (DocumentReading): the next edit
@@ -12,7 +11,7 @@ public class LivePackageTests
     static readonly ImageExportOptions options = new()
     {
         Dpi = 96,
-        FontDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"))
+        FontDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath
     };
 
     [Test]

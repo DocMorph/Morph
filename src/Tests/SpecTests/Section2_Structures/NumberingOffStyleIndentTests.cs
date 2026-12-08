@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// The indent of a style that switches numbering off, Word-probed on <c>_probe_numoff</c> (first glyph
 /// x of each line read off the XPS, against a base style numbered at <c>left=1440 hanging=720</c>):

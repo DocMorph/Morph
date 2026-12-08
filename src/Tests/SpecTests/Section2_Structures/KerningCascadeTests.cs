@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// How <c>w:kern</c> comes down the style ladder. Word-probed 2026-10-02 (<c>_probe_kerncascade</c>):
 /// the three packages below are the probe's own, 52 cases across compatibility modes 12 and 15, every

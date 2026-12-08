@@ -6,9 +6,9 @@
 /// </summary>
 public class ParallelPaintingTests
 {
-    static readonly string input = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "business-plans", "12", "input.docx");
+    static readonly string input = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "business-plans" + "12" + "input.docx";
 
-    static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static string fonts = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static ImageExportOptions Options(int parallelism) =>
         new()

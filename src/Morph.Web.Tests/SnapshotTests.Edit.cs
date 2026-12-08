@@ -89,7 +89,6 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Backspace");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Third Fourth, and last.'",
-            null,
             timeout: 60000);
         await page.Keyboard.TypeAsync("and ");
         await HandInAsync(page);
@@ -257,7 +256,6 @@ public partial class SnapshotTests
         await page.WaitForSelectorAsync(".editor-swatch-button[style*='0070C0']");
         await page.WaitForFunctionAsync(
             $"() => document.querySelector('{editor}')?.dataset.editSession !== '{session}' && getSelection().toString() === 'paragraph'",
-            null,
             timeout: 60000);
 
         // The word is still selected, so typing replaces it.
@@ -312,13 +310,11 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("ArrowDown");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Second bold one.'",
-            null,
             timeout: 60000);
 
         await page.Keyboard.PressAsync("ArrowUp");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'First paragraph here.'",
-            null,
             timeout: 60000);
     }
 
@@ -347,7 +343,6 @@ public partial class SnapshotTests
         await page.ClickAsync(".editor-style:text-is('Heading 1')");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Third and last. Really'",
-            null,
             timeout: 60000);
         await page.Keyboard.TypeAsync("!");
         await HandInAsync(page);
@@ -397,7 +392,6 @@ public partial class SnapshotTests
         await page.ClickAsync("[data-edit-command=paste]");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box')?.innerText.includes('Third and last. Third and last.')",
-            null,
             timeout: 60000);
         await HandInAsync(page);
 
@@ -415,7 +409,6 @@ public partial class SnapshotTests
         await ClickBeforeAsync(page, "Second");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Second bold one.'",
-            null,
             timeout: 60000);
         await ChooseTabAsync(page, "Insert");
         await page.ClickAsync(".editor-tool:has-text('Page break')");
@@ -518,7 +511,6 @@ public partial class SnapshotTests
             });
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true] .edit-atom') !== null",
-            null,
             timeout: 60000);
         await HandInAsync(page);
 
@@ -540,7 +532,6 @@ public partial class SnapshotTests
         await HandInAsync(page);
         await page.WaitForFunctionAsync(
             "() => [...document.querySelectorAll('.viewer-page .text-layer, .viewer-page [class*=layer]')].some(_ => _.textContent.includes('Quarterly report'))",
-            null,
             timeout: 60000);
 
         await ClickInAsync(page, "Quarterly report");
@@ -715,7 +706,6 @@ public partial class SnapshotTests
                 });
             }
             """,
-            null,
             timeout: 30000);
 
         await page.ReloadAsync();
@@ -800,7 +790,6 @@ public partial class SnapshotTests
         await act();
         await page.WaitForFunctionAsync(
             $"() => Number(document.querySelector('{editor}')?.dataset.editSession) > Number('{session}') && document.activeElement?.matches('{editor}')",
-            null,
             timeout: 60000);
     }
 

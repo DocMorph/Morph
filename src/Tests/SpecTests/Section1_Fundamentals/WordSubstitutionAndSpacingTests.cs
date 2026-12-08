@@ -6,7 +6,7 @@ public class WordSubstitutionAndSpacingTests
 {
     static ParsedDocument Parse(string scenario)
     {
-        var path = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx");
+        var path = ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx";
         using var stream = File.OpenRead(path);
         return new DocumentParser().Parse(stream);
     }

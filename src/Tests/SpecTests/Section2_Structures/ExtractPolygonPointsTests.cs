@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml;
 using A = DocumentFormat.OpenXml.Drawing;
 using WPS = DocumentFormat.OpenXml.Office2010.Word.DrawingShape;
 

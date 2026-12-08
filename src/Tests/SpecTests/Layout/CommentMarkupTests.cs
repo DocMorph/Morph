@@ -6,7 +6,7 @@
 public class CommentMarkupTests
 {
     static string Input(string scenario) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "comments", scenario, "input.docx");
+        ProjectFiles.ProjectDirectory + "Inputs" + "word" + "comments" + scenario + "input.docx";
 
     static LaidOutDocument Layout(ParsedDocument document) =>
         new Fragmenter(LayoutTestFonts.Measurer)

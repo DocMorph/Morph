@@ -6,7 +6,7 @@
 /// </summary>
 public class ListMarkerSuffixTests
 {
-    static string Fixture => Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "list_marker_suffix", "input.docx");
+    static string Fixture => ProjectFiles.ProjectDirectory + "Inputs" + "word" + "list_marker_suffix" + "input.docx";
 
     static ParagraphElement Item(ListMarkerSuffix suffix, double left, double hanging) =>
         new()

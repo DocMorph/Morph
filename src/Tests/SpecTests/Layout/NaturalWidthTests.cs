@@ -8,7 +8,7 @@
 public class NaturalWidthTests
 {
     static FontMetrics Face(string file) =>
-        FontMetricsReader.Read(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts", file))!;
+        FontMetricsReader.Read(ProjectFiles.ProjectDirectory + ".." + "Fonts" + file)!;
 
     [Test]
     [Arguments('i', 1)]

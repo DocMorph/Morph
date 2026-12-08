@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 // Morph has its own TableRow, TableCell, TableProperties and Run in scope here, so the OOXML
 // ones are qualified through this alias where the names collide.

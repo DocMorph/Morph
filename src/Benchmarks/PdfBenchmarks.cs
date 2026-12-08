@@ -7,8 +7,8 @@
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 public class PdfBenchmarks
 {
-    static readonly string inputsDir = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Tests", "Inputs", "word"));
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Fonts"));
+    static readonly string inputsDir = (ProjectFiles.SolutionDirectory + "Tests" + "Inputs" + "word").FullPath;
+    static readonly string fontsDirectory = (ProjectFiles.SolutionDirectory + "Fonts").FullPath;
 
     static readonly PdfExportOptions options = new()
     {

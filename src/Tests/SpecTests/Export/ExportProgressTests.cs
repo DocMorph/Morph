@@ -6,10 +6,10 @@
 /// </summary>
 public class ExportProgressTests
 {
-    static string fonts = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static string fonts = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static string Input(string path) =>
-        Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", path);
+        ProjectFiles.ProjectDirectory + "Inputs" + path;
 
     static PdfExportOptions Options(List<ExportProgress> reports, PageRange? pages = null) =>
         new()

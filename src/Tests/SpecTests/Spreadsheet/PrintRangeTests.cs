@@ -10,7 +10,7 @@ public class PrintRangeTests
 {
     static TableElement Grid(string scenario)
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", scenario, "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + scenario + "input.xlsx");
         return ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false)
             .Elements.OfType<TableElement>().First();
     }
@@ -58,7 +58,7 @@ public class PrintRangeTests
     [Test]
     public async Task A_drawing_extends_the_printed_rows_over_the_cells_it_stands_on()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "back-to-school-planner", "input.xlsx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "back-to-school-planner" + "input.xlsx");
         var document = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false);
         var breakdown = document.Elements.OfType<TableElement>().Skip(1).First();
 
@@ -90,7 +90,7 @@ public class PrintRangeTests
     [Test]
     public async Task To_do_list_prints_columns_A_to_K_of_its_print_area_of_columns_A_to_M()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "to-do-list", "input.xlsx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "to-do-list" + "input.xlsx");
         var grids = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false)
             .Elements.OfType<TableElement>().ToList();
 

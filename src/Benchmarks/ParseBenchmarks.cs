@@ -7,7 +7,7 @@
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 public class ParseBenchmarks
 {
-    static readonly string inputsDir = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Tests", "Inputs", "word"));
+    static readonly string inputsDir = (ProjectFiles.SolutionDirectory + "Tests" + "Inputs" + "word").FullPath;
 
     static readonly string smallDoc = Path.Combine(inputsDir, "resumes", "01", "input.docx");
     static readonly string complexTablesDoc = Path.Combine(inputsDir, "complex_tables", "input.docx");

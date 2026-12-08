@@ -309,7 +309,7 @@ public class DropTests
     // WordProbe's own `text-box` fixture, as Word wrote it: the box's two paragraphs come twice, in the
     // mc:Choice Word reads (1, 2) and the VML mc:Fallback (3, 4); the body's are 0, 5 and 6.
     static byte[] TextBox() =>
-        File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "text-box.docx"));
+        File.ReadAllBytes(ProjectFiles.ProjectDirectory + ".." + "WordProbe" + "Fixtures" + "text-box.docx");
 
     static string BoxText(byte[] docx) =>
         string.Join(
@@ -400,7 +400,7 @@ public class DropTests
     // WordProbe's table-3x3 fixture: "Before the table." 0, cells a1 to c3 1 to 9 row by row, "After the
     // table." 10.
     static byte[] Table3x3() =>
-        File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "..", "WordProbe", "Fixtures", "table-3x3.docx"));
+        File.ReadAllBytes(ProjectFiles.ProjectDirectory + ".." + "WordProbe" + "Fixtures" + "table-3x3.docx");
 
     // T-33: a row's first two cells dropped on (3,3) are pasted as cells from there — a1 over c3, and b1
     // into a cell the row is given — leaving the cells they came from empty, the caret at the drop's start.

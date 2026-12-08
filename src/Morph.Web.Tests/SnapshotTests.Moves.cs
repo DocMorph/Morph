@@ -21,7 +21,6 @@ public partial class SnapshotTests
         await WaitForEditorAsync(page, "First");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.includes('XYZ')",
-            null,
             timeout: 60000);
         await HandInAsync(page);
 
@@ -102,7 +101,6 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("ArrowDown");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.trim() === ''",
-            null,
             timeout: 60000);
         await page.Keyboard.TypeAsync("Middle");
         await HandInAsync(page);
@@ -130,7 +128,6 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("ArrowDown");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.trim() === ''",
-            null,
             timeout: 60000);
         await page.Keyboard.TypeAsync("Q");
         await HandInAsync(page);

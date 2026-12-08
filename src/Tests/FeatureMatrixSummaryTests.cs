@@ -11,8 +11,7 @@
 /// </summary>
 public class FeatureMatrixSummaryTests
 {
-    static readonly string matrixPath = Path.GetFullPath(
-        Path.Combine(ProjectFiles.ProjectDirectory, "..", "..", "docs", "word-features.md"));
+    static readonly string matrixPath = (ProjectFiles.ProjectDirectory + ".." + ".." + "docs" + "word-features.md").FullPath;
 
     // "## 4. Tables" — opens a category. A non-numbered "## Summary" closes the current one so the
     // legend and prose sections cannot contribute features.

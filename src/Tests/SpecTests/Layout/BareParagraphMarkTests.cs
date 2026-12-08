@@ -7,7 +7,7 @@
 /// </summary>
 public class BareParagraphMarkTests
 {
-    static readonly string fixture = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "letters", "13", "input.docx");
+    static readonly string fixture = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "letters" + "13" + "input.docx";
 
     static IEnumerable<ParagraphElement> CellParagraphs(ParsedDocument document)
     {

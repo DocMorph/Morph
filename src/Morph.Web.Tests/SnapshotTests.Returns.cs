@@ -22,7 +22,6 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForFunctionAsync(
             $"() => !document.querySelector('.editor-dialog') && Number(document.querySelector('{editor}')?.dataset.editSession) > Number('{session}') && document.activeElement?.matches('{editor}')",
-            null,
             timeout: 60000);
         await page.Keyboard.TypeAsync("!");
         await HandInAsync(page);
@@ -46,7 +45,6 @@ public partial class SnapshotTests
         await page.Keyboard.PressAsync("Enter");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.viewer-find-status')?.textContent.includes('1 of 1')",
-            null,
             timeout: 60000);
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForFunctionAsync("() => getSelection().toString() === 'paragraph'");
@@ -100,7 +98,6 @@ public partial class SnapshotTests
         await page.Keyboard.TypeAsync("Z");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.startsWith('First paragraph here.Z')",
-            null,
             timeout: 60000);
         await HandInAsync(page);
 
@@ -243,7 +240,6 @@ public partial class SnapshotTests
         await page.Keyboard.TypeAsync("X");
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText.includes('Xand last.')",
-            null,
             timeout: 60000);
         await HandInAsync(page);
 

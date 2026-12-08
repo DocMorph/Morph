@@ -19,7 +19,7 @@
 /// </summary>
 public class BaselineAscentContractTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     [Test]
     public async Task Every_baseline_sits_at_the_line_box_minus_the_descent()

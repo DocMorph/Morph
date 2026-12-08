@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Where Word's built-in paragraph defaults (line 278/240, 8pt after) are in force, and which styles
 /// they stand under. Word-probed 2026-10-11 (<c>_probe_styleline_a</c> to <c>_e</c>): the five

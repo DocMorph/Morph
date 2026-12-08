@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// A <c>w:u</c> without <c>w:val</c> declares no underline. Word and LibreOffice draw no line for
 /// <c>&lt;w:u w:color="000000"/&gt;</c>, on a style or on a run: the element only carries a colour.

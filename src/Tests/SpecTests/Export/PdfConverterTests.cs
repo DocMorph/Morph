@@ -4,11 +4,11 @@
 /// </summary>
 public class PdfConverterTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     public static IEnumerable<string> SampleInputs()
     {
-        var inputs = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word");
+        var inputs = ProjectFiles.ProjectDirectory + "Inputs" + "word";
         foreach (var name in new[]
                  {
                      "bold_text",
@@ -16,7 +16,7 @@ public class PdfConverterTests
                      "hyperlinks"
                  })
         {
-            var path = Path.Combine(inputs, name, "input.docx");
+            var path = inputs + name + "input.docx";
             if (File.Exists(path))
             {
                 yield return path;
@@ -44,7 +44,7 @@ public class PdfConverterTests
     [Test]
     public async Task OutputIsDeterministic()
     {
-        var input = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "bullet_list", "input.docx");
+        var input = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "bullet_list" + "input.docx";
         var first = PdfDocumentConverter.ConvertToPdf(
             input,
             new()
@@ -71,7 +71,7 @@ public class PdfConverterTests
     [Test]
     public async Task RasterizeWordArtOffDropsTheWarpedFigures()
     {
-        var input = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "wordart-envelope", "input.docx");
+        var input = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "wordart-envelope" + "input.docx";
 
         var withArt = PdfDocumentConverter.ConvertToPdf(
             input,
@@ -147,7 +147,7 @@ public class PdfConverterTests
     [Test]
     public async Task MultiPageDocumentPaginates()
     {
-        var inputPath = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "agendas-minutes", "02", "input.docx");
+        var inputPath = ProjectFiles.ProjectDirectory + "Inputs" + "word" + "agendas-minutes" + "02" + "input.docx";
         if (!File.Exists(inputPath))
         {
             return;

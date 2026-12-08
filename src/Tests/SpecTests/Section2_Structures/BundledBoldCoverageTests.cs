@@ -128,7 +128,7 @@ public class BundledBoldCoverageTests
     /// </remarks>
     static List<(string Family, int Weight, string Scenario)> ResolveBoldFamilies()
     {
-        var inputs = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word");
+        var inputs = ProjectFiles.ProjectDirectory + "Inputs" + "word";
         var fontCache = new FontFileCache(
             FontCacheLoader.EnumerateFontFilesInDirectory(ProjectFonts.Directory, recursive: true),
             OpenTypeReader.ReadFaces);

@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// A floating DrawingML text box holding more than one paragraph lays each paragraph out on its own lines,
 /// at its own indent, wrapping in what its indent leaves of the box (issue #199). It went through the

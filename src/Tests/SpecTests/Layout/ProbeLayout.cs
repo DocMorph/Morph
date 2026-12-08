@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Lays out a document built from WordprocessingML fragments, the way the 2026-11-25 probes
 /// (<c>_probe_blanks</c>, <c>_probe_colbreak</c>, <c>_probe_hdrspace</c>, <c>_probe_ftrstep</c>) were

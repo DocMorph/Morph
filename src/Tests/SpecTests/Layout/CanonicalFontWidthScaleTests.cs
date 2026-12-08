@@ -6,7 +6,7 @@
 /// </summary>
 public class CanonicalFontWidthScaleTests
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static FontMetrics Aptos() =>
         FontMetricsReader.Read(Path.Combine(fontsDirectory, "Aptos_400.ttf"))

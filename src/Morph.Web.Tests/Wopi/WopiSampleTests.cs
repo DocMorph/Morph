@@ -273,7 +273,6 @@ public class WopiSampleTests
         await page.Keyboard.TypeAsync(" again");
         await frame.WaitForFunctionAsync(
             "() => document.querySelector('.wopi-status')?.textContent !== 'Saved'",
-            null,
             timeout: 1500);
         await page.Keyboard.PressAsync("Control+s");
         await UntilSavedAsync(path, "again");

@@ -5,7 +5,7 @@
 /// </summary>
 static class LayoutTestFonts
 {
-    static readonly string directory = Path.GetFullPath(Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts"));
+    static readonly string directory = (ProjectFiles.ProjectDirectory + ".." + "Fonts").FullPath;
 
     static readonly FontFileCache cache = new(
         FontCacheLoader.EnumerateFontFilesInDirectory(directory, recursive: true),

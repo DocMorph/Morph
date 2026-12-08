@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 // Morph has its own TableRow, TableCell, TableProperties and Run in scope here, so the OOXML
 // ones are qualified through this alias where the names collide.
@@ -249,7 +247,7 @@ public class TableCellMarginParseTests
     {
         var parser = new DocumentParser();
         await using var stream = File.OpenRead(
-            Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "business-plans", "04", "input.docx"));
+            ProjectFiles.ProjectDirectory + "Inputs" + "word" + "business-plans" + "04" + "input.docx");
         var document = parser.Parse(stream);
 
         var headingCell = document.Elements

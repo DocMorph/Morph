@@ -10,7 +10,7 @@ public class CarriedRowHeightTests
 {
     static LaidOutDocument Layout(string scenario)
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", scenario, "input.docx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + scenario + "input.docx");
         var document = DocumentConverter.Parse(stream, null, false);
         return new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings);

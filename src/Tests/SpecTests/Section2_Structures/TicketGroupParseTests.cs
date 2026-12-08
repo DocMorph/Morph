@@ -7,7 +7,7 @@ public class TicketGroupParseTests
 {
     static async Task<ParsedDocument> Parse()
     {
-        await using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "word", "cards", "02", "input.docx"));
+        await using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "word" + "cards" + "02" + "input.docx");
         return new DocumentParser().Parse(stream);
     }
 

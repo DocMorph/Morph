@@ -10,7 +10,7 @@
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 public class RenderBenchmarks
 {
-    static readonly string fontsDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Fonts"));
+    static readonly string fontsDirectory = (ProjectFiles.SolutionDirectory + "Fonts").FullPath;
 
     static readonly ImageExportOptions imageOptions = new()
     {

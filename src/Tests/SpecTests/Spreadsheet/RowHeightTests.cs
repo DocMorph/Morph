@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 using S = DocumentFormat.OpenXml.Spreadsheet;
 
 /// <summary>
@@ -10,7 +8,7 @@ using S = DocumentFormat.OpenXml.Spreadsheet;
 /// </summary>
 public class RowHeightTests
 {
-    static readonly string fontDirectory = Path.Combine(ProjectFiles.ProjectDirectory, "..", "Fonts");
+    static readonly string fontDirectory = ProjectFiles.ProjectDirectory + ".." + "Fonts";
 
     static readonly Func<string, bool, bool, FontMetrics?> resolve = LayoutFonts.ToDelegate(LayoutFonts.CreateResolver(fontDirectory, null));
 

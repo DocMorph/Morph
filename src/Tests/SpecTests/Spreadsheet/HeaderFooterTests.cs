@@ -37,7 +37,7 @@ public class HeaderFooterTests
     [Test]
     public async Task DifferentFirst_LeavesTheFirstPageBare()
     {
-        var inputFile = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "invoice-accessibility-guide", "input.xlsx");
+        var inputFile = ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "invoice-accessibility-guide" + "input.xlsx";
         using var stream = File.OpenRead(inputFile);
         var settings = ExcelConverter.Parse(stream, defaultFont: null, fontDirectory: null).PageSettings;
 

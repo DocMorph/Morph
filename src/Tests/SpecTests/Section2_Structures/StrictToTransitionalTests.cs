@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Covers <c>StrictToTransitional.Normalize</c>: ISO 29500 Strict packages are rewritten to
 /// Transitional so the SDK's typed DOM binds, while Transitional packages pass through untouched

@@ -11,8 +11,8 @@ public class RenderExpectedTests
     // excel\ (input.xlsx) and powerpoint\ (input.pptx) — because the themed category names collide
     // across formats. One root and one office application per format; the XPS → PNG stage below is
     // shared, since it only ever sees an XPS file and does not care which application wrote it.
-    string inputsPath = Path.Combine(ProjectFiles.SolutionDirectory, @"Tests\Inputs\word");
-    string powerPointInputsPath = Path.Combine(ProjectFiles.SolutionDirectory, @"Tests\Inputs\powerpoint");
+    string inputsPath = ProjectFiles.SolutionDirectory + @"Tests\Inputs\word";
+    string powerPointInputsPath = ProjectFiles.SolutionDirectory + @"Tests\Inputs\powerpoint";
     const int dpi = 150;
 
     // Slides rendered per deck. MUST match ScenarioInputs.Pages(ScenarioFormat.PowerPoint) on the
@@ -26,7 +26,7 @@ public class RenderExpectedTests
     // it silently suppresses SSIM and skews the error metric, because the images differ in size.
     const int powerPointDpi = 96;
 
-    string excelInputsPath = Path.Combine(ProjectFiles.SolutionDirectory, @"Tests\Inputs\excel");
+    string excelInputsPath = ProjectFiles.SolutionDirectory + @"Tests\Inputs\excel";
 
     // Both MUST match ScenarioInputs on the Tests side, for the same reason as the PowerPoint pair.
     const int excelMaxPages = 2;
@@ -412,7 +412,7 @@ public class RenderExpectedTests
 
     static IEnumerable<string> GetExcelScenarioNames()
     {
-        var inputsDir = Path.Combine(ProjectFiles.SolutionDirectory, @"Tests\Inputs\excel");
+        var inputsDir = ProjectFiles.SolutionDirectory + @"Tests\Inputs\excel";
         if (!Directory.Exists(inputsDir))
         {
             yield break;
@@ -483,7 +483,7 @@ public class RenderExpectedTests
 
     static IEnumerable<string> GetPowerPointScenarioNames()
     {
-        var inputsDir = Path.Combine(ProjectFiles.SolutionDirectory, @"Tests\Inputs\powerpoint");
+        var inputsDir = ProjectFiles.SolutionDirectory + @"Tests\Inputs\powerpoint";
         if (!Directory.Exists(inputsDir))
         {
             yield break;
@@ -551,7 +551,7 @@ public class RenderExpectedTests
 
     static IEnumerable<string> GetScenarioNames()
     {
-        var inputsDir = Path.Combine(ProjectFiles.SolutionDirectory, @"Tests\Inputs\word");
+        var inputsDir = ProjectFiles.SolutionDirectory + @"Tests\Inputs\word";
         foreach (var docxPath in Directory.GetFiles(inputsDir, "input.docx", SearchOption.AllDirectories))
         {
             var dir = Path.GetDirectoryName(docxPath)!;

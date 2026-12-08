@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml.Packaging;
-
 /// <summary>
 /// Where a paragraph's alignment and indents put its lines: a right-to-left paragraph (<c>w:bidi</c>)
 /// reads its <c>w:jc</c> and <c>w:ind</c> as start and end sides, Word-probed (<c>_probe_bidi</c>,

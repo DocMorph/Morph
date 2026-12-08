@@ -1,5 +1,3 @@
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 using static EditDocuments;
 
 // The editor against every document of the corpus rather than the ones written to test it: real

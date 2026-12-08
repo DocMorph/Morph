@@ -24,8 +24,8 @@
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 public class EditBenchmarks
 {
-    static readonly string inputsDir = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Tests", "Inputs", "word"));
-    static readonly string fontDirectory = Path.GetFullPath(Path.Combine(ProjectFiles.SolutionDirectory, "Fonts"));
+    static readonly string inputsDir = (ProjectFiles.SolutionDirectory + "Tests" + "Inputs" + "word").FullPath;
+    static readonly string fontDirectory = (ProjectFiles.SolutionDirectory + "Fonts").FullPath;
     static readonly EditOptions plain = new("Ann", new(2026, 10, 20, 9, 0, 0, TimeSpan.Zero), Track: false);
 
     static readonly EditOptions tracked = plain with

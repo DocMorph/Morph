@@ -9,7 +9,7 @@ public class SheetFidelityTests
 {
     static IReadOnlyList<DocumentElement> Sheet(string workbook)
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", workbook, "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + workbook + "input.xlsx");
         return ExcelConverter.Parse(stream, null, ProjectFonts.Directory, useLetterPageSize: false, onePagePerSheet: false).Elements;
     }
 
@@ -96,7 +96,7 @@ public class SheetFidelityTests
     [Arguments(11, 51)]
     public async Task A_wrapped_auto_row_grows_to_its_lines_standard_heights(int sheetRow, int screenPixels)
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "business-plan-checklist", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "business-plan-checklist" + "input.xlsx");
         var document = ExcelConverter.Parse(stream, null, null, useLetterPageSize: false, onePagePerSheet: false);
         var row = new Fragmenter(LayoutTestFonts.Measurer, document.Compatibility)
             .Layout(document.Elements, document.PageSettings)
@@ -171,7 +171,7 @@ public class SheetFidelityTests
     [Test]
     public async Task A_data_bar_in_a_cut_merge_spans_the_whole_merge()
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "to-do-list", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "to-do-list" + "input.xlsx");
         var document = ExcelConverter.Parse(stream, null, ProjectFonts.Directory, useLetterPageSize: false, onePagePerSheet: false);
         var bar = Cells(document.Elements.OfType<TableElement>().First()).Select(_ => _.Cell.Properties.DataBar).OfType<CellDataBar>().First();
 
@@ -340,7 +340,7 @@ public class SheetFidelityTests
     [Test]
     public async Task A_sheets_header_does_not_move_its_grid()
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "simple-list", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "simple-list" + "input.xlsx");
         var settings = ExcelConverter.Parse(stream, null, ProjectFonts.Directory, useLetterPageSize: false, onePagePerSheet: false).PageSettings;
 
         await Assert.That(settings.TopMarginIsAbsolute).IsTrue();
@@ -408,7 +408,7 @@ public class SheetFidelityTests
     [Test]
     public async Task A_sheets_text_is_drawn_at_its_linear_advances()
     {
-        using var stream = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "simple-list", "input.xlsx"));
+        using var stream = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "simple-list" + "input.xlsx");
         var document = ExcelConverter.Parse(stream, null, ProjectFonts.Directory, useLetterPageSize: false, onePagePerSheet: false);
 
         await Assert.That(document.Compatibility.DrawsAtLinearAdvances).IsTrue();
@@ -433,8 +433,8 @@ public class SheetFidelityTests
     [Test]
     public async Task The_html_export_shows_data_bars_and_icons()
     {
-        using var projects = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "to-do-list-for-projects", "input.xlsx"));
-        using var inventory = File.OpenRead(Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", "excel", "inventory-list-with-highlighting", "input.xlsx"));
+        using var projects = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "to-do-list-for-projects" + "input.xlsx");
+        using var inventory = File.OpenRead(ProjectFiles.ProjectDirectory + "Inputs" + "excel" + "inventory-list-with-highlighting" + "input.xlsx");
 
         await Assert.That(ExcelConverter.ConvertToHtml(projects)).Contains("linear-gradient(to right");
         await Assert.That(ExcelConverter.ConvertToHtml(inventory)).Contains("⚑");

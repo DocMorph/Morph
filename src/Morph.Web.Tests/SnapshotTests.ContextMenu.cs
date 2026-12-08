@@ -142,7 +142,6 @@ public partial class SnapshotTests
 
         await page.WaitForFunctionAsync(
             "() => document.querySelector('.edit-box[contenteditable=true]')?.innerText === 'Third and and.'",
-            null,
             timeout: 60000);
         await HandInAsync(page);
         await Assert.That(Read(await SaveAsync(page))[2]).IsEqualTo("[Third and and.]");

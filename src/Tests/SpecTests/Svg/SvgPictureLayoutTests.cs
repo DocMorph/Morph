@@ -100,7 +100,7 @@ public class SvgPictureLayoutTests
 
     static string Input(string scenario)
     {
-        var directory = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs", scenario.Replace('/', Path.DirectorySeparatorChar));
+        var directory = ProjectFiles.ProjectDirectory + "Inputs" + scenario.Replace('/', Path.DirectorySeparatorChar);
         return Directory.GetFiles(directory, "input.*").Single();
     }
 
@@ -201,7 +201,7 @@ public class SvgPictureLayoutTests
         // The survey the reader was built from, kept honest: a new scenario whose SVG uses
         // something the reader does not draw shows up here by name, rather than as a picture that
         // quietly stays a raster.
-        var root = Path.Combine(ProjectFiles.ProjectDirectory, "Inputs");
+        var root = ProjectFiles.ProjectDirectory + "Inputs";
         var read = 0;
         var givenUp = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var directory in ScenarioInputs.AllDirectories())
