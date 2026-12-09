@@ -66,6 +66,28 @@ if [[ -z "$PLAYWRIGHT_VERSION" ]]; then
     exit 1
 fi
 
+# The image's only SDK is the one its FROM pins, so it has to be the one global.json asks
+# for: otherwise every `dotnet` in the container stops with "A compatible .NET SDK was not
+# found", and no rebuild helps. Three global.json bumps have landed without the matching
+# Dockerfile.test one (10.0.400, 11.0.100, 11.0.101), and each was found only as a red CI
+# run. Checked before anything is built, and whether or not the caller built the image
+# (MORPH_IMAGE_READY), so a mismatch fails at once and names both versions. Exact equality
+# rather than "an SDK that satisfies global.json": Dockerfile.test's rule is to bump the two
+# together, so host and container build with the same SDK.
+GLOBAL_SDK="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "${REPO_ROOT}/global.json" | head -n 1 | tr -d '\r')"
+IMAGE_SDK="$(sed -n 's|^FROM .*mcr\.microsoft\.com/dotnet/sdk:\([^@ ]*\).*|\1|p' "${REPO_ROOT}/Dockerfile.test" | head -n 1 | tr -d '\r')"
+if [[ -z "$GLOBAL_SDK" || -z "$IMAGE_SDK" ]]; then
+    echo "Could not read the .NET SDK version from global.json (${GLOBAL_SDK:-not found}) or from Dockerfile.test's FROM mcr.microsoft.com/dotnet/sdk:<version> (${IMAGE_SDK:-not found})" >&2
+    exit 1
+fi
+if [[ "$GLOBAL_SDK" != "$IMAGE_SDK" ]]; then
+    echo "global.json asks for .NET SDK ${GLOBAL_SDK}, but Dockerfile.test's image is sdk:${IMAGE_SDK}, so dotnet would find no SDK in the container." >&2
+    echo "Bump the two together: point Dockerfile.test's FROM at mcr.microsoft.com/dotnet/sdk:${GLOBAL_SDK} and the digest that" >&2
+    echo "  docker buildx imagetools inspect mcr.microsoft.com/dotnet/sdk:${GLOBAL_SDK}" >&2
+    echo "prints." >&2
+    exit 1
+fi
+
 # Everything the image is built from: the recipe plus the single build-arg it takes. It is
 # stamped on the image as a label and compared here, so editing Dockerfile.test or bumping
 # Playwright rebuilds automatically. It used to rebuild only when the tag was absent, which

@@ -35,6 +35,8 @@ Tests must produce bit-identical output across machines because the suite compar
 
 The wrapper builds `morph-test:latest` on first run, reuses it afterward, mounts the working tree at `/src`, and caches NuGet packages in `./.nuget-cache/` (gitignored). It rebuilds the image by itself when `Dockerfile.test` or the Playwright version changes — it stamps a hash of both on the image as a label and compares — so `MORPH_REBUILD=1` is only needed to force one anyway. `MORPH_IMAGE_READY=1` skips that check entirely, for a caller that built the image itself (CI does).
 
+**Bump `global.json` and `Dockerfile.test`'s `FROM` together.** The image's only SDK is the one its `FROM` pins, so a `global.json` version it does not have stops every `dotnet` in the container with "A compatible .NET SDK was not found" — main went red that way on 11.0.101, the third time. The wrapper refuses to run, before building anything and even under `MORPH_IMAGE_READY`, while the `FROM` tag and `global.json`'s version are not the same string. To bump the image, `docker buildx imagetools inspect mcr.microsoft.com/dotnet/sdk:<version>` gives the digest to pin.
+
 **If the Docker daemon is not running, stop and ask the user to start it.** Do not start Docker Desktop yourself, and do not work around it by running the scenario suite on the host — the baselines will not match.
 
 ### Why the run copies the tree first (`MORPH_DIRECT`)
