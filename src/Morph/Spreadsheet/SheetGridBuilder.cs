@@ -939,8 +939,9 @@ sealed class SheetGridBuilder(CellStyles styles, SharedStrings sharedStrings, st
 
         if (string.IsNullOrEmpty(raw))
         {
-            // A formula cell with no cached value: Excel recalculates on open, and there is no
-            // evaluator here, so the cell renders empty rather than showing a stale or invented one.
+            // A formula cell with no cached value: Excel recalculates on open, but rendering prints
+            // only what Excel saved (the formula engine is the editor's, and conditional formats'),
+            // so the cell renders empty rather than showing a value Excel never gave it.
             return (string.Empty, null);
         }
 
