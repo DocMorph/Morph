@@ -99,23 +99,144 @@ public class SectionBandTests
         await Assert.That(Bands(laidOut.Pages[7], false)).IsEqualTo("FOOTER page=5 numpages=8 sectionpages=2");
     }
 
+    static Run TextRun(string text) =>
+        new()
+        {
+            Text = text,
+            Properties = new()
+            {
+                FontFamily = "Calibri",
+                FontSizePoints = 12
+            }
+        };
+
     static ParagraphElement Text(string text) =>
         new()
         {
-            Runs =
-            [
-                new()
-                {
-                    Text = text,
-                    Properties = new()
-                    {
-                        FontFamily = "Calibri",
-                        FontSizePoints = 12
-                    }
-                }
-            ],
+            Runs = [TextRun(text)],
             Properties = new()
         };
+
+    // A "- PAGE -" footer, led by `name` where it is not the default one.
+    static HeaderFooterContent PageFooter(string name) =>
+        new()
+        {
+            Elements =
+            [
+                new ParagraphElement
+                {
+                    Runs =
+                    [
+                        TextRun($"{name}- "),
+                        new()
+                        {
+                            Text = "0",
+                            PageField = PageFieldKind.Page,
+                            Properties = new()
+                            {
+                                FontFamily = "Calibri",
+                                FontSizePoints = 12
+                            }
+                        },
+                        TextRun(" -")
+                    ],
+                    Properties = new()
+                }
+            ]
+        };
+
+    static PageSettings Section(bool evenAndOddHeaders, int columns = 1, int? start = null) =>
+        new()
+        {
+            WidthPoints = 612,
+            HeightPoints = 792,
+            ColumnCount = columns,
+            PageNumberStart = start,
+            Bands = new()
+            {
+                Footer = PageFooter(""),
+                EvenPageFooter = PageFooter("even "),
+                EvenAndOddHeaders = evenAndOddHeaders
+            }
+        };
+
+    // A section restarting its page numbers keeps the restart on its first page when a continuous
+    // break on that page leads into a section of another column count. A patents journal converted
+    // from PDF starts a section on a new page at 5274 and breaks at once into three columns; Word
+    // Online numbers on from 5274 there, and Morph read the page as its physical number, since the
+    // continuous break adopts its columns at once and the page was recorded with the three-column
+    // section's settings, which restart nothing. The page's number is the section it starts in: the
+    // continuous section only carries it on.
+    //
+    // With w:evenAndOddHeaders, a restart at 7 reached on page 2 gets the bare filler page first
+    // (_probe_sect_b), so the restart lands on page 3 and the even page after it takes the even
+    // footer.
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task A_restart_holds_on_a_page_a_continuous_break_gives_new_columns(bool evenAndOddHeaders)
+    {
+        var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
+            .Layout(
+                [
+                    Text("section one"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.NextPage,
+                        NewSectionSettings = Section(evenAndOddHeaders, start: 7)
+                    },
+                    Text("section two"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.Continuous,
+                        NewSectionSettings = Section(evenAndOddHeaders, columns: 3)
+                    },
+                    Text("section three"),
+                    new PageBreakElement(),
+                    Text("section three, page two")
+                ],
+                Section(evenAndOddHeaders));
+
+        if (evenAndOddHeaders)
+        {
+            await Assert.That(laidOut.Pages.Count).IsEqualTo(4);
+            await Assert.That(Bands(laidOut.Pages[0], false)).IsEqualTo("- 1 -");
+            await Assert.That(laidOut.Pages[1].Items.Count).IsEqualTo(0);
+            await Assert.That(Bands(laidOut.Pages[2], false)).IsEqualTo("- 7 -");
+            await Assert.That(Bands(laidOut.Pages[3], false)).IsEqualTo("even - 8 -");
+            return;
+        }
+
+        await Assert.That(laidOut.Pages.Count).IsEqualTo(3);
+        await Assert.That(Bands(laidOut.Pages[0], false)).IsEqualTo("- 1 -");
+        await Assert.That(Bands(laidOut.Pages[1], false)).IsEqualTo("- 7 -");
+        await Assert.That(Bands(laidOut.Pages[2], false)).IsEqualTo("- 8 -");
+    }
+
+    // The same for the document's first section, whose restart comes with the settings the layout
+    // starts from rather than with a break.
+    [Test]
+    public async Task The_first_section_restart_holds_on_a_page_a_continuous_break_gives_new_columns()
+    {
+        var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
+            .Layout(
+                [
+                    Text("section one"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.Continuous,
+                        NewSectionSettings = Section(false, columns: 3)
+                    },
+                    Text("section two"),
+                    new PageBreakElement(),
+                    Text("section two, page two")
+                ],
+                Section(false, start: 5));
+
+        await Assert.That(laidOut.Pages.Count).IsEqualTo(2);
+        await Assert.That(Bands(laidOut.Pages[0], false)).IsEqualTo("- 5 -");
+        await Assert.That(Bands(laidOut.Pages[1], false)).IsEqualTo("- 6 -");
+    }
 
     static HeaderFooterContent Band(int lines, string name) =>
         new()

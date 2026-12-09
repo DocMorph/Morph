@@ -269,13 +269,23 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // ends so the bands can resolve NUMPAGES and each page renders at its own section's size and margins.
         // SectionFirst marks the first page of a section (it takes the w:titlePg variant and a w:pgNumType
         // restart); Filler marks a parity blank Word inserts bare — no header, no footer, not counted in
-        // its section's pages (_probe_sect_b's page 4).
-        readonly List<(IReadOnlyList<PlacedItem> Items, PageSettings Settings, bool SectionFirst, bool Filler)> bodies = [];
+        // its section's pages (_probe_sect_b's page 4). NumberStart is the restart the page started under
+        // (pageNumberStart), which PageNumbers reads on a SectionFirst page only.
+        readonly List<(IReadOnlyList<PlacedItem> Items, PageSettings Settings, bool SectionFirst, bool Filler, int? NumberStart)> bodies = [];
 
         // True while the in-progress page is the first of its section; the filler flag is raised only
         // for the parity blanks ApplySectionBreak emits.
         bool pageStartsSection = true;
         bool currentPageFiller;
+
+        // The w:pgNumType/@w:start of the section the in-progress page starts, taken when the page starts
+        // it. `current` will not do: a continuous break that changes the column count on that page adopts
+        // its section's settings at once (ApplySectionBreak), so the page is recorded with a section that
+        // restarts nothing. A patents journal converted from PDF has that shape — a next-page section
+        // restarting at 5274, then at once a continuous break into three columns — and Word Online numbers
+        // on from 5274 there, where the page read as its physical number. The page's number is the
+        // section it starts in.
+        int? pageNumberStart = page.PageNumberStart;
 
         // The band set for a section that carries none (an HTML document, hand-built settings): the
         // document-level parts this flow was given, which for a parsed DOCX are section 1's.
@@ -1245,6 +1255,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             // The page this break started keeps a leading paragraph's spacing-before (see the field).
             currentPageSectionStart = true;
             pageStartsSection = true;
+            pageNumberStart = current.PageNumberStart;
         }
 
         // Redistributes the current page's multi-column content into equal-height columns, the way Word
@@ -1591,7 +1602,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             if (items.Count > 0 || currentPageExplicit || bodies.Count == 0)
             {
                 bodies.Add((items, current, pageStartsSection &&
-                                            !currentPageFiller, currentPageFiller));
+                                            !currentPageFiller, currentPageFiller, pageNumberStart));
                 pageStartsSection = false;
                 OnPage?.Invoke(bodies.Count);
             }
@@ -2004,7 +2015,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             for (var index = 0; index < bodies.Count; index++)
             {
                 var pageNumber = index + 1;
-                var (body, settings, sectionFirst, filler) = bodies[index];
+                var (body, settings, sectionFirst, filler, _) = bodies[index];
 
                 // A parity filler is bare: Word draws no band on it.
                 if (filler)
@@ -5569,6 +5580,8 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // w:pgNumType/@w:start restarts it on the section's first page, else it runs on — a filler counts
         // a number silently), the document total, and the pages of the page's section (fillers excluded).
         // _probe_sect_b: v, vi, vii | filler | 1, 2, 3 | 4, 5 with NUMPAGES 9 and SECTIONPAGES 3 / 3 / 2.
+        // The restart is the one the page started under (pageNumberStart), whichever section's settings a
+        // continuous break later on the page left it recorded with.
         public readonly record struct PageNumbering(int Displayed, int Total, int SectionPages, string? Chapter = null, string ChapterSeparator = "-")
         {
             // What a PAGE field reads: the displayed number in `format`, led by the chapter when the
@@ -5587,11 +5600,11 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             var number = 0;
             for (var index = 0; index < bodies.Count; index++)
             {
-                var (_, settings, sectionFirst, filler) = bodies[index];
+                var (_, _, sectionFirst, filler, numberStart) = bodies[index];
                 if (index == 0 || sectionFirst)
                 {
                     sectionPages.Add(0);
-                    number = settings.PageNumberStart ?? (index == 0 ? 1 : number + 1);
+                    number = numberStart ?? (index == 0 ? 1 : number + 1);
                 }
                 else
                 {
@@ -5768,7 +5781,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             var references = new List<Run>();
             for (var index = 0; index < bodies.Count; index++)
             {
-                var (items, settings, _, _) = bodies[index];
+                var (items, settings, _, _, _) = bodies[index];
                 foreach (var line in DocumentConverter.Lines(items))
                 {
                     var paragraph = line.Paragraph;
