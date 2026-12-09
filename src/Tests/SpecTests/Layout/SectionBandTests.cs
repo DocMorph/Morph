@@ -162,11 +162,11 @@ public class SectionBandTests
 
     // A section restarting its page numbers keeps the restart on its first page when a continuous
     // break on that page leads into a section of another column count. A patents journal converted
-    // from PDF starts a section on a new page at 5274 and breaks at once into three columns; Word
-    // Online numbers on from 5274 there, and Morph read the page as its physical number, since the
-    // continuous break adopts its columns at once and the page was recorded with the three-column
-    // section's settings, which restart nothing. The page's number is the section it starts in: the
-    // continuous section only carries it on.
+    // from PDF starts a section on a new page at 5274 and breaks at once into three columns, and
+    // Morph read the page as its physical number, since the continuous break adopts its columns at
+    // once and the page was recorded with the three-column section's settings, which restart
+    // nothing. The page's number is the section it starts in (_probe_contcols, below, has Word print
+    // 7 there): the continuous section only carries it on.
     //
     // With w:evenAndOddHeaders, a restart at 7 reached on page 2 gets the bare filler page first
     // (_probe_sect_b), so the restart lands on page 3 and the even page after it takes the even
@@ -236,6 +236,81 @@ public class SectionBandTests
         await Assert.That(laidOut.Pages.Count).IsEqualTo(2);
         await Assert.That(Bands(laidOut.Pages[0], false)).IsEqualTo("- 5 -");
         await Assert.That(Bands(laidOut.Pages[1], false)).IsEqualTo("- 6 -");
+    }
+
+    static HeaderFooterContent Named(string text) =>
+        new()
+        {
+            Elements = [Text(text)]
+        };
+
+    static PageSettings Section(string name, int columns = 1, int? start = null, bool titlePage = false) =>
+        new()
+        {
+            WidthPoints = 612,
+            HeightPoints = 792,
+            ColumnCount = columns,
+            PageNumberStart = start,
+            DifferentFirstPage = titlePage,
+            Bands = new()
+            {
+                Header = Named($"{name}-HDR"),
+                Footer = PageFooter($"{name}-FTR "),
+                FirstPageHeader = Named("S1-FIRST-HDR"),
+                FirstPageFooter = PageFooter("S1-FIRST-FTR ")
+            }
+        };
+
+    // A page that a continuous break gives a new column count shows the header and footer of the
+    // section it STARTS in, as a page the break leaves at one column does (_probe_contband,
+    // docs/word-features.md), title page and page number included. Word-probed 2026-12-09
+    // (_probe_contcols, read off the XPS): section 1 sets w:titlePg and breaks continuously into three
+    // columns on page 1, which shows S1-FIRST-HDR and "S1-FIRST-FTR - 1 -"; section 2 spills onto page
+    // 2, which shows its own; section 3 starts page 3 restarting at 7 and breaks at once into three
+    // columns, and page 3 shows S3-HDR and "S3-FTR - 7 -"; section 4's pair starts on page 4, at 8.
+    // Morph drew section 2's and section 4's there, since the continuous break adopts its columns at
+    // once and the page was recorded with that section's settings.
+    [Test]
+    public async Task A_page_a_continuous_break_gives_new_columns_shows_the_bands_of_the_section_it_starts_in()
+    {
+        var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
+            .Layout(
+                [
+                    Text("SECTION ONE"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.Continuous,
+                        NewSectionSettings = Section("S2", columns: 3)
+                    },
+                    Text("SECTION TWO"),
+                    new PageBreakElement(),
+                    Text("SECTION TWO continues"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.NextPage,
+                        NewSectionSettings = Section("S3", start: 7)
+                    },
+                    Text("SECTION THREE"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.Continuous,
+                        NewSectionSettings = Section("S4", columns: 3)
+                    },
+                    Text("SECTION FOUR"),
+                    new PageBreakElement(),
+                    Text("SECTION FOUR continues")
+                ],
+                Section("S1", titlePage: true));
+
+        await Assert.That(laidOut.Pages.Count).IsEqualTo(4);
+        await Assert.That(Bands(laidOut.Pages[0], true)).IsEqualTo("S1-FIRST-HDR");
+        await Assert.That(Bands(laidOut.Pages[0], false)).IsEqualTo("S1-FIRST-FTR - 1 -");
+        await Assert.That(Bands(laidOut.Pages[1], true)).IsEqualTo("S2-HDR");
+        await Assert.That(Bands(laidOut.Pages[1], false)).IsEqualTo("S2-FTR - 2 -");
+        await Assert.That(Bands(laidOut.Pages[2], true)).IsEqualTo("S3-HDR");
+        await Assert.That(Bands(laidOut.Pages[2], false)).IsEqualTo("S3-FTR - 7 -");
+        await Assert.That(Bands(laidOut.Pages[3], true)).IsEqualTo("S4-HDR");
+        await Assert.That(Bands(laidOut.Pages[3], false)).IsEqualTo("S4-FTR - 8 -");
     }
 
     static HeaderFooterContent Band(int lines, string name) =>
