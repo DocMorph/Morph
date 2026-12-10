@@ -265,13 +265,25 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
         List<PlacedItem> items = [];
 
-        // Each finished page's body items with the section geometry it was laid out at, kept until the flow
-        // ends so the bands can resolve NUMPAGES and each page renders at its own section's size and margins.
-        // SectionFirst marks the first page of a section (it takes the w:titlePg variant and a w:pgNumType
-        // restart); Filler marks a parity blank Word inserts bare — no header, no footer, not counted in
-        // its section's pages (_probe_sect_b's page 4). Started is the section the page started in
-        // (pageStarted), whose header, footer and page numbering the page shows.
-        readonly List<(IReadOnlyList<PlacedItem> Items, PageSettings Settings, bool SectionFirst, bool Filler, PageSettings Started)> bodies = [];
+        // A finished page, kept until the flow ends so the bands can resolve NUMPAGES. Started is the
+        // section the page started in (pageStarted): the page is that section's, its size, header,
+        // footer, page border and numbering. Settings is the section it ended in, whose number format and
+        // chapter a page field in its body reads, and Regions where a continuous break switched its
+        // columns (pageRegions). SectionFirst marks the first page of a section (it takes the w:titlePg
+        // variant and a w:pgNumType restart); Filler marks a parity blank Word inserts bare — no header,
+        // no footer, not counted in its section's pages (_probe_sect_b's page 4). RestartAfter is the
+        // restart of a continuous section that began on the page (pageRestartAfter), which numbers the
+        // page after.
+        readonly record struct PageBody(
+            IReadOnlyList<PlacedItem> Items,
+            PageSettings Settings,
+            PageSettings Started,
+            IReadOnlyList<ColumnRegion> Regions,
+            bool SectionFirst,
+            bool Filler,
+            int? RestartAfter);
+
+        readonly List<PageBody> bodies = [];
 
         // True while the in-progress page is the first of its section; the filler flag is raised only
         // for the parity blanks ApplySectionBreak emits.
@@ -279,14 +291,24 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         bool currentPageFiller;
 
         // The settings of the section the in-progress page started in, taken as the page opens. A page a
-        // continuous break falls on shows the header and footer of the section in force at its START,
-        // its w:titlePg and its page-number restart included, and the next section's from the page
-        // after (_probe_contband; _probe_contcols, 2026-12-09, with the break into three columns). The
-        // page's settings will not do: a continuous break that changes the column count adopts its
-        // section's settings at once (ApplySectionBreak), so the page is recorded with the next
-        // section's. A patents journal converted from PDF lost its 5274 restart that way, its page
-        // numbers reading as the physical page.
+        // continuous break falls on is the section's in force at its START: it shows that section's
+        // header and footer, its w:titlePg, its page-number restart and its page border, and the next
+        // section's from the page after (_probe_contband; _probe_contcols and _probe_contrestart,
+        // 2026-12-09, with the break into three columns). `current` will not do: a continuous break that
+        // changes the column count adopts its section's settings at once (ApplySectionBreak). A patents
+        // journal converted from PDF lost its 5274 restart that way, its pages numbered physically.
         PageSettings pageStarted = page;
+
+        // The column layouts continuous breaks switched the in-progress page to, each from the y its
+        // columns begin at: what places a paragraph's edit box in the columns it was set in
+        // (LaidOutPage.ColumnsAt), now that the page reports the section it started in.
+        List<ColumnRegion> pageRegions = [];
+
+        // The w:pgNumType/@w:start of the last continuous section that began on the in-progress page. It
+        // does not renumber that page, which reads its starting section's number, body fields included;
+        // the page after counts on from it (_probe_contrestart: a continuous section begun on page 1 at
+        // start=20 leaves page 1 reading 1, and page 2 reads 21).
+        int? pageRestartAfter;
 
         // The band set for a section that carries none (an HTML document, hand-built settings): the
         // document-level parts this flow was given, which for a parsed DOCX are section 1's.
@@ -1145,6 +1167,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 {
                     pageMixesSections |= items.Count > 0;
                     verticalAlignment = next.VerticalAlignment;
+
+                    // A continuous section's restart numbers the page after this one (pageRestartAfter).
+                    if (next.PageNumberStart is { } restart)
+                    {
+                        pageRestartAfter = restart;
+                    }
                 }
 
                 // The page the break lands on keeps the top and bottom margins it started with; the new
@@ -1182,6 +1210,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                             ApplyGeometry(continuous);
                             (contentTop, pageContentBottom, contentHeight) = (pageTop, pageBottom, pageHeight);
                             RefreshContentBottom();
+                            pageRegions.Add(new(breakY, continuous));
                         }
 
                         columnTop = breakY;
@@ -1256,7 +1285,12 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             // The page this break started keeps a leading paragraph's spacing-before (see the field).
             currentPageSectionStart = true;
             pageStartsSection = true;
+
+            // The page is this section's from its top. Whatever a continuous break did on it while it
+            // was still empty — the break that started it left the page where it was — is superseded.
             pageStarted = current;
+            pageRegions = [];
+            pageRestartAfter = null;
         }
 
         // Redistributes the current page's multi-column content into equal-height columns, the way Word
@@ -1602,8 +1636,15 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
             if (items.Count > 0 || currentPageExplicit || bodies.Count == 0)
             {
-                bodies.Add((items, current, pageStartsSection &&
-                                            !currentPageFiller, currentPageFiller, pageStarted));
+                bodies.Add(new(
+                    items,
+                    current,
+                    pageStarted,
+                    pageRegions,
+                    pageStartsSection &&
+                    !currentPageFiller,
+                    currentPageFiller,
+                    pageRestartAfter));
                 pageStartsSection = false;
                 OnPage?.Invoke(bodies.Count);
             }
@@ -1618,8 +1659,11 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             }
 
             // The page now opening starts in the section in force here: the one a continuous break on
-            // the page just finished led into, or else the one that page was in.
+            // the page just finished led into, or else the one that page was in. It starts in that
+            // section's columns, and any restart a continuous break carried is now spent.
             pageStarted = current;
+            pageRegions = [];
+            pageRestartAfter = null;
 
             // The page now opening carries on its section, so the header it shows is the even or the
             // default one, and that is the header its body has to clear.
@@ -2020,12 +2064,15 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             for (var index = 0; index < bodies.Count; index++)
             {
                 var pageNumber = index + 1;
-                var (body, settings, sectionFirst, filler, started) = bodies[index];
+                // The page is the section's it started in (pageStarted): its size and page border, and the
+                // header the body cleared and the top and bottom margins it kept. The columns a continuous
+                // break switched it to go with it as its regions.
+                var (body, _, started, regions, sectionFirst, filler, _) = bodies[index];
 
                 // A parity filler is bare: Word draws no band on it.
                 if (filler)
                 {
-                    pages.Add(new(pageNumber, settings, body));
+                    pages.Add(new(pageNumber, started, body));
                     continue;
                 }
 
@@ -2033,9 +2080,6 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                 // text, so a title page's decorative frame or illustration comes from its first-page header.
                 // They stand where the bands put them: a float anchored to a band paragraph from that
                 // paragraph's top, one anchored to a margin strip in the strip the header or footer leaves.
-                // All of it is the section the page started in (pageStarted), whose header the body cleared
-                // and whose top and bottom margins the page kept; the page itself keeps the settings it was
-                // laid out at, columns and all, for whatever reads its geometry.
                 var paragraphTops = new Dictionary<ParagraphElement, float>(ReferenceEqualityComparer.Instance);
                 var headerBand = HeaderBand(pageNumber, sectionFirst, numbering[index], started, paragraphTops);
                 var footerBand = FooterBand(pageNumber, sectionFirst, numbering[index], started, paragraphTops, out var footerTop);
@@ -2077,7 +2121,10 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
                                 frontFloats.Count == 0
                     ? body
                     : (IReadOnlyList<PlacedItem>) [.. backgroundImages, .. footerImages, .. headerBand, .. footerBand, .. behindFloats, .. body, .. frontFloats];
-                pages.Add(new(pageNumber, settings, pageItems));
+                pages.Add(new(pageNumber, started, pageItems)
+                {
+                    ColumnRegions = regions
+                });
             }
 
             return pages;
@@ -5590,7 +5637,9 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
         // _probe_sect_b: v, vi, vii | filler | 1, 2, 3 | 4, 5 with NUMPAGES 9 and SECTIONPAGES 3 / 3 / 2.
         // The restart and the chapter are those of the section the page started in (pageStarted), as the
         // header and footer they are read in are; a body field reads its chapter where it stands
-        // (BodyPageFieldTexts).
+        // (BodyPageFieldTexts). A continuous section's restart numbers the page after the one it began on
+        // (pageRestartAfter, _probe_contrestart: 1 | 21 | 22 | 41 for restarts of 20 and 40 begun on
+        // pages 1 and 3).
         public readonly record struct PageNumbering(int Displayed, int Total, int SectionPages, string? Chapter = null, string ChapterSeparator = "-")
         {
             // What a PAGE field reads: the displayed number in `format`, led by the chapter when the
@@ -5609,11 +5658,11 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             var number = 0;
             for (var index = 0; index < bodies.Count; index++)
             {
-                var (_, _, sectionFirst, filler, started) = bodies[index];
-                if (index == 0 || sectionFirst)
+                var body = bodies[index];
+                if (index == 0 || body.SectionFirst)
                 {
                     sectionPages.Add(0);
-                    number = started.PageNumberStart ?? (index == 0 ? 1 : number + 1);
+                    number = body.Started.PageNumberStart ?? (index == 0 ? 1 : number + 1);
                 }
                 else
                 {
@@ -5622,9 +5671,14 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
 
                 displayed[index] = number;
                 sectionOf[index] = sectionPages.Count - 1;
-                if (!filler)
+                if (!body.Filler)
                 {
                     sectionPages[^1]++;
+                }
+
+                if (body.RestartAfter is { } restart)
+                {
+                    number = restart;
                 }
             }
 
@@ -5790,7 +5844,7 @@ sealed class Fragmenter(CanonicalParagraphMeasurer measurer, CompatibilitySettin
             var references = new List<Run>();
             for (var index = 0; index < bodies.Count; index++)
             {
-                var (items, settings, _, _, _) = bodies[index];
+                var (items, settings, _, _, _, _, _) = bodies[index];
                 foreach (var line in DocumentConverter.Lines(items))
                 {
                     var paragraph = line.Paragraph;

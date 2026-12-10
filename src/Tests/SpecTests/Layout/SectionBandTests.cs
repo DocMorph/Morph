@@ -117,6 +117,18 @@ public class SectionBandTests
             Properties = new()
         };
 
+    static Run PageRun() =>
+        new()
+        {
+            Text = "0",
+            PageField = PageFieldKind.Page,
+            Properties = new()
+            {
+                FontFamily = "Calibri",
+                FontSizePoints = 12
+            }
+        };
+
     // A "- PAGE -" footer, led by `name` where it is not the default one.
     static HeaderFooterContent PageFooter(string name) =>
         new()
@@ -125,21 +137,7 @@ public class SectionBandTests
             [
                 new ParagraphElement
                 {
-                    Runs =
-                    [
-                        TextRun($"{name}- "),
-                        new()
-                        {
-                            Text = "0",
-                            PageField = PageFieldKind.Page,
-                            Properties = new()
-                            {
-                                FontFamily = "Calibri",
-                                FontSizePoints = 12
-                            }
-                        },
-                        TextRun(" -")
-                    ],
+                    Runs = [TextRun($"{name}- "), PageRun(), TextRun(" -")],
                     Properties = new()
                 }
             ]
@@ -311,6 +309,79 @@ public class SectionBandTests
         await Assert.That(Bands(laidOut.Pages[2], false)).IsEqualTo("S3-FTR - 7 -");
         await Assert.That(Bands(laidOut.Pages[3], true)).IsEqualTo("S4-HDR");
         await Assert.That(Bands(laidOut.Pages[3], false)).IsEqualTo("S4-FTR - 8 -");
+    }
+
+    static ParagraphElement PageText(string label) =>
+        new()
+        {
+            Runs = [TextRun($"{label} "), PageRun()],
+            Properties = new()
+        };
+
+    static PlacedLine Line(LaidOutPage page, string text) =>
+        page.Items.OfType<PlacedLine>().Single(_ => string.Concat(_.Runs.Select(_ => _.Text)) == text);
+
+    // A CONTINUOUS section's restart does not renumber the page it begins on: that page reads the
+    // number of the section it started in, in its footer and in a body field of the new section alike,
+    // and the page after counts on from the restart. The page is its starting section's in the rest
+    // too — its page border, and so its settings — while the new section's columns hold from the break
+    // down. Word-probed 2026-12-09 (_probe_contrestart, read off the XPS, borders off the PNGs): section
+    // 2 begins on page 1 at w:start="20", and page 1 reads 1 and page 2 21; next-page section 3 runs on
+    // to 22; section 4 begins on page 3 in three columns at w:start="40", and page 4 reads 41. Pages 1
+    // and 3 carry sections 1's and 3's borders. Morph ignored a continuous restart, numbering the pages
+    // 1 to 4, and painted page 3 with section 4's border.
+    [Test]
+    public async Task A_continuous_section_restart_numbers_the_page_after_the_one_it_begins_on()
+    {
+        var one = Section("S1");
+        var three = Section("S3");
+        var four = Section("S4", columns: 3, start: 40);
+        var laidOut = new Fragmenter(LayoutTestFonts.Measurer)
+            .Layout(
+                [
+                    Text("SECTION ONE"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.Continuous,
+                        NewSectionSettings = Section("S2", start: 20)
+                    },
+                    PageText("S2"),
+                    new PageBreakElement(),
+                    PageText("S2"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.NextPage,
+                        NewSectionSettings = three
+                    },
+                    Text("SECTION THREE"),
+                    new SectionBreakElement
+                    {
+                        BreakType = SectionBreakType.Continuous,
+                        NewSectionSettings = four
+                    },
+                    PageText("S4"),
+                    new PageBreakElement(),
+                    PageText("S4")
+                ],
+                one);
+
+        await Assert.That(laidOut.Pages.Count).IsEqualTo(4);
+        await Assert.That(Bands(laidOut.Pages[0], false)).IsEqualTo("S1-FTR - 1 -");
+        await Assert.That(Line(laidOut.Pages[0], "S2 1")).IsNotNull();
+        await Assert.That(Bands(laidOut.Pages[1], false)).IsEqualTo("S2-FTR - 21 -");
+        await Assert.That(Line(laidOut.Pages[1], "S2 21")).IsNotNull();
+        await Assert.That(Bands(laidOut.Pages[2], false)).IsEqualTo("S3-FTR - 22 -");
+        await Assert.That(Line(laidOut.Pages[2], "S4 22")).IsNotNull();
+        await Assert.That(Bands(laidOut.Pages[3], false)).IsEqualTo("S4-FTR - 41 -");
+        await Assert.That(Line(laidOut.Pages[3], "S4 41")).IsNotNull();
+
+        await Assert.That(laidOut.Pages[0].Settings).IsSameReferenceAs(one);
+        await Assert.That(laidOut.Pages[2].Settings).IsSameReferenceAs(three);
+        var page = laidOut.Pages[2];
+        await Assert.That(page.ColumnsAt(Line(page, "SECTION THREE").Y)).IsSameReferenceAs(three);
+        await Assert.That(page.ColumnsAt(Line(page, "S4 22").Y)).IsSameReferenceAs(four);
+        await Assert.That(laidOut.Pages[3].Settings).IsSameReferenceAs(four);
+        await Assert.That(laidOut.Pages[3].ColumnRegions.Count).IsEqualTo(0);
     }
 
     static HeaderFooterContent Band(int lines, string name) =>

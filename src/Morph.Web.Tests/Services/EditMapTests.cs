@@ -148,6 +148,38 @@ public class EditMapTests
         await Assert.That(outline.Paragraphs[3].HasPrevious).IsTrue();
     }
 
+    // A heading across the page, then a continuous break into three columns on the same page: the page
+    // is the heading's section's (its header, footer, border and number, as Word has it), so the edit
+    // box has to ask which columns stand where each paragraph is (LaidOutPage.ColumnsAt). Boxed from the
+    // page's settings alone, one of the two came out the other's width — the heading three columns
+    // narrow while the page reported the columns' section, the columns a page wide after it no longer
+    // did, so typing in either wrapped where the page did not.
+    [Test]
+    public async Task OnAPageAContinuousBreakGivesNewColumns_EachParagraphIsBoxedInItsOwnColumns()
+    {
+        var text = string.Join(' ', Enumerable.Repeat("Column text that wraps in a narrow column.", 4));
+        var (document, outline, map) = Open(
+            Build(
+                P("<w:sectPr><w:cols w:space=\"720\"/></w:sectPr>", R("A heading set across the whole width of the page.")) +
+                P("", R(text)) +
+                "<w:sectPr><w:type w:val=\"continuous\"/><w:cols w:num=\"3\" w:space=\"720\"/></w:sectPr>"));
+        using var disposing = document;
+        var width = document.WidthPoints(0);
+        var column = (width - 144 - 2 * 36) / 3;
+
+        await Assert.That(outline.Paragraphs.Count).IsEqualTo(2);
+        var heading = map.Blocks(0).Single();
+        var columns = map.Blocks(1)[0];
+
+        await Assert.That(document.PageCount).IsEqualTo(1);
+        await Assert.That((double) heading.Left).IsEqualTo(72).Within(0.01);
+        await Assert.That((double) heading.Right).IsEqualTo(width - 72).Within(0.01);
+        await Assert.That(columns.Lines.Count).IsGreaterThan(1);
+        await Assert.That(columns.Top).IsGreaterThanOrEqualTo(heading.Bottom);
+        await Assert.That((double) columns.Left).IsEqualTo(72).Within(0.01);
+        await Assert.That((double) columns.Right).IsEqualTo(72 + column).Within(0.01);
+    }
+
     // Whatever the document, a block's box holds its lines, a point on any of its lines is in it,
     // and the paragraph it names is one the file has.
     [Test]

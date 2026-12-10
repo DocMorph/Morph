@@ -47,7 +47,7 @@ sealed class EditMap
         for (var index = 0; index < pages.Count; index++)
         {
             var page = pages[index];
-            var walk = new Walk(map, sources, index, page.Settings, paragraphOf, body);
+            var walk = new Walk(map, sources, index, page, paragraphOf, body);
             walk.Items(page.Items, null);
             walk.Close();
             await pacer.StepAsync();
@@ -207,7 +207,9 @@ sealed class EditMap
         blocks.Add(block);
     }
 
-    sealed class Walk(EditMap map, SourceIndex? sources, int page, PageSettings settings, Func<int, int?> paragraphOf, IReadOnlySet<int> body)
+    // The page's own settings are the section it starts in; a paragraph below a continuous break that
+    // changed the columns stands in that break's columns (LaidOutPage.ColumnsAt).
+    sealed class Walk(EditMap map, SourceIndex? sources, int page, LaidOutPage laidOut, Func<int, int?> paragraphOf, IReadOnlySet<int> body)
     {
         // The block being gathered: lines of one paragraph that follow one another in one container.
         int paragraph = -1;
@@ -395,7 +397,7 @@ sealed class EditMap
                 indent = 0;
             }
 
-            var (left, right) = Measure(near, far, (float) properties.LeftIndentPoints, (float) properties.RightIndentPoints);
+            var (left, right) = Measure(near, far, (float) properties.LeftIndentPoints, (float) properties.RightIndentPoints, laidOut.ColumnsAt(lines[0].Y));
 
             // Whatever was worked out, the box holds the lines it is the box of.
             left = Math.Min(left, lines.Min(Start));
@@ -409,7 +411,7 @@ sealed class EditMap
                 Indent = indent,
                 InCell = container != null,
                 CellWidth = container?.Width,
-                Fill = properties.BackgroundColorHex ?? container?.BackgroundColorHex ?? settings.BackgroundColorHex
+                Fill = properties.BackgroundColorHex ?? container?.BackgroundColorHex ?? laidOut.Settings.BackgroundColorHex
             };
 
             // Where a line would start were it not the paragraph's first.
@@ -424,8 +426,8 @@ sealed class EditMap
             }
         }
 
-        // The edges of the measure the paragraph is set in.
-        (float Left, float Right) Measure(float? near, float? far, float leftIndent, float rightIndent)
+        // The edges of the measure the paragraph is set in; `settings` are those whose columns it stands in.
+        (float Left, float Right) Measure(float? near, float? far, float leftIndent, float rightIndent, PageSettings settings)
         {
             if (container is { } cell)
             {
